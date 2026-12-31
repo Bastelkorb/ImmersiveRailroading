@@ -121,9 +121,13 @@ class Site {
         this.player = player;
     }
 
+    static GameTestAssertException failure(String message) {
+        return new GameTestAssertException(/*? if >=1.21.11 {*//*net.minecraft.network.chat.Component.literal(message), 0*//*?} else {*/message/*?}*/);
+    }
+
     static void check(boolean condition, String message) {
         if (!condition) {
-            throw new GameTestAssertException(message);
+            throw failure(message);
         }
     }
 
@@ -135,7 +139,7 @@ class Site {
     }
 
     void move(int x, int z) {
-        player.moveTo(ground.getX() + x + 0.5, ground.getY() + 3, ground.getZ() + z + 0.5, EAST, 0);
+        player./*? if >=1.21.11 {*//*snapTo*//*?} else {*/moveTo/*?}*/(ground.getX() + x + 0.5, ground.getY() + 3, ground.getZ() + z + 0.5, EAST, 0);
         player.setYHeadRot(EAST);
     }
 
@@ -159,7 +163,7 @@ class Site {
             BuilderBase builder = new RailInfo(blueprint, placement, null).getBuilder(world, new Vec3i(ground.offset(x, 1, z)));
             for (TrackBase track : builder.getTracksForRender()) {
                 if (!track.canPlaceTrack()) {
-                    throw new GameTestAssertException("Can not place track at " + track.getPos() + ", solid ground: " + track.isDownSolid(true)
+                    throw failure("Can not place track at " + track.getPos() + ", solid ground: " + track.isDownSolid(true)
                             + ", there is " + level.getBlockState(track.getPos().internal()) + " above " + level.getBlockState(track.getPos().down().internal()) + ", bed: " + track.getBedFillPos());
                 }
             }
@@ -210,6 +214,6 @@ class Site {
                 return stock;
             }
         }
-        throw new GameTestAssertException("No new " + id);
+        throw failure("No new " + id);
     }
 }

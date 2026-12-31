@@ -219,7 +219,7 @@ public class Entity {
     }
 
     public void kill() {
-        internal.remove(/*? if >=1.17 {*/!internal.level().isClientSide ? net.minecraft.world.entity.Entity.RemovalReason.KILLED : net.minecraft.world.entity.Entity.RemovalReason.DISCARDED/*?}*/); // TODO MAYBE BORK
+        internal.remove(/*? if >=1.17 {*/!internal.level().isClientSide() ? net.minecraft.world.entity.Entity.RemovalReason.KILLED : net.minecraft.world.entity.Entity.RemovalReason.DISCARDED/*?}*/); // TODO MAYBE BORK
     }
 
     public final boolean isDead() {

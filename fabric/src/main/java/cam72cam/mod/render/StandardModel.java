@@ -7,6 +7,7 @@ import cam72cam.mod.platform.client.Batches;
 import cam72cam.mod.render.opengl.RenderContext;
 import cam72cam.mod.render.opengl.RenderState;
 import cam72cam.mod.render.opengl.Texture;
+//? if <1.21.11
 import cam72cam.mod.render.opengl.Vertices;
 import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.util.With;
@@ -16,8 +17,6 @@ import net.minecraft.client.renderer.block.model.BakedQuad;
 //? if >=1.15
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.WeightedBakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
@@ -34,10 +33,11 @@ import java.util.*;
 
 /** A model that can render both standard MC constructs and custom OpenGL */
 public class StandardModel {
-    private final List<Pair<BlockState, BakedModel>> models = new ArrayList<>();
+    private final List<Pair<BlockState, BakedScaledModel>> models = new ArrayList<>();
+    private final RandomSource random = RandomSource.create();
     private final List<RenderFunction> custom = new ArrayList<>();
     //Special hack for in-gui/item block model(quads), the quads behave well before 1.17
-    private final Map<Pair<BlockState, BakedModel>, LitRenderFunc> inGuiBlock = new HashMap<>();
+    private final Map<Pair<BlockState, BakedScaledModel>, LitRenderFunc> inGuiBlock = new HashMap<>();
 
     /** Hacky way to turn an item into a blockstate, probably has some weird edge cases */
     private static BlockState itemToBlockState(cam72cam.mod.item.ItemStack stack) {
@@ -62,8 +62,8 @@ public class StandardModel {
                 .map(Block::defaultBlockState)
                 .findFirst().get();
 
-        BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(state);
-        Pair<BlockState, BakedModel> pair = Pair.of(
+        var model = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(state);
+        Pair<BlockState, BakedScaledModel> pair = Pair.of(
                 state,
                 plane == null
                 ? new BakedScaledModel(model, transform)
@@ -83,7 +83,7 @@ public class StandardModel {
     public StandardModel addSnow(int layers, Matrix4 transform, Plane plane) {
         layers = Math.max(1, Math.min(8, layers));
         BlockState state = Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, layers);
-        BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(state);
+        var model = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(state);
         models.add(Pair.of(
                 state,
                 plane == null
@@ -100,11 +100,9 @@ public class StandardModel {
 
     public StandardModel addItemBlock(ItemStack bed, Matrix4 transform, Plane plane) {
         BlockState state = itemToBlockState(bed);
-        BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(state);
-        if (model instanceof WeightedBakedModel) {
-            //TODO Modify result to make it not dynamic
-        }
-        Pair<BlockState, BakedModel> pair = Pair.of(
+        var model = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(state);
+        //TODO Modify the result of random models to make it not dynamic
+        Pair<BlockState, BakedScaledModel> pair = Pair.of(
                 state,
                 plane == null
                 ? new BakedScaledModel(model, transform)
@@ -121,9 +119,7 @@ public class StandardModel {
         custom.add((matrix, pt) -> {
             matrix.model_view().multiply(transform);
 
-            try (With ctx = RenderContext.apply(matrix)) {
-                Batches.drawItem(stack.internal());
-            }
+            drawItem(matrix, stack.internal(), 15728880);
         });
         return this;
     }
@@ -137,7 +133,7 @@ public class StandardModel {
     /** Get the quads for the MC standard rendering */
     List<BakedQuad> getQuads(Direction side, RandomSource rand) {
         List<BakedQuad> quads = new ArrayList<>();
-        for (Pair<BlockState, BakedModel> model : models) {
+        for (Pair<BlockState, BakedScaledModel> model : models) {
             quads.addAll(model.getValue().getQuads(model.getKey(), side, rand));
         }
 
@@ -162,45 +158,53 @@ public class StandardModel {
             return;
         }
 
+        //? if >=1.21.11 {
+        /*cam72cam.mod.render.opengl.GuiModels.draw(state, later -> RenderContext.drawQuads(later, buffer -> putQuads(later, buffer)));
+        *///?} else {
         // The shades are part of the vertices before 1.15, there are no normals
         try (With ctx = RenderContext.apply(state.clone()/*? if <1.15 {*//*.lighting(false)*//*?}*/.texture(Texture.wrap(new Identifier(TextureAtlas.LOCATION_BLOCKS))))) {
             BufferBuilder worldRenderer = Vertices.begin(Tesselator.getInstance(), VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
 
-            for (Pair<BlockState, BakedModel> model : models) {
-                if ((state.getStage() == RenderContext.Stage.GUI
-                        || state.getStage() == RenderContext.Stage.ITEM_IN_WORLD
-                        || state.getStage() == RenderContext.Stage.ITEM_IN_GUI
-                        || state.getStage() == RenderContext.Stage.OVERLAY)
-                    && inGuiBlock.containsKey(model)) {
-                    //Skip here as block's quad behave bad in those consequences
-                    continue;
-                }
-
-                List<BakedQuad> quads = new ArrayList<>();
-
-                int i = Minecraft.getInstance().getBlockColors().getColor(model.getLeft(), null, null, 0);
-                float f = (float)(i >> 16 & 255) / 255.0F;
-                float f1 = (float)(i >> 8 & 255) / 255.0F;
-                float f2 = (float)(i & 255) / 255.0F;
-
-                quads.addAll(model.getRight().getQuads(null, null, Minecraft.getInstance().font.random));
-                for (Direction facing : Direction.values()) {
-                    quads.addAll(model.getRight().getQuads(null, facing, Minecraft.getInstance().font.random));
-                }
-
-                //? if >=1.15 {
-                quads.forEach(quad -> worldRenderer.putBulkData(new PoseStack().last(), quad, f, f1, f2,/*? if >=1.20.5 {*/ 1.0F,/*?}*/ 12 << 4, OverlayTexture.NO_OVERLAY));
-                //?} else {
-                /*quads.forEach(quad -> {
-                    worldRenderer.putBulkData(quad.getVertices());
-                    worldRenderer.faceTex2(12 << 4, 12 << 4, 12 << 4, 12 << 4);
-                    for (int vertex = 1; vertex <= 4; vertex++) {
-                        worldRenderer.faceTint(f, f1, f2, vertex);
-                    }
-                });
-                *///?}
-            }
+            putQuads(state, worldRenderer);
             Vertices.draw(worldRenderer);
+        }
+        //?}
+    }
+
+    private void putQuads(RenderState state, BufferBuilder worldRenderer) {
+        for (Pair<BlockState, BakedScaledModel> model : models) {
+            if ((state.getStage() == RenderContext.Stage.GUI
+                    || state.getStage() == RenderContext.Stage.ITEM_IN_WORLD
+                    || state.getStage() == RenderContext.Stage.ITEM_IN_GUI
+                    || state.getStage() == RenderContext.Stage.OVERLAY)
+                && inGuiBlock.containsKey(model)) {
+                //Skip here as block's quad behave bad in those consequences
+                continue;
+            }
+
+            List<BakedQuad> quads = new ArrayList<>();
+
+            int i = Minecraft.getInstance().getBlockColors().getColor(model.getLeft(), null, null, 0);
+            float f = (float)(i >> 16 & 255) / 255.0F;
+            float f1 = (float)(i >> 8 & 255) / 255.0F;
+            float f2 = (float)(i & 255) / 255.0F;
+
+            quads.addAll(model.getRight().getQuads(null, null, random));
+            for (Direction facing : Direction.values()) {
+                quads.addAll(model.getRight().getQuads(null, facing, random));
+            }
+
+            //? if >=1.15 {
+            quads.forEach(quad -> worldRenderer.putBulkData(new PoseStack().last(), quad, f, f1, f2,/*? if >=1.20.5 {*/ 1.0F,/*?}*/ 12 << 4, OverlayTexture.NO_OVERLAY));
+            //?} else {
+            /*quads.forEach(quad -> {
+                worldRenderer.putBulkData(quad.getVertices());
+                worldRenderer.faceTex2(12 << 4, 12 << 4, 12 << 4, 12 << 4);
+                for (int vertex = 1; vertex <= 4; vertex++) {
+                    worldRenderer.faceTint(f, f1, f2, vertex);
+                }
+            });
+            *///?}
         }
     }
 
@@ -237,10 +241,22 @@ public class StandardModel {
                 //Rotate to Z direction
                 matrix.model_view().rotate(Math.toRadians(90), 1, 0, 0);
             }
-            try (With ctx = RenderContext.apply(matrix)) {
+            drawItem(matrix, stack, light);
+        };
+    }
+
+    private static void drawItem(RenderState state, net.minecraft.world.item.ItemStack stack, int light) {
+        //? if >=1.21.11 {
+        /*cam72cam.mod.render.opengl.GuiModels.draw(state, later -> {
+            try (With ctx = RenderContext.apply(later)) {
                 Batches.drawItem(stack, light);
             }
-        };
+        });
+        *///?} else {
+        try (With ctx = RenderContext.apply(state)) {
+            Batches.drawItem(stack, light);
+        }
+        //?}
     }
 
     @FunctionalInterface

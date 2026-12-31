@@ -14,15 +14,17 @@ public class DirectDraw {
 
     public void draw(RenderState state) {
         Runnable render = () -> {
-            BufferBuilder builder = Vertices.begin(Tesselator.getInstance(), VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            // The shader for textures would drop everything that is transparent in whatever texture was used last
+            boolean textured = state.texture != Texture.NO_TEXTURE;
+            BufferBuilder builder = Vertices.begin(Tesselator.getInstance(), VertexFormat.Mode.QUADS, textured ? DefaultVertexFormat.POSITION_TEX_COLOR : DefaultVertexFormat.POSITION_COLOR);
             ShaderInstance shader = RenderSystem.getShader();
             //As IR doesn't use normal() at all I think we could change here to meet 1.19 need
-            Shaders.use(Shaders.positionTexColor());
+            Shaders.use(textured ? Shaders.positionTexColor() : Shaders.positionColor());
 
             try (With ctx = RenderContext.apply(state)) {
 //            builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
                 for (VertexBuilder vert : verts) {
-                    vert.draw(builder, state);
+                    vert.draw(builder, state, textured);
                 }
 
                 Vertices.draw(builder);
@@ -44,6 +46,10 @@ public class DirectDraw {
 
     public VertexBuilder vertex(Vec3d pos) {
         return vertex(pos.x, pos.y, pos.z);
+    }
+
+    private static int channel(float value) {
+        return Math.round(Math.max(0, Math.min(1, value)) * 255);
     }
 
     public static class VertexBuilder {
@@ -87,7 +93,12 @@ public class DirectDraw {
             return this;
         }
 
-        private void draw(BufferBuilder builder, RenderState state) {
+        private void draw(BufferBuilder builder, RenderState state, boolean textured) {
+            if (!textured) {
+                float[] color = r != null ? new float[]{r, g, b, a} : state.color != null ? state.color : new float[]{1, 1, 1, 1};
+                Vertices.positionColor(builder, x, y, z, channel(color[0]), channel(color[1]), channel(color[2]), channel(color[3]));
+                return;
+            }
             // The format has neither normals nor light
             float u = this.u != null ? this.u : 0;
             float v = this.v != null ? this.v : 0;

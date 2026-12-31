@@ -15,15 +15,14 @@ public class RailBaseOverlayRender {
 
 	private static DirectDraw doDraw(RailInfo info, List<TrackBase> tracks, Vec3i pos) {
 		DirectDraw draw = new DirectDraw();
-		Vec3i placePos = new Vec3i(info.placementInfo.placementPosition).add(pos);
 
 		for (TrackBase base : tracks) {
-			//Base's origin is always zero...
-			base.overrideBuilderPos(placePos);
+			// Base's origin is always zero, but the placement position is already part of the tracks
+			base.overrideBuilderPos(pos);
 			boolean canPlace = base.canPlaceTrack();
 			if (!canPlace) {
 				Vec3i tpos = base.getPos();
-				tpos = tpos.subtract(placePos);
+				tpos = tpos.subtract(pos);
 
 				double width = 1.002;
 				double height = base.getBedHeight() + 0.2f;
@@ -67,7 +66,7 @@ public class RailBaseOverlayRender {
 	}
 
 	public static void draw(RailInfo info, List<TrackBase> tracks, Vec3i pos, RenderState state) {
-		String key = info.uniqueID + pos.add(new Vec3i(info.placementInfo.placementPosition));
+		String key = info.uniqueID + new Vec3i(info.placementInfo.placementPosition) + pos;
 		DirectDraw draw = cache.get(key);
 		if (draw == null) {
 			draw = doDraw(info, tracks, pos);

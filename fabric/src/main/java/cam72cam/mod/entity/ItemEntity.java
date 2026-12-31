@@ -74,12 +74,12 @@ public class ItemEntity extends Entity {
             return null;
         }
 
-        if (internal.thrower == null || this.internal.level().getPlayerByUUID(internal.thrower) == null) {
-            return null;
-        }
-        return World.get(this.internal.level())
-                    .getEntity(this.internal.level().getPlayerByUUID(internal.thrower))
-                    .asPlayer();
+        //? if >=1.21.11 {
+        /*net.minecraft.world.entity.Entity thrower = internal.getOwner() instanceof net.minecraft.world.entity.player.Player player ? player : null;
+        *///?} else {
+        net.minecraft.world.entity.Entity thrower = internal.thrower == null ? null : this.internal.level().getPlayerByUUID(internal.thrower);
+        //?}
+        return thrower == null ? null : World.get(this.internal.level()).getEntity(thrower).asPlayer();
     }
 
     /**

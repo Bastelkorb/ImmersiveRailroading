@@ -28,6 +28,7 @@
     "MixinLevelRenderer",
     "MixinMouseHandlerScreens",
     "MixinTerrainParticle",
+    "MixinKeyMappingCategory",
     "MixinLivingEntityRenderer",
     "MixinMinecraft",
     "MixinModelBakery",

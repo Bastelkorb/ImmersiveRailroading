@@ -80,7 +80,7 @@ public class Player extends Entity {
     public boolean hasPermission(PermissionAction action) {
         // TODO 1.18.2 true is probably overly permissive
         if (internal instanceof ServerPlayer player) {
-            boolean fallback = !action.opRequired || player.server.getPlayerList().isOp(player.getGameProfile());
+            boolean fallback = !action.opRequired || /*? if >=1.21.11 {*//*player.level().getServer().getPlayerList().isOp(player.nameAndId())*//*?} else {*/player.server.getPlayerList().isOp(player.getGameProfile())/*?}*/;
             return /*? if >=1.16 {*/Permissions.check(player, action.node, fallback)/*?} else {*//*fallback*//*?}*/;
         }
         return true;

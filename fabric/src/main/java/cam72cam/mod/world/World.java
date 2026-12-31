@@ -1,5 +1,6 @@
 package cam72cam.mod.world;
 
+import cam72cam.mod.platform.Nbt;
 import cam72cam.mod.MinecraftClient;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.block.BlockEntity;
@@ -94,13 +95,13 @@ public class World {
 
     private World(Level world) {
         internal = world;
-        isClient = world.isClientSide;
-        isServer = !world.isClientSide;
+        isClient = world.isClientSide();
+        isServer = !world.isClientSide();
     }
 
     /** Helper function to get a world map (client or server) */
     private static Map<String, World> getWorldMap(Level world) {
-        return world.isClientSide ? clientWorlds : serverWorlds;
+        return world.isClientSide() ? clientWorlds : serverWorlds;
     }
     /** Helper function to get a world in it's respective map */
     private static World getWorld(Level world){
@@ -222,7 +223,7 @@ public class World {
     }
 
     private static String id(Level world) {
-        return keyCache.computeIfAbsent(/*? if >=1.16 {*/world.dimension().location()/*?} else {*//*net.minecraft.world.level.dimension.DimensionType.getName(world.dimension.getType())*//*?}*/, ResourceLocation::toString);
+        return keyCache.computeIfAbsent(/*? if >=1.16 {*/world.dimension()./*? if >=1.21.11 {*//*identifier*//*?} else {*/location/*?}*/()/*?} else {*//*net.minecraft.world.level.dimension.DimensionType.getName(world.dimension.getType())*//*?}*/, ResourceLocation::toString);
     }
 
     /* Event Methods */
@@ -424,7 +425,7 @@ public class World {
     public BlockEntity reconstituteBlockEntity(TagCompound datain) {
         TagCompound data = TileEntity.legacyConverter(datain);
         //We don't know the actual block state, pass in a default one here to avoid NPE for mixins
-        BlockPos blockpos = new BlockPos(data.internal.getInt("x"), data.internal.getInt("y"), data.internal.getInt("z"));
+        BlockPos blockpos = new BlockPos(Nbt.getInt(data.internal, "x"), Nbt.getInt(data.internal, "y"), Nbt.getInt(data.internal, "z"));
         TileEntity te = (TileEntity) TileEntity.loadStatic(/*? if >=1.17 {*/blockpos, /*?}*//*? if >=1.16 {*/Blocks.AIR.defaultBlockState(), /*?}*/data.internal/*? if >=1.20.5 {*/, internal.registryAccess()/*?}*/);
         if (te == null) {
             ModCore.warn("BAD TE DATA " + data);

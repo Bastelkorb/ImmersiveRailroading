@@ -9,7 +9,9 @@ import net.minecraft.client.gui.GuiGraphics;
 //?} else {
 /*import cam72cam.mod.platform.client.GuiGraphics;
 *///?}
+//? if <1.21.11
 import net.minecraft.client.resources.model.BakedModel;
+//? if >=1.21 && <1.21.11
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import java.util.List;
 import java.util.Map;
@@ -97,8 +99,10 @@ public class ClientEvents {
     public static final Event<Function<Double, Boolean>> SCROLL = new Event<>();
     public static final Event<Function<Player.Hand, Boolean>> CLICK = new Event<>();
     public static final Event<Function<MouseGuiEvent, Boolean>> MOUSE_GUI = new Event<>();
+    //? if <1.21.11 {
     /** All of the baked models, may be modified */
     public static final Event<Consumer<Map</*? if >=1.21 {*/ModelResourceLocation/*?} else {*//*net.minecraft.resources.ResourceLocation*//*?}*/, BakedModel>>> MODEL_BAKE = new Event<>();
+    //?}
     public static final Event<Consumer<RegisterTextureSpriteEvent>> TEXTURE_STITCH = new Event<>();
     public static final Event<Runnable> HACKS = new Event<>();
     public static final Event<Runnable> REGISTER_ENTITY = new Event<>();
@@ -184,18 +188,23 @@ public class ClientEvents {
         }
 
         public static void overlay(GuiGraphics graphics, float partialTicks) {
+            cam72cam.mod.gui.helpers.GUIHelpers.graphics = graphics;
             RENDER_OVERLAY.execute(x -> x.accept(graphics, partialTicks));
         }
 
         public static void mouseover(PoseStack pose, float partialTicks) {
+            //? if <1.21.11
             RenderType.cutout().setupRenderState();
             RENDER_MOUSEOVER.execute(x -> x.accept(pose, partialTicks));
+            //? if <1.21.11
             RenderType.cutout().clearRenderState();
         }
 
+        //? if <1.21.11 {
         public static void modelsBaked(Map</*? if >=1.21 {*/ModelResourceLocation/*?} else {*//*net.minecraft.resources.ResourceLocation*//*?}*/, BakedModel> models) {
             MODEL_BAKE.execute(x -> x.accept(models));
         }
+        //?}
 
         public static void sprites(RegisterTextureSpriteEvent event) {
             TEXTURE_STITCH.execute(x -> x.accept(event));

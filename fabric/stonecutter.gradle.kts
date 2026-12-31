@@ -17,6 +17,31 @@ stonecutter parameters {
             replace("Minecraft.getInstance().getProfiler()", "net.minecraft.util.profiling.Profiler.get()")
             replace("state.getBlock().getCloneItemStack(internal, pos.internal(), state)", "state.getCloneItemStack(internal, pos.internal(), true)")
         }
+        if (current.parsed >= "1.21.11") string(true) {
+            // Our own class of the same name is used in most of these files
+            replace("import net.minecraft.resources.ResourceLocation;", "")
+            replace(" ResourceLocation", " net.minecraft.resources.Identifier")
+            replace("(ResourceLocation", "(net.minecraft.resources.Identifier")
+            replace("<ResourceLocation", "<net.minecraft.resources.Identifier")
+            replace("!ResourceLocation", "!net.minecraft.resources.Identifier")
+            replace("resources.ResourceLocation.", "resources.Identifier.")
+            replace("resources.ResourceLocation ", "resources.Identifier ")
+            replace("resources/ResourceLocation", "resources/Identifier")
+            replace("net.minecraft.advancements.critereon.", "net.minecraft.advancements.criterion.")
+            replace("import net.minecraft.Util;", "import net.minecraft.util.Util;")
+            replace("import net.minecraft.FileUtil;", "import net.minecraft.util.FileUtil;")
+            replace("npc.AbstractVillager", "npc.villager.AbstractVillager")
+            replace("import net.minecraft.client.renderer.RenderType;", "import net.minecraft.client.renderer.rendertype.RenderType;")
+            replace("import net.minecraft.world.level.GameRules;", "import net.minecraft.world.level.gamerules.GameRules;")
+            // Game tests
+            replace("import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;", "import net.fabricmc.fabric.api.gametest.v1.GameTest;")
+            replace("import net.minecraft.gametest.framework.GameTest;", "")
+            replace(" implements FabricGameTest", "")
+            replace("@GameTest(template = EMPTY_STRUCTURE)", "@GameTest(maxTicks = 100)")
+            replace("@GameTest(template = FabricGameTest.EMPTY_STRUCTURE)", "@GameTest(maxTicks = 100)")
+            replace("@GameTest(template = EMPTY_STRUCTURE, timeoutTicks", "@GameTest(maxTicks")
+            replace("getWindow().getWindow()", "getWindow().handle()")
+        }
         if (current.parsed < "1.19") string(true) {
             replace("Component.literal(", "new net.minecraft.network.chat.TextComponent(")
             replace("Component::literal", "net.minecraft.network.chat.TextComponent::new")

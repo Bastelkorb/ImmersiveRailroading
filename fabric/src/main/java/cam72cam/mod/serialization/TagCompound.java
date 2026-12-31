@@ -6,6 +6,7 @@ import cam72cam.mod.entity.Entity;
 import cam72cam.mod.item.ItemStack;
 import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.math.Vec3i;
+import cam72cam.mod.platform.Nbt;
 import cam72cam.mod.world.World;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -65,7 +66,7 @@ public class TagCompound {
     }
 
     public Boolean getBoolean(String key) {
-        return getter(key, internal::getBoolean);
+        return getter(key, () -> Nbt.getBoolean(internal, key));
     }
 
     public TagCompound setBoolean(String key, Boolean value) {
@@ -73,7 +74,7 @@ public class TagCompound {
     }
 
     public Byte getByte(String key) {
-        return getter(key, internal::getByte);
+        return getter(key, () -> Nbt.getByte(internal, key));
     }
 
     public TagCompound setByte(String key, Byte value) {
@@ -81,7 +82,7 @@ public class TagCompound {
     }
 
     public byte[] getByteArray(String key) {
-        return getter(key, internal::getByteArray);
+        return getter(key, () -> Nbt.getByteArray(internal, key));
     }
 
     public TagCompound setByteArray(String key, byte[] value) {
@@ -89,7 +90,7 @@ public class TagCompound {
     }
 
     public Integer getInteger(String key) {
-        return getter(key, internal::getInt);
+        return getter(key, () -> Nbt.getInt(internal, key));
     }
 
     public TagCompound setInteger(String key, Integer value) {
@@ -97,7 +98,7 @@ public class TagCompound {
     }
 
     public int[] getIntArray(String key) {
-        return getter(key, internal::getIntArray);
+        return getter(key, () -> Nbt.getIntArray(internal, key));
     }
 
     public TagCompound setIntArray(String key, int[] value) {
@@ -105,7 +106,7 @@ public class TagCompound {
     }
 
     public Long getLong(String key) {
-        return getter(key, internal::getLong);
+        return getter(key, () -> Nbt.getLong(internal, key));
     }
 
     public TagCompound setLong(String key, Long value) {
@@ -113,7 +114,7 @@ public class TagCompound {
     }
 
     public Float getFloat(String key) {
-        return getter(key, internal::getFloat);
+        return getter(key, () -> Nbt.getFloat(internal, key));
     }
 
     public TagCompound setFloat(String key, Float value) {
@@ -121,7 +122,7 @@ public class TagCompound {
     }
 
     public Double getDouble(String key) {
-        return getter(key, internal::getDouble);
+        return getter(key, () -> Nbt.getDouble(internal, key));
     }
 
     public TagCompound setDouble(String key, Double value) {
@@ -129,7 +130,7 @@ public class TagCompound {
     }
 
     public String getString(String key) {
-        return getter(key, (Function<String, String>) internal::getString);
+        return getter(key, () -> Nbt.getString(internal, key));
     }
 
     public TagCompound setString(String key, String value) {
@@ -137,8 +138,9 @@ public class TagCompound {
     }
 
     public UUID getUUID(String key) {
-        if (internal.hasUUID(key)) {
-            return internal.getUUID(key);
+        UUID id = Nbt.getUUID(internal, key);
+        if (id != null) {
+            return id;
         }
         return getter(key, s -> UUID.fromString(getString(s)));
     }
@@ -149,11 +151,11 @@ public class TagCompound {
 
     public Vec3i getVec3i(String key) {
         return getter(key, () -> {
-            if (internal.getTagType(key) == 4) {
-                return new Vec3i(internal.getLong(key));
+            if (Nbt.isType(internal, key, 4)) {
+                return new Vec3i(Nbt.getLong(internal, key));
             }
-            CompoundTag tag = internal.getCompound(key);
-            return new Vec3i(tag.getInt("X"), tag.getInt("Y"), tag.getInt("Z"));
+            CompoundTag tag = Nbt.getCompound(internal, key);
+            return new Vec3i(Nbt.getInt(tag, "X"), Nbt.getInt(tag, "Y"), Nbt.getInt(tag, "Z"));
         });
     }
 
@@ -169,8 +171,8 @@ public class TagCompound {
 
     public Vec3d getVec3d(String key) {
         return getter(key, () -> {
-            CompoundTag nbt = internal.getCompound(key);
-            return new Vec3d(nbt.getDouble("x"), nbt.getDouble("y"), nbt.getDouble("z"));
+            CompoundTag nbt = Nbt.getCompound(internal, key);
+            return new Vec3d(Nbt.getDouble(nbt, "x"), Nbt.getDouble(nbt, "y"), Nbt.getDouble(nbt, "z"));
         });
     }
 
@@ -212,7 +214,7 @@ public class TagCompound {
     }
 
     public <T extends Enum<?>> T getEnum(String key, Class<T> cls) {
-        return getter(key, () -> safeEnumDecode(cls, internal.getInt(key)));
+        return getter(key, () -> safeEnumDecode(cls, Nbt.getInt(internal, key)));
     }
 
     public TagCompound setEnum(String key, Enum<?> value) {
@@ -221,7 +223,7 @@ public class TagCompound {
 
     public <T extends Enum<?>> List<T> getEnumList(String key, Class<T> cls) {
         return getter(key, () ->
-            Arrays.stream(internal.getIntArray(key)).mapToObj((int i) -> safeEnumDecode(cls, i)).collect(Collectors.toList())
+            Arrays.stream(Nbt.getIntArray(internal, key)).mapToObj((int i) -> safeEnumDecode(cls, i)).collect(Collectors.toList())
         );
     }
 
@@ -232,7 +234,7 @@ public class TagCompound {
     }
 
     public TagCompound get(String key) {
-        return getter(key, () -> new TagCompound(internal.getCompound(key)));
+        return getter(key, () -> new TagCompound(Nbt.getCompound(internal, key)));
     }
 
     public TagCompound set(String key, TagCompound value) {
@@ -269,7 +271,7 @@ public class TagCompound {
         return getter(key, () -> {
             Map<K, V> map = new HashMap<>();
             TagCompound data = get(key);
-            for (String item : data.internal.getAllKeys()) {
+            for (String item : Nbt.keys(data.internal)) {
                 map.put(keyFn.apply(item), valFn.apply(data.get(item)));
             }
             return map;
@@ -321,7 +323,8 @@ public class TagCompound {
             }
 
 
-            BlockPos blockpos = new BlockPos(ted.get("data").internal.getInt("x"), ted.get("data").internal.getInt("y"), ted.get("data").internal.getInt("z"));
+            CompoundTag tile = ted.get("data").internal;
+            BlockPos blockpos = new BlockPos(Nbt.getInt(tile, "x"), Nbt.getInt(tile, "y"), Nbt.getInt(tile, "z"));
             net.minecraft.world.level.block.entity.BlockEntity te = net.minecraft.world.level.block.entity.BlockEntity.loadStatic(/*? if >=1.17 {*/blockpos, /*?}*//*? if >=1.16 {*/Blocks.AIR.defaultBlockState(), /*?}*/ted.get("data").internal /*? if >=1.20.5 {*/, world.internal.registryAccess()/*?}*/);
             ((TileEntity) te).setLevel(world.internal);
             assert te instanceof TileEntity;

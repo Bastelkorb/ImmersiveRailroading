@@ -10,7 +10,7 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 //? if >=1.16 {
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1./*? if >=1.21.11 {*//*world.*//*?}*/WorldRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 //?}
@@ -43,20 +43,28 @@ public class UMCFabricClient implements ClientModInitializer {
         ClientChunkEvents.CHUNK_LOAD.register((level, chunk) -> CommonEvents.Hooks.chunkLoad(chunk));
 
         // MixinLevelRenderer and MixinMouseHandlerScreens do this in older versions
-        //? if >=1.16 {
+        //? if >=1.21.11 {
+        /*DrawnParticles.register();
+        WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outline) -> {
+            ClientEvents.Hooks.mouseover(context.matrices(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+            return true;
+        });
+        *///?} else if >=1.16 {
         WorldRenderEvents.BLOCK_OUTLINE.register((context, outline) -> {
             if (context.matrixStack() != null) {
                 ClientEvents.Hooks.mouseover(context.matrixStack(), context./*? if >=1.21 {*/tickCounter().getGameTimeDeltaPartialTick(true)/*?} else {*//*tickDelta()*//*?}*/);
             }
             return true;
         });
+        //?}
 
+        //? if >=1.16 {
         // Dragging is missing here, see MixinMouseHandler
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            ScreenMouseEvents.allowMouseClick(screen).register((current, x, y, button) ->
-                    ClientEvents.Hooks.guiMouse(ClientEvents.MouseAction.CLICK, x, y, button, 0));
-            ScreenMouseEvents.allowMouseRelease(screen).register((current, x, y, button) ->
-                    ClientEvents.Hooks.guiMouse(ClientEvents.MouseAction.RELEASE, x, y, button, 0));
+            ScreenMouseEvents.allowMouseClick(screen).register((current, /*? if >=1.21.11 {*//*event*//*?} else {*/x, y, button/*?}*/) ->
+                    ClientEvents.Hooks.guiMouse(ClientEvents.MouseAction.CLICK, /*? if >=1.21.11 {*//*event.x(), event.y(), event.button()*//*?} else {*/x, y, button/*?}*/, 0));
+            ScreenMouseEvents.allowMouseRelease(screen).register((current, /*? if >=1.21.11 {*//*event*//*?} else {*/x, y, button/*?}*/) ->
+                    ClientEvents.Hooks.guiMouse(ClientEvents.MouseAction.RELEASE, /*? if >=1.21.11 {*//*event.x(), event.y(), event.button()*//*?} else {*/x, y, button/*?}*/, 0));
             ScreenMouseEvents.allowMouseScroll(screen).register((current, x, y, horizontal, vertical) ->
                     ClientEvents.Hooks.guiMouse(ClientEvents.MouseAction.SCROLL, x, y, -1, vertical));
         });
@@ -75,8 +83,12 @@ public class UMCFabricClient implements ClientModInitializer {
         private boolean initialized = false;
 
         @Override
+        //? if >=1.21.11 {
+        /*public CompletableFuture<Void> reload(SharedState state, Executor background, PreparationBarrier barrier, Executor game) {
+        *///?} else {
         public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager manager,
                                               /*? if <1.21.4 {*/ProfilerFiller prepareProfiler, ProfilerFiller applyProfiler, /*?}*/Executor background, Executor game) {
+        //?}
             boolean first = !initialized;
             initialized = true;
             return CompletableFuture.runAsync(() -> {

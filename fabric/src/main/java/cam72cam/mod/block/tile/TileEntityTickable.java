@@ -44,7 +44,7 @@ public class TileEntityTickable extends TileEntity /*? if <1.17 {*//*implements 
             }
         }
         //? if <1.17 {
-        /*if (level.isClientSide && !tickable.shouldTickOnClient()) {
+        /*if (level.isClientSide() && !tickable.shouldTickOnClient()) {
             return;
         }
         *///?}

@@ -1,5 +1,6 @@
 package cam72cam.mod.platform.item;
 
+import cam72cam.mod.platform.Nbt;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -119,11 +120,7 @@ public class ItemStackHandler implements IItemHandlerModifiable {
             if (!stacks.get(i).isEmpty()) {
                 CompoundTag item = new CompoundTag();
                 item.putInt("Slot", i);
-                //? if >=1.20.5 {
-                items.add(stacks.get(i).save(provider, item));
-                //?} else {
-                /*items.add(stacks.get(i).save(item));
-                *///?}
+                items.add(Nbt.writeStack(provider, stacks.get(i), item));
             }
         }
         CompoundTag nbt = new CompoundTag();
@@ -133,17 +130,13 @@ public class ItemStackHandler implements IItemHandlerModifiable {
     }
 
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
-        setSize(nbt.contains("Size", Tag.TAG_INT) ? nbt.getInt("Size") : stacks.size());
-        ListTag items = nbt.getList("Items", Tag.TAG_COMPOUND);
+        setSize(Nbt.isType(nbt, "Size", Tag.TAG_INT) ? Nbt.getInt(nbt, "Size") : stacks.size());
+        ListTag items = Nbt.getList(nbt, "Items", Tag.TAG_COMPOUND);
         for (int i = 0; i < items.size(); i++) {
-            CompoundTag item = items.getCompound(i);
-            int slot = item.getInt("Slot");
+            CompoundTag item = Nbt.getCompound(items, i);
+            int slot = Nbt.getInt(item, "Slot");
             if (slot >= 0 && slot < stacks.size()) {
-                //? if >=1.20.5 {
-                ItemStack.parse(provider, item).ifPresent(stack -> stacks.set(slot, stack));
-                //?} else {
-                /*stacks.set(slot, ItemStack.of(item));
-                *///?}
+                stacks.set(slot, Nbt.readStack(provider, item));
             }
         }
     }

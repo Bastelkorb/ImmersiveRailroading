@@ -30,11 +30,19 @@ public class MixinMouseHandler {
     @Shadow
     private double ypos;
 
+    //? if <1.21.11 {
     @Shadow
     private int activeButton;
+    //?}
 
+    //? if >=1.21.11 {
+    /*@Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
+    private void onClick(long window, net.minecraft.client.input.MouseButtonInfo info, int action, CallbackInfo ci) {
+        int button = info.button();
+    *///?} else {
     @Inject(method = "onPress", at = @At("HEAD"), cancellable = true)
     private void onClick(long window, int button, int action, int modifiers, CallbackInfo ci) {
+    //?}
         if (window != minecraft.getWindow().getWindow() || minecraft.screen != null || minecraft.getOverlay() != null || minecraft.player == null) {
             return;
         }
@@ -58,7 +66,14 @@ public class MixinMouseHandler {
         ClientEvents.Hooks.mouseMoved(accumulatedDX, accumulatedDY);
     }
 
-    //? if >=1.21.4 {
+    //? if >=1.21.11 {
+    /*@WrapWithCondition(
+            method = "handleAccumulatedMovement",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseDragged(Lnet/minecraft/client/input/MouseButtonEvent;DD)Z")
+    )
+    private boolean onDragScreen(net.minecraft.client.gui.screens.Screen dragged, net.minecraft.client.input.MouseButtonEvent event, double dragX, double dragY) {
+        int activeButton = event.button();
+    *///?} else if >=1.21.4 {
     /*@WrapWithCondition(
             method = "handleAccumulatedMovement",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseDragged(DDIDD)Z")

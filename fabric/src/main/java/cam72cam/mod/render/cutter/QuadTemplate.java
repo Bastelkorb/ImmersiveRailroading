@@ -40,7 +40,7 @@ public class QuadTemplate {
 
         this.sprite = sprite;
         this.facing = facing;
-        this.sourceFace = Facing.from(source.getDirection());
+        this.sourceFace = Facing.from(/*? if >=1.21.11 {*//*source.direction()*//*?} else {*/source.getDirection()/*?}*/);
 
         this.tintIndex = tintIndex;
         this.shade = shade;

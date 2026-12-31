@@ -59,7 +59,7 @@ public abstract class Particle {
 
         return data -> {
             I ip = ctr.apply(data);
-            net.minecraft.client.particle.Particle p = new net.minecraft.client.particle.Particle((ClientLevel) data.world.internal, data.pos.x, data.pos.y, data.pos.z, data.motion.x, data.motion.y, data.motion.z) {
+            net.minecraft.client.particle.Particle p = new /*? if >=1.21.11 {*//*cam72cam.mod.platform.client.DrawnParticles.Drawn*//*?} else {*/net.minecraft.client.particle.Particle/*?}*/((ClientLevel) data.world.internal, data.pos.x, data.pos.y, data.pos.z, data.motion.x, data.motion.y, data.motion.z) {
                 {
                     lifetime = data.lifespan;
                     xd = data.motion.x;
@@ -70,10 +70,17 @@ public abstract class Particle {
                     ip.posZ = z;
                 }
 
+                //? if >=1.21.11 {
+                /*@Override
+                public ParticleRenderType getGroup() {
+                    return cam72cam.mod.platform.client.DrawnParticles.TYPE;
+                }
+                *///?} else {
                 @Override
                 public ParticleRenderType getRenderType() {
                     return ParticleRenderType.CUSTOM;
                 }
+                //?}
 
                 @Override
                 public void tick() {
@@ -83,7 +90,10 @@ public abstract class Particle {
                     ip.posZ = z;
                 }
 
-                //? if >=1.21.4 {
+                //? if >=1.21.11 {
+                /*@Override
+                public void draw(Camera renderInfo, float partialTicks) {
+                *///?} else if >=1.21.4 {
                 /*@Override
                 public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
                     // Only called for the types that have a render type
@@ -107,9 +117,11 @@ public abstract class Particle {
                     com.mojang.blaze3d.systems.RenderSystem.alphaFunc(516, 0.003921569F);
                     *///?}
                     base.stage(RenderContext.Stage.ENTITY);
+                    //? if <1.21.11 {
                     Minecraft.getInstance().gameRenderer./*? if >=1.15 {*/lightTexture()./*?}*/turnOffLightLayer();
+                    //?}
 
-                    Vec3 vec3d = renderInfo.getPosition();
+                    Vec3 vec3d = renderInfo./*? if >=1.21.11 {*//*position*//*?} else {*/getPosition/*?}*/();
                     ip.ticks = age;
                     ip.renderX = x + x - xo + this.xd * partialTicks - vec3d.x;
                     ip.renderY = y + y - yo + this.yd * partialTicks - vec3d.y;
@@ -131,7 +143,8 @@ public abstract class Particle {
                     }
 
 
-                    //? if >=1.21.4 {
+                    //? if >=1.21.11 {
+                    //?} else if >=1.21.4 {
                     /*com.mojang.blaze3d.systems.RenderSystem.disableDepthTest();
                     *///?} else {
                     Minecraft.getInstance().gameRenderer./*? if >=1.15 {*/lightTexture()./*?}*/turnOnLightLayer();

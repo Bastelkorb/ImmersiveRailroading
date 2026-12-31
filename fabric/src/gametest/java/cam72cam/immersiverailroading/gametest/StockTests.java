@@ -130,8 +130,14 @@ public class StockTests implements FabricGameTest {
 
     /** Like unloading and loading its chunk */
     static <T extends EntityRollingStock> T reload(GameTestHelper helper, Site site, T stock, Class<T> type) {
+        //? if >=1.21.11 {
+        /*net.minecraft.world.level.storage.TagValueOutput output = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, site.level.registryAccess());
+        Site.check(stock.internal.saveAsPassenger(output), "Not saved");
+        CompoundTag data = output.buildResult();
+        *///?} else {
         CompoundTag data = new CompoundTag();
         Site.check(stock.internal.saveAsPassenger(data), "Not saved");
+        //?}
         stock.internal.discard();
         //? if <1.17
         /*site.level.despawn(stock.internal);*/

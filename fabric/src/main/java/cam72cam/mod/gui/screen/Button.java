@@ -40,11 +40,32 @@ public class Button implements IWidget{
             super(xIn, yIn, widthIn, heightIn, /*? if >=1.16 {*/Component.literal(msg)/*?} else {*//*msg*//*?}*/);
         }
 
+        //? if >=1.21.11 {
+        /*@Override
+        protected boolean isValidClickButton(net.minecraft.client.input.MouseButtonInfo info) {
+            return info.button() == 1 || info.button() == 0;
+        }
+
+        @Override
+        public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean isDouble) {
+            return mouseClicked(event.x(), event.y(), event.button());
+        }
+
+        @Override
+        protected void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+            this.renderDefaultSprite(graphics);
+            this.renderDefaultLabel(graphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE));
+        }
+
+        private boolean isValidClickButton(int p_isValidClickButton_1_) {
+        *///?} else {
         @Override
         protected boolean isValidClickButton(int p_isValidClickButton_1_) {
+        //?}
             return p_isValidClickButton_1_ == 1 || p_isValidClickButton_1_ == 0;
         }
 
+        //? if <1.21.11
         @Override
         public boolean mouseClicked(double p_mouseClicked_1_, double p_mouseClicked_3_, int p_mouseClicked_5_) {
             if (this.active && this.visible) {
@@ -63,7 +84,7 @@ public class Button implements IWidget{
             }
         }
 
-        //? if >=1.19.4 {
+        //? if >=1.19.4 && <1.21.11 {
         @Override
         public void renderString(/*? if >=1.20 {*/GuiGraphics/*?} else {*//*com.mojang.blaze3d.vertex.PoseStack*//*?}*/ graphics, Font font, int color) {
             super.renderString(graphics, font, textColor == null ? color : (textColor & 0xFFFFFF) | (color & 0xFF000000));
@@ -81,7 +102,7 @@ public class Button implements IWidget{
         *///?}
 
         @Override
-        public void onPress() {
+        public void onPress(/*? if >=1.21.11 {*//*net.minecraft.client.input.InputWithModifiers input*//*?}*/) {
             clicker.accept(Player.Hand.PRIMARY);
         }
 

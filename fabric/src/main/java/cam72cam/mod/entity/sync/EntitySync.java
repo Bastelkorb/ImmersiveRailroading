@@ -1,5 +1,6 @@
 package cam72cam.mod.entity.sync;
 
+import cam72cam.mod.platform.Nbt;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.entity.CustomEntity;
 import cam72cam.mod.net.Packet;
@@ -81,7 +82,7 @@ public class EntitySync extends TagCompound {
         TagCompound sync = new TagCompound();
         List<String> removed = new ArrayList<>();
 
-        for (String key : internal.getAllKeys()) {
+        for (String key : Nbt.keys(internal)) {
             Tag newVal = internal.get(key);
             if (old.internal.contains(key)) {
                 Tag oldVal = old.internal.get(key);
@@ -89,12 +90,12 @@ public class EntitySync extends TagCompound {
                     continue;
                 }
                 if (oldVal.getId() == 5) {
-                    if (Math.abs(old.internal.getFloat(key) - internal.getFloat(key)) < syncs[precision.get(key)]) {
+                    if (Math.abs(Nbt.getFloat(old.internal, key) - Nbt.getFloat(internal, key)) < syncs[precision.get(key)]) {
                         continue;
                     }
                 }
                 if (oldVal.getId() == 6) {
-                    if (Math.abs(old.internal.getDouble(key) - internal.getDouble(key)) < syncs[precision.get(key)]) {
+                    if (Math.abs(Nbt.getDouble(old.internal, key) - Nbt.getDouble(internal, key)) < syncs[precision.get(key)]) {
                         continue;
                     }
                 }
@@ -102,7 +103,7 @@ public class EntitySync extends TagCompound {
             sync.internal.put(key, newVal);
         }
 
-        for (String key : old.internal.getAllKeys()) {
+        for (String key : Nbt.keys(old.internal)) {
             if (!internal.contains(key)) {
                 removed.add(key);
             }
@@ -115,7 +116,7 @@ public class EntitySync extends TagCompound {
             });
         }
 
-        if (!sync.internal.getAllKeys().isEmpty()) {
+        if (!Nbt.keys(sync.internal).isEmpty()) {
             old = new TagCompound(this.internal.copy());
             new EntitySyncPacket(entity, sync).sendToObserving(entity);
         }
@@ -123,7 +124,7 @@ public class EntitySync extends TagCompound {
 
     /** Receive update (should only be called from packets) */
     public void receive(TagCompound sync) throws SerializationException {
-        for (String key : sync.internal.getAllKeys()) {
+        for (String key : Nbt.keys(sync.internal)) {
             if (key.equals("sync_internal_removed")) {
                 for (String removed : sync.getList(key, x -> x.getString("removed"))) {
                     internal.remove(removed);

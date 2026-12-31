@@ -28,7 +28,7 @@ class ClientSound extends AbstractSoundInstance implements TickableSoundInstance
     private final WeighedSoundEvents accessor;
 
     protected ClientSound(ResourceLocation soundId, SoundCategory categoryIn, boolean repeats, float attenuationDistance, float scale) {
-        super(soundId, categoryIn.category/*? if >=1.19 {*/, Minecraft.getInstance().font.random/*?}*/);
+        super(soundId, categoryIn.category/*? if >=1.19 {*/, net.minecraft.util.RandomSource.create()/*?}*/);
         this.volume = 1;
         this.pitch = 1;
         this.looping = repeats;
@@ -38,7 +38,7 @@ class ClientSound extends AbstractSoundInstance implements TickableSoundInstance
         this.attenuationDistance = attenuationDistance;
         this.scale = scale;
 
-        this.sound = new Sound(getLocation()/*? if <1.21 {*//*.toString()*//*?}*/, /*? if >=1.19 {*/r -> 1, r -> 1/*?} else {*//*1, 1*//*?}*/, 1, Sound.Type.FILE, false, false, (int) attenuationDistance) {
+        this.sound = new Sound(/*? if >=1.21.11 {*//*getIdentifier()*//*?} else {*/getLocation()/*?}*//*? if <1.21 {*//*.toString()*//*?}*/, /*? if >=1.19 {*/r -> 1, r -> 1/*?} else {*//*1, 1*//*?}*/, 1, Sound.Type.FILE, false, false, (int) attenuationDistance) {
             @Override
             public ResourceLocation getPath() {
                 return soundId;

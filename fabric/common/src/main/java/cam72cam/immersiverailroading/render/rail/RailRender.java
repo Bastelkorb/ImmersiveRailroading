@@ -111,14 +111,16 @@ public class RailRender {
 		MinecraftClient.endProfiler();
 
 		if (renderOverlay) {
-			state.translate(-off.x, -off.y, -off.z);
+			// The tracks contain the placement position of the info they were loaded with, which is not part of its ID
+			Vec3i moved = new Vec3i(off).subtract(new Vec3i(renderer.info.placementInfo.placementPosition));
+			state.translate(moved.x - off.x, moved.y - off.y, moved.z - off.z);
 
 			MinecraftClient.startProfiler("base");
 			renderer.renderRailBase(state);
 			MinecraftClient.endProfiler();
 
 			MinecraftClient.startProfiler("overlay");
-			renderer.renderRailMissing(world, pos, state);
+			renderer.renderRailMissing(world, pos.add(moved), state);
 			MinecraftClient.endProfiler();
 		}
 	}

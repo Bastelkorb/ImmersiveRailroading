@@ -56,6 +56,7 @@ public class RenderState {
             return;
         }
         state.model_view = convert(Matrices.modelView());
+        //? if <1.21.11
         state.projection = convert(Matrices.projection());
     });
 
@@ -67,8 +68,16 @@ public class RenderState {
 
     public RenderState(PoseStack stack) {
         this.model_view = convert(Matrices.modelView().mul(Matrices.pose(stack)));
+        //? if <1.21.11
         this.projection = convert(Matrices.projection());
     }
+
+    //? if >=1.21.11 {
+    /*/^* For screens, which are flat ^/
+    public RenderState(org.joml.Matrix3x2fc pose) {
+        this.model_view = convert(Matrices.modelView().mul(Matrices.pose(pose)));
+    }
+    *///?}
     //?} else {
     /*/^* The matrices are added to the ones that OpenGL already has, see RenderContext ^/
     public RenderState() {

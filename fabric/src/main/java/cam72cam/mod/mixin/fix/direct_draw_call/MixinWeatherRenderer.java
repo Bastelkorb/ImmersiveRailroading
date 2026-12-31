@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /^* What decides about writing the depth is part of the render type since 1.21.2, see MixinLevelRenderer for older versions ^/
-@Mixin({WeatherEffectRenderer.class, WorldBorderRenderer.class})
+@Mixin({WeatherEffectRenderer.class/^? if <1.21.11 {^/, WorldBorderRenderer.class/^?}^/})
 public class MixinWeatherRenderer {
     @ModifyExpressionValue(method = "render*", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;useShaderTransparency()Z"))
     private boolean allowDepthMask(boolean original) {

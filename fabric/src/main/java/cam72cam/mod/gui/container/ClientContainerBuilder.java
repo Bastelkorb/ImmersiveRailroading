@@ -43,6 +43,10 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
     private int centerX;
     private int centerY;
     private GuiGraphics graphics;
+    //? if >=1.21.11 {
+    /*/^* The slots below them are drawn later, and whatever comes last is always on top ^/
+    private final java.util.List<Runnable> overlays = new java.util.ArrayList<>();
+    *///?}
 
     //private static final RenderState CHEST_TEXTURE = new RenderState().color(1, 1, 1, 1).texture(Texture.wrap(CHEST_GUI_TEXTURE));
 
@@ -64,6 +68,9 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
     /*protected void renderBg(float partialTicks, int mouseX, int mouseY) {
         GuiGraphics graphics = GuiGraphics.current();
     *///?}
+        // The background is drawn before everything else since 1.21.6
+        this.graphics = graphics;
+        GUIHelpers.graphics = graphics;
         try (With ctx = RenderContext.apply(
                 new RenderState(graphics.pose()).color(1, 1, 1, 1).stage(RenderContext.Stage.GUI)
         )) {
@@ -72,6 +79,10 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
             this.centerY = (this.height - this.imageHeight) / 2;
             server.draw.accept(this);
         }
+        //? if >=1.21.11 {
+        /*overlays.forEach(Runnable::run);
+        overlays.clear();
+        *///?}
     }
 
     @Override
@@ -210,7 +221,7 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
 
     @Override
     public void drawCenteredString(String text, int x, int y) {
-        graphics.drawCenteredString(this.font, text, x + centerX + this.imageWidth / 2, y + centerY, 14737632);
+        graphics.drawCenteredString(this.font, text, x + centerX + this.imageWidth / 2, y + centerY, 0xFFE0E0E0);
     }
 
     @Override
@@ -219,6 +230,14 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
         y += centerY + 1;
 
         // TODO 1.20.1 decorations?
+        //? if >=1.21.11 {
+        /*int left = x;
+        int top = y;
+        overlays.add(() -> {
+            graphics.renderItem(stack.internal(), left, top);
+            graphics.fill(left, top, left + 16, top + 16, 0x80FFFFFF);
+        });
+        *///?} else {
         graphics.renderItem(stack.internal(), x, y);
         //? if >=1.16 {
         graphics.pose().pushPose();
@@ -227,6 +246,7 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
         graphics.fill(RenderType.guiOverlay(), x, y, x + 16, y + 16, 0x80FFFFFF);
         //? if >=1.16
         graphics.pose().popPose();
+        //?}
 
 //        try (With ctx = RenderContext.apply(
 //                new RenderState()
@@ -245,6 +265,9 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
         x += centerX + 1 + paddingLeft;
         y += centerY + 1;
 
+        //? if >=1.21.11 {
+        /*graphics.fill(x, y + (int) (16 - 16 * height), x + 16, y + 16, color);
+        *///?} else {
         try (With ctx = RenderContext.apply(
                 new RenderState().color(1, 1, 1, 1).stage(RenderContext.Stage.GUI)
         )) {
@@ -252,12 +275,17 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
             //? if >=1.21.4
             /*graphics.flush();*/
         }
+        //?}
 
         // TODO better sprite map, but this kinda sucks between versions.  maybe add an enum...
         if (spriteId.equals("minecraft:blocks/fire_layer_1")) {
             spriteId = "minecraft:block/fire_1";
         }
 
+        //? if >=1.21.11 {
+        /*TextureAtlasSprite sprite = minecraft.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.resources.Identifier.tryParse(spriteId));
+        graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, sprite, x, y, 16, 16);
+        *///?} else {
         TextureAtlasSprite sprite = minecraft./*? if >=1.15 {*/getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply/*?} else {*//*getTextureAtlas().getSprite*//*?}*/(ResourceLocation.tryParse(spriteId));
         //? if >=1.17
         RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
@@ -266,6 +294,7 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
         graphics.flush();
         *///?} else {
         graphics.blit(x, y, 0, 16, 16, sprite);
+        //?}
         //?}
     }
 
@@ -280,10 +309,10 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
     /*protected void renderLabels(int mouseX, int mouseY) {
         GuiGraphics graphics = GuiGraphics.current();
     *///?}
-        graphics.drawString(this.font, this.title, /*? if >=1.16 {*/this.titleLabelX, this.titleLabelY/*?} else {*//*8, 6*//*?}*/, 4210752, false);
+        graphics.drawString(this.font, this.title, /*? if >=1.16 {*/this.titleLabelX, this.titleLabelY/*?} else {*//*8, 6*//*?}*/, 0xFF404040, false);
      }
     private void drawPlayerInventoryLabel(int x, int y){
-        graphics.drawString(this.font, /*? if >=1.17 {*/this.playerInventoryTitle/*?} else {*//*this.inventory.getDisplayName()*//*?}*/, centerX + x, centerY + y, 4210752, false);
+        graphics.drawString(this.font, /*? if >=1.17 {*/this.playerInventoryTitle/*?} else {*//*this.inventory.getDisplayName()*//*?}*/, centerX + x, centerY + y, 0xFF404040, false);
     }
 
     @Override

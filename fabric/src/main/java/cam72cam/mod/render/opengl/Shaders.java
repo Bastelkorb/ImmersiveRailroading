@@ -35,6 +35,10 @@ public final class Shaders {
         return get(net.minecraft.client.renderer.CoreShaders.POSITION_TEX_COLOR);
     }
 
+    public static ShaderInstance positionColor() {
+        return get(net.minecraft.client.renderer.CoreShaders.POSITION_COLOR);
+    }
+
     public static void use(ShaderInstance shader) {
         RenderSystem.setShader(shader);
     }
@@ -70,6 +74,10 @@ public final class Shaders {
 
     public static ShaderInstance positionTexColor() {
         return GameRenderer.getPositionTexColorShader();
+    }
+
+    public static ShaderInstance positionColor() {
+        return GameRenderer.getPositionColorShader();
     }
 
     public static void use(ShaderInstance shader) {

@@ -1,9 +1,11 @@
 accessWidener v2 named
 
 accessible field net/minecraft/server/level/ServerChunkCache distanceManager Lnet/minecraft/server/level/DistanceManager;
+#? if <1.21.11
 accessible field net/minecraft/server/level/DistanceManager tickets Lit/unimi/dsi/fastutil/longs/Long2ObjectOpenHashMap;
 #? if >=1.16
 accessible field net/minecraft/server/MinecraftServer storageSource Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;
+#? if <1.21.11
 accessible method net/minecraft/server/level/ChunkMap getChunks ()Ljava/lang/Iterable;
 extendable method net/minecraft/world/entity/Entity getBoundingBox ()Lnet/minecraft/world/phys/AABB;
 accessible field net/minecraft/client/multiplayer/ClientLevel connection Lnet/minecraft/client/multiplayer/ClientPacketListener;
@@ -24,7 +26,9 @@ accessible field net/minecraft/client/renderer/MultiBufferSource$BufferSource st
 #?} else {
 #accessible field net/minecraft/client/renderer/MultiBufferSource$BufferSource startedBuffers Ljava/util/Set;
 #?}
+#? if <1.21.11
 accessible field net/minecraft/client/resources/model/ModelManager atlases Lnet/minecraft/client/resources/model/AtlasSet;
+#? if <1.21.11
 accessible field net/minecraft/client/resources/model/ModelManager maxMipmapLevels I
 #? if >=1.21.4 {
 #accessible field net/minecraft/client/renderer/texture/TextureManager byPath Ljava/util/Map;
@@ -35,6 +39,7 @@ accessible class net/minecraft/client/multiplayer/prediction/BlockStatePredictio
 accessible method net/minecraft/client/multiplayer/prediction/BlockStatePredictionHandler$ServerVerifiedState setBlockState (Lnet/minecraft/world/level/block/state/BlockState;)V
 #?}
 accessible field net/minecraft/world/entity/item/ItemEntity age I
+#? if <1.21.11
 accessible field net/minecraft/world/entity/item/ItemEntity thrower Ljava/util/UUID;
 #? if >=1.19.4
 accessible field net/minecraft/world/entity/item/ItemEntity target Ljava/util/UUID;
@@ -88,4 +93,12 @@ accessible method net/minecraft/world/item/component/CustomData <init> (Lnet/min
 #accessible field net/minecraft/client/gui/components/AbstractWidget height I
 #accessible field net/minecraft/world/item/CreativeModeTab langId Ljava/lang/String;
 #mutable field net/minecraft/world/item/CreativeModeTab langId Ljava/lang/String;
+#?}
+#? if >=1.21.11 {
+#accessible field com/mojang/blaze3d/opengl/GlBuffer handle I
+#accessible field net/minecraft/server/level/ChunkMap visibleChunkMap Lit/unimi/dsi/fastutil/longs/Long2ObjectLinkedOpenHashMap;
+#accessible field net/minecraft/world/level/TicketStorage tickets Lit/unimi/dsi/fastutil/longs/Long2ObjectOpenHashMap;
+#accessible field net/minecraft/server/level/ServerChunkCache ticketStorage Lnet/minecraft/world/level/TicketStorage;
+#accessible field net/minecraft/world/item/component/CustomData tag Lnet/minecraft/nbt/CompoundTag;
+#accessible method net/minecraft/client/gui/screens/Screen defaultHandleClickEvent (Lnet/minecraft/network/chat/ClickEvent;Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/screens/Screen;)V
 #?}

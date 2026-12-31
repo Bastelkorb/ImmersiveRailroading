@@ -168,14 +168,22 @@ public class ModelRenderer extends VBO {
                 } else if (info.faceStart == stop) {
                     stop = info.faceEnd + 1;
                 } else {
-                    GL11.glDrawArrays(GL11.GL_TRIANGLES, start * 3, (stop - start) * 3);
+                    drawFaces(start, stop);
                     start = info.faceStart;
                     stop = info.faceEnd + 1;
                 }
             }
             if (start != -1) {
-                GL11.glDrawArrays(GL11.GL_TRIANGLES, start * 3, (stop - start) * 3);
+                drawFaces(start, stop);
             }
+        }
+
+        private void drawFaces(int start, int stop) {
+            //? if >=1.21.11 {
+            /*draw(start * 3, (stop - start) * 3);
+            *///?} else {
+            GL11.glDrawArrays(GL11.GL_TRIANGLES, start * 3, (stop - start) * 3);
+            //?}
         }
 
         /**

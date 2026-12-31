@@ -37,7 +37,13 @@ public class MixinRenderGlobal {
     }
     *///?} else {
     //For GlobalRender
-    //? if >=1.21.4 {
+    //? if >=1.21.11 {
+    /*// Entities and block entities belong to the main pass, method_62214 is its lambda
+    @Inject(method = "method_62214",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;checkPoseStack(Lcom/mojang/blaze3d/vertex/PoseStack;)V", ordinal = 0))
+    private void injectRenderGlobal(CallbackInfo ci, @Local PoseStack pose) {
+        DeltaTracker delta = net.minecraft.client.Minecraft.getInstance().getDeltaTracker();
+    *///?} else if >=1.21.4 {
     /*// Entities and block entities belong to the main pass, method_62214 is its lambda
     @Inject(method = "method_62214",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;checkPoseStack(Lcom/mojang/blaze3d/vertex/PoseStack;)V", ordinal = 1))
@@ -60,10 +66,12 @@ public class MixinRenderGlobal {
     //?}
         //? if >=1.21
         float partialTicks = delta.getGameTimeDeltaPartialTick(false);
+        //? if <1.21.11
         RenderType.cutoutMipped().setupRenderState();
         Vec3d pos = GlobalRender.getCameraPos(partialTicks);
         RenderState state = new RenderState(pose).translate(-pos.x, -pos.y, -pos.z);
         GlobalRender.renderGlobalFuncs(state.clone(), partialTicks);
+        //? if <1.21.11
         RenderType.cutoutMipped().clearRenderState();
     }
     //?}

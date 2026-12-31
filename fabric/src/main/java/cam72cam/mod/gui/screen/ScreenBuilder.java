@@ -143,24 +143,30 @@ public class ScreenBuilder extends Screen implements IScreenBuilder {
 
     //? if >=1.20.5 {
     @Override
-    protected void renderBlurredBackground(/*? if <1.21.4 {*/float p_330683_/*?}*/) {
+    protected void renderBlurredBackground(/*? if >=1.21.11 {*//*GuiGraphics graphics*//*?} else if <1.21.4 {*/float p_330683_/*?}*/) {
         //Do nothing here, this doesn't exist below 1.20.5
         //TODO backport?
     }
     //?}
 
     @Override
+    //? if >=1.21.11 {
+    /*public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        int typedChar = event.key();
+        int keyCode = event.scancode();
+    *///?} else {
     public boolean keyPressed(int typedChar, int keyCode, int mods) {
+    //?}
         if (typedChar == 256 && this.shouldCloseOnEsc()) {
             close();
             return true;
         }
         //See cam72cam.mod.mixin.fix.screen_navigation.MixinScreen
-        if (super.keyPressed(typedChar, keyCode, mods)) {
+        if (super.keyPressed(/*? if >=1.21.11 {*//*event*//*?} else {*/typedChar, keyCode, mods/*?}*/)) {
             return true;
         }
 
-        if (this.active != null && !active.internal.keyPressed(typedChar, keyCode, mods)) {
+        if (this.active != null && !active.internal.keyPressed(/*? if >=1.21.11 {*//*event*//*?} else {*/typedChar, keyCode, mods/*?}*/)) {
             screen.onKeyType(this, Keyboard.KeyCode.of(keyCode));
         }
 
@@ -168,19 +174,26 @@ public class ScreenBuilder extends Screen implements IScreenBuilder {
     }
 
     @Override
-    public boolean charTyped(char p_charTyped_1_, int p_charTyped_2_) {
+    public boolean charTyped(/*? if >=1.21.11 {*//*net.minecraft.client.input.CharacterEvent event*//*?} else {*/char p_charTyped_1_, int p_charTyped_2_/*?}*/) {
         if (active != null) {
-            return active.internal.charTyped(p_charTyped_1_, p_charTyped_2_);
+            return active.internal.charTyped(/*? if >=1.21.11 {*//*event*//*?} else {*/p_charTyped_1_, p_charTyped_2_/*?}*/);
         }
-        return super.charTyped(p_charTyped_1_, p_charTyped_2_);
+        return super.charTyped(/*? if >=1.21.11 {*//*event*//*?} else {*/p_charTyped_1_, p_charTyped_2_/*?}*/);
     }
 
     @Override
+    //? if >=1.21.11 {
+    /*public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean isDouble) {
+        double x = event.x();
+        double y = event.y();
+        int button = event.button();
+    *///?} else {
     public boolean mouseClicked(double x, double y, int button) {
+    //?}
         Player.Hand hand = button == 0 ? Player.Hand.PRIMARY : Player.Hand.SECONDARY;
 
         for (AbstractWidget btn : this.buttonMap.keySet()) {
-            if (btn.mouseClicked(x, y, button)) {
+            if (btn.mouseClicked(/*? if >=1.21.11 {*//*event, isDouble*//*?} else {*/x, y, button/*?}*/)) {
                 if (btn instanceof ExtendedSlider slider) {
                     dragging = slider;
                 }
@@ -189,7 +202,7 @@ public class ScreenBuilder extends Screen implements IScreenBuilder {
         }
 
         for (TextField field : textFields) {
-            if (field.isVisible() && field.internal.mouseClicked(x, y, hand == Player.Hand.PRIMARY ? 0 : 1)) {
+            if (field.isVisible() && field.internal.mouseClicked(/*? if >=1.21.11 {*//*event, isDouble*//*?} else {*/x, y, hand == Player.Hand.PRIMARY ? 0 : 1/*?}*/)) {
                 if (active != null) {
                     active.setFocused(false);
                 }
@@ -205,16 +218,16 @@ public class ScreenBuilder extends Screen implements IScreenBuilder {
     }
 
     @Override
-    public boolean mouseDragged(double p_94699_, double p_94700_, int p_94701_, double p_94702_, double p_94703_) {
+    public boolean mouseDragged(/*? if >=1.21.11 {*//*net.minecraft.client.input.MouseButtonEvent event*//*?} else {*/double p_94699_, double p_94700_, int p_94701_/*?}*/, double p_94702_, double p_94703_) {
         if (dragging != null) {
-            dragging.mouseDragged(p_94699_, p_94700_, p_94701_, p_94702_, p_94703_);
+            dragging.mouseDragged(/*? if >=1.21.11 {*//*event*//*?} else {*/p_94699_, p_94700_, p_94701_/*?}*/, p_94702_, p_94703_);
             return true;
         }
         return false;
     }
 
     @Override
-    public boolean mouseReleased(double p_94722_, double p_94723_, int p_94724_) {
+    public boolean mouseReleased(/*? if >=1.21.11 {*//*net.minecraft.client.input.MouseButtonEvent event*//*?} else {*/double p_94722_, double p_94723_, int p_94724_/*?}*/) {
         dragging = null;
         return false;
     }

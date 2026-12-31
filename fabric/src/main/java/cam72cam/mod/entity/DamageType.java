@@ -86,7 +86,7 @@ public final class DamageType {
 
     //? if >=1.19.4 {
     private DamageType(ResourceKey<net.minecraft.world.damagesource.DamageType> key) {
-        this.id = new Identifier(key.location());
+        this.id = new Identifier(key./*? if >=1.21.11 {*//*identifier*//*?} else {*/location/*?}*/());
         this.internal = key;
     }
 

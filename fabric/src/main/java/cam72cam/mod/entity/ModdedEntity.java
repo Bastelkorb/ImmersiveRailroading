@@ -1,5 +1,6 @@
 package cam72cam.mod.entity;
 
+import cam72cam.mod.platform.Nbt;
 import cam72cam.mod.platform.SpawnDataEntity;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.entity.boundingbox.BoundingBox;
@@ -104,8 +105,8 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
 
     /** @see #load */
     @Override
-    public final void readAdditionalSaveData(CompoundTag compound) {
-        load(new TagCompound(compound));
+    public final void readAdditionalSaveData(/*? if >=1.21.11 {*//*net.minecraft.world.level.storage.ValueInput input*//*?} else {*/CompoundTag compound/*?}*/) {
+        load(new TagCompound(/*? if >=1.21.11 {*//*Nbt.read(input)*//*?} else {*/compound/*?}*/));
     }
 
     /**
@@ -169,10 +170,19 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
     }
 
     /** @see #save */
+    //? if >=1.21.11 {
+    /*@Override
+    public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        TagCompound data = new TagCompound();
+        save(data);
+        Nbt.write(output, data.internal);
+    }
+    *///?} else {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         save(new TagCompound(compound));
     }
+    //?}
 
     /**
      * Inverse of load
@@ -238,7 +248,7 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
 
     @Override
     public EntityType<?> getType() {
-        return legacyId == null ? super.getType() : BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.tryParse(legacyId));
+        return legacyId == null ? super.getType() : BuiltInRegistries.ENTITY_TYPE.get(net.minecraft.resources.ResourceLocation.tryParse(legacyId));
     }
 
     /* ITickable */
@@ -395,7 +405,7 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
      */
     @Override
     public final void addPassenger(Entity entity) {
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             SeatEntity seat = new SeatEntity(SeatEntity.TYPE, level());
             seat.setup(this, entity);
             cam72cam.mod.entity.Entity passenger = self.getWorld().getEntity(entity);
@@ -435,7 +445,7 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
 
         Vec3d offset = passengerPositions.get(passenger.getUUID());
 
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             if (offset == null) {
                 offset = iRidable.getMountOffset(passenger, calculatePassengerOffset(passenger));
             }
@@ -458,7 +468,7 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
 //            pos = pos.add(motion);
 //        }
         passenger.setPosition(pos);
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             passenger.setVelocity(motion);
         }
 
@@ -471,7 +481,7 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
 
         seat.shouldSit = iRidable.shouldRiderSit(passenger);
 
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             new PassengerPositionsPacket(this).sendToObserving(self);
         }
     }
@@ -494,7 +504,7 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
             offset = other.internal.iRidable.getMountOffset(entity, offset);
             other.internal.passengerPositions.put(entity.getUUID(), offset);
             this.passengerPositions.remove(entity.getUUID());
-            if (!level().isClientSide) {
+            if (!level().isClientSide()) {
                 new PassengerSeatPacket(other, entity).sendToObserving(self);
                 new PassengerPositionsPacket(this).sendToObserving(self);
             }
@@ -591,7 +601,7 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
     }
     //? if >=1.16 {
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(/*? if >=1.21.11 {*//*Entity other*//*?}*/) {
         return true;
     }
     //?} else {
@@ -606,6 +616,19 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
         return self.canBePushed();
     }
 
+    //? if >=1.21.11 {
+    /*// Nothing is interpolated without a handler, the position is set with these
+    @Override
+    public net.minecraft.world.entity.InterpolationHandler getInterpolation() {
+        return self.allowsDefaultMovement() ? null : ignored;
+    }
+    // The entity decides itself where it is
+    private final net.minecraft.world.entity.InterpolationHandler ignored = new net.minecraft.world.entity.InterpolationHandler(this) {
+        @Override
+        public void interpolateTo(net.minecraft.world.phys.Vec3 position, float yaw, float pitch) {
+        }
+    };
+    *///?} else {
     @Override
     //? if >=1.20.2 {
     public void lerpTo(double x, double y, double z, float yaw, float pitch, int posRotationIncrements) {
@@ -618,6 +641,7 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
     *///?}
         }
     }
+    //?}
 
     @Override
     public void setDeltaMovement(double x, double y, double z) {
@@ -627,10 +651,10 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
     }
 
     private void applySavedVelocity(TagCompound data) {
-        ListTag vel = data.internal.getList("Motion", 6);
-        double x = vel.getDouble(0);
-        double y = vel.getDouble(1);
-        double z = vel.getDouble(2);
+        ListTag vel = Nbt.getList(data.internal, "Motion", 6);
+        double x = Nbt.getDouble(vel, 0);
+        double y = Nbt.getDouble(vel, 1);
+        double z = Nbt.getDouble(vel, 2);
         super.setDeltaMovement(x, y, z);
     }
 

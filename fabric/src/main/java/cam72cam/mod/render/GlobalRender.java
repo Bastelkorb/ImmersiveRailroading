@@ -77,7 +77,7 @@ public class GlobalRender {
 
     /** Get global position of the player's eyes (with partialTicks taken into account) */
     public static Vec3d getCameraPos(float partialTicks) {
-        return new Vec3d(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
+        return new Vec3d(Minecraft.getInstance().gameRenderer.getMainCamera()./*? if >=1.21.11 {*//*position*//*?} else {*/getPosition/*?}*/());
     }
 
     /** Internal camera helper */
@@ -98,8 +98,8 @@ public class GlobalRender {
     public static void drawText(String str, RenderState state, Vec3d pos, float scale, float rotate)
     {
         EntityRenderDispatcher renderManager = Minecraft.getInstance().getEntityRenderDispatcher();
-        float viewerYaw = renderManager.camera.getYRot() + rotate;
-        float viewerPitch = renderManager.camera.getXRot();
+        float viewerYaw = renderManager.camera./*? if >=1.21.11 {*//*yRot*//*?} else {*/getYRot/*?}*/() + rotate;
+        float viewerPitch = renderManager.camera./*? if >=1.21.11 {*//*xRot*//*?} else {*/getXRot/*?}*/();
         boolean isThirdPersonFrontal = renderManager.options./*? if >=1.16 {*/getCameraType() == CameraType.THIRD_PERSON_FRONT/*?} else {*//*thirdPersonView == 2*//*?}*/;
 
         Font fontRendererIn = Minecraft.getInstance().font;

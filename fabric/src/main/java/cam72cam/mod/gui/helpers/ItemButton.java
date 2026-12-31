@@ -26,6 +26,14 @@ public abstract class ItemButton extends AbstractButton {
     }
 
     @Override
+    //? if >=1.21.11 {
+    /*protected void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+        graphics.fill(getX(), getY(), getX() + 32, getY() + 32, 0xFFFFFFFF);
+        graphics.pose().pushMatrix().translate(getX(), getY()).scale(2, 2);
+        graphics.renderItem(stack.internal(), 0, 0);
+        graphics.pose().popMatrix();
+    }
+    *///?} else {
     //? if >=1.20 {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
     //?} else if >=1.16 {
@@ -53,6 +61,7 @@ public abstract class ItemButton extends AbstractButton {
         // Pollutes global state...
         // TODO 1.17.1 RenderHelper.turnOff();
     }
+    //?}
 
     //? if <1.19.3 {
     /*public int getX() {

@@ -85,7 +85,7 @@ public class ModCoreCommand extends Command {
 		}
 	}
 
-	private String ticketIdentifier(Ticket<?> ticket) {
+	private String ticketIdentifier(Ticket/*? if <1.21.11 {*/<?>/*?}*/ ticket) {
 		return ticket.getType().toString();
 	}
 
@@ -108,20 +108,20 @@ public class ModCoreCommand extends Command {
 
 		sender.accept(PlayerMessage.direct(String.format(
 				"%s forced chunks in %s",
-				((ServerLevel) world.internal).getChunkSource().distanceManager.tickets.size(), world.getId()
+				((ServerLevel) world.internal).getChunkSource()./*? if >=1.21.11 {*//*ticketStorage*//*?} else {*/distanceManager/*?}*/.tickets.size(), world.getId()
 		)));
 
-		Map<TicketType<?>, List<ChunkPos>> tickets = new HashMap<>();
+		Map<TicketType/*? if <1.21.11 {*/<?>/*?}*/, List<ChunkPos>> tickets = new HashMap<>();
 
-		((ServerLevel) world.internal).getChunkSource().distanceManager.tickets.forEach((pos, ticketList) -> {
+		((ServerLevel) world.internal).getChunkSource()./*? if >=1.21.11 {*//*ticketStorage*//*?} else {*/distanceManager/*?}*/.tickets.forEach((pos, ticketList) -> {
 			ChunkPos chunkpos = new ChunkPos(pos);
-			for (Ticket<?> ticket : ticketList) {
+			for (Ticket/*? if <1.21.11 {*/<?>/*?}*/ ticket : ticketList) {
 				tickets.computeIfAbsent(ticket.getType(), p -> new ArrayList<>()).add(chunkpos);
 			}
 		});
 
 		if (list || debug) {
-			for (TicketType<?> ttype : tickets.keySet()) {
+			for (TicketType/*? if <1.21.11 {*/<?>/*?}*/ ttype : tickets.keySet()) {
 				sender.accept(PlayerMessage.direct(String.format("%s : %s forced", ttype, tickets.get(ttype).size())));
 				if (debug) {
 					for (ChunkPos chunkPos : tickets.get(ttype)) {
@@ -178,7 +178,7 @@ public class ModCoreCommand extends Command {
 
 
 		ServerChunkCache provider = (ServerChunkCache) world.internal.getChunkSource();
-		List<LevelChunk> chunks = StreamSupport.stream(provider.chunkMap.getChunks().spliterator(), false)
+		List<LevelChunk> chunks = StreamSupport.stream(provider.chunkMap./*? if >=1.21.11 {*//*visibleChunkMap.values()*//*?} else {*/getChunks()/*?}*/.spliterator(), false)
 											   //? if >=1.17 {
 											   .filter(holder -> holder./*? if >=1.21 {*/getLatestStatus/*?} else {*//*getLastAvailableStatus*//*?}*/() == ChunkStatus.FULL)
 											   //?}

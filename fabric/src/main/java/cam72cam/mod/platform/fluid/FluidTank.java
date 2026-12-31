@@ -1,5 +1,6 @@
 package cam72cam.mod.platform.fluid;
 
+import cam72cam.mod.platform.Nbt;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 
@@ -44,7 +45,7 @@ public class FluidTank implements IFluidHandler {
 
     public void readFromNBT(HolderLookup.Provider provider, CompoundTag nbt) {
         // Old versions wrote the fluid directly into the tag
-        fluid = FluidStack.parse(provider, nbt.contains("Fluid") ? nbt.getCompound("Fluid") : nbt);
+        fluid = FluidStack.parse(provider, nbt.contains("Fluid") ? Nbt.getCompound(nbt, "Fluid") : nbt);
     }
 
     @Override

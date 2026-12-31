@@ -139,13 +139,27 @@ public class Keyboard {
         }
     }
 
+    //? if >=1.21.11 {
+    /*/^* By their translation key, which the game would make up itself otherwise, see MixinKeyMappingCategory ^/
+    private static final java.util.Map<String, KeyMapping.Category> CATEGORIES = new java.util.HashMap<>();
+
+    private static KeyMapping.Category createCategory(String name) {
+        return KeyMapping.Category.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(cam72cam.mod.ModCore.MODID,
+                name.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_.-]", "_")));
+    }
+
+    public static String getCategoryName(KeyMapping.Category category) {
+        return CATEGORIES.entrySet().stream().filter(entry -> entry.getValue().equals(category)).map(java.util.Map.Entry::getKey).findFirst().orElse(null);
+    }
+    *///?}
+
     /** Registers a keybind */
     public static void registerKey(String name, KeyCode keyCode, String category, Runnable handler) {
         if (Minecraft.getInstance() == null) {
             System.out.println("Shake hands with danger!");
             return;
         }
-        KeyMapping key = new KeyMapping(name, InputConstants.Type.KEYSYM, keyCode.code, category);
+        KeyMapping key = new KeyMapping(name, InputConstants.Type.KEYSYM, keyCode.code, /*? if >=1.21.11 {*//*CATEGORIES.computeIfAbsent(category, Keyboard::createCategory)*//*?} else {*/category/*?}*/);
 
         KeyBindingHelper.registerKeyBinding(key);
         ClientEvents.TICK.subscribe(() -> {
@@ -175,14 +189,14 @@ public class Keyboard {
     }
 
     public static boolean isCtrlKeyDown() {
-        return Screen.hasControlDown();
+        return /*? if >=1.21.11 {*//*Minecraft.getInstance()*//*?} else {*/Screen/*?}*/.hasControlDown();
     }
 
     public static boolean isShiftKeyDown() {
-        return Screen.hasShiftDown();
+        return /*? if >=1.21.11 {*//*Minecraft.getInstance()*//*?} else {*/Screen/*?}*/.hasShiftDown();
     }
 
     public static boolean isAltKeyDown() {
-        return Screen.hasAltDown();
+        return /*? if >=1.21.11 {*//*Minecraft.getInstance()*//*?} else {*/Screen/*?}*/.hasAltDown();
     }
 }

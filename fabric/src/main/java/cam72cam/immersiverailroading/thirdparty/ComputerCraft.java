@@ -51,7 +51,7 @@ public class ComputerCraft {
         public static void onWorldTick(Level world) {
             synchronized (tickable) {
                 tickable.forEach((peripheral, computers) -> {
-                    if (!world.isClientSide && peripheral.world == world) {
+                    if (!world.isClientSide() && peripheral.world == world) {
                         peripheral.update(computers);
                     }
                 });

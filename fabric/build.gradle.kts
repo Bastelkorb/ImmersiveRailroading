@@ -55,6 +55,7 @@ val absent = listOfNotNull(
     "data_registry.MixinSpriteResourceLoader".takeIf { mc < "1.19.3" },
     "block_replacement.MixinBlockStatePredictionHandler".takeIf { mc < "1.19" },
     "iris_pbr.MixinNewWorldRenderingPipeline".takeIf { mc < "1.18" },
+    "iris_vertices.MixinVertexArrayCache".takeIf { mc < "1.21.11" },
     // Only 1.18 and newer lose the entities of old chunks
     "entity_data_migration.MixinChunkStorage".takeIf { mc < "1.18" },
     "MixinGameRenderer".takeIf { mc >= "1.18" || mc < "1.17" },
@@ -81,9 +82,16 @@ val absent = listOfNotNull(
     "data_registry.MixinRecipePreparation".takeIf { mc < "1.21.4" },
     "data_registry.MixinMappedRegistry".takeIf { mc < "1.21.4" },
     "direct_draw_call.MixinWeatherRenderer".takeIf { mc < "1.21.4" },
+    "MixinKeyMappingCategory".takeIf { mc < "1.21.11" },
+    // Models are added with the events of Fabric, see BlockRender
+    "MixinModelBakery".takeIf { mc >= "1.21.11" },
 )
 /** Classes which are entirely different in older versions, by the first version that does not need them. The later ones win. */
 val older = listOf("1.17", "1.16", "1.15").filter { mc < it }
+/** Classes which are entirely different from this version on. */
+val newer = listOf("1.21.11").filter { mc >= it }
+/** What only the classes for older versions need. */
+val obsolete = listOf("render/opengl/Shaders", "render/opengl/Vertices", "render/EmittedModel").map { "cam72cam/mod/$it.java" }
 /** Connect our storages to Fabric's transfer API, which does not exist before 1.16. */
 val transfer = listOf("FluidHandlerStorage", "ItemHandlerStorage", "StorageFluidHandler").map { "cam72cam/mod/platform/transfer/$it.java" }
 sourceSets.main {
@@ -95,7 +103,9 @@ sourceSets.main {
     } }
     if (mc < "1.16") java.exclude { it.path in transfer }
     // Graphics without shaders and the like. They take the place of the classes with the same name.
-    val folders = older.map { rootProject.file("src/before$it/java") }
+    val folders = older.map { rootProject.file("src/before$it/java") } + newer.map { rootProject.file("src/since$it/java") }
+    if (newer.isNotEmpty()) java.exclude { it.path in obsolete }
+    resources.srcDirs(newer.map { rootProject.file("src/since$it/resources") })
     val origin = folders.flatMap { folder -> folder.walk().filter { it.isFile }.map { it.relativeTo(folder).invariantSeparatorsPath to folder } }.toMap()
     java.srcDirs(folders)
     java.exclude { file -> !file.isDirectory && origin[file.path]?.let { !file.file.startsWith(it) } == true }
@@ -218,6 +228,8 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 tasks.named<ProcessResources>("processResources") {
+    // In a format which only old versions of Forge know, BlockRender provides the ones that are used
+    if (mc >= "1.21.11") exclude("assets/immersiverailroading/blockstates/block_rail*.json")
     val values = mapOf(
         "version" to project.version.toString(),
         "minecraft" to minecraft,
@@ -280,6 +292,10 @@ tasks.named<Jar>("jar") {
 val gametestJar = tasks.register<Jar>("gametestJar") {
     from(gametest.output)
     archiveClassifier = "gametest-dev"
+    // Fabric cannot read the defaults of its own test annotation outside of the development environment since 1.21.5,
+    // which would end the game. The scenarios are started by other entrypoints.
+    inputs.property("entrypoint", mc < "1.21.5")
+    if (mc >= "1.21.5") filesMatching("fabric.mod.json") { filter { it.replace("fabric-gametest", "unused-gametest") } }
     destinationDirectory = layout.buildDirectory.dir("devlibs")
 }
 val finishedTests: Provider<RegularFile> = if (mc < "26") {

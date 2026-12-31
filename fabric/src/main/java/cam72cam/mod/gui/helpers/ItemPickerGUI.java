@@ -77,7 +77,9 @@ public class ItemPickerGUI {
         /*public void render(int mouseX, int mouseY, float partialTicks) {
             GuiGraphics graphics = GuiGraphics.current();
         *///?}
-            //? if >=1.20.2 {
+            //? if >=1.21.11 {
+            /*// The background is already there
+            *///?} else if >=1.20.2 {
             this.renderBackground(graphics, mouseX, mouseY, partialTicks);
             //?} else {
             /*this.renderBackground(graphics);
@@ -97,7 +99,7 @@ public class ItemPickerGUI {
                         *///?}
                     }
                     if (((ItemButton) button).isMouseOver(mouseX, mouseY)) {
-                        graphics.renderTooltip(font, ((ItemButton) button).stack.internal(), mouseX, mouseY);
+                        graphics./*? if >=1.21.11 {*//*setTooltipForNextFrame*//*?} else {*/renderTooltip/*?}*/(font, ((ItemButton) button).stack.internal(), mouseX, mouseY);
                     }
                 }
             }
@@ -157,7 +159,7 @@ public class ItemPickerGUI {
                 int row = i / stacksX;
                 AbstractWidget added = this.addRenderableWidget(new ItemButton(filteredItems.get(i), startX + col * 32, startY + row * 32) {
                     @Override
-                    public void onPress() {
+                    public void onPress(/*? if >=1.21.11 {*//*net.minecraft.client.input.InputWithModifiers input*//*?}*/) {
                         choosenItem = stack;
                         onExit.accept(stack);
                     }
@@ -172,17 +174,23 @@ public class ItemPickerGUI {
         }
 
         @Override
-        public boolean charTyped(char p_charTyped_1_, int p_charTyped_2_) {
+        public boolean charTyped(/*? if >=1.21.11 {*//*net.minecraft.client.input.CharacterEvent event*//*?} else {*/char p_charTyped_1_, int p_charTyped_2_/*?}*/) {
             String oldSearch = search.getValue();
-            boolean value = super.charTyped(p_charTyped_1_, p_charTyped_2_);
+            boolean value = super.charTyped(/*? if >=1.21.11 {*//*event*//*?} else {*/p_charTyped_1_, p_charTyped_2_/*?}*/);
             if (!Objects.equals(oldSearch, search.getValue())) {
                 init();
             }
             return value;
         }
         @Override
+        //? if >=1.21.11 {
+        /*public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+            int keyCode = event.scancode();
+            if (super.keyPressed(event)) {
+        *///?} else {
         public boolean keyPressed(int typedChar, int keyCode, int mod) {
             if (super.keyPressed(typedChar, keyCode, mod)) {
+        //?}
                 onExit.accept(null);
                 return true;
             }

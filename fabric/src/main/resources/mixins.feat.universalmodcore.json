@@ -23,6 +23,7 @@
   "client": [
     "data_registry.MixinSpriteResourceLoader",
     "iris_pbr.MixinNewWorldRenderingPipeline",
+    "iris_vertices.MixinVertexArrayCache",
     "global_renderer.MixinRenderGlobal"
   ]
 }

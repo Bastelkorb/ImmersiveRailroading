@@ -169,11 +169,22 @@ public abstract class BlockType {
         }
 
         /** Called server side at the end of the block break call chain as cleanup */
+        //? if >=1.21.11 {
+        /*@Override
+        protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel world, BlockPos pos, boolean isMoving) {
+            // Those with a block entity are told by it, see TileEntity#preRemoveSideEffects
+            if (!state.hasBlockEntity()) {
+                BlockType.this.onBreak(World.get(world), new Vec3i(pos));
+            }
+            super.affectNeighborsAfterRemoval(state, world, pos, isMoving);
+        }
+        *///?} else {
         @Override
         public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
             BlockType.this.onBreak(World.get(world), new Vec3i(pos));
             super.onRemove(state, world, pos, newState, isMoving);
         }
+        //?}
 
         /** Called both client and server side when a player right clicks on a block.  Can cancel the event by returning true (handled) */
         //? if >=1.20.5 {
@@ -311,7 +322,7 @@ public abstract class BlockType {
 
         //Blocks liquid movement for now
         //? if >=1.20.2 {
-        public boolean canPlaceLiquid(@Nullable net.minecraft.world.entity.player.Player p_295256_, BlockGetter p_54766_, BlockPos p_54767_, BlockState p_54768_, Fluid p_54769_) {
+        public boolean canPlaceLiquid(@Nullable /*? if >=1.21.11 {*//*net.minecraft.world.entity.LivingEntity*//*?} else {*/net.minecraft.world.entity.player.Player/*?}*/ p_295256_, BlockGetter p_54766_, BlockPos p_54767_, BlockState p_54768_, Fluid p_54769_) {
         //?} else {
         /*public boolean canPlaceLiquid(BlockGetter p_54766_, BlockPos p_54767_, BlockState p_54768_, Fluid p_54769_) {
         *///?}

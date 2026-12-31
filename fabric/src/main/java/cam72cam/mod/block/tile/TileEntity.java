@@ -1,5 +1,6 @@
 package cam72cam.mod.block.tile;
 
+import cam72cam.mod.platform.Nbt;
 import java.util.Set;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.block.BlockEntity;
@@ -148,12 +149,12 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
     }
     public static void registerLegacyTE(Identifier legacyID, BlockState state) {
         migrations.add(data -> {
-            if (data != null && legacyID.toString().equals(data.getString("id"))) {
+            if (data != null && legacyID.toString().equals(Nbt.getString(data, "id"))) {
                 BlockState myState = state;
                 if (myState == null) {
-                    myState = blocks.get(data.getString("instanceId")).internal.defaultBlockState();
+                    myState = blocks.get(Nbt.getString(data, "instanceId")).internal.defaultBlockState();
                 }
-                BlockPos pos = new BlockPos(data.getInt("x"), data.getInt("y"), data.getInt("z"));
+                BlockPos pos = new BlockPos(Nbt.getInt(data, "x"), Nbt.getInt(data, "y"), Nbt.getInt(data, "z"));
                 data.putString("id", BlockEntityType.getKey(((EntityBlock)myState.getBlock()).newBlockEntity(/*? if >=1.17 {*/pos, Blocks.AIR.defaultBlockState()/*?} else {*//*null*//*?}*/).getType()).toString());
                 return myState;
             }
@@ -174,7 +175,7 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
                     BlockState state = migration.apply(data);
                     if (state != null) {
                         // Usually this is a ChunkPrimer which does not propagate changes
-                        chunk.setBlockState(pos, state, false);
+                        chunk.setBlockState(pos, state/*? if <1.21.11 {*/, false/*?}*/);
                         break;
                     }
                 }
@@ -239,7 +240,11 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
      * @see TagSerializer
      */
     @Override
-    //? if >=1.20.5 {
+    //? if >=1.21.11 {
+    /*public final void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
+        super.loadAdditional(input);
+        CompoundTag compound = Nbt.read(input);
+    *///?} else if >=1.20.5 {
     public final void loadAdditional(CompoundTag compound, HolderLookup.Provider provider) {
         super.loadAdditional(compound, provider);
     //?} else if >=1.17 || <1.16 {
@@ -249,7 +254,7 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
     /*public final void load(BlockState state, CompoundTag compound) {
         super.load(state, compound);
     *///?}
-        if (level != null && level.isClientSide) {
+        if (level != null && level.isClientSide()) {
             // Vanilla uses this method for everything the server sends (chunk data and getUpdatePacket)
             handleServerUpdate(compound);
         } else {
@@ -262,7 +267,7 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
             loadInstance(tag);
             if (instance() != null && tag.contains("umcUpdate")) {
                 try {
-                    instance().readUpdate(new TagCompound(tag.getCompound("umcUpdate")));
+                    instance().readUpdate(new TagCompound(Nbt.getCompound(tag, "umcUpdate")));
                 } catch (SerializationException e) {
                     ModCore.catching(e);
                 }
@@ -280,7 +285,7 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
         //Add check here in order to avoid accessing newly created TE which doesn't have this field
         if(compound.contains("x")){
             // Hack; Because of the new BlockEntity Constructor we now have to set the position manually after loading the BE
-            setPos(new BlockPos(compound.getInt("x"), compound.getInt("y"), compound.getInt("z")));
+            setPos(new BlockPos(Nbt.getInt(compound, "x"), Nbt.getInt(compound, "y"), Nbt.getInt(compound, "z")));
         }
         TagCompound data = new TagCompound(compound);
         TagCompound instanceData = data.get("instanceData");
@@ -303,7 +308,25 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
      * @see TagSerializer
      */
     @Override
-    //? if >=1.20.5 {
+    //? if >=1.21.11 {
+    /*public void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
+        super.saveAdditional(output);
+        CompoundTag compound = new CompoundTag();
+        saveInstance(compound);
+        Nbt.write(output, compound);
+    }
+
+    /^* Everything that is lost with the block entity, which is already gone when the block is told about it ^/
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (instance() != null) {
+            instance().onBreak();
+        }
+        super.preRemoveSideEffects(pos, state);
+    }
+
+    private void saveInstance(CompoundTag compound) {
+    *///?} else if >=1.20.5 {
     public void saveAdditional(CompoundTag compound, HolderLookup.Provider provider) {
         super.saveAdditional(compound, provider);
     //?} else if >=1.18 {
@@ -360,7 +383,9 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
         CompoundTag tag = super.getUpdateTag();
     *///?}
         if (this.isLoaded()) {
-            //? if >=1.20.5 {
+            //? if >=1.21.11 {
+            /*this.saveInstance(tag);
+            *///?} else if >=1.20.5 {
             this.saveAdditional(tag, provider);
             //?} else {
             /*this.saveAdditional(tag);
@@ -382,7 +407,7 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
     @Override
     public void setChanged() {
         super.setChanged();
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             level.sendBlockUpdated(getBlockPos(), level.getBlockState(getBlockPos()), level.getBlockState(getBlockPos()), 1 + 2 + 8);
             level.updateNeighborsAt(worldPosition, level.getBlockState(getBlockPos()).getBlock());
         }
@@ -551,7 +576,7 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
 
     /** @return If the BlockEntity instance is loaded */
     public boolean isLoaded() {
-        return level != null && (!level.isClientSide || hasTileData);
+        return level != null && (!level.isClientSide() || hasTileData);
     }
 
     /** @return The instance of the BlockEntity if possible */

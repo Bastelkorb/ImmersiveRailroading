@@ -27,8 +27,8 @@ public class CheckBox extends Button {
         }
 
         @Override
-        public void onPress() {
-            super.onPress();
+        public void onPress(/*? if >=1.21.11 {*//*net.minecraft.client.input.InputWithModifiers input*//*?}*/) {
+            super.onPress(/*? if >=1.21.11 {*//*input*//*?}*/);
             clicker.accept(Player.Hand.PRIMARY);
         }
     }

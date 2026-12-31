@@ -15,6 +15,7 @@ import java.util.Arrays;
 public final class LineBatch {
     private static final int COORDINATES_PER_LINE = 6;
 
+    //? if <1.21.11
     private static Tesselator tessellator;
 
     private float[] positions = new float[64 * COORDINATES_PER_LINE];
@@ -64,6 +65,15 @@ public final class LineBatch {
                 .texture(Texture.NO_TEXTURE).normals(null).specular(null)
                 .lighting(false).lightmap(1, 1).alpha_test(false).color(1, 1, 1, 1);
 
+        //? if >=1.21.11 {
+        /*RenderContext.Kind kind = RenderContext.Kind.LINES;
+        BufferBuilder lines = Tesselator.getInstance().begin(kind.mode(), kind.format());
+        for (int i = 0; i < lineCount * 2; i++) {
+            int offset = i * 3;
+            lines.addVertex(positions[offset], positions[offset + 1], positions[offset + 2]).setColor(colors[i / 2]);
+        }
+        RenderContext.drawMesh(lineState, kind, lines.buildOrThrow());
+        *///?} else {
         if (tessellator == null) {
             tessellator = new Tesselator(1024);
         }
@@ -90,5 +100,6 @@ public final class LineBatch {
                 GL11.glLineWidth(previousWidth);
             }
         }
+        //?}
     }
 }

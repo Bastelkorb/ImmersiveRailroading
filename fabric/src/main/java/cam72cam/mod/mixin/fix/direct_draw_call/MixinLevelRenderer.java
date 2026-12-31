@@ -26,6 +26,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MixinLevelRenderer {
     //For DirectDraw call
     //Render our ones delayed for better occlusion
+    //? if >=1.21.11 {
+    /*// The last pass of the frame, method_75413 is its lambda
+    @Inject(method = "method_75413", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderBuffers;bufferSource()Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;"))
+    private void renderDeferred(CallbackInfo ci) {
+        RenderContext.flushDeferred();
+    }
+    *///?} else {
     //? if >=1.21.4 {
     /*// The last pass of the frame, method_62212 is its lambda
     @Inject(method = "method_62212", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/debug/DebugRenderer;renderAfterTranslucents(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;DDD)V"))
@@ -54,6 +61,7 @@ public class MixinLevelRenderer {
         RenderSystem.disableBlend();
         Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
     }
+    //?}
 
     //Enable depthMask if we have something special to render, see MixinWeatherRenderer for newer versions
     //? if <1.21.4 {

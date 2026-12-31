@@ -124,8 +124,8 @@ public class ClientScenario implements ClientModInitializer {
 
     private void leaveWorld() {
         client(() -> {
-            mc.level.disconnect();
-            mc./*? if >=1.20.2 {*/disconnect/*?} else {*//*clearLevel*//*?}*/(new TitleScreen());
+            mc.level.disconnect(/*? if >=1.21.11 {*//*net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE*//*?}*/);
+            mc./*? if >=1.20.2 {*/disconnect/*?} else {*//*clearLevel*//*?}*/(new TitleScreen()/*? if >=1.21.11 {*//*, false*//*?}*/);
             return null;
         });
     }
@@ -152,9 +152,15 @@ public class ClientScenario implements ClientModInitializer {
     private void createWorld() throws Exception {
         client(() -> {
             GameRules rules = new GameRules(/*? if >=1.21.4 {*//*WorldDataConfiguration.DEFAULT.enabledFeatures()*//*?}*/);
+            //? if >=1.21.11 {
+            /*rules.set(GameRules.SPAWN_MOBS, false, null);
+            rules.set(GameRules.ADVANCE_TIME, false, null);
+            rules.set(GameRules.ADVANCE_WEATHER, false, null);
+            *///?} else {
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
             rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
             rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+            //?}
             //? if >=1.19.3 {
             LevelSettings settings = new LevelSettings("scenario", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT);
             mc.createWorldOpenFlows().createFreshLevel(world, settings, new WorldOptions(0, false, false),
@@ -317,7 +323,7 @@ public class ClientScenario implements ClientModInitializer {
     private net.minecraft.client.renderer.texture.TextureAtlasSprite particle(net.minecraft.world.item.Item item) {
         //? if >=1.21.4 {
         /*var state = new net.minecraft.client.renderer.item.ItemStackRenderState();
-        mc.getItemModelResolver().updateForTopItem(state, new net.minecraft.world.item.ItemStack(item), net.minecraft.world.item.ItemDisplayContext.GROUND, false, mc.level, null, 0);
+        mc.getItemModelResolver().updateForTopItem(state, new net.minecraft.world.item.ItemStack(item), net.minecraft.world.item.ItemDisplayContext.GROUND, /^? if <1.21.11 {^/false, /^?}^/mc.level, null, 0);
         return state.pickParticleIcon(net.minecraft.util.RandomSource.create());
         *///?} else {
         return mc.getItemRenderer().getItemModelShaper().getItemModel(item).getParticleIcon();
@@ -328,7 +334,7 @@ public class ClientScenario implements ClientModInitializer {
     private void gallery() throws Exception {
         createWorld();
         step("blocks", () -> client(() -> {
-            var missing = mc.getModelManager().getMissingModel().getParticleIcon();
+            var missing = mc.getModelManager()./*? if >=1.21.11 {*//*getMissingBlockStateModel().particleIcon*//*?} else {*/getMissingModel().getParticleIcon/*?}*/();
             BuiltInRegistries.BLOCK.keySet().stream()
                     .filter(id -> id.getNamespace().equals("immersiverailroading"))
                     .forEach(id -> check(mc.getBlockRenderer().getBlockModelShaper().getParticleIcon(BuiltInRegistries.BLOCK.get(id).defaultBlockState()) != missing,
@@ -449,7 +455,7 @@ public class ClientScenario implements ClientModInitializer {
     //? if <1.17 {
     /*private void gametests() throws Exception {
         createWorld();
-        failures += cam72cam.immersiverailroading.gametest.framework.GameTestRunner.run(mc.getSingleplayerServer(),
+        failures += cam72cam.immersiverailroading.gametest.framework.GameTestRunner.run(mc.getSingleplayerServer(), mc.getSingleplayerServer().getPlayerList().getPlayers().get(0).getLevel(),
                 RegistryTests.class, TrackTests.class, StockTests.class, FeatureTests.class, AugmentTests.class, ProductionTests.class).get(15, java.util.concurrent.TimeUnit.MINUTES);
     }
     *///?}
@@ -483,7 +489,7 @@ public class ClientScenario implements ClientModInitializer {
                 // The particles of a broken rail, minecraft shows them with the texture of the block
                 net.minecraft.core.BlockPos.betweenClosedStream(mc.player.blockPosition().offset(-6, -3, -2), mc.player.blockPosition().offset(6, 1, 6))
                         .filter(pos -> BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(pos).getBlock()).getNamespace().equals("immersiverailroading"))
-                        .forEach(pos -> mc.particleEngine.destroy(pos, mc.level.getBlockState(pos)));
+                        .forEach(pos -> mc./*? if >=1.21.11 {*//*level.addDestroyBlockEffect*//*?} else {*/particleEngine.destroy/*?}*/(pos, mc.level.getBlockState(pos)));
                 return null;
             });
             sleep(100);
@@ -512,7 +518,7 @@ public class ClientScenario implements ClientModInitializer {
         step("riding", () -> {
             for (int i : new int[]{0, 2}) {
                 server(site -> {
-                    site.player.startRiding(stock[i].internal, true);
+                    site.player.startRiding(stock[i].internal, true/*? if >=1.21.11 {*//*, true*//*?}*/);
                     return null;
                 });
                 waitFor("riding", 10, () -> mc.player.getVehicle() != null);
@@ -601,6 +607,11 @@ public class ClientScenario implements ClientModInitializer {
             });
             sleep(1000);
             shot("blueprint_ghost");
+            // Only the part of the track that is in the way of something is red
+            server(site -> site.level.setBlockAndUpdate(site.ground.offset(5, 1, -60), net.minecraft.world.level.block.Blocks.SANDSTONE.defaultBlockState()));
+            sleep(2500);
+            shot("blueprint_blocked");
+            server(site -> site.level.removeBlock(site.ground.offset(5, 1, -60), false));
         });
 
         step("inventories", () -> {
@@ -641,7 +652,7 @@ public class ClientScenario implements ClientModInitializer {
                 LocomotiveDiesel loco = (LocomotiveDiesel) stock[0];
                 loco.setThrottle(0);
                 loco.setTurnedOn(false);
-                return site.player.startRiding(loco.internal, true);
+                return site.player.startRiding(loco.internal, true/*? if >=1.21.11 {*//*, true*//*?}*/);
             });
             waitFor("riding", 10, () -> mc.player.getVehicle() != null);
             for (KeyTypes key : new KeyTypes[]{KeyTypes.START_STOP_ENGINE, KeyTypes.THROTTLE_UP, KeyTypes.HORN}) {
@@ -764,8 +775,8 @@ public class ClientScenario implements ClientModInitializer {
             UUID id = stock[2].getUUID();
             look((int) before.x - 8, 5, -45, -25, 10);
             client(() -> {
-                mc.level.disconnect();
-                mc./*? if >=1.20.2 {*/disconnect/*?} else {*//*clearLevel*//*?}*/(new TitleScreen());
+                mc.level.disconnect(/*? if >=1.21.11 {*//*net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE*//*?}*/);
+                mc./*? if >=1.20.2 {*/disconnect/*?} else {*//*clearLevel*//*?}*/(new TitleScreen()/*? if >=1.21.11 {*//*, false*//*?}*/);
                 return null;
             });
             sleep(1000);
@@ -777,14 +788,14 @@ public class ClientScenario implements ClientModInitializer {
             if (mc.screen instanceof BackupConfirmScreen warning) {
                 // Vanilla does not consider flat worlds as stable
                 client(() -> {
-                    ((Button) warning.children().get(1)).onPress();
+                    ((Button) warning.children().get(1)).onPress(/*? if >=1.21.11 {*//*null*//*?}*/);
                     return null;
                 });
             }
             waitFor("world", 60, () -> mc.player != null && mc.screen == null && mc.level != null);
             //? if >=1.19.3 {
             String experimental = server(site -> site.level.getServer().registryAccess().registries()
-                    .filter(entry -> entry.value().registryLifecycle() != com.mojang.serialization.Lifecycle.stable()).map(entry -> entry.key().location().toString()).toList().toString());
+                    .filter(entry -> entry.value().registryLifecycle() != com.mojang.serialization.Lifecycle.stable()).map(entry -> entry.key()./*? if >=1.21.11 {*//*identifier*//*?} else {*/location/*?}*/().toString()).toList().toString());
             check(experimental.equals("[]"), "Experimental registries: " + experimental);
             //?}
             sleep(4000);
@@ -825,7 +836,7 @@ public class ClientScenario implements ClientModInitializer {
             Field playing = field(SoundEngine.class, ChannelAccess.ChannelHandle.class.getName());
             Set<String> names = new TreeSet<>();
             for (SoundInstance sound : ((Map<SoundInstance, ?>) playing.get(engine.get(mc.getSoundManager()))).keySet()) {
-                names.add(sound.getLocation().toString());
+                names.add(sound./*? if >=1.21.11 {*//*getIdentifier*//*?} else {*/getLocation/*?}*/().toString());
             }
             return names;
         } catch (ReflectiveOperationException e) {
@@ -861,7 +872,7 @@ public class ClientScenario implements ClientModInitializer {
         return mc.getSingleplayerServer().submit(() -> {
             ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
             // Grass of the flat world
-            Site site = new Site(player./*? if >=1.20 {*/serverLevel/*?} else {*//*getLevel*//*?}*/(), new BlockPos(0, Site.GRASS, 0), player);
+            Site site = new Site(player./*? if >=1.21.11 {*//*level*//*?} else if >=1.20 {*/serverLevel/*?} else {*//*getLevel*//*?}*/(), new BlockPos(0, Site.GRASS, 0), player);
             for (int i = 0; i < stock.length; i++) {
                 if (stock[i] != null) {
                     EntityRollingStock current = site.world.getEntity(stock[i].getUUID(), EntityRollingStock.class);
@@ -888,7 +899,7 @@ public class ClientScenario implements ClientModInitializer {
 
     private void shot(String name) throws InterruptedException {
         client(() -> {
-            Screenshot.grab(mc.gameDirectory, name + ".png", /*? if <1.17 {*//*mc.getMainRenderTarget().width, mc.getMainRenderTarget().height, *//*?}*/mc.getMainRenderTarget(), message -> { });
+            Screenshot.grab(mc.gameDirectory, name + ".png", /*? if <1.17 {*//*mc.getMainRenderTarget().width, mc.getMainRenderTarget().height, *//*?}*/mc.getMainRenderTarget()/*? if >=1.21.11 {*//*, 1*//*?}*/, message -> { });
             return null;
         });
         sleep(300);
@@ -922,7 +933,7 @@ public class ClientScenario implements ClientModInitializer {
     private static List<CreativeModeTab> modTabs() {
         //? if >=1.20 {
         return BuiltInRegistries.CREATIVE_MODE_TAB.entrySet().stream()
-                .filter(entry -> entry.getKey().location().toString().contains("immersiverailroading"))
+                .filter(entry -> entry.getKey()./*? if >=1.21.11 {*//*identifier*//*?} else {*/location/*?}*/().toString().contains("immersiverailroading"))
                 .map(java.util.Map.Entry::getValue).toList();
         //?} else if >=1.19.3 {
         /*return net.minecraft.world.item.CreativeModeTabs.allTabs().stream()

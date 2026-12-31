@@ -147,12 +147,12 @@ public class Light {
         *///?}
 
         @Override
-        protected void readAdditionalSaveData(CompoundTag p_20052_) {
+        protected void readAdditionalSaveData(/*? if >=1.21.11 {*//*net.minecraft.world.level.storage.ValueInput*//*?} else {*/CompoundTag/*?}*/ p_20052_) {
 
         }
 
         @Override
-        protected void addAdditionalSaveData(CompoundTag p_20139_) {
+        protected void addAdditionalSaveData(/*? if >=1.21.11 {*//*net.minecraft.world.level.storage.ValueOutput*//*?} else {*/CompoundTag/*?}*/ p_20139_) {
 
         }
     }

@@ -1,5 +1,6 @@
 package cam72cam.mod.mixin.fix.entity_data_migration;
 
+import cam72cam.mod.platform.Nbt;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.datafixers.DataFixer;
@@ -10,7 +11,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.chunk.storage.ChunkStorage;
+import net.minecraft.world.level.chunk.storage./*? if >=1.21.11 {*//*SimpleRegionStorage*//*?} else {*/ChunkStorage/*?}*/;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -26,19 +27,26 @@ import java.util.function.Supplier;
  * <p>
  * Though we could solve that by letting players update to 1.17 first then 1.18 we'd better handle here
  */
-@Mixin(ChunkStorage.class)
+@Mixin(/*? if >=1.21.11 {*//*SimpleRegionStorage*//*?} else {*/ChunkStorage/*?}*/.class)
 public class MixinChunkStorage {
+    //? if >=1.21.11 {
+    /*private static final String UPGRADE = "upgradeChunkTag(Lnet/minecraft/nbt/CompoundTag;ILnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;";
+
+    @Inject(method = UPGRADE, at = @At("HEAD"))
+    public void captureEntitiesTag(CompoundTag p_188291_, int version, CompoundTag context, CallbackInfoReturnable<CompoundTag> cir, @Share("tag") LocalRef<ListTag> tag) {
+    *///?} else {
     @Inject(method = "upgradeChunkTag", at = @At("HEAD"))
     public void captureEntitiesTag(ResourceKey<Level> p_188289_, Supplier<DimensionDataStorage> p_188290_, CompoundTag p_188291_, Optional<ResourceKey<Codec<? extends ChunkGenerator>>> p_188292_,
                                    CallbackInfoReturnable<CompoundTag> cir, @Share("tag") LocalRef<ListTag> tag) {
+    //?}
         if(p_188291_.contains("Level")
-           && p_188291_.getCompound("Level").contains("Entities")) {
-            tag.set(p_188291_.getCompound("Level").getList("Entities", CompoundTag.TAG_COMPOUND));
+           && Nbt.getCompound(p_188291_, "Level").contains("Entities")) {
+            tag.set(Nbt.getList(Nbt.getCompound(p_188291_, "Level"), "Entities", CompoundTag.TAG_COMPOUND));
         }
     }
 
     //? if >=1.19.4 {
-    @Redirect(method = "upgradeChunkTag", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/datafix/DataFixTypes;updateToCurrentVersion(Lcom/mojang/datafixers/DataFixer;Lnet/minecraft/nbt/CompoundTag;I)Lnet/minecraft/nbt/CompoundTag;"))
+    @Redirect(method = /*? if >=1.21.11 {*//*UPGRADE*//*?} else {*/"upgradeChunkTag"/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/datafix/DataFixTypes;updateToCurrentVersion(Lcom/mojang/datafixers/DataFixer;Lnet/minecraft/nbt/CompoundTag;I)Lnet/minecraft/nbt/CompoundTag;"))
     public CompoundTag reInject(DataFixTypes instance, DataFixer p_265583_, CompoundTag p_265401_, int p_265111_, @Share("tag") LocalRef<ListTag> tag) {
         CompoundTag compoundTag = instance.updateToCurrentVersion(p_265583_, p_265401_, p_265111_);
     //?} else {

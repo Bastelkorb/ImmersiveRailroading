@@ -17,7 +17,7 @@ public class MixinScreen {
     //?} else {
     /*@Inject(method = "keyPressed", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;changeFocus(Z)Z", ordinal = 0), cancellable = true)
     *///?}
-    public void check(int p_96552_, int p_96553_, int p_96554_, CallbackInfoReturnable<Boolean> cir) {
+    public void check(/*? if >=1.21.11 {*//*net.minecraft.client.input.KeyEvent event*//*?} else {*/int p_96552_, int p_96553_, int p_96554_/*?}*/, CallbackInfoReturnable<Boolean> cir) {
         //If the event is created, cancel it
         //We don't want widget focusing controlled by keys, especially when using textfield
         Screen self = (Screen) (Object) this;

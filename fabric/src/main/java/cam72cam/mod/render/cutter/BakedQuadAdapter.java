@@ -4,13 +4,60 @@ import cam72cam.mod.math.Plane;
 import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.util.Facing;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+//? if >=1.21.11
+/*import net.minecraft.client.model.geom.builders.UVPair;*/
 import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.core.Direction;
+//? if >=1.21.11
+/*import org.joml.Vector3f;*/
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplate> {
     private static final int STRIDE = DefaultVertexFormat.BLOCK.getVertexSize() / 4;
+
+    /** The vertices in the format of {@link DefaultVertexFormat#BLOCK} */
+    private static int[] read(BakedQuad quad) {
+        //? if >=1.21.11 {
+        /*int[] data = new int[4 * STRIDE];
+        for (int i = 0; i < 4; i++) {
+            int base = i * STRIDE;
+            data[base] = Float.floatToRawIntBits(quad.position(i).x());
+            data[base + 1] = Float.floatToRawIntBits(quad.position(i).y());
+            data[base + 2] = Float.floatToRawIntBits(quad.position(i).z());
+            data[base + 3] = -1;
+            data[base + 4] = Float.floatToRawIntBits(UVPair.unpackU(quad.packedUV(i)));
+            data[base + 5] = Float.floatToRawIntBits(UVPair.unpackV(quad.packedUV(i)));
+        }
+        return data;
+        *///?} else {
+        return quad.getVertices();
+        //?}
+    }
+
+    private static BakedQuad copy(BakedQuad source, int[] data, Direction direction) {
+        //? if >=1.21.11 {
+        /*Vector3f[] positions = new Vector3f[4];
+        long[] textures = new long[4];
+        for (int i = 0; i < 4; i++) {
+            int base = i * STRIDE;
+            positions[i] = new Vector3f(Float.intBitsToFloat(data[base]), Float.intBitsToFloat(data[base + 1]), Float.intBitsToFloat(data[base + 2]));
+            textures[i] = UVPair.pack(Float.intBitsToFloat(data[base + 4]), Float.intBitsToFloat(data[base + 5]));
+        }
+        return new BakedQuad(positions[0], positions[1], positions[2], positions[3], textures[0], textures[1], textures[2], textures[3],
+                             source.tintIndex(), direction, source.sprite(), source.shade(), source.lightEmission());
+        *///?} else {
+        return new BakedQuad(
+                data,
+                source.getTintIndex(),
+                direction,
+                source.getSprite()/*? if >=1.16 {*/,
+                source.isShade()/*?}*//*? if >=1.21.4 {*//*,
+                source.getLightEmission()*//*?}*/
+        );
+        //?}
+    }
 
     @Override
     public QuadTemplate createTemplate(List<BakedQuad> quads, Plane plane) {
@@ -26,7 +73,7 @@ public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplat
         Vec3d[] sourcePos = new Vec3d[4];
         float[] sourceU = new float[4];
         float[] sourceV = new float[4];
-        int[] data = source.getVertices();
+        int[] data = read(source);
 
         for (int i = 0; i < 4; i++) {
             int base = i * STRIDE;
@@ -40,10 +87,10 @@ public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplat
         }
 
         return new QuadTemplate(
-                source.getSprite(),
+                /*? if >=1.21.11 {*//*source.sprite()*//*?} else {*/source.getSprite()/*?}*/,
                 Facing.fromNormal(plane.normal.scale(-1)),
-                source.getTintIndex(),
-                /*? if >=1.16 {*/source.isShade()/*?} else {*//*true*//*?}*/,
+                /*? if >=1.21.11 {*//*source.tintIndex()*//*?} else {*/source.getTintIndex()/*?}*/,
+                /*? if >=1.21.11 {*//*source.shade()*//*?} else if >=1.16 {*/source.isShade()/*?} else {*//*true*//*?}*/,
                 DefaultVertexFormat.BLOCK,
                 source,
                 quads,
@@ -60,7 +107,7 @@ public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplat
         }
 
         for (BakedQuad quad : quads) {
-            Facing face = Facing.from(quad.getDirection());
+            Facing face = Facing.from(/*? if >=1.21.11 {*//*quad.direction()*//*?} else {*/quad.getDirection()/*?}*/);
             if (face == target) {
                 return quad;
             }
@@ -73,12 +120,12 @@ public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplat
     public Polygon toPolygon(BakedQuad quad) {
         List<ClipVertex> verts = new ArrayList<>(4);
 
-        int[] data = quad.getVertices();
+        int[] data = read(quad);
         for (int i = 0; i < 4; i++) {
             verts.add(readVertex(data, i));
         }
 
-        Facing dir = Facing.from(quad.getDirection());
+        Facing dir = Facing.from(/*? if >=1.21.11 {*//*quad.direction()*//*?} else {*/quad.getDirection()/*?}*/);
         Vec3d normal = new Vec3d(dir.getXMultiplier(), dir.getYMultiplier(), dir.getZMultiplier());
         return new Polygon(verts, normal);
     }
@@ -91,7 +138,7 @@ public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplat
         }
 
         for (Polygon quad : polygon.convexToQuads()) {
-            int[] data = primitive.getVertices().clone();
+            int[] data = read(primitive).clone();
             List<ClipVertex> quadVerts = quad.getVertices();
 
             writeVertex(data, 0, quadVerts.get(3)); // TODO: Seems only this order is right, do we need to keep order in polygon?
@@ -99,14 +146,7 @@ public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplat
             writeVertex(data, 2, quadVerts.get(1));
             writeVertex(data, 3, quadVerts.get(2));
 
-            result.add(new BakedQuad(
-                    data,
-                    primitive.getTintIndex(),
-                    primitive.getDirection(),
-                    primitive.getSprite()/*? if >=1.16 {*/,
-                    primitive.isShade()/*?}*//*? if >=1.21.4 {*//*,
-                    primitive.getLightEmission()*//*?}*/
-            ));
+            result.add(copy(primitive, data, /*? if >=1.21.11 {*//*primitive.direction()*//*?} else {*/primitive.getDirection()/*?}*/));
         }
         return result;
     }
@@ -121,7 +161,7 @@ public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplat
         applyNormal(polygon, template.facing);
 
         for (Polygon quad : polygon.convexToQuads()) {
-            int[] data = template.source.getVertices().clone();
+            int[] data = read(template.source).clone();
             List<ClipVertex> quadVerts = quad.getVertices();
 
             writeVertex(data, 0, quadVerts.get(3));
@@ -129,14 +169,7 @@ public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplat
             writeVertex(data, 2, quadVerts.get(1));
             writeVertex(data, 3, quadVerts.get(0));
 
-            result.add(new BakedQuad(
-                    data,
-                    template.source.getTintIndex(),
-                    template.facing.internal,
-                    template.source.getSprite()/*? if >=1.16 {*/,
-                    template.source.isShade()/*?}*//*? if >=1.21.4 {*//*,
-                    template.source.getLightEmission()*//*?}*/
-            ));
+            result.add(copy(template.source, data, template.facing.internal));
         }
         return result;
     }

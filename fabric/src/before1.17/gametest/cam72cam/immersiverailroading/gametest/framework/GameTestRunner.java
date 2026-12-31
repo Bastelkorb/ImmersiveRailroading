@@ -2,6 +2,7 @@ package cam72cam.immersiverailroading.gametest.framework;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -59,12 +60,12 @@ public final class GameTestRunner {
     }
 
     /** @return the number of failed tests, once all of them are finished */
-    public static CompletableFuture<Integer> run(MinecraftServer server, Class<?>... classes) {
+    public static CompletableFuture<Integer> run(MinecraftServer server, ServerLevel level, Class<?>... classes) {
         GameTestRunner runner = new GameTestRunner();
         for (Class<?> type : classes) {
             for (Method method : type.getDeclaredMethods()) {
                 if (method.isAnnotationPresent(GameTest.class)) {
-                    runner.tests.add(new Test(method, new GameTestHelper(server.getAllLevels().iterator().next())));
+                    runner.tests.add(new Test(method, new GameTestHelper(level)));
                 }
             }
         }

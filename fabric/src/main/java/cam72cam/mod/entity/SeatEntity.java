@@ -93,19 +93,21 @@ public class SeatEntity extends Entity implements SpawnDataEntity {
     *///?}
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-        TagCompound data = new TagCompound(compound);
+    protected void readAdditionalSaveData(/*? if >=1.21.11 {*//*net.minecraft.world.level.storage.ValueInput input*//*?} else {*/CompoundTag compound/*?}*/) {
+        TagCompound data = new TagCompound(/*? if >=1.21.11 {*//*cam72cam.mod.platform.Nbt.read(input)*//*?} else {*/compound/*?}*/);
         parent = data.getUUID("parent");
         passenger = data.getUUID("passenger");
         shouldSit = data.getBoolean("shouldSit");
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
-        TagCompound data = new TagCompound(compound);
+    protected void addAdditionalSaveData(/*? if >=1.21.11 {*//*net.minecraft.world.level.storage.ValueOutput output*//*?} else {*/CompoundTag compound/*?}*/) {
+        TagCompound data = new TagCompound(/*? if <1.21.11 {*/compound/*?}*/);
         data.setUUID("parent", parent);
         data.setUUID("passenger", passenger);
         data.setBoolean("shouldSit", shouldSit);
+        //? if >=1.21.11
+        /*cam72cam.mod.platform.Nbt.write(output, data.internal);*/
     }
 
     @Override
@@ -141,7 +143,7 @@ public class SeatEntity extends Entity implements SpawnDataEntity {
                     cam72cam.mod.entity.Entity toRide = World.get(level()).getEntity(passenger, cam72cam.mod.entity.Entity.class);
                     if (toRide != null) {
                         ModCore.debug("FORCE RIDER");
-                        toRide.internal.startRiding(this, true);
+                        toRide.internal.startRiding(this, true/*? if >=1.21.11 {*//*, true*//*?}*/);
                         hasHadPassenger = true;
                     }
                 }

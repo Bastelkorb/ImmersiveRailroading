@@ -1,5 +1,6 @@
 package cam72cam.mod.platform.fluid;
 
+import cam72cam.mod.platform.Nbt;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.minecraft.core.HolderLookup;
 //? if >=1.20.5
@@ -79,8 +80,8 @@ public final class FluidStack {
     /** Reads the current format as well as the one used by versions for Minecraft 1.20.4 and older */
     public static FluidStack parse(HolderLookup.Provider provider, CompoundTag tag) {
         boolean legacy = !tag.contains("id") && tag.contains("FluidName");
-        ResourceLocation id = ResourceLocation.tryParse(tag.getString(legacy ? "FluidName" : "id"));
-        int amount = tag.getInt(legacy ? "Amount" : "amount");
+        ResourceLocation id = ResourceLocation.tryParse(Nbt.getString(tag, legacy ? "FluidName" : "id"));
+        int amount = Nbt.getInt(tag, legacy ? "Amount" : "amount");
         if (id == null || amount <= 0) {
             return EMPTY;
         }
@@ -90,7 +91,7 @@ public final class FluidStack {
         }
         //? if >=1.20.5 {
         DataComponentPatch components = DataComponentPatch.EMPTY;
-        if (tag.contains("components", Tag.TAG_COMPOUND)) {
+        if (Nbt.isType(tag, "components", Tag.TAG_COMPOUND)) {
             RegistryOps<Tag> ops = provider.createSerializationContext(NbtOps.INSTANCE);
             components = DataComponentPatch.CODEC.parse(ops, tag.get("components")).result().orElse(DataComponentPatch.EMPTY);
         }

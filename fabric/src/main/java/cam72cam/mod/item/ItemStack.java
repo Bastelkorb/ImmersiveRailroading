@@ -37,8 +37,8 @@ public class ItemStack {
     /** Deserialize from tag */
     public ItemStack(TagCompound nbt) {
         //? if >=1.20.5 {
-        this(net.minecraft.world.item.ItemStack.parseOptional(RegistryUtil.getRegistry(),
-                                                              (nbt.hasKey("id") && nbt.getString("id").equals("minecraft:air")) ? new CompoundTag() : nbt.internal));
+        this(cam72cam.mod.platform.Nbt.readStack(RegistryUtil.getRegistry(),
+                                                 (nbt.hasKey("id") && nbt.getString("id").equals("minecraft:air")) ? new CompoundTag() : nbt.internal));
         if (nbt.hasKey("tag")) {
             CompoundTag merged = getTagCompound().internal.merge(nbt.get("tag").internal);
             internal().set(DataComponents.CUSTOM_DATA, CustomData.of(merged));
@@ -57,7 +57,7 @@ public class ItemStack {
 
     @Deprecated
     public ItemStack(String item, int i, int meta) {
-        this(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(item)), i));
+        this(new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.tryParse(item)), i));
     }
 
     public net.minecraft.world.item.ItemStack internal() {
@@ -74,7 +74,7 @@ public class ItemStack {
     public TagCompound getTagCompound() {
         //? if >=1.20.5 {
         CustomData customData = internal().get(DataComponents.CUSTOM_DATA);
-        return new TagCompound(customData == null ? new DetachedTag(internal()).tag : customData.getUnsafe());
+        return new TagCompound(customData == null ? new DetachedTag(internal()).tag : unsafe(customData));
         //?} else {
         /*CompoundTag tag = internal().getTag();
         return new TagCompound(tag == null ? new DetachedTag(internal()).tag : tag);
@@ -93,6 +93,13 @@ public class ItemStack {
         /*internal().setTag(data.internal.isEmpty() ? null : data.internal.copy());
         *///?}
     }
+
+    //? if >=1.20.5 {
+    /** The tag itself instead of a copy */
+    private static CompoundTag unsafe(CustomData data) {
+        return data./*? if >=1.21.11 {*//*tag*//*?} else {*/getUnsafe()/*?}*/;
+    }
+    //?}
 
     private static class DetachedTag extends HashMap<String, Tag> {
         private final CompoundTag tag = new CompoundTag(/*? if >=1.15 {*/this/*?}*/);
@@ -124,7 +131,7 @@ public class ItemStack {
         CustomData customData = internal().get(DataComponents.CUSTOM_DATA);
         if (customData != null) {
             //We want a deep copy here
-            stack.setTagCompound(new TagCompound(customData.getUnsafe()));
+            stack.setTagCompound(new TagCompound(unsafe(customData)));
         }
         //?}
         return stack;
@@ -136,7 +143,7 @@ public class ItemStack {
             return new TagCompound();
         }
         //? if >=1.20.5 {
-        return new TagCompound((CompoundTag) internal().save(RegistryUtil.getRegistry()));
+        return new TagCompound(cam72cam.mod.platform.Nbt.writeStack(RegistryUtil.getRegistry(), internal(), new CompoundTag()));
         //?} else {
         /*return new TagCompound(internal().save(new CompoundTag()));
         *///?}
@@ -226,7 +233,7 @@ public class ItemStack {
     public void damageItem(int i, Player player) {
         if (player.internal instanceof ServerPlayer serverPlayer) {
             //? if >=1.21 {
-            internal().hurtAndBreak(i, serverPlayer.serverLevel(), serverPlayer, (s) -> {});
+            internal().hurtAndBreak(i, serverPlayer./*? if >=1.21.11 {*//*level*//*?} else {*/serverLevel/*?}*/(), serverPlayer, (s) -> {});
             //?} else if >=1.20.5 {
             /*internal().hurtAndBreak(i, serverPlayer.getRandom(), serverPlayer, () -> {});
             *///?} else {

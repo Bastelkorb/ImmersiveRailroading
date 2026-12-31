@@ -140,6 +140,15 @@ public abstract class CustomItem {
         }
         //?}
 
+        //? if >=1.21.11 {
+        /*@Override
+        public void appendHoverText(net.minecraft.world.item.ItemStack stack, Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> components, TooltipFlag flagIn) {
+            super.appendHoverText(stack, context, display, components, flagIn);
+            if (ModCore.hasResources) {
+                CustomItem.this.getTooltip(new ItemStack(stack)).stream().map(Component::literal).forEach(components);
+            }
+        }
+        *///?} else {
         @Override
         public void appendHoverText(net.minecraft.world.item.ItemStack stack, /*? if >=1.20.5 {*/Item.TooltipContext/*?} else {*//*@org.jetbrains.annotations.Nullable net.minecraft.world.level.Level*//*?}*/ context, List<Component> components, TooltipFlag flagIn) {
             super.appendHoverText(stack, context, components, flagIn);
@@ -147,6 +156,7 @@ public abstract class CustomItem {
                 components.addAll(CustomItem.this.getTooltip(new ItemStack(stack)).stream().map(Component::literal).toList());
             }
         }
+        //?}
 
         @Override
         public InteractionResult useOn(UseOnContext context) {

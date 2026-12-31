@@ -21,7 +21,25 @@ import java.util.List;
  * Internal, do not use directly
  */
 public class ChunkManager {
+    //? if >=1.21.11 {
+    /*private static final TicketType UMCTICKET = net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.TICKET_TYPE,
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(ModCore.MODID, "entity"),
+            new TicketType(20, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION | TicketType.FLAG_KEEP_DIMENSION_ACTIVE));
+
+    /^* Loads this class, as nothing can be registered any more once the game has been started ^/
+    public static void register() {
+    }
+    *///?} else {
     private static final TicketType<ChunkPos> UMCTICKET = TicketType.create("universalmodcore", Comparator.comparingLong(ChunkPos::toLong), 20);
+    //?}
+
+    private static void keepLoaded(ServerLevel level, ChunkPos pos) {
+        //? if >=1.21.11 {
+        /*level.getChunkSource().addTicketWithRadius(UMCTICKET, pos, 3);
+        *///?} else {
+        level.getChunkSource().addRegionTicket(UMCTICKET, pos, 3, pos);
+        //?}
+    }
 
     static void flagEntityPos(cam72cam.mod.world.World world, Vec3i inPos) {
         if (world.isClient) {
@@ -29,8 +47,7 @@ public class ChunkManager {
         }
 
         ChunkPos chunkpos = new ChunkPos(inPos.internal());
-        ServerLevel server = (ServerLevel) world.internal;
-        server.getChunkSource().addRegionTicket(UMCTICKET, chunkpos, 3, chunkpos);
+        keepLoaded((ServerLevel) world.internal, chunkpos);
     }
 
     private static Path chunkData(ServerLevel world) {
@@ -43,11 +60,11 @@ public class ChunkManager {
         // Forces UMCTICKET registration
         CommonEvents.World.SAVE.subscribe(world -> {
             List<String> currentlyForced = new ArrayList<>();
-            world.getChunkSource().distanceManager.tickets.forEach((pos, tickets) -> {
-                for (Ticket<?> ticket : tickets) {
+            world.getChunkSource()./*? if >=1.21.11 {*//*ticketStorage*//*?} else {*/distanceManager/*?}*/.tickets.forEach((pos, tickets) -> {
+                for (Ticket/*? if <1.21.11 {*/<?>/*?}*/ ticket : tickets) {
                     if (ticket.getType() == UMCTICKET) {
                         ModCore.debug("Remembering to keep chunk %s loaded", new ChunkPos(pos));
-                        currentlyForced.add(pos.toString());
+                        currentlyForced.add(String.valueOf(pos));
                     }
                 }
             });
@@ -58,7 +75,7 @@ public class ChunkManager {
             }
         });
         CommonEvents.World.LOAD.subscribe(world -> {
-            if (!world.isClientSide) {
+            if (!world.isClientSide()) {
                 try {
                     ServerLevel server = (ServerLevel) world;
                     Path dataFile = chunkData(server);
@@ -66,7 +83,7 @@ public class ChunkManager {
                         for (String line : Files.readAllLines(dataFile)) {
                             ChunkPos chunkpos = new ChunkPos(Long.parseLong(line));
                             ModCore.debug("Remembered to keep chunk %s loaded", chunkpos);
-                            server.getChunkSource().addRegionTicket(UMCTICKET, chunkpos, 3, chunkpos);
+                            keepLoaded(server, chunkpos);
                         }
                     }
                 } catch (IOException e) {

@@ -41,7 +41,7 @@ public class PlayerMessage {
             message.append(Component.literal(link).withStyle(style -> style
                     /*? if >=1.17 || <1.16 {*/.withUnderlined(true)/*?} else {*//*.applyFormat(net.minecraft.ChatFormatting.UNDERLINE)*//*?}*/
                     .withColor(ChatFormatting.BLUE)
-                    .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, link))));
+                    .withClickEvent(/*? if >=1.21.11 {*//*new ClickEvent.OpenUrl(java.net.URI.create(link))*//*?} else {*/new ClickEvent(ClickEvent.Action.OPEN_URL, link)/*?}*/)));
             last = matcher.end();
         }
         return new PlayerMessage(message.append(url.substring(last)));
