@@ -27,6 +27,7 @@ Untersuchte Entwicklungszweige:
 | Zweig | Ergebnis |
 |---|---|
 | `lua-steam` | Vollständig übernommen, dient als Basis |
+| `master` | Hat eine neuere Lua-Schnittstelle (`lua/`), die in `lua-steam` fehlt. Ihre in `lua-api/` beschriebenen Namen (`Event`, `vec`, `wait`, Einheiten bei `IR.getSpeed` usw.) funktionieren jetzt zusätzlich zu denen aus `lua-steam` |
 | `feat/braking-sim` | In der Basis enthalten. Die übrigen Unterschiede sind ältere Fassungen derselben Stellen |
 | `feat/steam-physics` | In der Basis enthalten |
 | `feat/turntable-track` | In der Basis enthalten |
@@ -51,7 +52,7 @@ Untersuchte Entwicklungszweige:
 | Netzwerk und Mehrspieler | Im Spiel getestet (zwei Clients) | C, M |
 | Eigenständiger Server mit Mitspielern | Teilweise im Spiel getestet: startet und besteht die Spieltests, noch kein Beitritt eines Clients | S |
 | Verteilbare JAR | Im Spiel getestet | C |
-| Lua | Im Spiel getestet (Grundfunktionen) | S |
+| Lua | Im Spiel getestet (Grundfunktionen, beschriebene Namen, Lua-Gleis) | S |
 | Ton | Im Spiel getestet (Abspielen, nicht Klang) | C |
 | Konfiguration und Rechte | Build erfolgreich, Menü öffnet sich | C |
 | CC:Tweaked | Im Spiel getestet | S |
@@ -77,7 +78,9 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 - **Tests:** S: alle Gleistypen legen, abbauen, speichern und laden. C: Darstellung aller Typen, Gleismenü, Vorschau des Bauplans.
 - **Gleiserweiterungen:** S: Detektor gibt Redstone aus, Loksteuerung stellt den Fahrregler, Gegenstände werden aus einer Kiste geladen und wieder entladen, Wasser wird entladen.
 - **Hinweis:** Die Standardschwellen sind dunkel, weil Textur und Material des Originals so angelegt sind.
-- **Offen:** Kuppel-, Tür-, Brems- und Lua-Erweiterung.
+- **Weitere Erweiterungen:** S: Das Kuppelgleis löst und schließt Kupplungen, das Türgleis öffnet und schließt Außentüren per Redstone, die Gleisbremse bremst nur mit Signal, das Lua-Gleis startet sein gespeichertes Skript und steuert Lok und Redstone.
+- **Ohne Funktion wie im Original:** Der Wassertrog (`WATER_TROUGH`) ist dort auskommentiert.
+- **Offen:** Flüssigkeiten in einen Wagen laden.
 
 ### Weichen, Drehscheibe, Schiebebühne
 - **Status:** Im Spiel getestet
@@ -148,7 +151,9 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 ### Lua
 - **Status:** Im Spiel getestet (Grundfunktionen)
 - **Original:** `script/`, Beispiele und Beschreibung in `lua-api/`
-- **Fabric:** LuaJ 3.0.1 (JSE) statt der vom Original gebündelten Variante; fehlende Textfunktionen in `script/JseStringLib.java`. Das ältere Paket `lua/` ist durch `script/` ersetzt und entfällt.
+- **Fabric:** LuaJ 3.0.1 (JSE) statt der vom Original gebündelten Variante; fehlende Textfunktionen in `script/JseStringLib.java`. Das Paket `lua/` aus `master` ist nicht als Code übernommen, seine Schnittstelle aber in `script/` nachgebildet.
+- **Abweichung zu `master`:** `IR.getBoilerPressure()` ohne Einheit liefert wie in `lua-steam` den Anteil am Höchstdruck (0 bis 1). Mit Einheit liefert es den Druck.
+- **Behobene Fehler des Originals:** `IR.getBoilerTemp` lieferte immer 0; Funktionen mit mehreren Varianten (`IR.getStat`) funktionierten nur in einer davon; weggelassene Argumente führten zu Fehlern; Positionen unter null wurden falsch gerundet.
 - **Tests:** S: ein Skript steuert ein Fahrzeug.
 - **Offen:** Textfelder, eigene Klänge, Ereignisse, Weltzugriff.
 
@@ -176,7 +181,7 @@ gradlew runHostTest      # gleichzeitig mit runGuestTest: zwei Clients
 gradlew runFinishedJar   # Durchlauf mit der fertigen JAR außerhalb der Entwicklungsumgebung
 ```
 
-Letztes Ergebnis am 31.12.2026: alle 39 Spieltests und alle Durchläufe ohne Fehler. Mit den optionalen Mods liefen die ersten 33 Spieltests und der Client-Durchlauf, nicht aber das Netzwerkspiel und die fertige JAR.
+Letztes Ergebnis am 31.12.2026: alle 44 Spieltests und alle Durchläufe ohne Fehler. Mit den optionalen Mods liefen die ersten 33 Spieltests und der Client-Durchlauf, nicht aber das Netzwerkspiel und die fertige JAR.
 
 ## Meldungen im Log ohne Folgen
 
@@ -189,5 +194,5 @@ Letztes Ergebnis am 31.12.2026: alle 39 Spieltests und alle Durchläufe ohne Feh
 
 1. Eigenständiger Server mit beitretenden Clients (dafür muss die Minecraft-EULA akzeptiert werden)
 2. Shaderpaket mit Iris, Lichter bei Nacht
-3. Offene Punkte der einzelnen Systeme testen, zuerst die übrigen Gleiserweiterungen
+3. Offene Punkte der einzelnen Systeme testen
 4. Probespielen von Hand

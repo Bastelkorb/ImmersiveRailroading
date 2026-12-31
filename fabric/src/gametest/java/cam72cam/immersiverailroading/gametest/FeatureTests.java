@@ -286,4 +286,45 @@ public class FeatureTests implements FabricGameTest {
         helper.assertTrue(globals.get("sum").toint() == 6, "Sum " + globals.get("sum"));
         helper.succeed();
     }
+
+    /** Every name comes from the documentation in lua-api */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void documentedLuaWorks(GameTestHelper helper) {
+        Site site = new Site(helper, 60, 5);
+        site.track(0, 0, s -> s.length = 50);
+        LocomotiveSteam loco = site.stock(IRItems.ITEM_ROLLING_STOCK, "rolling_stock/locomotives/cooke_mogul.json", LocomotiveSteam.class, 25, 0);
+        loco.setBoilerTemperature(100);
+        loco.setBoilerPressureBar(5);
+        Globals globals = ((EntityScriptableRollingStock) loco).getGlobals();
+        globals.load("""
+                local a = vec.new(1, 2, 3)
+                local b = a.add(vec.new(1, 1, 1)).scale(2)
+                assert(b.x == 4 and b.y == 6 and b.z == 8, b.toString())
+                assert(a.x == 1, "add changes the vector")
+                assert(a.type == "vec" and a.dotProduct(b) == 40 and vec.new(3, 4, 0).length() == 5)
+                assert(math.abs(vec.new(0, 0, 9).normalize().z - 1) < 0.001)
+                assert(math.abs(vec.new(0, 0, 1).rotateYaw(90).x - 1) < 0.001)
+                assert(vec.new(1, 0, 0).crossProduct(vec.new(0, 1, 0)).equals(vec.new(0, 0, 1)))
+                local count = 0
+                for _ in pairs(a) do count = count + 1 end
+                assert(count == 3, "vector has " .. count .. " entries")
+
+                assert(IR.getSpeed() == 0 and IR.getSpeed("mph") == 0)
+                assert(math.abs(IR.getTemperature() - 100) < 0.01 and math.abs(IR.getTemperature("kelvin") - 373.15) < 0.01)
+                assert(math.abs(IR.getBoilerTemp() - 100) < 0.01, "getBoilerTemp " .. IR.getBoilerTemp())
+                assert(math.abs(IR.getBoilerPressure("bar") - 5) < 0.01 and IR.getBoilerPressure() < 1)
+                assert(type(IR.getTag()) == "string")
+                IR.setBrakeCylinderRate(0.5)
+                assert(math.abs(IR.setBrakeCylinderRate() - 0.5) < 0.01)
+                assert(IR.getStat("speed") ~= nil and IR.getStat("speed", 1) ~= nil)
+
+                local pos = IR.getStockPosition()
+                assert(World.getSkyLightAt(pos.add(vec.new(0, 5, 0))) >= 0 and World.getBlockLightAt(pos) >= 0)
+                Event.registerEvent("test", function(value) received = value end)
+                Event.triggerEvent("test", 42)
+                assert(received == 42, "event")
+                assert(type(wait) == "function")
+                """, "test").call();
+        helper.succeed();
+    }
 }

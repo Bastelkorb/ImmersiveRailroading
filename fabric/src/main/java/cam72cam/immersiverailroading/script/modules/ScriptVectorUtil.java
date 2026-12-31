@@ -6,11 +6,22 @@ import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.math.Vec3i;
 import org.luaj.vm2.LuaTable;
 import org.luaj.vm2.LuaValue;
+import org.luaj.vm2.lib.OneArgFunction;
+import org.luaj.vm2.lib.TwoArgFunction;
 import util.Matrix4;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.BiFunction;
 
 public class ScriptVectorUtil {
     public static class VectorLibrary implements LuaModule {
         public VectorLibrary() {}
+
+        @LuaFunction(module = "vec", name = "new")
+        private LuaValue create(LuaValue x, LuaValue y, LuaValue z) {
+            return constructVec3Table(x, y, z);
+        }
 
         @LuaFunction(module = "VecUtil")
         private LuaValue add(LuaValue vec1, LuaValue vec2) {
@@ -69,7 +80,64 @@ public class ScriptVectorUtil {
         vector3d.set("x", x);
         vector3d.set("y", y);
         vector3d.set("z", z);
+        vector3d.setmetatable(VECTOR_META);
         return vector3d;
+    }
+
+    /** Functions of the documented class "vec". They are not part of the table itself, scripts may iterate over that. */
+    private static final LuaTable VECTOR_META = new LuaTable();
+
+    static {
+        Map<String, BiFunction<Vec3d, LuaValue, LuaValue>> functions = new HashMap<>();
+        functions.put("add", (self, other) -> constructVec3Table(self.add(convertToVec3d(other))));
+        functions.put("subtract", (self, other) -> constructVec3Table(self.subtract(convertToVec3d(other))));
+        functions.put("scale", (self, scale) -> constructVec3Table(self.scale(scale.checkdouble())));
+        functions.put("normalize", (self, none) -> constructVec3Table(self.scale(1 / self.length())));
+        functions.put("min", (self, value) -> {
+            Vec3d other = convertToVec3d(value);
+            return constructVec3Table(Math.min(self.x, other.x), Math.min(self.y, other.y), Math.min(self.z, other.z));
+        });
+        functions.put("max", (self, value) -> {
+            Vec3d other = convertToVec3d(value);
+            return constructVec3Table(Math.max(self.x, other.x), Math.max(self.y, other.y), Math.max(self.z, other.z));
+        });
+        functions.put("dotProduct", (self, value) -> {
+            Vec3d other = convertToVec3d(value);
+            return LuaValue.valueOf(self.x * other.x + self.y * other.y + self.z * other.z);
+        });
+        functions.put("crossProduct", (self, value) -> {
+            Vec3d other = convertToVec3d(value);
+            return constructVec3Table(self.y * other.z - self.z * other.y, self.z * other.x - self.x * other.z, self.x * other.y - self.y * other.x);
+        });
+        functions.put("length", (self, none) -> LuaValue.valueOf(self.length()));
+        functions.put("lengthSquared", (self, none) -> LuaValue.valueOf(self.x * self.x + self.y * self.y + self.z * self.z));
+        functions.put("equals", (self, value) -> {
+            Vec3d other = convertToVec3d(value);
+            return LuaValue.valueOf(self.x == other.x && self.y == other.y && self.z == other.z);
+        });
+        functions.put("rotateYaw", (self, angle) -> {
+            double sin = Math.sin(Math.toRadians(angle.checkdouble()));
+            double cos = Math.cos(Math.toRadians(angle.checkdouble()));
+            return constructVec3Table(cos * self.x + sin * self.z, self.y, -sin * self.x + cos * self.z);
+        });
+        functions.put("toString", (self, none) -> LuaValue.valueOf(String.format("(%s, %s, %s)", self.x, self.y, self.z)));
+
+        VECTOR_META.set("__index", new TwoArgFunction() {
+            @Override
+            public LuaValue call(LuaValue self, LuaValue key) {
+                BiFunction<Vec3d, LuaValue, LuaValue> function = functions.get(key.tojstring());
+                if (function == null) {
+                    return key.tojstring().equals("type") ? LuaValue.valueOf("vec") : NIL;
+                }
+                // Called with a dot, so the function has to know its vector
+                return new OneArgFunction() {
+                    @Override
+                    public LuaValue call(LuaValue arg) {
+                        return function.apply(convertToVec3d(self), arg);
+                    }
+                };
+            }
+        });
     }
 
     public static LuaTable constructMatrix4Table(Matrix4 matrix4){
@@ -94,7 +162,8 @@ public class ScriptVectorUtil {
     }
 
     public static Vec3i convertToVec3i(LuaValue vector){
-        return new Vec3i(vector.get("x").toint(), vector.get("y").toint(), vector.get("z").toint());
+        // Rounds down, so that positions below zero belong to the right block
+        return new Vec3i(convertToVec3d(vector));
     }
 
     public static Vec3d convertToVec3d(LuaValue vector){

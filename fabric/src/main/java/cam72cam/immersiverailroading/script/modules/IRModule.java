@@ -1,5 +1,8 @@
 package cam72cam.immersiverailroading.script.modules;
 
+import cam72cam.immersiverailroading.library.unit.PressureDisplayType;
+import cam72cam.immersiverailroading.library.unit.SpeedDisplayType;
+import cam72cam.immersiverailroading.library.unit.TemperatureDisplayType;
 import cam72cam.immersiverailroading.ConfigSound;
 import cam72cam.immersiverailroading.ImmersiveRailroading;
 import cam72cam.immersiverailroading.entity.*;
@@ -480,16 +483,20 @@ public class IRModule implements LuaModule {
     }
 
     @LuaFunction(module = "IR")
-    public LuaValue getTemperature() {
-        if (stock instanceof LocomotiveSteam) {
-            float temp = ((LocomotiveSteam) stock).getBoilerTemperature();
-            return LuaValue.valueOf(temp);
-        } else if (stock instanceof LocomotiveDiesel) {
-            float temp = ((LocomotiveDiesel) stock).getEngineTemperature();
-            return LuaValue.valueOf(temp);
-        }
+    public LuaValue getSpeed(LuaValue unit) {
+        double kmh = stock.getCurrentSpeed().metric();
+        return LuaValue.valueOf(unit.isnil() ? kmh : SpeedDisplayType.valueOf(unit.tojstring()).convertFromKmh(kmh));
+    }
 
-        return LuaValue.valueOf(0);
+    @LuaFunction(module = "IR")
+    public LuaValue getTemperature(LuaValue unit) {
+        float temp = 0;
+        if (stock instanceof LocomotiveSteam) {
+            temp = ((LocomotiveSteam) stock).getBoilerTemperature();
+        } else if (stock instanceof LocomotiveDiesel) {
+            temp = ((LocomotiveDiesel) stock).getEngineTemperature();
+        }
+        return LuaValue.valueOf(unit.isnil() ? temp : TemperatureDisplayType.valueOf(unit.tojstring()).convertFromCelcius(temp));
     }
     
     @LuaFunction(module = "IR")
@@ -502,7 +509,7 @@ public class IRModule implements LuaModule {
     @LuaFunction(module = "IR")
     public LuaValue getBoilerTemp() {
         if (stock instanceof LocomotiveSteam) {
-            LuaValue.valueOf(((LocomotiveSteam) stock).getBoilerTemperature());
+            return LuaValue.valueOf(((LocomotiveSteam) stock).getBoilerTemperature());
         }
         return LuaValue.valueOf(0);
     }
@@ -540,9 +547,13 @@ public class IRModule implements LuaModule {
     }
 
 
+    /** Share of the maximum pressure without a unit, otherwise the pressure in this unit */
     @LuaFunction(module = "IR", name = "getBoilerPressure")
-    public LuaValue getBoilerPressureLua() {
+    public LuaValue getBoilerPressureLua(LuaValue unit) {
         if (stock instanceof LocomotiveSteam) {
+            if (!unit.isnil()) {
+                return LuaValue.valueOf(PressureDisplayType.valueOf(unit.tojstring()).convertFromBar(((LocomotiveSteam) stock).getBoilerPressureBar()));
+            }
             float pressure = ((LocomotiveSteam) stock).getBoilerPressure();
             return LuaValue.valueOf(pressure);
         }

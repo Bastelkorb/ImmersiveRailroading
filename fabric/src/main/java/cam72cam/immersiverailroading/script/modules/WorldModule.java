@@ -51,6 +51,18 @@ public class WorldModule implements LuaModule {
         return LuaValue.valueOf(world.getSkyLightLevel(ScriptVectorUtil.convertToVec3i(pos)));
     }
 
+    /** Name used by the documentation */
+    @LuaFunction(module = "World")
+    public LuaValue getBlockLightAt(LuaValue pos) {
+        return getBlockLightLevelAt(pos);
+    }
+
+    /** Name used by the documentation */
+    @LuaFunction(module = "World")
+    public LuaValue getSkyLightAt(LuaValue pos) {
+        return getSkyLightLevelAt(pos);
+    }
+
     @LuaFunction(module = "World")
     public LuaValue getDimension() {
         return LuaValue.valueOf(world.getId());

@@ -336,6 +336,29 @@ public class ClientScenario implements ClientModInitializer {
             sleep(5000);
         });
 
+        step("lights", () -> {
+            double front = server(site -> {
+                site.level.setDayTime(18000);
+                LocomotiveDiesel loco = (LocomotiveDiesel) stock[0];
+                loco.setTurnedOn(true);
+                return loco.getPosition().x;
+            });
+            look((int) front + 24, 5, -44, 45, 15);
+            sleep(3000);
+            shot("night_lights_on");
+            server(site -> {
+                ((LocomotiveDiesel) stock[0]).setTurnedOn(false);
+                return null;
+            });
+            sleep(3000);
+            shot("night_lights_off");
+            server(site -> {
+                ((LocomotiveDiesel) stock[0]).setTurnedOn(true);
+                site.level.setDayTime(6000);
+                return null;
+            });
+        });
+
         step("screens", () -> {
             server(site -> {
                 site.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(IRItems.ITEM_TRACK_BLUEPRINT, 1).internal());

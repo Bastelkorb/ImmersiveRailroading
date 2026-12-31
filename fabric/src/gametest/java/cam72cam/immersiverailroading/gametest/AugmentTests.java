@@ -1,28 +1,38 @@
 package cam72cam.immersiverailroading.gametest;
 
 import cam72cam.immersiverailroading.IRItems;
+import cam72cam.immersiverailroading.entity.CarPassenger;
+import cam72cam.immersiverailroading.entity.EntityCoupleableRollingStock.CouplerType;
 import cam72cam.immersiverailroading.entity.Freight;
 import cam72cam.immersiverailroading.entity.FreightTank;
 import cam72cam.immersiverailroading.entity.LocomotiveDiesel;
+import cam72cam.immersiverailroading.gui.RailAugmentGUI;
 import cam72cam.immersiverailroading.items.ItemRailAugment;
 import cam72cam.immersiverailroading.library.Augment;
+import cam72cam.immersiverailroading.library.CouplerAugmentMode;
 import cam72cam.immersiverailroading.library.Gauge;
 import cam72cam.immersiverailroading.library.LocoControlMode;
+import cam72cam.immersiverailroading.model.part.Door;
 import cam72cam.immersiverailroading.tile.TileRailBase;
 import cam72cam.mod.fluid.Fluid;
 import cam72cam.mod.fluid.FluidStack;
 import cam72cam.mod.item.ItemStack;
+import cam72cam.mod.math.Vec3i;
 import cam72cam.mod.platform.Platform;
+import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.resource.TransferContext;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
+import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /** Special pieces of track below standing stock */
 public class AugmentTests implements FabricGameTest {
@@ -138,6 +148,90 @@ public class AugmentTests implements FabricGameTest {
             ComputerCraftCalls.call(site.level, controlPos, "setThrottle", 0.5);
             helper.assertTrue(Math.abs(loco.getThrottle() - 0.5) < 0.05, "Throttle " + loco.getThrottle());
             helper.succeed();
+        });
+    }
+
+    private static Augment.Properties properties(Consumer<Augment.Properties> change) {
+        Augment.Properties properties = Augment.Properties.empty();
+        change.accept(properties);
+        return properties;
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
+    public void couplerTrackReleasesCouplers(GameTestHelper helper) {
+        Site site = new Site(helper, 60, 5);
+        site.track(0, 0, s -> s.length = 50);
+        TileRailBase rail = augment(helper, site, X, Augment.COUPLER);
+        rail.setAugmentProperties(properties(p -> p.couplerAugmentMode = CouplerAugmentMode.DISENGAGED));
+        Freight car = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.BOXCAR, Freight.class, X, 0);
+        helper.runAfterDelay(40, () -> {
+            for (CouplerType coupler : CouplerType.values()) {
+                helper.assertTrue(!car.isCouplerEngaged(coupler), coupler + " is still engaged");
+            }
+            rail.setAugmentProperties(properties(p -> p.couplerAugmentMode = CouplerAugmentMode.ENGAGED));
+        });
+        helper.runAfterDelay(80, () -> {
+            for (CouplerType coupler : CouplerType.values()) {
+                helper.assertTrue(car.isCouplerEngaged(coupler), coupler + " is not engaged again");
+            }
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
+    public void actuatorOpensDoors(GameTestHelper helper) {
+        Site site = new Site(helper, 60, 5);
+        site.track(0, 0, s -> s.length = 50);
+        augment(helper, site, X, Augment.ACTUATOR);
+        CarPassenger car = site.stock(IRItems.ITEM_ROLLING_STOCK, "rolling_stock/passenger/p70coach1.json", CarPassenger.class, X, 0);
+        List<? extends Door<?>> doors = car.getDefinition().getModel().getDoors().stream().filter(door -> door.type == Door.Types.EXTERNAL).toList();
+        helper.assertTrue(!doors.isEmpty(), "Car has no doors");
+        BlockPos below = site.ground.offset(X, 0, 0);
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(doors.stream().noneMatch(door -> door.isOpen(car)), "Open without a signal");
+            site.level.setBlockAndUpdate(below, Blocks.REDSTONE_BLOCK.defaultBlockState());
+        });
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(doors.stream().allMatch(door -> door.isOpen(car)), "Doors are closed");
+            site.level.setBlockAndUpdate(below, Blocks.STONE.defaultBlockState());
+        });
+        helper.runAfterDelay(100, () -> {
+            helper.assertTrue(doors.stream().noneMatch(door -> door.isOpen(car)), "Doors are still open");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
+    public void retarderBrakes(GameTestHelper helper) {
+        Site site = new Site(helper, 60, 5);
+        site.track(0, 0, s -> s.length = 50);
+        Freight car = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.BOXCAR, Freight.class, X, 0);
+        List<Vec3i> track = List.of(new Vec3i(site.ground.offset(X, 1, 0)));
+        double before = car.getDirectFrictionNewtons(track);
+        augment(helper, site, X, Augment.SPEED_RETARDER);
+        double off = car.getDirectFrictionNewtons(track);
+        site.level.setBlockAndUpdate(site.ground.offset(X, 0, 0), Blocks.REDSTONE_BLOCK.defaultBlockState());
+        double on = car.getDirectFrictionNewtons(track);
+        helper.assertTrue(off == before, "Brakes without a signal: " + off + " instead of " + before);
+        helper.assertTrue(Math.abs(on - before - car.getWeight() * 9.8) < 1, "Brakes with " + on + ", before " + before);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
+    public void scriptControlsTrack(GameTestHelper helper) {
+        Site site = new Site(helper, 60, 5);
+        site.track(0, 0, s -> s.length = 50);
+        augment(helper, site, X, Augment.LUA_SCRIPTER);
+        BlockPos pos = site.ground.offset(X, 1, 0);
+        // The script is loaded together with the block, as after restarting the world
+        TileRailBase rail = site.rail(X, 1, 0);
+        rail.setSelectedScript(new RailAugmentGUI.ScriptDef("test", new Identifier("immersiverailroading", "gametest/track.lua")));
+        CompoundTag saved = rail.internal.saveWithFullMetadata(site.level.registryAccess());
+        rail.internal.loadWithComponents(saved, site.level.registryAccess());
+        LocomotiveDiesel loco = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, X, 0);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(Math.abs(loco.getThrottle() - 0.25) < 0.01, "Throttle " + loco.getThrottle());
+            helper.assertTrue(site.level.getBestNeighborSignal(pos.below()) == 7, "Signal " + site.level.getBestNeighborSignal(pos.below()));
         });
     }
 }

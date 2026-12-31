@@ -92,11 +92,15 @@ public class LuaContext {
 
         Map<String, LuaValue> modules = new HashMap<>();
 
+        // Methods with the same name are variants of one function, which differ in the number of arguments
+        Map<String, List<LuaMethodEntry>> variantsByName = new LinkedHashMap<>();
         for (LuaMethodEntry entry : entries) {
-            final Method method = entry.method;
-            final String functionName = entry.functionName;
-            final String module = entry.module;
-            final boolean hasReturn = entry.hasReturn;
+            variantsByName.computeIfAbsent(entry.module + "." + entry.functionName, k -> new ArrayList<>()).add(entry);
+        }
+
+        for (List<LuaMethodEntry> variants : variantsByName.values()) {
+            final String functionName = variants.getFirst().functionName;
+            final String module = variants.getFirst().module;
 
             LuaValue func = new VarArgFunction() {
                 @Override
@@ -108,12 +112,9 @@ public class LuaContext {
                         args[i - 1] = varargs.arg(i);
                     }
 
-                    if (hasReturn) {
-                        return (Varargs) invokeMethod(object, method, (Object[]) args);
-                    } else {
-                        invokeMethod(object, method, (Object[]) args);
-                        return NIL;
-                    }
+                    LuaMethodEntry entry = selectVariant(variants, narg);
+                    Object result = invokeMethod(object, entry.method, (Object[]) fitArguments(entry.method, args));
+                    return entry.hasReturn && result != null ? (Varargs) result : NIL;
                 }
             };
 
@@ -128,6 +129,40 @@ public class LuaContext {
         for (Map.Entry<String, LuaValue> functions : modules.entrySet()) {
             globals.set(functions.getKey(), functions.getValue());
         }
+
+        // Names used by the documentation in lua-api
+        if (modules.containsKey("Events")) {
+            globals.set("Event", modules.get("Events"));
+        }
+        if (modules.containsKey("Utils") && !modules.get("Utils").get("wait").isnil()) {
+            globals.set("wait", modules.get("Utils").get("wait"));
+        }
+    }
+
+    /** Exact number of arguments, otherwise the smallest variant that takes all of them, otherwise the largest one */
+    private static LuaMethodEntry selectVariant(List<LuaMethodEntry> variants, int narg) {
+        LuaMethodEntry best = variants.getFirst();
+        for (LuaMethodEntry entry : variants) {
+            int count = entry.method.getParameterCount();
+            int bestCount = best.method.getParameterCount();
+            if (count >= narg ? bestCount < narg || count < bestCount : bestCount < narg && count > bestCount) {
+                best = entry;
+            }
+        }
+        return best;
+    }
+
+    /** Like in any Lua function, missing arguments are nil and additional ones are ignored */
+    private static LuaValue[] fitArguments(Method method, LuaValue[] args) {
+        int count = method.getParameterCount();
+        if (method.isVarArgs() ? args.length >= count - 1 : args.length == count) {
+            return args;
+        }
+        LuaValue[] fitted = Arrays.copyOf(args, method.isVarArgs() ? count - 1 : count);
+        for (int i = args.length; i < fitted.length; i++) {
+            fitted[i] = LuaValue.NIL;
+        }
+        return fitted;
     }
 
     /**
