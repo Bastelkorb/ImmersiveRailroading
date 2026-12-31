@@ -12,12 +12,14 @@ import cam72cam.immersiverailroading.library.TrackItems;
 import cam72cam.immersiverailroading.multiblock.Multiblock;
 import cam72cam.immersiverailroading.multiblock.MultiblockRegistry;
 import cam72cam.immersiverailroading.net.KeyPressPacket;
+import cam72cam.immersiverailroading.tile.TileMultiblock;
+import cam72cam.immersiverailroading.tile.TileRailBase;
 import cam72cam.mod.gui.GuiRegistry;
 import cam72cam.mod.item.CustomItem;
 import cam72cam.mod.item.ItemStack;
-import cam72cam.immersiverailroading.tile.TileMultiblock;
 import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.math.Vec3i;
+import cam72cam.mod.world.World;
 import com.mojang.logging.LogUtils;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -25,8 +27,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
+import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.SoundManager;
@@ -51,7 +56,10 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -62,17 +70,22 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-/** Plays through the mod in a real client and takes screenshots, see the task runClientTest */
+/**
+ * Plays through the mod in a real client and takes screenshots, see the task runClientTest.
+ * runHostTest and runGuestTest are two clients in the same game, start both at the same time.
+ */
 public class ClientScenario implements ClientModInitializer {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final int PORT = 25599;
     private final Minecraft mc = Minecraft.getInstance();
     private final String world = "scenario-" + System.currentTimeMillis();
     private final EntityRollingStock[] stock = new EntityRollingStock[5];
+    private final String mode = System.getProperty("immersiverailroading.scenario", "");
     private int failures = 0;
 
     @Override
     public void onInitializeClient() {
-        if (!Boolean.getBoolean("immersiverailroading.scenario")) {
+        if (mode.isEmpty()) {
             return;
         }
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
@@ -84,7 +97,12 @@ public class ClientScenario implements ClientModInitializer {
 
     private void run() {
         try {
-            play();
+            prepare();
+            switch (mode) {
+                case "host" -> host();
+                case "guest" -> guest();
+                default -> play();
+            }
         } catch (Throwable e) {
             failures++;
             LOGGER.error("SCENARIO failed", e);
@@ -93,7 +111,7 @@ public class ClientScenario implements ClientModInitializer {
         mc.execute(mc::stop);
     }
 
-    private void play() throws Exception {
+    private void prepare() throws Exception {
         client(() -> {
             mc.options.pauseOnLostFocus = false;
             mc.options.onboardAccessibility = false;
@@ -103,6 +121,9 @@ public class ClientScenario implements ClientModInitializer {
             return null;
         });
         waitFor("title screen", 120, () -> mc.getOverlay() == null && mc.screen != null);
+    }
+
+    private void createWorld() throws Exception {
         client(() -> {
             GameRules rules = new GameRules();
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
@@ -116,6 +137,117 @@ public class ClientScenario implements ClientModInitializer {
         });
         waitFor("world", 60, () -> mc.player != null && mc.screen == null && mc.level != null);
         sleep(3000);
+    }
+
+    /** Opens its world for a second client, which drives a locomotive */
+    private void host() throws Exception {
+        createWorld();
+        server(site -> {
+            site.level.setDayTime(6000);
+            Config.ConfigBalance.FuelRequired = false;
+            site.track(0, 0, s -> s.length = 120);
+            stock[0] = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 40, 0);
+            LocomotiveDiesel loco = (LocomotiveDiesel) stock[0];
+            loco.setTrainBrake(0);
+            loco.setIndependentBrake(0);
+            loco.setHandBrake(0);
+            loco.setReverser(1);
+            // Reachable from this computer only
+            site.level.getServer().setUsesAuthentication(false);
+            try {
+                site.level.getServer().getConnection().startTcpServerListener(InetAddress.getLoopbackAddress(), PORT);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            return null;
+        });
+        look(32, 5, -15, -25, 10);
+
+        step("guest joins", () -> {
+            waitFor("guest", 240, () -> mc.getSingleplayerServer().getPlayerList().getPlayerCount() == 2);
+            server(site -> {
+                ServerPlayer guest = site.level.getServer().getPlayerList().getPlayers().get(1);
+                guest.setGameMode(GameType.CREATIVE);
+                guest.getAbilities().flying = true;
+                guest.onUpdateAbilities();
+                guest.teleportTo(site.level, stock[0].getPosition().x, -59, -3.5, 0, 0);
+                return null;
+            });
+        });
+
+        step("guest drives", () -> {
+            double start = stock[0].getPosition().x;
+            int id = stock[0].internal.getId();
+            // Passengers sit on a seat entity in between, so ask the mod
+            waitFor("passenger", 60, () -> client(() -> {
+                LocomotiveDiesel seen = World.get(mc.level).getEntity(stock[0].getUUID(), LocomotiveDiesel.class);
+                return seen != null && seen.getPassengerCount() == 1;
+            }));
+            waitFor("movement", 60, () -> stock[0].getPosition().x - start > 10);
+            double end = server(site -> stock[0].getPosition().x);
+            double seen = client(() -> mc.level.getEntity(id).getX());
+            LOGGER.info("SCENARIO guest drove from {} to {}, client of the host {}", start, end, seen);
+            check(Math.abs(end - seen) < 5, "Client is not in sync");
+            look((int) end - 8, 5, -15, -25, 10);
+            shot("host_sees_guest");
+        });
+
+        step("host builds", () -> {
+            server(site -> {
+                site.track(40, 12, s -> s.length = 20);
+                return null;
+            });
+            waitFor("guest leaves", 90, () -> mc.getSingleplayerServer().getPlayerList().getPlayerCount() == 1);
+            sleep(1000);
+            check(server(site -> stock[0].internal.isAlive() && stock[0].getPassengerCount() == 0), "Stock is gone or still has a passenger");
+        });
+    }
+
+    private void guest() throws Exception {
+        client(() -> {
+            String address = "127.0.0.1:" + PORT;
+            ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(address), new ServerData("host", address, ServerData.Type.OTHER), false, null);
+            return null;
+        });
+        waitFor("world", 60, () -> mc.player != null && mc.screen == null && mc.level != null);
+        waitFor("locomotive", 30, () -> !guestLocos().isEmpty() && mc.player.distanceTo(guestLocos().getFirst().internal) < 15);
+        LocomotiveDiesel loco = guestLocos().getFirst();
+        sleep(1500);
+
+        step("ride", () -> {
+            client(() -> mc.gameMode.interact(mc.player, loco.internal, InteractionHand.MAIN_HAND));
+            waitFor("riding", 10, () -> client(() -> new cam72cam.mod.entity.Player(mc.player).getRiding() == loco));
+        });
+
+        step("drive", () -> {
+            double start = loco.getPosition().x;
+            for (KeyTypes key : new KeyTypes[]{KeyTypes.START_STOP_ENGINE, KeyTypes.THROTTLE_UP, KeyTypes.THROTTLE_UP, KeyTypes.THROTTLE_UP, KeyTypes.THROTTLE_UP, KeyTypes.THROTTLE_UP}) {
+                client(() -> {
+                    new KeyPressPacket(key).sendToServer();
+                    return null;
+                });
+                sleep(500);
+            }
+            check(loco.isTurnedOn() && loco.getThrottle() > 0, "Client does not know: on " + loco.isTurnedOn() + ", throttle " + loco.getThrottle());
+            waitFor("movement", 60, () -> loco.getPosition().x - start > 10);
+            shot("guest_drives");
+        });
+
+        step("sees new track", () -> waitFor("track", 30, () -> client(() -> World.get(mc.level).getBlockEntity(new Vec3i(45, -60, 12), TileRailBase.class) != null)));
+        sleep(3000);
+        client(() -> {
+            mc.level.disconnect();
+            mc.disconnect(new TitleScreen());
+            return null;
+        });
+    }
+
+    private List<LocomotiveDiesel> guestLocos() {
+        return client(() -> World.get(mc.level).getEntities(LocomotiveDiesel.class));
+    }
+
+    private void play() throws Exception {
+        createWorld();
 
         step("tracks", () -> {
             server(site -> {

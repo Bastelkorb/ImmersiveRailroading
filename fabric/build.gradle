@@ -42,6 +42,20 @@ loom {
             runDir = 'run/clienttest'
             vmArg '-Dimmersiverailroading.scenario=true'
         }
+        hostTest {
+            client()
+            name = 'Host Test'
+            source = sourceSets.gametest
+            runDir = 'run/hosttest'
+            vmArg '-Dimmersiverailroading.scenario=host'
+        }
+        guestTest {
+            client()
+            name = 'Guest Test'
+            source = sourceSets.gametest
+            runDir = 'run/guesttest'
+            vmArg '-Dimmersiverailroading.scenario=guest'
+        }
         gametest {
             server()
             name = 'Game Tests'
