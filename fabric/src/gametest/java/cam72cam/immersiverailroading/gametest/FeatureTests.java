@@ -49,7 +49,7 @@ public class FeatureTests implements FabricGameTest {
     }
 
     /** The manual places the blocks, the wrench turns them into the machine */
-    private static List<BlockPos> machine(GameTestHelper helper, Site site, Multiblock multiblock) {
+    static List<BlockPos> machine(GameTestHelper helper, Site site, Multiblock multiblock) {
         ItemStack manual = new ItemStack(IRItems.ITEM_MANUAL, 1);
         ItemManual.Data data = new ItemManual.Data(manual);
         data.multiblock = multiblock;

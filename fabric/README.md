@@ -78,7 +78,7 @@ Mit `-Pintegrations` starten `runGametest` und `runClientTest` zusammen mit CC:T
 
 ## Einschränkungen
 
-Stand der einzelnen Systeme und offene Punkte: [`../PORTING_STATUS.md`](../PORTING_STATUS.md). Immersive Engineering und OpenComputers werden nicht unterstützt, da es sie für Fabric 1.21.1 nicht gibt.
+Stand der einzelnen Systeme und offene Punkte: [`../PORTING_STATUS.md`](../PORTING_STATUS.md). Immersive Engineering und OpenComputers werden nicht unterstützt.
 
 ## Lizenz
 

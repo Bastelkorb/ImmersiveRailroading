@@ -41,13 +41,13 @@ Untersuchte Entwicklungszweige:
 | Weichen, Drehscheibe, Schiebebühne | Im Spiel getestet | S |
 | Fahrzeuge: aufstellen, speichern, darstellen | Im Spiel getestet | S, C |
 | Fahrphysik, Kuppeln | Im Spiel getestet (Grundfunktionen) | S, C |
-| Dampflokomotiven | Im Spiel getestet (nur Kessel) | S |
+| Dampflokomotiven | Im Spiel getestet (Kessel, Fahren, Tender) | S |
 | Diesellokomotiven | Im Spiel getestet (Grundfunktionen) | S, C |
 | Elektrische Antriebe | Build erfolgreich | – |
 | Führerstand und Bedienung | Teilweise im Spiel getestet | C |
 | Modelle, Rendering, Rauch | Im Spiel getestet (ohne Shader) | C |
 | Menüs und Inventare | Im Spiel getestet (Öffnen und Darstellung) | C |
-| Maschinen (Multiblöcke) | Im Spiel getestet (Bau, Plattenwalze) | S, C |
+| Maschinen (Multiblöcke) | Im Spiel getestet (Bau und Fertigung aller fünf) | S, C |
 | Netzwerk und Mehrspieler | Im Spiel getestet (zwei Clients) | C, M |
 | Eigenständiger Server mit Mitspielern | Teilweise im Spiel getestet: startet und besteht die Spieltests, noch kein Beitritt eines Clients | S |
 | Verteilbare JAR | Im Spiel getestet | C |
@@ -102,7 +102,8 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 - **Status:** Teilweise im Spiel getestet
 - **Original:** `entity/LocomotiveSteam.java`, `registry/LocomotiveSteamDefinition.java`, `gui/container/SteamLocomotiveContainer.java`
 - **Tests:** S: Kessel heizt mit Brennstoff auf und baut Druck auf. C: Darstellung, Führerstand, Inventar.
-- **Offen:** Fahren unter Dampf, Kesselexplosion, Zylinderhähne, Wasser aus dem Tender.
+- **Fahren:** S: Eine K4 fährt mit Dampf über 20 m; rückwärts kuppelt sie den Tender an und übernimmt dessen Wasser. Der Kesseldruck wird im Test vorgegeben, das Aufheizen prüft ein eigener Test.
+- **Offen:** Kohle aus dem Tender, Kesselexplosion, Zylinderhähne, eine vollständige Fahrt vom kalten Kessel an.
 - **Bekannte Auffälligkeit:** Bei kleinen Fenstern ragt das Inventar über den Rand.
 
 ### Diesel- und Elektrolokomotiven
@@ -135,8 +136,8 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 ### Maschinen
 - **Status:** Im Spiel getestet
 - **Original:** `multiblock/`, `tile/TileMultiblock.java`
-- **Tests:** S: alle fünf Maschinen lassen sich bauen, die Plattenwalze fertigt Platten. C: Darstellung und Menüs.
-- **Offen:** Fertigung in Gießerei, Dampfhammer, Schienen- und Kesselwalze.
+- **Tests:** S: alle fünf Maschinen lassen sich bauen, die Plattenwalze fertigt Platten, die Schienenwalze Schienen, die Kesselwalze Kesselteile, der Dampfhammer bearbeitet Rohteile, die Gießerei schmilzt Stahl und gießt eine Schiene. C: Darstellung und Menüs.
+- **Offen:** Fertigung vollständiger Fahrzeuge aus allen Einzelteilen.
 
 ### Netzwerk und Mehrspieler
 - **Status:** Im Spiel getestet mit zwei Clients
@@ -163,7 +164,7 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 - **Iris 1.8.8 mit Sodium 0.6.13:** startet und zeigt alles richtig an, aber noch nicht mit einem Shaderpaket geprüft (`mod/mixin/feat/iris_pbr`).
 - **LambDynamicLights 4.8.7:** startet, die Lichtquellen sind angemeldet; Lichter bei Nacht noch nicht geprüft (`mod/render/Light.java`). Entfernte Lichter blieben im Original im Speicher; das ist behoben.
 - **Rechte-Mods:** über die Fabric Permissions API
-- **Nicht enthalten:** Immersive Engineering und OpenComputers; für sie gibt es keine Fabric-Fassung für 1.21.1.
+- **Nicht enthalten:** Immersive Engineering und OpenComputers; die Anbindung des Originals wurde nicht übernommen.
 
 ## Tests ausführen
 
@@ -175,7 +176,7 @@ gradlew runHostTest      # gleichzeitig mit runGuestTest: zwei Clients
 gradlew runFinishedJar   # Durchlauf mit der fertigen JAR außerhalb der Entwicklungsumgebung
 ```
 
-Letztes Ergebnis am 31.12.2026: alle 33 Spieltests und alle Durchläufe ohne Fehler, beides auch mit den optionalen Mods.
+Letztes Ergebnis am 31.12.2026: alle 39 Spieltests und alle Durchläufe ohne Fehler. Mit den optionalen Mods liefen die ersten 33 Spieltests und der Client-Durchlauf, nicht aber das Netzwerkspiel und die fertige JAR.
 
 ## Meldungen im Log ohne Folgen
 
@@ -188,5 +189,5 @@ Letztes Ergebnis am 31.12.2026: alle 33 Spieltests und alle Durchläufe ohne Feh
 
 1. Eigenständiger Server mit beitretenden Clients (dafür muss die Minecraft-EULA akzeptiert werden)
 2. Shaderpaket mit Iris, Lichter bei Nacht
-3. Offene Punkte der einzelnen Systeme testen, zuerst Dampfbetrieb und Fertigung in den Maschinen
+3. Offene Punkte der einzelnen Systeme testen, zuerst die übrigen Gleiserweiterungen
 4. Probespielen von Hand
