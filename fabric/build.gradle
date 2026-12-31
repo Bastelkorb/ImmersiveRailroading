@@ -57,6 +57,15 @@ loom {
             vmArg '-Dimmersiverailroading.scenario=guest'
             programArgs '--username', 'Driver'
         }
+        galleryTest {
+            client()
+            name = 'Gallery Test'
+            source = sourceSets.gametest
+            runDir = 'run/gallery'
+            vmArg '-Dimmersiverailroading.scenario=gallery'
+            // Only some stock: -Pgallery=class_38,br01
+            vmArg "-Dimmersiverailroading.gallery=${findProperty('gallery') ?: ''}"
+        }
         // Joins the same game and only looks at it
         watcherTest {
             client()

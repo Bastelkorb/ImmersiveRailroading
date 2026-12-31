@@ -18,6 +18,7 @@
     "MixinClientPacketListener",
     "MixinDebugScreenOverlay",
     "MixinGui",
+    "MixinTerrainParticle",
     "MixinLivingEntityRenderer",
     "MixinMinecraft",
     "MixinModelBakery",

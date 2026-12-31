@@ -103,6 +103,7 @@ public class ClientScenario implements ClientModInitializer {
                 case "host" -> host();
                 case "guest" -> guest();
                 case "watcher" -> watcher();
+                case "gallery" -> gallery();
                 default -> play();
             }
         } catch (Throwable e) {
@@ -272,6 +273,130 @@ public class ClientScenario implements ClientModInitializer {
         return client(() -> World.get(mc.level).getEntities(LocomotiveDiesel.class));
     }
 
+    /** Pictures of every rolling stock with every texture and of all items, to find wrong textures */
+    private void gallery() throws Exception {
+        createWorld();
+        step("blocks", () -> client(() -> {
+            var missing = mc.getModelManager().getMissingModel().getParticleIcon();
+            BuiltInRegistries.BLOCK.entrySet().stream()
+                    .filter(entry -> entry.getKey().location().getNamespace().equals("immersiverailroading"))
+                    .forEach(entry -> check(mc.getBlockRenderer().getBlockModelShaper().getParticleIcon(entry.getValue().defaultBlockState()) != missing,
+                            "No particle texture for " + entry.getKey().location()));
+            BuiltInRegistries.ITEM.entrySet().stream()
+                    .filter(entry -> entry.getKey().location().getNamespace().equals("immersiverailroading"))
+                    .forEach(entry -> check(mc.getItemRenderer().getItemModelShaper().getItemModel(entry.getValue()).getParticleIcon() != missing,
+                            "No particle texture for item " + entry.getKey().location()));
+            return null;
+        }));
+        step("track styles", () -> {
+            List<String> tracks = cam72cam.immersiverailroading.registry.DefinitionManager.getTrackIDs();
+            var beds = List.of(Items.AIR, Items.GRAVEL, Items.GRASS_BLOCK, Items.OAK_PLANKS, Items.PODZOL);
+            server(site -> {
+                site.level.setDayTime(6000);
+                for (int i = 0; i < tracks.size() * beds.size(); i++) {
+                    int index = i;
+                    // Other ground than grass, or a missing face does not show
+                    net.minecraft.core.BlockPos.betweenClosed(site.ground.offset(-4, 0, 18 + i * 5), site.ground.offset(14, 0, 22 + i * 5))
+                            .forEach(pos -> site.level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.SANDSTONE.defaultBlockState()));
+                    site.track(0, 20 + i * 5, s -> {
+                        s.length = 10;
+                        s.track = tracks.get(index / beds.size());
+                        s.railBed = new ItemStack(beds.get(index % beds.size()).getDefaultInstance());
+                    });
+                }
+                return null;
+            });
+            for (int i = 0; i < tracks.size(); i++) {
+                look(-3, 4, 20 + i * 5 * beds.size() + 7, -90, 30);
+                LOGGER.info("SCENARIO picture style_{} is {}", i, tracks.get(i));
+                shot("style_" + i);
+                look(-2, 0, 20 + i * 5 * beds.size() + 10, -90, 25);
+                shot("style_" + i + "_grass");
+            }
+        });
+        server(site -> {
+            site.level.setDayTime(6000);
+            Config.ConfigBalance.FuelRequired = false;
+            site.track(0, -30, s -> s.length = 120);
+            return null;
+        });
+        look(60, 5, -45, 0, 10);
+        shot("empty");
+        List<String> ids = cam72cam.immersiverailroading.registry.DefinitionManager.getDefinitionNames().stream()
+                .filter(id -> java.util.Arrays.stream(System.getProperty("immersiverailroading.gallery", "").split(",")).anyMatch(id::contains)).sorted().toList();
+        LOGGER.info("SCENARIO {} definitions", ids.size());
+        for (String id : ids) {
+            step(id, () -> {
+                var definition = Site.definition(id);
+                List<String> textures = new ArrayList<>(definition.textureNames.keySet());
+                server(site -> {
+                    if (stock[0] != null) {
+                        site.world.removeEntity(stock[0]);
+                    }
+                    return null;
+                });
+                // The old one still collides until it is gone from the world
+                sleep(500);
+                Vec3d placed = server(site -> {
+                    stock[0] = site.stock(IRItems.ITEM_ROLLING_STOCK, id, EntityRollingStock.class, 60, -30);
+                    return stock[0].getPosition();
+                });
+                double length = definition.getLength(stock[0].gauge);
+                double distance = Math.max(4, length * 0.65);
+                look((int) stock[0].getPosition().x, 1 + length * 0.08, -30 - distance, 0, 5);
+                waitFor("stock on the client", 20, () -> client(() -> mc.level.getEntity(stock[0].internal.getId()) != null));
+                sleep(1500);
+                Vec3d there = server(site -> stock[0].getPosition());
+                Vec3d here = client(() -> World.get(mc.level).getEntity(stock[0].getUUID(), EntityRollingStock.class).getPosition());
+                LOGGER.info("SCENARIO position of {}: server {}, client {}, player {}", id, there, here, client(() -> mc.player.position()));
+                check(there.distanceTo(placed) < 0.5, "Stock moved on its own from " + placed + " to " + there);
+                check(there.distanceTo(here) < 0.5, "Client shows the stock at " + here + " instead of " + there);
+                for (int i = 0; i < Math.max(1, textures.size()); i++) {
+                    String texture = textures.isEmpty() ? null : textures.get(i);
+                    if (texture != null) {
+                        server(site -> {
+                            stock[0].setTexture(texture);
+                            return null;
+                        });
+                        sleep(700);
+                        String seen = client(() -> World.get(mc.level).getEntity(stock[0].getUUID(), EntityRollingStock.class).getTexture());
+                        check(texture.equals(seen), "Client shows texture '" + seen + "' instead of '" + texture + "'");
+                    }
+                    String name = id.replaceAll(".*/|[.].*", "") + "_" + i;
+                    LOGGER.info("SCENARIO picture {} is {} '{}'", name, id, texture);
+                    shot(name);
+                }
+            });
+        }
+        step("items", () -> {
+            Field selected = field(CreativeModeInventoryScreen.class, CreativeModeTab.class.getName());
+            int count = 0;
+            for (var entry : BuiltInRegistries.CREATIVE_MODE_TAB.entrySet()) {
+                if (!entry.getKey().location().toString().contains("immersiverailroading")) {
+                    continue;
+                }
+                selected.set(null, entry.getValue());
+                client(() -> {
+                    mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), false));
+                    return null;
+                });
+                int rows = (entry.getValue().getDisplayItems().size() + 8) / 9;
+                int pages = Math.max(1, (rows + 4) / 5);
+                for (int page = 0; page < pages; page++) {
+                    float scroll = rows <= 5 ? 0 : Math.min(1, page * 5f / (rows - 5));
+                    client(() -> {
+                        ((CreativeModeInventoryScreen) mc.screen).getMenu().scrollTo(scroll);
+                        return null;
+                    });
+                    sleep(1500);
+                    shot("items_" + count + "_" + page);
+                }
+                closeScreen();
+                count++;
+            }
+        });
+    }
+
     private void play() throws Exception {
         createWorld();
 
@@ -296,6 +421,16 @@ public class ClientScenario implements ClientModInitializer {
                 look(-6, 9, i * 25 - 6, -60, 35);
                 shot("track_" + TrackItems.values()[i].name().toLowerCase());
             }
+            look(4, 1, -3, 0, 35);
+            client(() -> {
+                // The particles of a broken rail, minecraft shows them with the texture of the block
+                net.minecraft.core.BlockPos.betweenClosedStream(mc.player.blockPosition().offset(-6, -3, -2), mc.player.blockPosition().offset(6, 1, 6))
+                        .filter(pos -> BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(pos).getBlock()).getNamespace().equals("immersiverailroading"))
+                        .forEach(pos -> mc.particleEngine.destroy(pos, mc.level.getBlockState(pos)));
+                return null;
+            });
+            sleep(100);
+            shot("track_particles");
         });
 
         step("stock", () -> {
