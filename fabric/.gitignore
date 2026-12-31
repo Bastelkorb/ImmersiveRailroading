@@ -1,0 +1,14 @@
+# The repository root ignores generated Forge build files. This project's build files are sources.
+!build.gradle
+!settings.gradle
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+.gradle/
+build/
+run/
+run-*/
+*.log
+# Case-insensitive file systems match the root rules "TrackAPI/" and "UniversalModCore/" on these source folders.
+!src/main/java/trackapi/
+!src/main/java/cam72cam/immersiverailroading/thirdparty/trackapi/
+!src/main/resources/assets/universalmodcore/
