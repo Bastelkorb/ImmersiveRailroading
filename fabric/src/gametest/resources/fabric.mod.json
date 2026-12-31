@@ -9,7 +9,8 @@
     "fabric-gametest": [
       "cam72cam.immersiverailroading.gametest.RegistryTests",
       "cam72cam.immersiverailroading.gametest.TrackTests",
-      "cam72cam.immersiverailroading.gametest.StockTests"
+      "cam72cam.immersiverailroading.gametest.StockTests",
+      "cam72cam.immersiverailroading.gametest.FeatureTests"
     ],
     "client": [ "cam72cam.immersiverailroading.gametest.ClientScenario" ]
   },

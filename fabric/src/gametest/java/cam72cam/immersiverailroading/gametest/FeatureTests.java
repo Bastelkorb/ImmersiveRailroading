@@ -1,0 +1,289 @@
+package cam72cam.immersiverailroading.gametest;
+
+import cam72cam.immersiverailroading.IRItems;
+import cam72cam.immersiverailroading.entity.EntityScriptableRollingStock;
+import cam72cam.immersiverailroading.entity.Freight;
+import cam72cam.immersiverailroading.entity.FreightTank;
+import cam72cam.immersiverailroading.entity.LocomotiveDiesel;
+import cam72cam.immersiverailroading.entity.LocomotiveSteam;
+import cam72cam.immersiverailroading.items.ItemManual;
+import cam72cam.immersiverailroading.library.SwitchState;
+import cam72cam.immersiverailroading.library.TrackItems;
+import cam72cam.immersiverailroading.multiblock.Multiblock;
+import cam72cam.immersiverailroading.multiblock.MultiblockRegistry;
+import cam72cam.immersiverailroading.multiblock.PlateRollerMultiblock;
+import cam72cam.immersiverailroading.tile.TileMultiblock;
+import cam72cam.immersiverailroading.tile.TileRail;
+import cam72cam.immersiverailroading.util.IRFuzzy;
+import cam72cam.mod.fluid.Fluid;
+import cam72cam.mod.fluid.FluidStack;
+import cam72cam.mod.item.ItemStack;
+import cam72cam.mod.math.Vec3i;
+import cam72cam.mod.resource.TransferContext;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.Items;
+import org.luaj.vm2.Globals;
+import team.reborn.energy.api.EnergyStorage;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Machines, switches, tables, steam, inventories and scripts */
+public class FeatureTests implements FabricGameTest {
+    private static List<BlockPos> machineParts(Site site) {
+        List<BlockPos> parts = new ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(site.ground.offset(-40, 1, -40), site.ground.offset(40, 12, 40))) {
+            if (site.world.getBlockEntity(new Vec3i(pos), TileMultiblock.class) != null) {
+                parts.add(pos.immutable());
+            }
+        }
+        return parts;
+    }
+
+    /** The manual places the blocks, the wrench turns them into the machine */
+    private static List<BlockPos> machine(GameTestHelper helper, Site site, Multiblock multiblock) {
+        ItemStack manual = new ItemStack(IRItems.ITEM_MANUAL, 1);
+        ItemManual.Data data = new ItemManual.Data(manual);
+        data.multiblock = multiblock;
+        data.write();
+        site.move(0, 0);
+        site.use(manual, site.ground);
+        BlockPos start = null;
+        for (BlockPos pos : BlockPos.betweenClosed(site.ground.offset(-40, 1, -40), site.ground.offset(40, 12, 40))) {
+            if (!site.level.getBlockState(pos).isAir()) {
+                start = pos.immutable();
+                break;
+            }
+        }
+        helper.assertTrue(start != null, multiblock.getName() + " has not been placed");
+        site.use(new ItemStack(IRItems.ITEM_LARGE_WRENCH, 1), start);
+        List<BlockPos> parts = machineParts(site);
+        helper.assertTrue(parts.size() == multiblock.blueprint().size(), multiblock.getName() + ": " + parts.size() + " parts instead of " + multiblock.blueprint().size());
+        return parts;
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void allMachinesCanBeBuilt(GameTestHelper helper) {
+        for (Multiblock multiblock : MultiblockRegistry.registered()) {
+            Site site = new Site(helper, 45, 45);
+            List<BlockPos> parts = machine(helper, site, multiblock);
+            helper.assertTrue(site.player.gameMode.destroyBlock(parts.getFirst()), "Not broken");
+            int left = machineParts(site).size();
+            helper.assertTrue(left == 0, multiblock.getName() + ": " + left + " parts are left");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
+    public void plateRollerWorks(GameTestHelper helper) {
+        Site site = new Site(helper, 45, 45);
+        List<BlockPos> parts = machine(helper, site, MultiblockRegistry.get(PlateRollerMultiblock.NAME));
+        ItemStack result = new ItemStack(Items.IRON_INGOT.getDefaultInstance());
+        ItemVariant steel = ItemVariant.of(IRFuzzy.steelBlockOrFallback().example().internal());
+        int inserted = 0;
+        for (BlockPos pos : parts) {
+            site.world.getBlockEntity(new Vec3i(pos), TileMultiblock.class).setCraftItem(result);
+            Storage<ItemVariant> items = ItemStorage.SIDED.find(site.level, pos, Direction.UP);
+            if (items != null) {
+                try (Transaction transaction = Transaction.openOuter()) {
+                    inserted += (int) items.insert(steel, 1, transaction);
+                    transaction.commit();
+                }
+            }
+        }
+        helper.assertTrue(inserted == 1, "Inserted " + inserted);
+        helper.onEachTick(() -> {
+            for (BlockPos pos : parts) {
+                EnergyStorage energy = EnergyStorage.SIDED.find(site.level, pos, Direction.UP);
+                if (energy != null) {
+                    try (Transaction transaction = Transaction.openOuter()) {
+                        energy.insert(1000, transaction);
+                        transaction.commit();
+                    }
+                }
+            }
+        });
+        helper.succeedWhen(() -> {
+            long extracted = 0;
+            for (BlockPos pos : parts) {
+                Storage<ItemVariant> items = ItemStorage.SIDED.find(site.level, pos, Direction.UP);
+                if (items != null) {
+                    try (Transaction transaction = Transaction.openOuter()) {
+                        extracted += items.extract(ItemVariant.of(Items.IRON_INGOT), 64, transaction);
+                    }
+                }
+            }
+            StringBuilder state = new StringBuilder();
+            for (BlockPos pos : parts) {
+                TileMultiblock tile = site.world.getBlockEntity(new Vec3i(pos), TileMultiblock.class);
+                if (tile.getContainer().getSlotCount() > 0 || tile.getCraftProgress() > 0 || tile.getEnergy(null) != null) {
+                    state.append(pos.subtract(site.ground).toShortString()).append(" progress ").append(tile.getCraftProgress())
+                            .append(" energy ").append(tile.getEnergy(null) == null ? "-" : tile.getEnergy(null).getCurrent())
+                            .append(" item ").append(tile.getContainer().getSlotCount() > 0 ? tile.getContainer().get(0).toString() : "-").append("; ");
+                }
+            }
+            helper.assertTrue(extracted > 0, "Nothing crafted: " + state);
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void switchCanBeForced(GameTestHelper helper) {
+        Site site = new Site(helper, 45, 45);
+        site.track(0, 0, s -> {
+            s.type = TrackItems.SWITCH;
+            s.length = 20;
+        });
+        ItemStack key = new ItemStack(IRItems.ITEM_SWITCH_KEY, 1);
+        site.use(key, site.ground.offset(1, 1, 0));
+        TileRail parent = site.rail(1, 1, 0).findSwitchParent();
+        helper.assertTrue(parent != null, "Not a switch");
+        helper.assertTrue(parent.info.switchForced != SwitchState.NONE, "Not forced");
+        helper.succeed();
+    }
+
+    /** Which way a car takes on a switch */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 600)
+    public void switchLeadsToTheSide(GameTestHelper helper) {
+        for (SwitchState state : new SwitchState[]{SwitchState.STRAIGHT, SwitchState.TURN}) {
+            Site site = new Site(helper, 140, 60);
+            site.track(0, 0, s -> s.length = 40);
+            site.track(40, 0, s -> {
+                s.type = TrackItems.SWITCH;
+                s.length = 40;
+                s.degrees = 45;
+            });
+            site.rail(42, 1, 0).setSwitchForced(state);
+            LocomotiveDiesel loco = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 10, 0);
+            StockTests.drive(helper, loco, 0.6f);
+            double z = loco.getPosition().z;
+            helper.onEachTick(() -> {
+                if (loco.getPosition().x > 62) {
+                    loco.setThrottle(0);
+                    loco.setTrainBrake(1);
+                }
+            });
+            helper.runAfterDelay(500, () -> {
+                double side = Math.abs(loco.getPosition().z - z);
+                helper.assertTrue(loco.getPosition().x > 55, state + ": only at " + loco.getPosition().x);
+                helper.assertTrue(state == SwitchState.TURN ? side > 1 : side < 0.1, state + ": " + side + " m to the side");
+            });
+        }
+        helper.runAfterDelay(501, helper::succeed);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 600)
+    public void tablesMove(GameTestHelper helper) {
+        List<TileRail> tables = new ArrayList<>();
+        for (TrackItems type : new TrackItems[]{TrackItems.TURNTABLE, TrackItems.TRANSFERTABLE}) {
+            Site site = new Site(helper, 45, 45);
+            site.track(0, 0, s -> {
+                s.type = type;
+                s.length = 10;
+                s.railBedFill = new ItemStack(Items.DIRT.getDefaultInstance());
+                s.transfertableEntryCount = 4;
+                s.transfertableEntrySpacing = 3;
+            });
+            BlockPos far = null;
+            TileRail table = null;
+            for (BlockPos pos : BlockPos.betweenClosed(site.ground.offset(-10, 0, -40), site.ground.offset(45, 3, 40))) {
+                if (site.world.getBlockEntity(new Vec3i(pos), TileRail.class) != null) {
+                    table = site.world.getBlockEntity(new Vec3i(pos), TileRail.class);
+                }
+                if ((far == null || type == TrackItems.TURNTABLE) && site.rail(pos.getX(), pos.getY() - site.ground.getY(), pos.getZ() - site.ground.getZ()) != null) {
+                    far = pos.immutable();
+                }
+            }
+            helper.assertTrue(table != null, "No " + type);
+            helper.assertTrue(table.info.tablePos == 0, type + " starts at " + table.info.tablePos);
+            site.use(new ItemStack(IRItems.ITEM_LARGE_WRENCH, 1), far);
+            tables.add(table);
+        }
+        helper.succeedWhen(() -> {
+            for (TileRail table : tables) {
+                helper.assertTrue(table.info.tablePos != 0, table.info.settings.type + " does not move");
+            }
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 1200)
+    public void boilerHeatsUp(GameTestHelper helper) {
+        Site site = new Site(helper, 60, 5);
+        site.track(0, 0, s -> s.length = 50);
+        LocomotiveSteam loco = site.stock(IRItems.ITEM_ROLLING_STOCK, "rolling_stock/locomotives/cooke_mogul.json", LocomotiveSteam.class, 25, 0);
+        int filled = loco.theTank.fill(new FluidStack(Fluid.WATER, 100000), TransferContext.EXECUTE);
+        helper.assertTrue(filled > 0, "No water");
+        ItemStack coal = new ItemStack(Items.COAL_BLOCK.getDefaultInstance());
+        coal.setCount(64);
+        for (int slot = 2; slot < loco.cargoItems.getSlotCount(); slot++) {
+            loco.cargoItems.set(slot, coal.copy());
+        }
+        float start = loco.getBoilerTemperature();
+        helper.succeedWhen(() -> {
+            helper.assertTrue(loco.getBurnTime().values().stream().anyMatch(time -> time > 0), "No fire");
+            helper.assertTrue(loco.getBoilerTemperature() > start + 20, "Boiler at " + loco.getBoilerTemperature() + ", started with " + start);
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void cargoSurvivesSaving(GameTestHelper helper) {
+        Site site = new Site(helper, 60, 5);
+        site.track(0, 0, s -> s.length = 50);
+        Freight car = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.BOXCAR, Freight.class, 10, 0);
+        FreightTank tank = site.stock(IRItems.ITEM_ROLLING_STOCK, "rolling_stock/tank/tank_us2.json", FreightTank.class, 35, 0);
+        car.cargoItems.set(3, new ItemStack(Items.DIAMOND.getDefaultInstance()));
+        int filled = tank.theTank.fill(new FluidStack(Fluid.WATER, 5000), TransferContext.EXECUTE);
+        helper.assertTrue(filled == 5000, "Filled " + filled);
+
+        Freight loadedCar = StockTests.reload(helper, site, car, Freight.class);
+        helper.assertTrue(loadedCar.cargoItems.get(3).internal().is(Items.DIAMOND), "Cargo is lost: " + loadedCar.cargoItems.get(3));
+        FreightTank loadedTank = StockTests.reload(helper, site, tank, FreightTank.class);
+        helper.assertTrue(loadedTank.theTank.getContents().getAmount() == 5000, "Fluid is lost: " + loadedTank.theTank.getContents().getAmount());
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void onlyWritingAttachesTags(GameTestHelper helper) {
+        net.minecraft.world.item.ItemStack plain = Items.IRON_INGOT.getDefaultInstance();
+        ItemStack stack = new ItemStack(plain.copy());
+        helper.assertTrue(!stack.getTagCompound().hasKey("a"), "Unknown value");
+        helper.assertTrue(net.minecraft.world.item.ItemStack.matches(plain, stack.internal()), "Reading changes the stack");
+        helper.assertTrue(net.minecraft.world.item.ItemStack.matches(plain, stack.copy().internal()), "Copying changes the stack");
+        stack.getTagCompound().setInteger("a", 1);
+        stack.getTagCompound().setInteger("b", 2);
+        ItemStack copy = stack.copy();
+        copy.getTagCompound().setInteger("a", 3);
+        helper.assertTrue(stack.getTagCompound().getInteger("a") == 1 && stack.getTagCompound().getInteger("b") == 2, "Written values are lost");
+        helper.assertTrue(copy.getTagCompound().getInteger("a") == 3 && copy.getTagCompound().getInteger("b") == 2, "Copy differs");
+        ItemStack loaded = new ItemStack(stack.toTag());
+        helper.assertTrue(loaded.equals(stack), "Differs after loading");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void scriptsControlStock(GameTestHelper helper) {
+        Site site = new Site(helper, 60, 5);
+        site.track(0, 0, s -> s.length = 50);
+        LocomotiveDiesel loco = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 25, 0);
+        Globals globals = ((EntityScriptableRollingStock) loco).getGlobals();
+        globals.load("""
+                IR.setThrottle(0.5)
+                IR.setTag("test")
+                result = string.format("%.2f %d %s %5.1f", IR.getThrottle(), 7, IR.getTag(""), 3.14159)
+                sum = 0
+                for i, v in ipairs({1, 2, 3}) do sum = sum + v end
+                """, "test").call();
+        helper.assertTrue(Math.abs(loco.getThrottle() - 0.5) < 0.01, "Throttle " + loco.getThrottle());
+        String result = globals.get("result").tojstring();
+        helper.assertTrue(result.equals("0.50 7 test   3.1"), "Result: " + result);
+        helper.assertTrue(globals.get("sum").toint() == 6, "Sum " + globals.get("sum"));
+        helper.succeed();
+    }
+}

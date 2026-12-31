@@ -9,11 +9,13 @@ import cam72cam.mod.util.RegistryUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.component.CustomData;
 import org.jetbrains.annotations.ApiStatus;
 
+import java.util.HashMap;
 import java.util.function.Supplier;
 
 /** Wrapper around Minecraft ItemStack (Item, count, NBT) */
@@ -58,24 +60,49 @@ public class ItemStack {
         return internalLazy;
     }
 
-    /** Tag attached to this stack */
+    /**
+     * Tag attached to this stack, changes are applied to the stack.
+     * A missing one is only attached with the first value, as stacks with an empty tag do not stack with those without.
+     */
     public TagCompound getTagCompound() {
-        if (!internal().has(DataComponents.CUSTOM_DATA)) {
-            internal().set(DataComponents.CUSTOM_DATA, CustomData.of(new CompoundTag()));
-        }
         CustomData customData = internal().get(DataComponents.CUSTOM_DATA);
-        return new TagCompound(customData == null ? new CompoundTag() : customData.getUnsafe());
+        return new TagCompound(customData == null ? new DetachedTag(internal()).tag : customData.getUnsafe());
     }
 
     /** Tag attached to this stack */
     public void setTagCompound(TagCompound data) {
-        internal().set(DataComponents.CUSTOM_DATA, CustomData.of(data.internal));
+        if (data.internal.isEmpty()) {
+            internal().remove(DataComponents.CUSTOM_DATA);
+        } else {
+            internal().set(DataComponents.CUSTOM_DATA, CustomData.of(data.internal));
+        }
+    }
+
+    private static class DetachedTag extends HashMap<String, Tag> {
+        private final CompoundTag tag = new CompoundTag(this);
+        private transient net.minecraft.world.item.ItemStack stack;
+
+        private DetachedTag(net.minecraft.world.item.ItemStack stack) {
+            this.stack = stack;
+        }
+
+        @Override
+        public Tag put(String key, Tag value) {
+            if (stack != null) {
+                stack.set(DataComponents.CUSTOM_DATA, new CustomData(tag));
+                stack = null;
+            }
+            return super.put(key, value);
+        }
     }
 
     public ItemStack copy() {
         ItemStack stack = new ItemStack(internal().copy());
-        //We want a deep copy here
-        stack.setTagCompound(new TagCompound(getTagCompound().internal.copy()));
+        CustomData customData = internal().get(DataComponents.CUSTOM_DATA);
+        if (customData != null) {
+            //We want a deep copy here
+            stack.setTagCompound(new TagCompound(customData.getUnsafe()));
+        }
         return stack;
     }
 

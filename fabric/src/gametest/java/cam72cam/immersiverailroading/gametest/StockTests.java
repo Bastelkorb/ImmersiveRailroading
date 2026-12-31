@@ -21,8 +21,8 @@ import java.util.List;
 
 /** Placing, driving, coupling and saving of rolling stock */
 public class StockTests implements FabricGameTest {
-    private static final String DIESEL = "rolling_stock/locomotives/ge_b40_8.json";
-    private static final String BOXCAR = "rolling_stock/freight/boxcar_x26.json";
+    static final String DIESEL = "rolling_stock/locomotives/ge_b40_8.json";
+    static final String BOXCAR = "rolling_stock/freight/boxcar_x26.json";
 
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
     public void allStockCanBePlaced(GameTestHelper helper) {
@@ -101,7 +101,7 @@ public class StockTests implements FabricGameTest {
         });
     }
 
-    private static void drive(GameTestHelper helper, LocomotiveDiesel loco, float throttle) {
+    static void drive(GameTestHelper helper, LocomotiveDiesel loco, float throttle) {
         // There is no fuel without other mods
         Config.ConfigBalance.FuelRequired = false;
         helper.runAfterDelay(20, () -> {
@@ -122,16 +122,22 @@ public class StockTests implements FabricGameTest {
         loco.setTurnedOn(true);
         loco.setReverser(-1);
 
-        CompoundTag data = new CompoundTag();
-        helper.assertTrue(loco.internal.saveAsPassenger(data), "Not saved");
-        loco.internal.discard();
-        Entity loaded = EntityType.loadEntityRecursive(data, site.level, e -> e);
-        helper.assertTrue(loaded != null && site.level.addFreshEntity(loaded), "Not loaded");
-        LocomotiveDiesel again = site.world.getEntity(loaded.getUUID(), LocomotiveDiesel.class);
-        helper.assertTrue(again != null, "Not known to the world");
+        LocomotiveDiesel again = reload(helper, site, loco, LocomotiveDiesel.class);
         helper.assertTrue(again != loco && again.isTurnedOn() && again.getReverser() == -1, "State is lost, on: " + again.isTurnedOn() + ", reverser: " + again.getReverser());
         helper.assertTrue(again.getDefinition() == loco.getDefinition(), "Definition is lost");
         helper.succeed();
+    }
+
+    /** Like unloading and loading its chunk */
+    static <T extends EntityRollingStock> T reload(GameTestHelper helper, Site site, T stock, Class<T> type) {
+        CompoundTag data = new CompoundTag();
+        helper.assertTrue(stock.internal.saveAsPassenger(data), "Not saved");
+        stock.internal.discard();
+        Entity loaded = EntityType.loadEntityRecursive(data, site.level, e -> e);
+        helper.assertTrue(loaded != null && site.level.addFreshEntity(loaded), "Not loaded");
+        T again = site.world.getEntity(loaded.getUUID(), type);
+        helper.assertTrue(again != null && again != stock, "Not known to the world");
+        return again;
     }
 
     private static String couplers(EntityCoupleableRollingStock stock) {
