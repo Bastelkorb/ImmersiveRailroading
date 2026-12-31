@@ -56,7 +56,8 @@ Untersuchte Entwicklungszweige:
 | Ton | Im Spiel getestet (Abspielen, nicht Klang) | C |
 | Konfiguration und Rechte | Build erfolgreich, Menü öffnet sich | C |
 | CC:Tweaked | Im Spiel getestet | S |
-| Iris, LambDynamicLights | Teilweise im Spiel getestet (läuft zusammen, ohne Shaderpaket) | C |
+| Iris | Teilweise im Spiel getestet (ohne Shaderpaket) | C |
+| LambDynamicLights | Im Spiel getestet | C |
 
 ## Systeme im Einzelnen
 
@@ -167,7 +168,7 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 - **Status:** siehe unten. Keine davon ist zum Spielen nötig. Der gesamte Client-Durchlauf besteht auch mit allen vier Mods zusammen (`-Pintegrations`).
 - **CC:Tweaked 1.116.2:** Im Spiel getestet. Detektor- und Loksteuerungs-Gleis als Peripheriegerät (`thirdparty/ComputerCraft.java`); S: Lokdaten lesen, Fahrregler stellen. Ereignisse an Computer sind ungetestet.
 - **Iris 1.8.8 mit Sodium 0.6.13:** startet und zeigt alles richtig an, aber noch nicht mit einem Shaderpaket geprüft (`mod/mixin/feat/iris_pbr`).
-- **LambDynamicLights 4.8.7:** startet, die Lichtquellen sind angemeldet; Lichter bei Nacht noch nicht geprüft (`mod/render/Light.java`). Entfernte Lichter blieben im Original im Speicher; das ist behoben.
+- **LambDynamicLights 4.8.7:** Im Spiel getestet. C: Der Scheinwerfer einer Diesellok beleuchtet nachts den Boden und erlischt mit dem Schalter im Führerstand (`mod/render/Light.java`). Ohne diese Mod leuchten nur die Lampen selbst. Entfernte Lichter blieben im Original im Speicher; das ist behoben.
 - **Rechte-Mods:** über die Fabric Permissions API
 - **Nicht enthalten:** Immersive Engineering und OpenComputers; die Anbindung des Originals wurde nicht übernommen.
 
@@ -181,7 +182,7 @@ gradlew runHostTest      # gleichzeitig mit runGuestTest: zwei Clients
 gradlew runFinishedJar   # Durchlauf mit der fertigen JAR außerhalb der Entwicklungsumgebung
 ```
 
-Letztes Ergebnis am 31.12.2026: alle 44 Spieltests und alle Durchläufe ohne Fehler. Mit den optionalen Mods liefen die ersten 33 Spieltests und der Client-Durchlauf, nicht aber das Netzwerkspiel und die fertige JAR.
+Letztes Ergebnis am 31.12.2026: alle 44 Spieltests und alle Durchläufe ohne Fehler. Mit den optionalen Mods liefen die ersten 33 Spieltests und der vollständige Client-Durchlauf, nicht aber das Netzwerkspiel und die fertige JAR.
 
 ## Meldungen im Log ohne Folgen
 
@@ -193,6 +194,6 @@ Letztes Ergebnis am 31.12.2026: alle 44 Spieltests und alle Durchläufe ohne Feh
 ## Nächste Schritte
 
 1. Eigenständiger Server mit beitretenden Clients (dafür muss die Minecraft-EULA akzeptiert werden)
-2. Shaderpaket mit Iris, Lichter bei Nacht
+2. Shaderpaket mit Iris
 3. Offene Punkte der einzelnen Systeme testen
 4. Probespielen von Hand

@@ -341,19 +341,20 @@ public class ClientScenario implements ClientModInitializer {
                 site.level.setDayTime(18000);
                 LocomotiveDiesel loco = (LocomotiveDiesel) stock[0];
                 loco.setTurnedOn(true);
+                // The switch in the cab
+                loco.setControlPosition("HEADLIGHTS", 1);
                 return loco.getPosition().x;
             });
             look((int) front + 24, 5, -44, 45, 15);
             sleep(3000);
             shot("night_lights_on");
             server(site -> {
-                ((LocomotiveDiesel) stock[0]).setTurnedOn(false);
+                ((LocomotiveDiesel) stock[0]).setControlPosition("HEADLIGHTS", 0);
                 return null;
             });
             sleep(3000);
             shot("night_lights_off");
             server(site -> {
-                ((LocomotiveDiesel) stock[0]).setTurnedOn(true);
                 site.level.setDayTime(6000);
                 return null;
             });
