@@ -66,6 +66,7 @@ Die fertige Datei liegt danach in `build/libs/` (die ohne `-sources` im Namen).
 | `gradlew runClientTest` | Durchlauf in einem echten Client mit Bildschirmfotos |
 | `gradlew runHostTest` und gleichzeitig `gradlew runGuestTest` | Netzwerkspiel mit zwei Clients auf diesem Rechner |
 | `gradlew runFinishedJar` | derselbe Durchlauf mit der fertigen JAR |
+| `gradlew runFinishedServer`, dann `runGuestTest` und `runWatcherTest` | eigenständiger Server mit der fertigen JAR und zwei Clients. Nötig sind `eula.txt` und eine `server.properties` in `run/servertest` mit `server-port=25599`, `online-mode=false`, `server-ip=127.0.0.1` und `level-type=minecraft\:flat` |
 
 Mit `-Pintegrations` starten `runGametest` und `runClientTest` zusammen mit CC:Tweaked, Iris, Sodium und LambDynamicLights.
 

@@ -55,6 +55,16 @@ loom {
             source = sourceSets.gametest
             runDir = 'run/guesttest'
             vmArg '-Dimmersiverailroading.scenario=guest'
+            programArgs '--username', 'Driver'
+        }
+        // Joins the same game and only looks at it
+        watcherTest {
+            client()
+            name = 'Watcher Test'
+            source = sourceSets.gametest
+            runDir = 'run/watchertest'
+            vmArg '-Dimmersiverailroading.scenario=watcher'
+            programArgs '--username', 'Watcher'
         }
         gametest {
             server()
@@ -111,7 +121,17 @@ tasks.register('remapGametestJar', net.fabricmc.loom.task.RemapJarTask) {
 tasks.register('runFinishedJar', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
     mods.from tasks.named('remapGametestJar')
     runDir = file('run/finished')
+    outputs.upToDateWhen { false }
     jvmArgs.add '-Dimmersiverailroading.scenario=true'
+}
+
+// A dedicated server with the finished JAR. It only starts with an eula.txt in run/servertest.
+tasks.register('runFinishedServer', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
+    mods.from tasks.named('remapGametestJar')
+    runDir = file('run/servertest')
+    outputs.upToDateWhen { false }
+    installerVersion = '1.0.1'
+    jvmArgs.add '-Dimmersiverailroading.scenario=server'
 }
 
 // Trains of the previous run would still be there otherwise

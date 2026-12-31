@@ -9,7 +9,8 @@ Noch nicht untersucht → Analysiert → In Entwicklung → Teilweise implementi
 „Im Spiel getestet“ heißt: Das Verhalten wurde in einem laufenden Minecraft geprüft, entweder
 - **S**: automatischer Spieltest auf einem echten Minecraft-Server ohne Client (`gradlew runGametest`) oder
 - **C**: automatischer Durchlauf in einem echten Client mit Einzelspielerwelt (`gradlew runClientTest`), dessen Bildschirmfotos angesehen wurden, oder
-- **M**: Netzwerkspiel mit zwei echten Clients auf einem Rechner (`gradlew runHostTest` und `runGuestTest`).
+- **M**: Netzwerkspiel mit zwei echten Clients auf einem Rechner (`gradlew runHostTest` und `runGuestTest`), oder
+- **D**: eigenständiger Server mit der fertigen JAR und zwei echten Clients (`gradlew runFinishedServer`, `runGuestTest` und `runWatcherTest`).
 
 Niemand hat bisher von Hand gespielt. Deshalb ist noch kein System als „Vollständig abgeschlossen“ eingestuft.
 
@@ -50,7 +51,7 @@ Untersuchte Entwicklungszweige:
 | Menüs und Inventare | Im Spiel getestet (Öffnen und Darstellung) | C |
 | Maschinen (Multiblöcke) | Im Spiel getestet (Bau und Fertigung aller fünf) | S, C |
 | Netzwerk und Mehrspieler | Im Spiel getestet (zwei Clients) | C, M |
-| Eigenständiger Server mit Mitspielern | Teilweise im Spiel getestet: startet und besteht die Spieltests, noch kein Beitritt eines Clients | S |
+| Eigenständiger Server mit Mitspielern | Im Spiel getestet (fertige JAR, zwei Clients, Neustart) | S, D |
 | Verteilbare JAR | Im Spiel getestet | C |
 | Lua | Im Spiel getestet (Grundfunktionen, beschriebene Namen, Lua-Gleis) | S |
 | Ton | Im Spiel getestet (Abspielen, nicht Klang) | C |
@@ -147,7 +148,8 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 - **Status:** Im Spiel getestet mit zwei Clients
 - **Original:** `net/`; **Fabric:** `mod/net`, `mod/platform/SpawnDataPayload`
 - **Tests:** C: Positionen, Fahrzeugdaten, Tastenpakete zwischen integriertem Server und Client. M: Ein Gast tritt bei, steigt ein, startet den Motor und fährt; Gastgeber und Server sehen dieselbe Position (Abweichung unter 0,5 m) und den Fahrgast; neu gebautes Gleis erscheint beim Gast; nach dem Verlassen bleibt die Lok stehen und ist leer.
-- **Offen:** Beitritt zu einem eigenständigen Server, viele Spieler, schlechte Verbindung.
+- **Eigenständiger Server:** D: Zwei Spieler treten bei, einer fährt die Lok, der andere sieht Fahrt und Fahrer; danach startet der Server neu und die Lok steht an genau derselben Stelle. Alles auf einem Rechner und ohne Kontoprüfung.
+- **Offen:** viele Spieler, schlechte Verbindung, Server unter Linux.
 
 ### Lua
 - **Status:** Im Spiel getestet (Grundfunktionen)
@@ -180,6 +182,7 @@ gradlew runGametest      # Spieltests auf einem Server
 gradlew runClientTest    # Durchlauf im Client, Bilder in run/clienttest/screenshots
 gradlew runHostTest      # gleichzeitig mit runGuestTest: zwei Clients
 gradlew runFinishedJar   # Durchlauf mit der fertigen JAR außerhalb der Entwicklungsumgebung
+gradlew runFinishedServer # eigenständiger Server, dazu runGuestTest und runWatcherTest
 ```
 
 Letztes Ergebnis am 31.12.2026: alle 44 Spieltests und alle Durchläufe ohne Fehler. Mit den optionalen Mods liefen die ersten 33 Spieltests und der vollständige Client-Durchlauf, nicht aber das Netzwerkspiel und die fertige JAR.
@@ -193,7 +196,6 @@ Letztes Ergebnis am 31.12.2026: alle 44 Spieltests und alle Durchläufe ohne Feh
 
 ## Nächste Schritte
 
-1. Eigenständiger Server mit beitretenden Clients (dafür muss die Minecraft-EULA akzeptiert werden)
-2. Shaderpaket mit Iris
-3. Offene Punkte der einzelnen Systeme testen
-4. Probespielen von Hand
+1. Shaderpaket mit Iris
+2. Offene Punkte der einzelnen Systeme testen
+3. Probespielen von Hand

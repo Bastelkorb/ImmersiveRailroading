@@ -102,6 +102,7 @@ public class ClientScenario implements ClientModInitializer {
             switch (mode) {
                 case "host" -> host();
                 case "guest" -> guest();
+                case "watcher" -> watcher();
                 default -> play();
             }
         } catch (Throwable e) {
@@ -204,14 +205,18 @@ public class ClientScenario implements ClientModInitializer {
         });
     }
 
-    private void guest() throws Exception {
+    private void join() throws Exception {
         client(() -> {
             String address = "127.0.0.1:" + PORT;
             ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(address), new ServerData("host", address, ServerData.Type.OTHER), false, null);
             return null;
         });
         waitFor("world", 60, () -> mc.player != null && mc.screen == null && mc.level != null);
-        waitFor("locomotive", 30, () -> !guestLocos().isEmpty() && mc.player.distanceTo(guestLocos().getFirst().internal) < 15);
+    }
+
+    private void guest() throws Exception {
+        join();
+        waitFor("locomotive", 180, () -> !guestLocos().isEmpty() && mc.player.distanceTo(guestLocos().getFirst().internal) < 15);
         LocomotiveDiesel loco = guestLocos().getFirst();
         sleep(1500);
 
@@ -236,6 +241,26 @@ public class ClientScenario implements ClientModInitializer {
 
         step("sees new track", () -> waitFor("track", 30, () -> client(() -> World.get(mc.level).getBlockEntity(new Vec3i(45, -60, 12), TileRailBase.class) != null)));
         sleep(3000);
+        client(() -> {
+            mc.level.disconnect();
+            mc.disconnect(new TitleScreen());
+            return null;
+        });
+    }
+
+    /** Second player on a dedicated server, watches the first one */
+    private void watcher() throws Exception {
+        join();
+        waitFor("locomotive", 60, () -> !guestLocos().isEmpty());
+        LocomotiveDiesel loco = guestLocos().getFirst();
+        double start = loco.getPosition().x;
+        step("sees driver", () -> waitFor("driver", 240, () -> client(() -> loco.getPassengerCount() == 1)));
+        step("sees movement", () -> {
+            waitFor("movement", 60, () -> loco.getPosition().x - start > 5);
+            shot("watcher_sees_driver");
+            check(loco.isTurnedOn() && loco.getThrottle() > 0, "Client does not know: on " + loco.isTurnedOn() + ", throttle " + loco.getThrottle());
+        });
+        step("driver leaves", () -> waitFor("empty seat", 90, () -> client(() -> loco.getPassengerCount() == 0)));
         client(() -> {
             mc.level.disconnect();
             mc.disconnect(new TitleScreen());

@@ -14,7 +14,8 @@
       "cam72cam.immersiverailroading.gametest.AugmentTests",
       "cam72cam.immersiverailroading.gametest.ProductionTests"
     ],
-    "client": [ "cam72cam.immersiverailroading.gametest.ClientScenario" ]
+    "client": [ "cam72cam.immersiverailroading.gametest.ClientScenario" ],
+    "server": [ "cam72cam.immersiverailroading.gametest.ServerScenario" ]
   },
   "depends": { "immersiverailroading": "*" }
 }
