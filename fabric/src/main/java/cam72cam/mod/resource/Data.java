@@ -53,8 +53,8 @@ class Data {
             return getResourceStream(location, true);
         }
 
-        String pathString(Identifier location, boolean startingSlash) {
-            return (startingSlash ? "/" : "") + "assets/" + location.getDomain() + "/" + location.getPath();
+        String pathString(Identifier location) {
+            return "assets/" + location.getDomain() + "/" + location.getPath();
         }
 
         List<InputStream> getFileResourceStreams(Identifier location) throws IOException {
@@ -71,7 +71,7 @@ class Data {
                     File[] files = folder.listFiles((dir, name) -> name.endsWith(".zip"));
                     for (File file : files) {
                         ZipFile resourcePack = new ZipFile(file);
-                        ZipEntry entry = resourcePack.getEntry(pathString(location, false));
+                        ZipEntry entry = resourcePack.getEntry(pathString(location));
                         if (entry != null) {
                             // Copy the input stream so we can close the resource pack
                             InputStream stream = resourcePack.getInputStream(entry);
@@ -82,7 +82,7 @@ class Data {
                     File[] folders = folder.listFiles((dir, name) -> true);
                     for (File dir : folders) {
                         if (dir.isDirectory()) {
-                            File path = Paths.get(dir.getPath(), pathString(location, false)).toFile();
+                            File path = Paths.get(dir.getPath(), pathString(location)).toFile();
                             if (path.exists()) {
                                 streams.add(new Identifier.InputStreamMod(new FileInputStream(path), path.lastModified()));
                             }
@@ -147,10 +147,7 @@ class Data {
             if (stream != null) {
                 return stream;
             }
-            //And since 1.17 Minecraft has been forcing us to use Java16, and ForgeGradle here will auto generate a module name for us
-            //So we can no longer access mods' assets
-            //This isn't needed for MC 1.16- running on modern Java, but essential for projects built on Java9+
-            String name = pathString(location, true);
+            String name = pathString(location);
 
             ClassLoader cl = this.getClass().getClassLoader();
             if (cl == null) {

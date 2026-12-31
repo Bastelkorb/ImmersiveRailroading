@@ -178,6 +178,8 @@ public class BuiltinPack {
         // (Also injects last modified time access)
         // BUG: sounds can still be overridden by resource packs
         FabricLoader.getInstance().getModContainer(mod.modID())
+                    // UMC is provided by the mod which contains it, whose resources must not be added twice
+                    .filter(container -> container.getMetadata().getId().equals(mod.modID()))
                     .filter(container -> container.getOrigin().getKind() == ModOrigin.Kind.PATH)
                     .ifPresent(container -> {
                         for (Path path : container.getOrigin().getPaths()) {

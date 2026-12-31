@@ -16,8 +16,34 @@ repositories {
     }
 }
 
+// Automated tests, which run inside of a real dedicated server
+sourceSets {
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
 loom {
     accessWidenerPath = file('src/main/resources/immersiverailroading.accesswidener')
+
+    mods {
+        immersiverailroading { sourceSet sourceSets.main }
+        'immersiverailroading-gametest' { sourceSet sourceSets.gametest }
+    }
+
+    runs {
+        client { runDir = 'run/client' }
+        server { runDir = 'run/server' }
+        gametest {
+            server()
+            name = 'Game Tests'
+            source = sourceSets.gametest
+            runDir = 'run/gametest'
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${project.buildDir}/gametest-report.xml"
+        }
+    }
 }
 
 dependencies {

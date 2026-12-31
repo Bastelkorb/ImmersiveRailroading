@@ -88,33 +88,8 @@ public class EntityRegistry {
         });
     }
 
-    @Environment(EnvType.CLIENT)
     public static void registerClientEvents() {
-        ClientEvents.TICK.subscribe(() -> {
-            if (missingResources != null && !Minecraft.getInstance().hasSingleplayerServer() && Minecraft.getInstance().getConnection() != null) {
-                ModCore.error(missingResources);
-                Minecraft.getInstance().getConnection().getConnection().disconnect(PlayerMessage.direct(missingResources).internal);
-                Minecraft.getInstance().clearClientLevel(new ProgressScreen(true));
-                Minecraft.getInstance().setScreen(new DisconnectedScreen(new JoinMultiplayerScreen(new TitleScreen()), Component.translatable("disconnect.lost"), PlayerMessage.direct(missingResources).internal));
-                missingResources = null;
-            }
-        });
-        CommonEvents.World.UNLOAD.subscribe(w -> {
-            if (w.isClientSide) {
-                // Cleanup client side since mc does not call setDead client side...
-                // See ClientEvents registration for related crap
-                Iterable<net.minecraft.world.entity.Entity> iter = ((ClientLevel) w).entitiesForRendering();
-                // To avoid CME on altering backing collections
-                List<net.minecraft.world.entity.Entity> snapshot = new ArrayList<>();
-                iter.forEach(snapshot::add);
-
-                for (net.minecraft.world.entity.Entity entity : snapshot) {
-                    if (entity instanceof ModdedEntity) {
-                        entity.remove(net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
-                    }
-                }
-            }
-        });
+        ClientHandler.register();
     }
 
     /** Client side: a stock can not be displayed as its resources are missing, leave the server */
@@ -124,5 +99,37 @@ public class EntityRegistry {
 
     static CustomEntity create(String custom_mob_type, ModdedEntity base) {
         return constructors.get(custom_mob_type).get().setup(base);
+    }
+
+    /** Separate class, as lambdas would refer to client only classes on the dedicated server otherwise */
+    @Environment(EnvType.CLIENT)
+    private static class ClientHandler {
+        private static void register() {
+            ClientEvents.TICK.subscribe(() -> {
+                if (missingResources != null && !Minecraft.getInstance().hasSingleplayerServer() && Minecraft.getInstance().getConnection() != null) {
+                    ModCore.error(missingResources);
+                    Minecraft.getInstance().getConnection().getConnection().disconnect(PlayerMessage.direct(missingResources).internal);
+                    Minecraft.getInstance().clearClientLevel(new ProgressScreen(true));
+                    Minecraft.getInstance().setScreen(new DisconnectedScreen(new JoinMultiplayerScreen(new TitleScreen()), Component.translatable("disconnect.lost"), PlayerMessage.direct(missingResources).internal));
+                    missingResources = null;
+                }
+            });
+            CommonEvents.World.UNLOAD.subscribe(w -> {
+                if (w.isClientSide) {
+                    // Cleanup client side since mc does not call setDead client side...
+                    // See ClientEvents registration for related crap
+                    Iterable<net.minecraft.world.entity.Entity> iter = ((ClientLevel) w).entitiesForRendering();
+                    // To avoid CME on altering backing collections
+                    List<net.minecraft.world.entity.Entity> snapshot = new ArrayList<>();
+                    iter.forEach(snapshot::add);
+
+                    for (net.minecraft.world.entity.Entity entity : snapshot) {
+                        if (entity instanceof ModdedEntity) {
+                            entity.remove(net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+                        }
+                    }
+                }
+            });
+        }
     }
 }

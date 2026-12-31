@@ -1,5 +1,6 @@
 package cam72cam.mod.block.tile;
 
+import java.util.Set;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.block.BlockEntity;
 import cam72cam.mod.block.BlockTypeEntity;
@@ -44,7 +45,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -94,6 +94,12 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
                 .create(Block::defaultBlockState, BlockState::new).any());
         instance = registry.get(id.toString()).get();
         instance.internal = this;
+    }
+
+    /** Not known while this is being constructed, see above */
+    @Override
+    public boolean isValidBlockState(BlockState state) {
+        return true;
     }
 
     public void setPos(BlockPos pos) {
@@ -166,12 +172,7 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
                 tile.setBlockState(state);
                 tile.setPos(pos);
                 return tile;
-            }, new HashSet<>() {
-                public boolean contains(Object var1) {
-                    // WHYYYYYYYYYYYYYYYY
-                    return true;
-                }
-            }, null);
+            }, Set.of(blockType.internal), null);
             types.put(id.toString(), type);
             helper.register(id.internal, type);
 
