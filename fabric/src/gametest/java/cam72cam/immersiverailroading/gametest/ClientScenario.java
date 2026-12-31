@@ -33,6 +33,7 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.ChannelAccess;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
@@ -503,8 +504,7 @@ public class ClientScenario implements ClientModInitializer {
                     .forEach(entry -> tabs.add(entry.getValue()));
             LOGGER.info("SCENARIO {} tabs", tabs.size());
             check(!tabs.isEmpty(), "No tabs");
-            Field selected = CreativeModeInventoryScreen.class.getDeclaredField("selectedTab");
-            selected.setAccessible(true);
+            Field selected = field(CreativeModeInventoryScreen.class, CreativeModeTab.class.getName());
             for (int i = 0; i < tabs.size(); i++) {
                 selected.set(null, tabs.get(i));
                 client(() -> {
@@ -563,13 +563,22 @@ public class ClientScenario implements ClientModInitializer {
         sleep(200);
     }
 
+    /** Finds it by a part of its type, as the names are different outside of the development environment */
+    private static Field field(Class<?> owner, String type) {
+        for (Field field : owner.getDeclaredFields()) {
+            if (field.getGenericType().getTypeName().contains(type)) {
+                field.setAccessible(true);
+                return field;
+            }
+        }
+        throw new IllegalStateException("No " + type + " in " + owner);
+    }
+
     @SuppressWarnings("unchecked")
     private Set<String> playing() {
         try {
-            Field engine = SoundManager.class.getDeclaredField("soundEngine");
-            engine.setAccessible(true);
-            Field playing = SoundEngine.class.getDeclaredField("instanceToChannel");
-            playing.setAccessible(true);
+            Field engine = field(SoundManager.class, SoundEngine.class.getName());
+            Field playing = field(SoundEngine.class, ChannelAccess.ChannelHandle.class.getName());
             Set<String> names = new TreeSet<>();
             for (SoundInstance sound : ((Map<SoundInstance, ?>) playing.get(engine.get(mc.getSoundManager()))).keySet()) {
                 names.add(sound.getLocation().toString());

@@ -79,6 +79,8 @@ dependencies {
     modImplementation include("teamreborn:energy:${project.energy_version}")
     modImplementation include("me.lucko:fabric-permissions-api:${project.permissions_version}")
 
+    productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
     // Optional integrations, never required at runtime
     modCompileOnly "cc.tweaked:cc-tweaked-1.21.1-fabric-api:${project.cc_tweaked_version}"
     modCompileOnly "maven.modrinth:iris:${project.iris_version}"
@@ -91,6 +93,25 @@ dependencies {
         modLocalRuntime "maven.modrinth:sodium:${project.sodium_version}"
         modLocalRuntime "dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:${project.lambdynlights_version}"
     }
+}
+
+// Runs the finished JAR in a game without the development environment, together with the client scenario
+tasks.register('gametestJar', Jar) {
+    from sourceSets.gametest.output
+    archiveClassifier = 'gametest-dev'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+tasks.register('remapGametestJar', net.fabricmc.loom.task.RemapJarTask) {
+    inputFile = tasks.named('gametestJar').flatMap { it.archiveFile }
+    archiveClassifier = 'gametest'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+    addNestedDependencies = false
+    classpath.from sourceSets.gametest.compileClasspath
+}
+tasks.register('runFinishedJar', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    mods.from tasks.named('remapGametestJar')
+    runDir = file('run/finished')
+    jvmArgs.add '-Dimmersiverailroading.scenario=true'
 }
 
 // Trains of the previous run would still be there otherwise

@@ -8,7 +8,8 @@ Noch nicht untersucht → Analysiert → In Entwicklung → Teilweise implementi
 
 „Im Spiel getestet“ heißt: Das Verhalten wurde in einem laufenden Minecraft geprüft, entweder
 - **S**: automatischer Spieltest auf einem echten Minecraft-Server ohne Client (`gradlew runGametest`) oder
-- **C**: automatischer Durchlauf in einem echten Client mit Einzelspielerwelt (`gradlew runClientTest`), dessen Bildschirmfotos angesehen wurden.
+- **C**: automatischer Durchlauf in einem echten Client mit Einzelspielerwelt (`gradlew runClientTest`), dessen Bildschirmfotos angesehen wurden, oder
+- **M**: Netzwerkspiel mit zwei echten Clients auf einem Rechner (`gradlew runHostTest` und `runGuestTest`).
 
 Niemand hat bisher von Hand gespielt. Deshalb ist noch kein System als „Vollständig abgeschlossen“ eingestuft.
 
@@ -47,12 +48,14 @@ Untersuchte Entwicklungszweige:
 | Modelle, Rendering, Rauch | Im Spiel getestet (ohne Shader) | C |
 | Menüs und Inventare | Im Spiel getestet (Öffnen und Darstellung) | C |
 | Maschinen (Multiblöcke) | Im Spiel getestet (Bau, Plattenwalze) | S, C |
-| Netzwerk | Im Spiel getestet (ein Spieler) | C |
-| Dedicated Server mit mehreren Spielern | Build erfolgreich | – |
+| Netzwerk und Mehrspieler | Im Spiel getestet (zwei Clients) | C, M |
+| Eigenständiger Server mit Mitspielern | Teilweise im Spiel getestet: startet und besteht die Spieltests, noch kein Beitritt eines Clients | S |
+| Verteilbare JAR | Im Spiel getestet | C |
 | Lua | Im Spiel getestet (Grundfunktionen) | S |
 | Ton | Im Spiel getestet (Abspielen, nicht Klang) | C |
 | Konfiguration und Rechte | Build erfolgreich, Menü öffnet sich | C |
-| ComputerCraft, Iris, LambDynamicLights | Build erfolgreich | – |
+| CC:Tweaked | Im Spiel getestet | S |
+| Iris, LambDynamicLights | Teilweise im Spiel getestet (läuft zusammen, ohne Shaderpaket) | C |
 
 ## Systeme im Einzelnen
 
@@ -72,8 +75,9 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 - **Fabric:** unveränderte Berechnung, neue Block- und Item-Anbindung.
 - **Unterschiede:** Bahnübergänge ohne angrenzendes Gleis ersetzten im Original den Bodenblock. Sie liegen jetzt auf dem Boden (`TrackSnapUtil`).
 - **Tests:** S: alle Gleistypen legen, abbauen, speichern und laden. C: Darstellung aller Typen, Gleismenü, Vorschau des Bauplans.
-- **Bekannte Auffälligkeit:** Schienen und Schwellen wirken recht dunkel. Noch nicht mit dem Original verglichen.
-- **Offen:** Gleiserweiterungen (Detektor, Loksteuerung, Be- und Entladen) haben keinen eigenen Test.
+- **Gleiserweiterungen:** S: Detektor gibt Redstone aus, Loksteuerung stellt den Fahrregler, Gegenstände werden aus einer Kiste geladen und wieder entladen, Wasser wird entladen.
+- **Hinweis:** Die Standardschwellen sind dunkel, weil Textur und Material des Originals so angelegt sind.
+- **Offen:** Kuppel-, Tür-, Brems- und Lua-Erweiterung.
 
 ### Weichen, Drehscheibe, Schiebebühne
 - **Status:** Im Spiel getestet
@@ -135,10 +139,10 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 - **Offen:** Fertigung in Gießerei, Dampfhammer, Schienen- und Kesselwalze.
 
 ### Netzwerk und Mehrspieler
-- **Status:** Im Spiel getestet mit einem Spieler
+- **Status:** Im Spiel getestet mit zwei Clients
 - **Original:** `net/`; **Fabric:** `mod/net`, `mod/platform/SpawnDataPayload`
-- **Tests:** C: Positionen, Fahrzeugdaten, Tastenpakete zwischen integriertem Server und Client.
-- **Offen:** eigenständiger Server mit mehreren Spielern.
+- **Tests:** C: Positionen, Fahrzeugdaten, Tastenpakete zwischen integriertem Server und Client. M: Ein Gast tritt bei, steigt ein, startet den Motor und fährt; Gastgeber und Server sehen dieselbe Position (Abweichung unter 0,5 m) und den Fahrgast; neu gebautes Gleis erscheint beim Gast; nach dem Verlassen bleibt die Lok stehen und ist leer.
+- **Offen:** Beitritt zu einem eigenständigen Server, viele Spieler, schlechte Verbindung.
 
 ### Lua
 - **Status:** Im Spiel getestet (Grundfunktionen)
@@ -154,10 +158,10 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 - **Offen:** Klang, Lautstärke und Entfernung wurden nicht angehört.
 
 ### Optionale Integrationen
-- **Status:** Build erfolgreich, ungetestet. Keine davon ist zum Spielen nötig.
-- **CC:Tweaked:** Detektor- und Loksteuerungs-Gleis als Peripheriegerät (`thirdparty/ComputerCraft.java`)
-- **Iris:** Materialtexturen und Shaderbehandlung (`mod/mixin/feat/iris_pbr`)
-- **LambDynamicLights:** Fahrzeuglichter (`mod/render/Light.java`)
+- **Status:** siehe unten. Keine davon ist zum Spielen nötig. Der gesamte Client-Durchlauf besteht auch mit allen vier Mods zusammen (`-Pintegrations`).
+- **CC:Tweaked 1.116.2:** Im Spiel getestet. Detektor- und Loksteuerungs-Gleis als Peripheriegerät (`thirdparty/ComputerCraft.java`); S: Lokdaten lesen, Fahrregler stellen. Ereignisse an Computer sind ungetestet.
+- **Iris 1.8.8 mit Sodium 0.6.13:** startet und zeigt alles richtig an, aber noch nicht mit einem Shaderpaket geprüft (`mod/mixin/feat/iris_pbr`).
+- **LambDynamicLights 4.8.7:** startet, die Lichtquellen sind angemeldet; Lichter bei Nacht noch nicht geprüft (`mod/render/Light.java`). Entfernte Lichter blieben im Original im Speicher; das ist behoben.
 - **Rechte-Mods:** über die Fabric Permissions API
 - **Nicht enthalten:** Immersive Engineering und OpenComputers; für sie gibt es keine Fabric-Fassung für 1.21.1.
 
@@ -167,9 +171,11 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 cd fabric
 gradlew runGametest      # Spieltests auf einem Server
 gradlew runClientTest    # Durchlauf im Client, Bilder in run/clienttest/screenshots
+gradlew runHostTest      # gleichzeitig mit runGuestTest: zwei Clients
+gradlew runFinishedJar   # Durchlauf mit der fertigen JAR außerhalb der Entwicklungsumgebung
 ```
 
-Letztes Ergebnis: beide ohne Fehler (31.12.2026).
+Letztes Ergebnis am 31.12.2026: alle 33 Spieltests und alle Durchläufe ohne Fehler, beides auch mit den optionalen Mods.
 
 ## Meldungen im Log ohne Folgen
 
@@ -180,7 +186,7 @@ Letztes Ergebnis: beide ohne Fehler (31.12.2026).
 
 ## Nächste Schritte
 
-1. Integrationen mit den echten Mods starten
-2. Dedicated Server mit mehreren Spielern
-3. Verteilbare JAR in einer Umgebung ohne Entwicklungswerkzeuge starten
-4. Offene Punkte der einzelnen Systeme testen
+1. Eigenständiger Server mit beitretenden Clients (dafür muss die Minecraft-EULA akzeptiert werden)
+2. Shaderpaket mit Iris, Lichter bei Nacht
+3. Offene Punkte der einzelnen Systeme testen, zuerst Dampfbetrieb und Fertigung in den Maschinen
+4. Probespielen von Hand
