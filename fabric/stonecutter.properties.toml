@@ -1,5 +1,5 @@
 # Settings of every Minecraft version. Which versions exist is decided by versions.json.
-mod.version = "1.12.0-fabric.1"
+mod.version = "1.12.0-fabric.2"
 mod.min_loader = "0.16.10"
 
 deps.fabric_loader = "0.20.1"

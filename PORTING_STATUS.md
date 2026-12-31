@@ -80,6 +80,11 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 - **Tests:** S: alle Gleistypen legen, abbauen, speichern und laden. C: Darstellung aller Typen, Gleismenü, Vorschau des Bauplans.
 - **Gleiserweiterungen:** S: Detektor gibt Redstone aus, Loksteuerung stellt den Fahrregler, Gegenstände werden aus einer Kiste geladen und wieder entladen, Wasser wird entladen.
 - **Hinweis:** Die Standardschwellen sind dunkel, weil Textur und Material des Originals so angelegt sind.
+- **Texturprüfung (C, 31.12.2026):** alle 52 Fahrzeuge mit allen Lackierungen, die drei Gleisstile mit fünf Gleisbetten, Gegenstände, Maschinen und Menüs fotografiert und angesehen, keine fehlenden Texturen. Behoben wurden:
+  - Gleisbett aus Grasblöcken ohne Oberseite. Der Fehler steckt auch im verwendeten Schneidealgorithmus der NeoForge-Vorlage.
+  - Bruchpartikel der eigenen Blöcke in Grasfarbe statt metallisch.
+  - Bruchpartikel eigener Gegenstände mit der Fehlertextur von Minecraft.
+- **Unverändert aus dem Original:** `handcart_1` verweist auf eine fehlende `Texture.png`, das Modell wird von keinem Fahrzeug benutzt. Fensterscheiben haben einzelne deckende Bildpunkte.
 - **Weitere Erweiterungen:** S: Das Kuppelgleis löst und schließt Kupplungen, das Türgleis öffnet und schließt Außentüren per Redstone, die Gleisbremse bremst nur mit Signal, das Lua-Gleis startet sein gespeichertes Skript und steuert Lok und Redstone.
 - **Ohne Funktion wie im Original:** Der Wassertrog (`WATER_TROUGH`) ist dort auskommentiert.
 - **Offen:** Flüssigkeiten in einen Wagen laden.
@@ -180,12 +185,13 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 cd fabric
 gradlew runGametest      # Spieltests auf einem Server
 gradlew runClientTest    # Durchlauf im Client, Bilder in run/clienttest/screenshots
+gradlew runGalleryTest   # Bilder aller Fahrzeuge, Lackierungen, Gleisstile und Gegenstände in run/gallery/screenshots
 gradlew runHostTest      # gleichzeitig mit runGuestTest: zwei Clients
 gradlew runFinishedJar   # Durchlauf mit der fertigen JAR außerhalb der Entwicklungsumgebung
 gradlew runFinishedServer # eigenständiger Server, dazu runGuestTest und runWatcherTest
 ```
 
-Letztes Ergebnis am 31.12.2026: alle 44 Spieltests und alle Durchläufe ohne Fehler. Mit den optionalen Mods liefen die ersten 33 Spieltests und der vollständige Client-Durchlauf, nicht aber das Netzwerkspiel und die fertige JAR.
+Letztes Ergebnis am 31.12.2026: alle 45 Spieltests und alle Durchläufe ohne Fehler. Mit den optionalen Mods liefen die ersten 33 Spieltests und der vollständige Client-Durchlauf, nicht aber das Netzwerkspiel und die fertige JAR.
 
 ## Meldungen im Log ohne Folgen
 

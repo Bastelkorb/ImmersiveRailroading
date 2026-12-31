@@ -18,7 +18,13 @@ import cam72cam.immersiverailroading.util.IRFuzzy;
 import cam72cam.mod.fluid.Fluid;
 import cam72cam.mod.fluid.FluidStack;
 import cam72cam.mod.item.ItemStack;
+import cam72cam.mod.math.Plane;
+import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.math.Vec3i;
+import cam72cam.mod.render.cutter.ClipVertex;
+import cam72cam.mod.render.cutter.MeshPlaneCutter;
+import cam72cam.mod.render.cutter.Polygon;
+import cam72cam.mod.render.cutter.PrimitiveAdapter;
 import cam72cam.mod.resource.TransferContext;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
@@ -326,5 +332,68 @@ public class FeatureTests implements FabricGameTest {
                 assert(type(wait) == "function")
                 """, "test").call();
         helper.succeed();
+    }
+
+    /** Rail beds are blocks cut in half. Every closed body needs a new top, also with an overlay on its sides like grass */
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void cutBlocksAreClosed(GameTestHelper helper) {
+        helper.assertTrue(caps(sides(0)) == 1, "Block: " + caps(sides(0)));
+        List<Polygon> overlay = new ArrayList<>();
+        for (Polygon side : sides(0)) {
+            overlay.add(side);
+            overlay.add(side.copy());
+        }
+        helper.assertTrue(caps(overlay) == 1, "Block with overlay: " + caps(overlay));
+        List<Polygon> neighbours = sides(0);
+        neighbours.addAll(sides(1));
+        helper.assertTrue(caps(neighbours) == 2, "Two blocks side by side: " + caps(neighbours));
+        helper.succeed();
+    }
+
+    private static List<Polygon> sides(int x) {
+        double[][] corners = {{x, 0}, {x + 1, 0}, {x + 1, 1}, {x, 1}};
+        List<Polygon> sides = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            double[] a = corners[i];
+            double[] b = corners[(i + 1) % 4];
+            List<ClipVertex> vertices = new ArrayList<>();
+            for (double[] v : new double[][]{{a[0], 0, a[1]}, {a[0], 1, a[1]}, {b[0], 1, b[1]}, {b[0], 0, b[1]}}) {
+                vertices.add(new ClipVertex(new Vec3d(v[0], v[1], v[2]), 0, 0, -1, 0, (byte) 0, (byte) 0, (byte) 0));
+            }
+            sides.add(new Polygon(vertices, new Vec3d(b[1] - a[1], 0, a[0] - b[0])));
+        }
+        return sides;
+    }
+
+    /** How many faces close the cut */
+    private static int caps(List<Polygon> polygons) {
+        int[] caps = {0};
+        MeshPlaneCutter.cut(polygons, new Plane(new Vec3d(0, 0.1, 0), new Vec3d(0, -1, 0)), new PrimitiveAdapter<Polygon, Object>() {
+            @Override
+            public Polygon toPolygon(Polygon primitive) {
+                return primitive;
+            }
+
+            @Override
+            public List<Polygon> fromPrimitive(Polygon polygon, Polygon primitive) {
+                return List.of(polygon);
+            }
+
+            @Override
+            public List<Polygon> fromTemplate(Polygon polygon, Object template) {
+                caps[0]++;
+                return List.of(polygon);
+            }
+
+            @Override
+            public Object createTemplate(List<Polygon> primitives, Plane plane) {
+                return this;
+            }
+
+            @Override
+            public void prepareCap(Polygon polygon, Plane plane, Object template) {
+            }
+        });
+        return caps[0];
     }
 }

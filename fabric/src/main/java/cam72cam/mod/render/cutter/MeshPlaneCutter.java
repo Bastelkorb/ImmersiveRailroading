@@ -100,9 +100,15 @@ public final class MeshPlaneCutter {
         };
 
         Map<ClipVertex, List<ClipVertex>> graph = new HashMap<>();
+        Set<Pair<ClipVertex, ClipVertex>> edges = new HashSet<>();
         for (Pair<ClipVertex, ClipVertex> p : pairs) {
             ClipVertex a = getMerged.apply(p.getLeft());
             ClipVertex b = getMerged.apply(p.getRight());
+            // Faces on top of each other (the overlay on the sides of a grass block) have the same edge in the same
+            // direction, twice the edge would be a ring of its own. Neighbours that share an edge have it reversed.
+            if (!edges.add(Pair.of(a, b))) {
+                continue;
+            }
             graph.computeIfAbsent(a, k -> new ArrayList<>()).add(b);
             graph.computeIfAbsent(b, k -> new ArrayList<>()).add(a);
         }

@@ -28,6 +28,7 @@ import net.minecraft.client.resources.model.*;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
@@ -302,7 +303,8 @@ public class ItemRender {
 
         @Override
         public TextureAtlasSprite getParticleIcon() {
-            return Minecraft.getInstance().getModelManager().getMissingModel().getParticleIcon();
+            // Shown when a tool breaks. There is no texture of our own in the atlas, use the same one as our blocks
+            return Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(Blocks.IRON_BLOCK.defaultBlockState()).getParticleIcon();
         }
 
         @Override

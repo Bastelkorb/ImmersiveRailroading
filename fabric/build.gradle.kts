@@ -89,6 +89,9 @@ loom {
         scenario("guestTest", "Guest Test", "guest", "--username", "Driver")
         // Joins the same game and only looks at it
         scenario("watcherTest", "Watcher Test", "watcher", "--username", "Watcher")
+        // Pictures of all stock with every texture, or only of some: -Pgallery=class_38,br01
+        scenario("galleryTest", "Gallery Test", "gallery")
+        named("galleryTest") { vmArg("-Dimmersiverailroading.gallery=${findProperty("gallery") ?: ""}") }
         create("gametest") {
             server()
             configName = "Game Tests"
