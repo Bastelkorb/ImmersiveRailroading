@@ -5,20 +5,38 @@ import cam72cam.immersiverailroading.IRItems;
 import cam72cam.immersiverailroading.entity.EntityRollingStock;
 import cam72cam.immersiverailroading.entity.LocomotiveDiesel;
 import cam72cam.immersiverailroading.entity.LocomotiveSteam;
+import cam72cam.immersiverailroading.items.ItemManual;
 import cam72cam.immersiverailroading.library.GuiTypes;
+import cam72cam.immersiverailroading.library.KeyTypes;
 import cam72cam.immersiverailroading.library.TrackItems;
+import cam72cam.immersiverailroading.multiblock.Multiblock;
+import cam72cam.immersiverailroading.multiblock.MultiblockRegistry;
+import cam72cam.immersiverailroading.net.KeyPressPacket;
+import cam72cam.mod.gui.GuiRegistry;
+import cam72cam.mod.item.CustomItem;
 import cam72cam.mod.item.ItemStack;
+import cam72cam.mod.math.Vec3d;
 import com.mojang.logging.LogUtils;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.SoundEngine;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -26,8 +44,18 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -36,6 +64,8 @@ import java.util.function.Supplier;
 public class ClientScenario implements ClientModInitializer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Minecraft mc = Minecraft.getInstance();
+    private final String world = "scenario-" + System.currentTimeMillis();
+    private final EntityRollingStock[] stock = new EntityRollingStock[5];
     private int failures = 0;
 
     @Override
@@ -77,7 +107,7 @@ public class ClientScenario implements ClientModInitializer {
             rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
             rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
             LevelSettings settings = new LevelSettings("scenario", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT);
-            mc.createWorldOpenFlows().createFreshLevel("scenario-" + System.currentTimeMillis(), settings, new WorldOptions(0, false, false),
+            mc.createWorldOpenFlows().createFreshLevel(world, settings, new WorldOptions(0, false, false),
                     access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
                     new TitleScreen());
             return null;
@@ -108,7 +138,6 @@ public class ClientScenario implements ClientModInitializer {
             }
         });
 
-        EntityRollingStock[] stock = new EntityRollingStock[5];
         step("stock", () -> {
             server(site -> {
                 Config.ConfigBalance.FuelRequired = false;
@@ -137,18 +166,6 @@ public class ClientScenario implements ClientModInitializer {
                 waitFor("riding", 10, () -> mc.player.getVehicle() != null);
                 sleep(1000);
                 shot("cab_" + i);
-                client(() -> {
-                    mc.player.sendOpenInventory();
-                    return null;
-                });
-                sleep(1000);
-                shot("inventory_" + i);
-                client(() -> {
-                    if (mc.screen != null) {
-                        mc.screen.onClose();
-                    }
-                    return null;
-                });
                 server(site -> {
                     site.player.stopRiding();
                     return null;
@@ -176,6 +193,12 @@ public class ClientScenario implements ClientModInitializer {
             check(Math.abs(end - seen) < 5, "Client is not in sync");
             look((int) end - 8, 5, -45, -25, 10);
             shot("driving");
+            server(site -> {
+                ((LocomotiveDiesel) stock[0]).setThrottle(0);
+                ((LocomotiveDiesel) stock[0]).setTrainBrake(1);
+                return null;
+            });
+            sleep(5000);
         });
 
         step("screens", () -> {
@@ -203,6 +226,208 @@ public class ClientScenario implements ClientModInitializer {
             sleep(1000);
             shot("blueprint_ghost");
         });
+
+        step("inventories", () -> {
+            for (int i = 0; i < stock.length; i++) {
+                EntityRollingStock current = stock[i];
+                double x = server(site -> current.getPosition().x);
+                look((int) x, 1, -33, 0, 10);
+                client(() -> {
+                    Entity entity = mc.level.getEntity(current.internal.getId());
+                    mc.gameMode.interact(mc.player, entity, InteractionHand.MAIN_HAND);
+                    return null;
+                });
+                sleep(1200);
+                if (mc.player.getVehicle() != null && i != 4) {
+                    // The first click enters, the second one opens. The game has to find the vehicle from the inside.
+                    check(mc.hitResult instanceof EntityHitResult, "Vehicle can not be clicked: " + mc.hitResult.getType());
+                    Entity hit = ((EntityHitResult) mc.hitResult).getEntity();
+                    check(hit.getId() == current.internal.getId(), "Clicked " + hit + " instead of " + current.internal + ", in " + mc.player.getVehicle());
+                    client(() -> mc.gameMode.interact(mc.player, hit, InteractionHand.MAIN_HAND));
+                    sleep(1200);
+                }
+                // The passenger car has none
+                check(i == 4 ? mc.player.getVehicle() != null : mc.screen != null, "Nothing opened for " + i + ", player at " + mc.player.position() + ", stock at " + mc.level.getEntity(current.internal.getId()).getBoundingBox());
+                shot("inventory_" + i);
+                closeScreen();
+                server(site -> {
+                    site.player.stopRiding();
+                    return null;
+                });
+            }
+        });
+
+        step("controls", () -> {
+            server(site -> {
+                LocomotiveDiesel loco = (LocomotiveDiesel) stock[0];
+                loco.setThrottle(0);
+                loco.setTurnedOn(false);
+                return site.player.startRiding(loco.internal, true);
+            });
+            waitFor("riding", 10, () -> mc.player.getVehicle() != null);
+            for (KeyTypes key : new KeyTypes[]{KeyTypes.START_STOP_ENGINE, KeyTypes.THROTTLE_UP, KeyTypes.HORN}) {
+                client(() -> {
+                    new KeyPressPacket(key).sendToServer();
+                    return null;
+                });
+                sleep(700);
+            }
+            Set<String> sounds = client(this::playing);
+            LOGGER.info("SCENARIO playing {}", sounds);
+            check(sounds.stream().anyMatch(sound -> sound.contains("horn")), "No horn");
+            float throttle = server(site -> ((LocomotiveDiesel) stock[0]).getThrottle());
+            boolean on = server(site -> ((LocomotiveDiesel) stock[0]).isTurnedOn());
+            check(throttle > 0 && on, "Throttle " + throttle + ", on " + on);
+            server(site -> {
+                ((LocomotiveDiesel) stock[0]).setThrottle(0);
+                ((LocomotiveDiesel) stock[0]).setTrainBrake(1);
+                site.player.stopRiding();
+                return null;
+            });
+        });
+
+        step("machines", () -> {
+            List<Multiblock> machines = MultiblockRegistry.registered();
+            for (int i = 0; i < machines.size(); i++) {
+                Multiblock machine = machines.get(i);
+                int x = -60 - 40 * i;
+                BlockPos part = server(site -> {
+                    ItemStack manual = new ItemStack(IRItems.ITEM_MANUAL, 1);
+                    ItemManual.Data data = new ItemManual.Data(manual);
+                    data.multiblock = machine;
+                    data.write();
+                    site.level.getChunk(x >> 4, 0);
+                    site.move(x, 0);
+                    site.use(manual, site.ground.offset(x, 0, 0));
+                    BlockPos first = null;
+                    for (BlockPos pos : BlockPos.betweenClosed(site.ground.offset(x - 35, 1, -10), site.ground.offset(x + 35, 9, 10))) {
+                        if (!site.level.getBlockState(pos).isAir()) {
+                            first = pos.immutable();
+                            break;
+                        }
+                    }
+                    site.use(new ItemStack(IRItems.ITEM_LARGE_WRENCH, 1), first);
+                    return first;
+                });
+                look(x, 10, -14, 40, 30);
+                sleep(1500);
+                shot("machine_" + machine.getName().toLowerCase());
+                look(part.getX(), 2, part.getZ() - 3, 0, 40);
+                client(() -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(part), Direction.UP, part, false)));
+                sleep(1000);
+                LOGGER.info("SCENARIO {} opens {}", machine.getName(), mc.screen);
+                if (mc.screen != null) {
+                    shot("machine_gui_" + machine.getName().toLowerCase());
+                }
+                closeScreen();
+            }
+        });
+
+        step("other screens", () -> {
+            for (Map.Entry<String, GuiRegistry.GUI> gui : Map.of("config", GuiTypes.CONFIG, "paint_brush", GuiTypes.PAINT_BRUSH, "track_exchanger", GuiTypes.TRACK_EXCHANGER).entrySet()) {
+                CustomItem item = switch (gui.getKey()) {
+                    case "paint_brush" -> IRItems.ITEM_PAINT_BRUSH;
+                    case "track_exchanger" -> IRItems.ITEM_TRACK_EXCHANGER;
+                    default -> IRItems.ITEM_LARGE_WRENCH;
+                };
+                server(site -> {
+                    site.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, 1).internal());
+                    return null;
+                });
+                sleep(500);
+                client(() -> {
+                    gui.getValue().open(new cam72cam.mod.entity.Player(mc.player));
+                    return null;
+                });
+                sleep(800);
+                LOGGER.info("SCENARIO {} opens {}", gui.getKey(), mc.screen);
+                shot("gui_" + gui.getKey());
+                closeScreen();
+            }
+        });
+
+        step("creative tabs", () -> {
+            List<CreativeModeTab> tabs = new ArrayList<>();
+            BuiltInRegistries.CREATIVE_MODE_TAB.entrySet().stream()
+                    .filter(entry -> entry.getKey().location().toString().contains("immersiverailroading"))
+                    .forEach(entry -> tabs.add(entry.getValue()));
+            LOGGER.info("SCENARIO {} tabs", tabs.size());
+            check(!tabs.isEmpty(), "No tabs");
+            Field selected = CreativeModeInventoryScreen.class.getDeclaredField("selectedTab");
+            selected.setAccessible(true);
+            for (int i = 0; i < tabs.size(); i++) {
+                selected.set(null, tabs.get(i));
+                client(() -> {
+                    mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), false));
+                    return null;
+                });
+                sleep(1000);
+                shot("tab_" + i);
+                closeScreen();
+            }
+        });
+
+        step("reload", () -> {
+            Vec3d before = server(site -> stock[2].getPosition());
+            UUID id = stock[2].getUUID();
+            look((int) before.x - 8, 5, -45, -25, 10);
+            client(() -> {
+                mc.level.disconnect();
+                mc.disconnect(new TitleScreen());
+                return null;
+            });
+            sleep(1000);
+            client(() -> {
+                mc.createWorldOpenFlows().openWorld(world, () -> { });
+                return null;
+            });
+            waitFor("world or warning", 60, () -> mc.screen instanceof BackupConfirmScreen || mc.player != null && mc.screen == null);
+            if (mc.screen instanceof BackupConfirmScreen warning) {
+                // Vanilla does not consider flat worlds as stable
+                client(() -> {
+                    ((Button) warning.children().get(1)).onPress();
+                    return null;
+                });
+            }
+            waitFor("world", 60, () -> mc.player != null && mc.screen == null && mc.level != null);
+            String experimental = server(site -> site.level.getServer().registryAccess().registries()
+                    .filter(entry -> entry.value().registryLifecycle() != com.mojang.serialization.Lifecycle.stable()).map(entry -> entry.key().location().toString()).toList().toString());
+            LOGGER.info("SCENARIO experimental registries: {}", experimental);
+            sleep(4000);
+            shot("reloaded");
+            EntityRollingStock after = server(site -> site.world.getEntity(id, EntityRollingStock.class));
+            check(after != null, "Stock is gone");
+            check(after.getPosition().distanceTo(before) < 1, "Moved from " + before + " to " + after.getPosition());
+            check(client(() -> mc.level.getEntity(after.internal.getId())) != null, "Not on the client");
+        });
+    }
+
+    private void closeScreen() throws InterruptedException {
+        client(() -> {
+            if (mc.screen != null) {
+                mc.screen.onClose();
+            }
+            mc.setScreen(null);
+            return null;
+        });
+        sleep(200);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Set<String> playing() {
+        try {
+            Field engine = SoundManager.class.getDeclaredField("soundEngine");
+            engine.setAccessible(true);
+            Field playing = SoundEngine.class.getDeclaredField("instanceToChannel");
+            playing.setAccessible(true);
+            Set<String> names = new TreeSet<>();
+            for (SoundInstance sound : ((Map<SoundInstance, ?>) playing.get(engine.get(mc.getSoundManager()))).keySet()) {
+                names.add(sound.getLocation().toString());
+            }
+            return names;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private interface Action {
@@ -233,7 +458,17 @@ public class ClientScenario implements ClientModInitializer {
         return mc.getSingleplayerServer().submit(() -> {
             ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
             // Grass of the flat world
-            return action.apply(new Site(player.serverLevel(), new BlockPos(0, -61, 0), player));
+            Site site = new Site(player.serverLevel(), new BlockPos(0, -61, 0), player);
+            for (int i = 0; i < stock.length; i++) {
+                if (stock[i] != null) {
+                    EntityRollingStock current = site.world.getEntity(stock[i].getUUID(), EntityRollingStock.class);
+                    if (current != stock[i]) {
+                        LOGGER.warn("SCENARIO stock {} at {} is now {}, removed: {}, player at {}", i, stock[i].getPosition(), current, stock[i].internal.getRemovalReason(), player.position());
+                        stock[i] = current == null ? stock[i] : current;
+                    }
+                }
+            }
+            return action.apply(site);
         }).join();
     }
 
@@ -260,11 +495,12 @@ public class ClientScenario implements ClientModInitializer {
         Thread.sleep(millis);
     }
 
-    private static void waitFor(String what, int seconds, BooleanSupplier condition) throws InterruptedException {
+    private void waitFor(String what, int seconds, BooleanSupplier condition) throws InterruptedException {
         long end = System.currentTimeMillis() + seconds * 1000L;
         while (!condition.getAsBoolean()) {
             if (System.currentTimeMillis() > end) {
-                throw new IllegalStateException("Timeout: " + what);
+                shot("timeout");
+                throw new IllegalStateException("Timeout: " + what + ", screen: " + mc.screen);
             }
             sleep(100);
         }
