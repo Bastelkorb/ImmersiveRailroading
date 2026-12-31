@@ -6,9 +6,12 @@ Hier stehen nur Versionen, deren JAR gebaut und im Spiel getestet ist. Den Forts
 
 | Minecraft | Loader | Java | Fabric API | Build | Tests | Bekannte Probleme |
 |---|---|---:|---|---|---|---|
+| 1.21.11 | Fabric ab 0.16.10 | 21 | ab 0.141.7 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
+| 1.21.4 | Fabric ab 0.16.10 | 21 | ab 0.119.4 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
 | 1.21.1 | Fabric ab 0.16.10 | 21 | ab 0.116.0 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
 | 1.20.1 | Fabric ab 0.16.10 | 17 | ab 0.92.0 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
 | 1.19.4 | Fabric ab 0.16.10 | 17 | ab 0.87.0 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
 | 1.18.2 | Fabric ab 0.16.10 | 17 | ab 0.77.0 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
 | 1.17.1 | Fabric ab 0.16.10 | 16 | ab 0.46.1 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
 | 1.16.5 | Fabric ab 0.16.10 | 8 | ab 0.42.0 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
+| 1.14.4 | Fabric ab 0.16.10 | 8 | ab 0.28.5 | bestanden | Spieltests bestanden, fertige JAR bestanden, Client bestanden | Tanks anderer Mods werden nicht erkannt, da Fabric vor 1.16 keine gemeinsame Schnittstelle für Flüssigkeiten hat. Eimer und die Tanks dieser Mod funktionieren.; Rechte lassen sich nicht über Rechte-Mods vergeben, es zählt der Operator-Status.; Unter Windows endet das Spiel nach dem Schließen mit dem Fehlercode 0xC0000409. Das passiert auch ohne diese Mod, die Welt ist dann schon gespeichert. |
