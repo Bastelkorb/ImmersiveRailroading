@@ -42,6 +42,7 @@ public class PaintBrushPicker implements IScreen {
         this.stock = ent.as(EntityMoveableRollingStock.class);
         if (stock == null) {
             screen.close();
+            return;
         }
         this.variant = stock.getTexture();
 

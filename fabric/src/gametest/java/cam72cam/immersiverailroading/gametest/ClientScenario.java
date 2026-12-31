@@ -15,7 +15,9 @@ import cam72cam.immersiverailroading.net.KeyPressPacket;
 import cam72cam.mod.gui.GuiRegistry;
 import cam72cam.mod.item.CustomItem;
 import cam72cam.mod.item.ItemStack;
+import cam72cam.immersiverailroading.tile.TileMultiblock;
 import cam72cam.mod.math.Vec3d;
+import cam72cam.mod.math.Vec3i;
 import com.mojang.logging.LogUtils;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -307,6 +309,13 @@ public class ClientScenario implements ClientModInitializer {
                         }
                     }
                     site.use(new ItemStack(IRItems.ITEM_LARGE_WRENCH, 1), first);
+                    // Machines with an inventory open at that part only
+                    for (BlockPos pos : BlockPos.betweenClosed(site.ground.offset(x - 35, 1, -10), site.ground.offset(x + 35, 9, 10))) {
+                        TileMultiblock tile = site.world.getBlockEntity(new Vec3i(pos), TileMultiblock.class);
+                        if (tile != null && tile.getContainer().getSlotCount() > 0) {
+                            return pos.immutable();
+                        }
+                    }
                     return first;
                 });
                 look(x, 10, -14, 40, 30);
@@ -330,16 +339,25 @@ public class ClientScenario implements ClientModInitializer {
                     case "track_exchanger" -> IRItems.ITEM_TRACK_EXCHANGER;
                     default -> IRItems.ITEM_LARGE_WRENCH;
                 };
+                if (item == IRItems.ITEM_PAINT_BRUSH) {
+                    look((int) stock[1].getPosition().x, 1, -33, 0, 10);
+                    sleep(2000);
+                }
                 server(site -> {
                     site.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, 1).internal());
                     return null;
                 });
                 sleep(500);
                 client(() -> {
-                    gui.getValue().open(new cam72cam.mod.entity.Player(mc.player));
+                    if (item == IRItems.ITEM_PAINT_BRUSH) {
+                        mc.gameMode.interact(mc.player, mc.level.getEntity(stock[1].internal.getId()), InteractionHand.MAIN_HAND);
+                    } else {
+                        gui.getValue().open(new cam72cam.mod.entity.Player(mc.player));
+                    }
                     return null;
                 });
                 sleep(800);
+                check(mc.screen != null, gui.getKey() + " opens nothing");
                 LOGGER.info("SCENARIO {} opens {}", gui.getKey(), mc.screen);
                 shot("gui_" + gui.getKey());
                 closeScreen();
