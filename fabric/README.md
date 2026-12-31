@@ -1,13 +1,8 @@
-# Immersive Railroading – Fabric 1.21.1
+# Immersive Railroading – Fabric
 
 ## Voraussetzungen
 
-| | Version |
-|---|---|
-| Minecraft Java Edition | 1.21.1 |
-| Java | 21 |
-| Fabric Loader | ab 0.16.10 |
-| Fabric API | ab 0.116.0 für 1.21.1 |
+Für jede Minecraft-Version gibt es eine eigene JAR, zum Beispiel `ImmersiveRailroading-Fabric-1.20.1.jar`. Welche Versionen unterstützt sind und welche Java-Version und Fabric API sie brauchen, steht in [`../SUPPORTED_VERSIONS.md`](../SUPPORTED_VERSIONS.md).
 
 Alles Weitere steckt in der JAR: Universal Mod Core, Track API, LuaJ, Team Reborn Energy und Fabric Permissions API. Universal Mod Core und Track API dürfen nicht zusätzlich installiert werden.
 
@@ -15,8 +10,8 @@ Optional: CC:Tweaked, Iris (mit Sodium), LambDynamicLights.
 
 ## Installieren
 
-1. Fabric Loader für Minecraft 1.21.1 installieren.
-2. Fabric API und `ImmersiveRailroading-1.21.1-fabric-<Version>.jar` in den Ordner `mods` legen.
+1. Fabric Loader für die gewünschte Minecraft-Version installieren.
+2. Fabric API und die JAR für dieselbe Minecraft-Version in den Ordner `mods` legen.
 3. Auf einem Server gehören dieselben beiden Dateien in dessen Ordner `mods`. Alle Mitspieler brauchen dieselbe Fassung.
 
 Die JAR ist rund 150 MB groß, weil alle Modelle und Klänge enthalten sind. Der erste Start dauert länger, da die Modelle vorbereitet werden.
@@ -77,9 +72,8 @@ Mit `-Pintegrations` starten `runGametest` und `runClientTest` zusammen mit CC:T
 - `src/main/java/cam72cam/mod`: Universal Mod Core, die Schicht zwischen Mod und Minecraft, für Fabric umgeschrieben. Unterschiede zwischen den Versionen stehen als [Stonecutter](https://stonecutter.kikugie.dev/)-Bedingungen (`//? if >=1.20.5 {`) im Code
 - `src/main/java/trackapi`: Track API
 - `src/gametest`: Tests, nicht Teil der JAR
-- `versions.json`: Stand jeder Version, von Hand gepflegt
-- `stonecutter.properties.toml`: Versionen der Abhängigkeiten
-- `version-matrix.json`: von `tools/versions.py update` aus den offiziellen Daten erzeugt
+- `version-matrix.json`: alle Einstellungen und der Stand jeder Version
+- `tools/versions.py`: Prüfung und Auswertung dieser Datei
 
 Der Quellcode liegt immer im Stand für 1.21.1 im Repository. Die Abläufe auf GitHub beschreibt [`../CI_CD.md`](../CI_CD.md).
 

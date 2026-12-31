@@ -3,9 +3,9 @@ name: Validate version matrix
 on:
   push:
     branches: ['fabric/**']
-    paths: ['fabric/versions.json', 'fabric/version-matrix.json', 'fabric/stonecutter.properties.toml', 'fabric/tools/**', 'SUPPORTED_VERSIONS.md', '.github/workflows/*fabric*']
+    paths: ['fabric/version-matrix.json', 'fabric/tools/**', 'fabric/**/gradle-wrapper.properties', 'SUPPORTED_VERSIONS.md', 'PORTING_STATUS.md', '.github/workflows/*fabric*']
   pull_request:
-    paths: ['fabric/versions.json', 'fabric/version-matrix.json', 'fabric/stonecutter.properties.toml', 'fabric/tools/**', 'SUPPORTED_VERSIONS.md']
+    paths: ['fabric/version-matrix.json', 'fabric/tools/**', 'fabric/**/gradle-wrapper.properties', 'SUPPORTED_VERSIONS.md', 'PORTING_STATUS.md']
   workflow_dispatch:
 
 permissions:
@@ -22,7 +22,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: fabric/tools
+          sparse-checkout: |
+            fabric/tools
+            fabric/gradle
+            fabric/legacy/gradle
       - run: python3 fabric/tools/versions.py verify
       - run: python3 fabric/tools/versions.py ci | jq .
       - name: Newer releases

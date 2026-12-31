@@ -1,6 +1,31 @@
-# Portierungsstand: Immersive Railroading für Fabric 1.21.1
+# Portierungsstand: Immersive Railroading für Fabric
 
-Stand: 31.12.2026, Branch `fabric/1.21.1-port`, Quellcode unter [`/fabric/`](fabric/). Das Forge-Projekt im Hauptordner ist unverändert.
+Stand: 31.12.2026, Branch `fabric/multiversion`, Quellcode unter [`/fabric/`](fabric/). Das Forge-Projekt im Hauptordner ist unverändert.
+
+## Minecraft-Versionen
+
+Geplant sind 14 ausgewählte Versionen, jede mit eigener JAR. Zwischenversionen bekommen nur dann ein eigenes Ziel, wenn es technisch nötig ist oder gewünscht wird.
+
+<!-- targets: written by fabric/tools/versions.py docs -->
+| Minecraft | Loader | Java | Stand | Build | Tests | Bekannte Probleme |
+|---|---|---:|---|---|---|---|
+| 1.12.2 | Legacy Fabric | 8 | in Arbeit | noch nicht begonnen | noch keine |  |
+| 1.14.4 | Fabric | 8 | in Arbeit | noch nicht begonnen | noch keine |  |
+| 1.15.2 | Fabric | 8 | in Arbeit | noch nicht begonnen | noch keine |  |
+| 1.16.5 | Fabric | 8 | in Arbeit | noch nicht begonnen | noch keine |  |
+| 1.17.1 | Fabric | 16 | in Arbeit | noch nicht begonnen | noch keine |  |
+| 1.18.2 | Fabric | 17 | in Arbeit | baut noch nicht | noch keine |  |
+| 1.19.4 | Fabric | 17 | in Arbeit | baut | noch keine |  |
+| 1.20.1 | Fabric | 17 | in Arbeit | baut | noch keine |  |
+| 1.21.1 | Fabric | 21 | in Arbeit | baut | noch keine |  |
+| 1.21.4 | Fabric | 21 | in Arbeit | noch nicht begonnen | noch keine |  |
+| 1.21.11 | Fabric | 21 | in Arbeit | noch nicht begonnen | noch keine |  |
+| 26.1 | Fabric | 25 | in Arbeit | noch nicht begonnen | noch keine |  |
+| 26.3 | Fabric | 25 | in Arbeit | noch nicht begonnen | noch keine |  |
+| 26.4.1 | Fabric | 25 | in Arbeit | noch nicht begonnen | noch keine |  |
+<!-- /targets -->
+
+Alles ab hier beschreibt den Stand für 1.21.1, die Version, in der der Port entstanden ist.
 
 ## Statusstufen
 

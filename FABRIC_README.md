@@ -1,8 +1,10 @@
-# Immersive Railroading für Fabric 1.21.1
+# Immersive Railroading für Fabric
 
 Dieser Zweig enthält zusätzlich zum bestehenden Forge-Projekt eine eigenständige Fabric-Fassung im Ordner [`fabric/`](fabric/). Die beiden Projekte teilen sich keine Build-Dateien; das Forge-Projekt ist unverändert.
 
 - **Installieren, bedienen, bauen:** [`fabric/README.md`](fabric/README.md)
+- **Welche Minecraft-Versionen unterstützt sind:** [`SUPPORTED_VERSIONS.md`](SUPPORTED_VERSIONS.md)
+- **Automatische Builds und Tests:** [`CI_CD.md`](CI_CD.md)
 - **Was portiert, getestet und offen ist:** [`PORTING_STATUS.md`](PORTING_STATUS.md)
 
 ## Herkunft und Lizenzen

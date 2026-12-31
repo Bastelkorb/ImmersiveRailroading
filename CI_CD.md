@@ -1,21 +1,58 @@
-# GitHub Actions für den Fabric-Port
+# Build- und Testabläufe des Fabric-Ports
 
-Alle Abläufe richten sich nach `fabric/versions.json`. Diese Datei wird von Hand gepflegt und sagt, wie weit der Port jeder Minecraft-Version ist. Kein Ablauf setzt eine Version von allein auf „unterstützt“.
+## Entscheidung: Umbau statt Neuanfang
+
+Die Abläufe des Forge-Projekts (`main.yml`, `branch.yml`, `pioneer.yml`, `release.yml`) laden Universal Mod Core aus fremden Zweigen nach und laden Ergebnisse auf den Server des ursprünglichen Teams. Für Fabric taugt das nicht, deshalb hat der Fabric-Port ein eigenes Gradle-Projekt und eigene Abläufe. Beide Seiten teilen keine Build-Datei, die Forge-Abläufe sind unverändert.
+
+Stonecutter bleibt: Alle Fabric-Versionen ab 1.14.4 entstehen aus einem Quellcode, Unterschiede stehen als Bedingungen an Ort und Stelle. 1.12.2 braucht Legacy Fabric und bekommt ein eigenes Projekt unter `fabric/legacy`, das den gemeinsamen Teil `fabric/common` mitbenutzt.
+
+## Eine Quelle für alle Versionen
+
+`fabric/version-matrix.json` ist die einzige Stelle, an der Versionen eingestellt werden. Gradle, die Abläufe auf GitHub und die Tabellen in der Dokumentation lesen sie.
+
+- `defaults`: was für alle Ziele gilt (Loader, Gradle, Loom). Jedes Ziel kann es überschreiben.
+- `targets`: die Build-Ziele mit Java-Versionen (`game` für das Spiel, `compile` zum Übersetzen, `gradle` für Gradle selbst), Fabric API, Namen der Minecraft-Klassen (`mappings`) und Abhängigkeiten.
+- `status`: `in-development`, `supported` oder `blocked`. `supported` setzt ein Mensch, und die Prüfung lässt es nur zu, wenn Build, Spieltests, Client und fertige JAR bestanden sind.
+- `build` und `tests`: Ergebnis von Build und Tests, getrennt voneinander.
+- `compatible_releases`: weitere Minecraft-Versionen, die nachweislich mit einem vorhandenen Ziel laufen.
+- `checked_until`: neueste Minecraft-Version, die schon betrachtet wurde.
+
+Bei Spielen mit Java 8 bis 17 übersetzt der Build mit Java 21 und bringt die fertige JAR danach mit JvmDowngrader auf die Java-Version des Spiels.
+
+**Ein Ziel hinzufügen:** Eintrag unter `targets` ergänzen (am einfachsten den nächstliegenden kopieren), `python fabric/tools/versions.py docs` ausführen, Code anpassen, testen.
+
+## Abläufe auf GitHub
 
 | Datei | Wann | Was |
 |---|---|---|
-| `validate-version-matrix.yml` | Änderung an den Versionslisten | prüft ohne Netz, dass `versions.json`, `version-matrix.json`, `stonecutter.properties.toml` und `SUPPORTED_VERSIONS.md` zusammenpassen |
-| `build-fabric.yml` | Push auf `fabric/**`, Pull Request, von Hand | baut je Version eine JAR, prüft sie mit `check_jar.py` und lässt die Spieltests laufen |
-| `test-fabric.yml` | Push mit Änderungen am Quellcode, von Hand | startet je Version den echten Client auf einem virtuellen Bildschirm und bewahrt die Bildschirmfotos auf |
-| `release-fabric.yml` | Tag `fabric-v…`, von Hand | baut und veröffentlicht die JARs der Versionen mit Status „Tests passed“ oder „Fully supported“ als GitHub Release mit Prüfsummen |
-| `check-minecraft-versions.yml` | täglich, von Hand | sucht neue stabile Minecraft-Versionen, trägt sie als „Not started“ ein und öffnet dafür einen Pull Request oder ein Issue |
-| `update-fabric-dependencies.yml` | wöchentlich, von Hand | hebt Fabric Loader und Fabric API an und öffnet einen Pull Request, wenn danach alles baut und die Tests bestehen |
+| `validate-version-matrix.yml` | Änderung an Matrix oder Tabellen | prüft ohne Netz, dass die Matrix vollständig ist und die Tabellen dazu passen |
+| `build-fabric.yml` | Push auf `fabric/**`, Pull Request, von Hand | baut je Version eine JAR, prüft sie mit `check_jar.py` und lässt die Spieltests auf einem Server laufen |
+| `test-fabric.yml` | Push mit Änderungen am Quellcode, von Hand | startet je Version den echten Client, einmal aus dem Quellcode und einmal mit der fertigen JAR, und bewahrt die Bildschirmfotos auf |
+| `release-fabric.yml` | Tag `fabric-v…`, von Hand | baut und testet alle Versionen mit `supported` noch einmal und veröffentlicht sie erst danach als GitHub Release mit Prüfsummen |
+| `check-minecraft-versions.yml` | täglich, von Hand | sucht neue Minecraft-Versionen, siehe unten |
+| `update-fabric-dependencies.yml` | wöchentlich, von Hand | hebt Fabric Loader und Fabric API an und öffnet einen Pull Request, wenn danach alles baut und alle Tests bestehen |
 
-Die übrigen Dateien in `.github/workflows` gehören zum Forge-Projekt und sind unverändert.
+Eine fehlgeschlagene Version bricht die anderen nicht ab. Versionen mit `"build": "failing"` werden gebaut und gezeigt, machen den Gesamtlauf aber nicht rot. JARs gibt es als Artefakt nur, wenn JAR-Prüfung und Spieltests bestanden sind.
 
-## Welche Versionen gebaut werden
+### Was nach einer Änderung gebaut wird
 
-`fabric/tools/versions.py ci` erzeugt die Liste. Bei einem Push zählen nur die geänderten Dateien: reine Dokumentation baut nichts, eine Änderung unter `fabric/legacy` nur die 1.12.2, alles andere alle übrigen Versionen. Eine fehlgeschlagene Version bricht die anderen nicht ab, der Gesamtlauf gilt trotzdem als fehlgeschlagen. Fertige JARs gibt es als Artefakt nur, wenn JAR-Prüfung und Spieltests bestanden sind.
+`versions.py ci --since COMMIT` vergleicht die geänderten Dateien:
+
+- `fabric/common`: alle Ziele
+- `fabric/src`: nur die Versionen, für die sich nach Auswertung der Stonecutter-Bedingungen etwas ändert. Eine Änderung in einem Block `//? if <1.20 {` baut also nur die Versionen vor 1.20
+- `fabric/versions/<Version>/src`: nur diese Version
+- `fabric/legacy`: nur 1.12.2
+- `version-matrix.json`: nur Ziele, deren Einstellungen anders sind; Status und Testergebnisse zählen nicht
+- Gradle-Dateien: alle Ziele ab 1.14.4
+- Dokumentation: nichts
+
+### Prüfung der JAR
+
+`check_jar.py` prüft Lizenzdateien, Ressourcen, die genaue Minecraft-Version, Java-Version, Startklassen, Mixins und mitgelieferte Bibliotheken. Außerdem darf keine Klasse eine neuere Java-Version verlangen, als das Spiel hat, und keine auf Forge verweisen.
+
+### Neue Minecraft-Versionen
+
+Der tägliche Ablauf unterscheidet Patch, neue Unterversion und neue Jahresversion. Sobald Fabric API dafür verfügbar ist, legt er einen Zweig mit einem vorbereiteten Ziel an, baut dort den unveränderten Code der nächstliegenden Version und öffnet einen Pull Request mit Bericht, Java-Anforderung und Aufgabenliste. Bei einem Patch ist das Ergebnis dieses Probelaufs die Grundlage dafür, ob das vorhandene Ziel reicht. Das vorbereitete Ziel bleibt `in-development`; in die Entwicklung kommt es erst, wenn jemand den Pull Request annimmt.
 
 ## Voraussetzungen in den Einstellungen des Repositorys
 
@@ -27,9 +64,16 @@ Geheime Schlüssel sind nicht nötig. Modrinth und CurseForge sind nicht angebun
 
 ## Eine Version veröffentlichen
 
-1. Status in `fabric/versions.json` setzen, wenn die Tests gelaufen sind, danach `python fabric/tools/versions.py update`.
-2. `mod.version` in `fabric/stonecutter.properties.toml` erhöhen.
+1. Testergebnisse in `version-matrix.json` eintragen, `status` auf `supported` setzen, `versions.py docs` ausführen.
+2. `mod_version` erhöhen.
 3. Tag `fabric-v<Version>` anlegen und hochladen. Enthält der Name `alpha`, `beta` oder `rc`, wird es eine Vorabversion.
+
+## Wenn etwas fehlschlägt
+
+- Die ersten Fehler stehen als Hinweis oben auf der Seite des Laufs, das ganze Log im Artefakt `logs-<Version>` oder `screenshots-<Version>`.
+- „is out of date“ bei der Prüfung der Matrix: `python fabric/tools/versions.py docs` ausführen und das Ergebnis mit einchecken.
+- Fehlgeschlagene Downloads von Mojang oder Maven: den Lauf für die betroffene Version wiederholen.
+- Fehler beim Start durch Mixins findet `gradlew :<Version>:runMixinTest -Pmc=<Version>` in wenigen Sekunden.
 
 ## Dasselbe auf dem eigenen Rechner
 
@@ -39,4 +83,5 @@ gradlew :1.20.1:collectJar -Pmc=1.20.1
 python tools/check_jar.py build/libs/ImmersiveRailroading-Fabric-1.20.1.jar 1.20.1 17
 gradlew :1.20.1:runGametest -Pmc=1.20.1
 gradlew :1.20.1:runClientTest -Pmc=1.20.1
+gradlew :1.20.1:runFinishedJar -Pmc=1.20.1
 ```

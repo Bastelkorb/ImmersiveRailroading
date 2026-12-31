@@ -1,549 +1,285 @@
 {
-  "newest_tools": {
-    "fabric_loader": "0.20.1",
-    "fabric_loom": "1.20.2",
-    "legacy_looming": "1.16.1"
+  "mod_version": "1.12.0-fabric.2",
+  "base": "1.21.1",
+  "checked_until": "26.4.1",
+  "defaults": {
+    "loader_version": "0.20.1",
+    "min_loader_version": "0.16.10",
+    "gradle": "9.9.4",
+    "loom": "1.17.21"
   },
-  "versions": [
+  "compatible_releases": {},
+  "targets": [
     {
       "minecraft": "1.12.2",
-      "released": "2017-09-18",
-      "java": 8,
-      "toolchain": "Legacy Fabric",
-      "api": "1.13.5+1.12.2",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.13",
-      "released": "2018-07-18",
-      "java": 8,
-      "toolchain": null,
-      "api": null,
-      "status": "Blocked",
-      "tests": null,
-      "note": "Keine Fabric- oder Legacy-Fabric-Toolchain vorhanden"
-    },
-    {
-      "minecraft": "1.13.1",
-      "released": "2018-08-22",
-      "java": 8,
-      "toolchain": null,
-      "api": null,
-      "status": "Blocked",
-      "tests": null,
-      "note": "Keine Fabric- oder Legacy-Fabric-Toolchain vorhanden"
-    },
-    {
-      "minecraft": "1.13.2",
-      "released": "2018-10-22",
-      "java": 8,
-      "toolchain": "Legacy Fabric",
-      "api": null,
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.14",
-      "released": "2019-04-23",
-      "java": 8,
-      "toolchain": "Fabric",
-      "api": "0.28.5+1.14",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.14.1",
-      "released": "2019-05-13",
-      "java": 8,
-      "toolchain": "Fabric",
-      "api": "0.28.5+1.14",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.14.2",
-      "released": "2019-05-27",
-      "java": 8,
-      "toolchain": "Fabric",
-      "api": "0.28.5+1.14",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.14.3",
-      "released": "2019-06-24",
-      "java": 8,
-      "toolchain": "Fabric",
-      "api": "0.28.5+1.14",
-      "status": "Not started",
-      "tests": null,
-      "note": null
+      "loader": "Legacy Fabric",
+      "java": {
+        "game": 8,
+        "compile": 8,
+        "gradle": 21
+      },
+      "mappings": "Legacy Yarn 1.12.2+build.604",
+      "fabric_api": "1.13.5+1.12.2",
+      "min_fabric_api": "1.13.5",
+      "dependencies": {},
+      "status": "in-development",
+      "build": "not-started",
+      "tests": {},
+      "known_issues": [],
+      "gradle": "9.2.0",
+      "loom": "1.16.1"
     },
     {
       "minecraft": "1.14.4",
-      "released": "2019-07-19",
-      "java": 8,
-      "toolchain": "Fabric",
-      "api": "0.28.5+1.14",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.15",
-      "released": "2019-12-09",
-      "java": 8,
-      "toolchain": "Fabric",
-      "api": "0.28.5+1.15",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.15.1",
-      "released": "2019-12-16",
-      "java": 8,
-      "toolchain": "Fabric",
-      "api": "0.28.5+1.15",
-      "status": "Not started",
-      "tests": null,
-      "note": null
+      "loader": "Fabric",
+      "java": {
+        "game": 8,
+        "compile": 21,
+        "gradle": 25
+      },
+      "mappings": "Mojang",
+      "fabric_api": "0.28.5+1.14",
+      "min_fabric_api": "0.28.5",
+      "dependencies": {},
+      "status": "in-development",
+      "build": "not-started",
+      "tests": {},
+      "known_issues": []
     },
     {
       "minecraft": "1.15.2",
-      "released": "2020-01-17",
-      "java": 8,
-      "toolchain": "Fabric",
-      "api": "0.28.5+1.15",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.16",
-      "released": "2020-06-23",
-      "java": 8,
-      "toolchain": "Fabric",
-      "api": "0.42.0+1.16",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.16.1",
-      "released": "2020-06-24",
-      "java": 8,
-      "toolchain": "Fabric",
-      "api": "0.42.0+1.16",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.16.2",
-      "released": "2020-08-11",
-      "java": 8,
-      "toolchain": "Fabric",
-      "api": "0.42.0+1.16",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.16.3",
-      "released": "2020-09-10",
-      "java": 8,
-      "toolchain": "Fabric",
-      "api": "0.42.0+1.16",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.16.4",
-      "released": "2020-10-29",
-      "java": 8,
-      "toolchain": "Fabric",
-      "api": "0.42.0+1.16",
-      "status": "Not started",
-      "tests": null,
-      "note": null
+      "loader": "Fabric",
+      "java": {
+        "game": 8,
+        "compile": 21,
+        "gradle": 25
+      },
+      "mappings": "Mojang",
+      "fabric_api": "0.28.5+1.15",
+      "min_fabric_api": "0.28.5",
+      "dependencies": {},
+      "status": "in-development",
+      "build": "not-started",
+      "tests": {},
+      "known_issues": []
     },
     {
       "minecraft": "1.16.5",
-      "released": "2021-01-14",
-      "java": 8,
-      "toolchain": "Fabric",
-      "api": "0.42.0+1.16",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.17",
-      "released": "2021-06-08",
-      "java": 16,
-      "toolchain": "Fabric",
-      "api": "0.46.1+1.17",
-      "status": "Not started",
-      "tests": null,
-      "note": null
+      "loader": "Fabric",
+      "java": {
+        "game": 8,
+        "compile": 21,
+        "gradle": 25
+      },
+      "mappings": "Mojang",
+      "fabric_api": "0.42.0+1.16",
+      "min_fabric_api": "0.42.0",
+      "dependencies": {
+        "iris": "1.4.5+1.16.5",
+        "sodium": "mc1.16.5-0.2.0"
+      },
+      "status": "in-development",
+      "build": "not-started",
+      "tests": {},
+      "known_issues": []
     },
     {
       "minecraft": "1.17.1",
-      "released": "2021-07-06",
-      "java": 16,
-      "toolchain": "Fabric",
-      "api": "0.46.1+1.17",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.18",
-      "released": "2021-11-30",
-      "java": 17,
-      "toolchain": "Fabric",
-      "api": "0.46.6+1.18",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.18.1",
-      "released": "2021-12-10",
-      "java": 17,
-      "toolchain": "Fabric",
-      "api": "0.46.6+1.18",
-      "status": "Not started",
-      "tests": null,
-      "note": null
+      "loader": "Fabric",
+      "java": {
+        "game": 16,
+        "compile": 21,
+        "gradle": 25
+      },
+      "mappings": "Mojang",
+      "fabric_api": "0.46.1+1.17",
+      "min_fabric_api": "0.46.1",
+      "dependencies": {
+        "iris": "1.17.x-v1.2.7",
+        "sodium": "mc1.17.1-0.3.4"
+      },
+      "status": "in-development",
+      "build": "not-started",
+      "tests": {},
+      "known_issues": []
     },
     {
       "minecraft": "1.18.2",
-      "released": "2022-02-28",
-      "java": 17,
-      "toolchain": "Fabric",
-      "api": "0.77.0+1.18.2",
-      "status": "In development",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.19",
-      "released": "2022-06-07",
-      "java": 17,
-      "toolchain": "Fabric",
-      "api": "0.58.0+1.19",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.19.1",
-      "released": "2022-07-27",
-      "java": 17,
-      "toolchain": "Fabric",
-      "api": "0.58.5+1.19.1",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.19.2",
-      "released": "2022-08-05",
-      "java": 17,
-      "toolchain": "Fabric",
-      "api": "0.77.0+1.19.2",
-      "status": "In development",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.19.3",
-      "released": "2022-12-07",
-      "java": 17,
-      "toolchain": "Fabric",
-      "api": "0.76.1+1.19.3",
-      "status": "In development",
-      "tests": null,
-      "note": null
+      "loader": "Fabric",
+      "java": {
+        "game": 17,
+        "compile": 21,
+        "gradle": 25
+      },
+      "mappings": "Mojang",
+      "fabric_api": "0.77.0+1.18.2",
+      "min_fabric_api": "0.77.0",
+      "dependencies": {
+        "energy": "2.2.0",
+        "permissions": "0.3.1",
+        "iris": "1.6.11+1.18.2",
+        "sodium": "mc1.18.2-0.4.1"
+      },
+      "status": "in-development",
+      "build": "failing",
+      "tests": {},
+      "known_issues": []
     },
     {
       "minecraft": "1.19.4",
-      "released": "2023-03-14",
-      "java": 17,
-      "toolchain": "Fabric",
-      "api": "0.87.2+1.19.4",
-      "status": "In development",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.20",
-      "released": "2023-06-02",
-      "java": 17,
-      "toolchain": "Fabric",
-      "api": "0.83.0+1.20",
-      "status": "In development",
-      "tests": null,
-      "note": null
+      "loader": "Fabric",
+      "java": {
+        "game": 17,
+        "compile": 21,
+        "gradle": 25
+      },
+      "mappings": "Mojang",
+      "fabric_api": "0.87.2+1.19.4",
+      "min_fabric_api": "0.87.0",
+      "dependencies": {
+        "energy": "2.3.0",
+        "permissions": "0.3.1",
+        "cc_tweaked": "1.108.0",
+        "iris": "1.6.11+1.19.4",
+        "sodium": "mc1.19.4-0.4.10"
+      },
+      "status": "in-development",
+      "build": "passed",
+      "tests": {},
+      "known_issues": []
     },
     {
       "minecraft": "1.20.1",
-      "released": "2023-06-12",
-      "java": 17,
-      "toolchain": "Fabric",
-      "api": "0.92.13+1.20.1",
-      "status": "In development",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.20.2",
-      "released": "2023-09-20",
-      "java": 17,
-      "toolchain": "Fabric",
-      "api": "0.91.6+1.20.2",
-      "status": "In development",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.20.3",
-      "released": "2023-12-04",
-      "java": 17,
-      "toolchain": "Fabric",
-      "api": "0.91.1+1.20.3",
-      "status": "In development",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.20.4",
-      "released": "2023-12-07",
-      "java": 17,
-      "toolchain": "Fabric",
-      "api": "0.97.3+1.20.4",
-      "status": "In development",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.20.5",
-      "released": "2024-04-23",
-      "java": 21,
-      "toolchain": "Fabric",
-      "api": "0.97.8+1.20.5",
-      "status": "In development",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.20.6",
-      "released": "2024-04-29",
-      "java": 21,
-      "toolchain": "Fabric",
-      "api": "0.100.8+1.20.6",
-      "status": "In development",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.21",
-      "released": "2024-06-13",
-      "java": 21,
-      "toolchain": "Fabric",
-      "api": "0.102.0+1.21",
-      "status": "In development",
-      "tests": null,
-      "note": null
+      "loader": "Fabric",
+      "java": {
+        "game": 17,
+        "compile": 21,
+        "gradle": 25
+      },
+      "mappings": "Mojang",
+      "fabric_api": "0.92.13+1.20.1",
+      "min_fabric_api": "0.92.0",
+      "dependencies": {
+        "energy": "3.0.0",
+        "permissions": "0.3.1",
+        "cc_tweaked": "1.116.2",
+        "iris": "1.7.6+1.20.1",
+        "sodium": "mc1.20.1-0.5.13-fabric",
+        "lambdynlights": "4.4.0+1.20.1"
+      },
+      "status": "in-development",
+      "build": "passed",
+      "tests": {},
+      "known_issues": []
     },
     {
       "minecraft": "1.21.1",
-      "released": "2024-08-08",
-      "java": 21,
-      "toolchain": "Fabric",
-      "api": "0.116.19+1.21.1",
-      "status": "Tests passed",
-      "tests": "Spieltests, Client, zwei Clients, eigener Server",
-      "note": null
-    },
-    {
-      "minecraft": "1.21.2",
-      "released": "2024-10-22",
-      "java": 21,
-      "toolchain": "Fabric",
-      "api": "0.106.1+1.21.2",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.21.3",
-      "released": "2024-10-23",
-      "java": 21,
-      "toolchain": "Fabric",
-      "api": "0.114.1+1.21.3",
-      "status": "Not started",
-      "tests": null,
-      "note": null
+      "loader": "Fabric",
+      "java": {
+        "game": 21,
+        "compile": 21,
+        "gradle": 25
+      },
+      "mappings": "Mojang",
+      "fabric_api": "0.116.19+1.21.1",
+      "min_fabric_api": "0.116.0",
+      "dependencies": {
+        "energy": "4.1.0",
+        "permissions": "0.3.1",
+        "cc_tweaked": "1.116.2",
+        "iris": "1.8.8+1.21.1-fabric",
+        "sodium": "mc1.21.1-0.6.13-fabric",
+        "lambdynlights": "4.8.7+1.21.1"
+      },
+      "status": "in-development",
+      "build": "passed",
+      "tests": {},
+      "known_issues": []
     },
     {
       "minecraft": "1.21.4",
-      "released": "2024-12-03",
-      "java": 21,
-      "toolchain": "Fabric",
-      "api": "0.119.4+1.21.4",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.21.5",
-      "released": "2025-03-25",
-      "java": 21,
-      "toolchain": "Fabric",
-      "api": "0.128.2+1.21.5",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.21.6",
-      "released": "2025-06-17",
-      "java": 21,
-      "toolchain": "Fabric",
-      "api": "0.128.2+1.21.6",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.21.7",
-      "released": "2025-06-30",
-      "java": 21,
-      "toolchain": "Fabric",
-      "api": "0.129.0+1.21.7",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.21.8",
-      "released": "2025-07-17",
-      "java": 21,
-      "toolchain": "Fabric",
-      "api": "0.136.1+1.21.8",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.21.9",
-      "released": "2025-09-30",
-      "java": 21,
-      "toolchain": "Fabric",
-      "api": "0.134.1+1.21.9",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "1.21.10",
-      "released": "2025-10-07",
-      "java": 21,
-      "toolchain": "Fabric",
-      "api": "0.138.4+1.21.10",
-      "status": "Not started",
-      "tests": null,
-      "note": null
+      "loader": "Fabric",
+      "java": {
+        "game": 21,
+        "compile": 21,
+        "gradle": 25
+      },
+      "mappings": "Mojang",
+      "fabric_api": "0.119.4+1.21.4",
+      "min_fabric_api": "0.119.4",
+      "dependencies": {},
+      "status": "in-development",
+      "build": "not-started",
+      "tests": {},
+      "known_issues": []
     },
     {
       "minecraft": "1.21.11",
-      "released": "2025-12-09",
-      "java": 21,
-      "toolchain": "Fabric",
-      "api": "0.141.7+1.21.11",
-      "status": "Not started",
-      "tests": null,
-      "note": null
+      "loader": "Fabric",
+      "java": {
+        "game": 21,
+        "compile": 21,
+        "gradle": 25
+      },
+      "mappings": "Mojang",
+      "fabric_api": "0.141.7+1.21.11",
+      "min_fabric_api": "0.141.7",
+      "dependencies": {},
+      "status": "in-development",
+      "build": "not-started",
+      "tests": {},
+      "known_issues": []
     },
     {
       "minecraft": "26.1",
-      "released": "2026-03-24",
-      "java": 25,
-      "toolchain": "Fabric",
-      "api": "0.145.1+26.1",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "26.1.1",
-      "released": "2026-04-01",
-      "java": 25,
-      "toolchain": "Fabric",
-      "api": "0.145.4+26.1.1",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "26.1.2",
-      "released": "2026-04-09",
-      "java": 25,
-      "toolchain": "Fabric",
-      "api": "0.155.5+26.1.2",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "26.2",
-      "released": "2026-06-16",
-      "java": 25,
-      "toolchain": "Fabric",
-      "api": "0.161.2+26.2",
-      "status": "Not started",
-      "tests": null,
-      "note": null
+      "loader": "Fabric",
+      "java": {
+        "game": 25,
+        "compile": 25,
+        "gradle": 25
+      },
+      "mappings": "keine nötig (Mojang-Namen im Spiel)",
+      "fabric_api": "0.145.1+26.1",
+      "min_fabric_api": "0.145.1",
+      "dependencies": {},
+      "status": "in-development",
+      "build": "not-started",
+      "tests": {},
+      "known_issues": []
     },
     {
       "minecraft": "26.3",
-      "released": "2026-09-15",
-      "java": 25,
-      "toolchain": "Fabric",
-      "api": "0.170.0+26.3",
-      "status": "Not started",
-      "tests": null,
-      "note": null
-    },
-    {
-      "minecraft": "26.4",
-      "released": "2026-12-08",
-      "java": 25,
-      "toolchain": "Fabric",
-      "api": "0.169.4+26.4",
-      "status": "Not started",
-      "tests": null,
-      "note": null
+      "loader": "Fabric",
+      "java": {
+        "game": 25,
+        "compile": 25,
+        "gradle": 25
+      },
+      "mappings": "keine nötig (Mojang-Namen im Spiel)",
+      "fabric_api": "0.170.0+26.3",
+      "min_fabric_api": "0.170.0",
+      "dependencies": {},
+      "status": "in-development",
+      "build": "not-started",
+      "tests": {},
+      "known_issues": []
     },
     {
       "minecraft": "26.4.1",
-      "released": "2026-12-17",
-      "java": 25,
-      "toolchain": "Fabric",
-      "api": "0.170.1+26.4.1",
-      "status": "Not started",
-      "tests": null,
-      "note": null
+      "loader": "Fabric",
+      "java": {
+        "game": 25,
+        "compile": 25,
+        "gradle": 25
+      },
+      "mappings": "keine nötig (Mojang-Namen im Spiel)",
+      "fabric_api": "0.170.1+26.4.1",
+      "min_fabric_api": "0.170.1",
+      "dependencies": {},
+      "status": "in-development",
+      "build": "not-started",
+      "tests": {},
+      "known_issues": []
     }
   ]
 }

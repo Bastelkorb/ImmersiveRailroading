@@ -1,34 +1,42 @@
 #!/usr/bin/env python3
-"""Compares the Minecraft versions of this project with the official version data.
+"""Works with fabric/version-matrix.json, the only place where the Minecraft versions of this project are configured.
 
-  versions.py update   rewrites version-matrix.json and SUPPORTED_VERSIONS.md from the official data and versions.json
-  versions.py verify   checks without network access that the committed files agree with each other
-  versions.py new      lists stable releases that versions.json does not know yet, as a Markdown report
-  versions.py prepare  adds these releases to versions.json with the status "Not started", then does an update
-  versions.py depend   moves every version to the newest Fabric Loader and Fabric API made for it
-  versions.py ci       prints the build matrix for GitHub Actions (--changed FILE limits it to what a change affects)
+  versions.py docs      rewrites the tables in SUPPORTED_VERSIONS.md and PORTING_STATUS.md
+  versions.py verify    checks without network access that the matrix is complete and the tables are up to date
+  versions.py show V    prints everything that is configured for one version
+  versions.py ci        prints the build matrix for GitHub Actions
+                        --since COMMIT limits it to the versions that a change affects, --only V,V to some versions,
+                        --supported to the ones that may be released
+  versions.py new       lists stable Minecraft releases that nobody has looked at yet, as a Markdown report
+  versions.py prepare   does the same and adds the newest one as an unfinished target, copied from the closest version
+  versions.py depend    moves every target to the newest Fabric Loader and Fabric API made for it
 
-versions.json is written by hand: it says how far each port is. A version never becomes supported by being listed.
+A version is only ever marked as supported by hand, after its tests have been run.
 """
 import argparse
 import concurrent.futures
+import copy
 import json
 import re
+import subprocess
 import sys
 import urllib.request
 from pathlib import Path
 
 FABRIC = Path(__file__).resolve().parent.parent
 ROOT = FABRIC.parent
-PROFILE = FABRIC / "versions.json"
 MATRIX = FABRIC / "version-matrix.json"
-TABLE = ROOT / "SUPPORTED_VERSIONS.md"
-SETTINGS = FABRIC / "stonecutter.properties.toml"
+SUPPORTED = ROOT / "SUPPORTED_VERSIONS.md"
+PROGRESS = ROOT / "PORTING_STATUS.md"
+MARKS = ("<!-- targets: written by fabric/tools/versions.py docs -->", "<!-- /targets -->")
 
-FIRST = "1.12.2"
-STATUS = ["Not started", "Analyzing", "In development", "Implemented", "Build successful", "Tests passed", "Fully supported", "Blocked"]
-BUILDS = {"In development", "Implemented", "Build successful", "Tests passed", "Fully supported"}
-RELEASED = {"Tests passed", "Fully supported"}
+STATUS = ("in-development", "supported", "blocked")
+BUILD = ("not-started", "failing", "passed")
+TESTS = {"game_tests": "Spieltests", "client": "Client", "finished_jar": "fertige JAR", "server": "eigener Server",
+         "two_clients": "zwei Clients"}
+NEEDED = ("game_tests", "client", "finished_jar")
+FIELDS = ("minecraft", "loader", "loader_version", "min_loader_version", "java", "gradle", "loom", "mappings", "fabric_api",
+          "min_fabric_api", "dependencies", "status", "build", "tests", "known_issues")
 
 MOJANG = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 FABRIC_META = "https://meta.fabricmc.net/v2/versions"
@@ -36,6 +44,216 @@ FABRIC_MAVEN = "https://maven.fabricmc.net/net/fabricmc"
 LEGACY_META = "https://meta.legacyfabric.net/v2/versions"
 LEGACY_MAVEN = "https://repo.legacyfabric.net/legacyfabric"
 
+
+def load():
+    return json.loads(MATRIX.read_text(encoding="utf-8"))
+
+
+def write(path, text):
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
+def save(matrix):
+    write(MATRIX, json.dumps(matrix, indent=2, ensure_ascii=False) + "\n")
+
+
+def targets(matrix):
+    return [{**matrix["defaults"], **target} for target in matrix["targets"]]
+
+
+def number(version):
+    return tuple(int(part) for part in re.findall(r"\d+", version))
+
+
+def release_line(version):
+    """The part that stays the same in hotfixes: 1.21.4 belongs to 1.21, 26.4.1 to 26.4."""
+    return number(version)[:2]
+
+
+# ---------------------------------------------------------------- documentation
+
+def supported_page(matrix):
+    lines = [
+        "# Unterstützte Minecraft-Versionen",
+        "",
+        "Hier stehen nur Versionen, deren JAR gebaut und im Spiel getestet ist. Den Fortschritt aller geplanten Versionen zeigt",
+        "[`PORTING_STATUS.md`](PORTING_STATUS.md). Die Tabelle entsteht mit `python fabric/tools/versions.py docs` aus",
+        "[`fabric/version-matrix.json`](fabric/version-matrix.json).",
+        "",
+    ]
+    rows = [target for target in targets(matrix) if target["status"] == "supported"]
+    if not rows:
+        return "\n".join(lines + ["Noch ist keine Version freigegeben.", ""])
+    lines += ["| Minecraft | Loader | Java | Fabric API | Build | Tests | Bekannte Probleme |", "|---|---|---:|---|---|---|---|"]
+    for row in reversed(rows):
+        also = [release for release, target in matrix["compatible_releases"].items() if target == row["minecraft"]]
+        name = row["minecraft"] + (f" (auch geprüft: {', '.join(also)})" if also else "")
+        lines.append(f"| {name} | {row['loader']} ab {row['min_loader_version']} | {row['java']['game']} | ab {row['min_fabric_api']} "
+                     f"| bestanden | {tests(row)} | {'; '.join(row['known_issues']) or 'keine'} |")
+    return "\n".join(lines) + "\n"
+
+
+def tests(row):
+    names = {"passed": "bestanden", "failed": "fehlgeschlagen"}
+    return ", ".join(f"{TESTS[test]} {names[result]}" for test, result in row["tests"].items()) or "noch keine"
+
+
+def progress_table(matrix):
+    status = {"in-development": "in Arbeit", "supported": "unterstützt", "blocked": "blockiert"}
+    build = {"not-started": "noch nicht begonnen", "failing": "baut noch nicht", "passed": "baut"}
+    lines = ["| Minecraft | Loader | Java | Stand | Build | Tests | Bekannte Probleme |", "|---|---|---:|---|---|---|---|"]
+    for row in targets(matrix):
+        lines.append(f"| {row['minecraft']} | {row['loader']} | {row['java']['game']} | {status[row['status']]} "
+                     f"| {build[row['build']]} | {tests(row)} | {'; '.join(row['known_issues'])} |")
+    return "\n".join(lines)
+
+
+def progress_page(matrix):
+    text = PROGRESS.read_text(encoding="utf-8")
+    before, rest = text.split(MARKS[0])
+    return before + MARKS[0] + "\n" + progress_table(matrix) + "\n" + MARKS[1] + rest.split(MARKS[1])[1]
+
+
+def docs(matrix):
+    write(SUPPORTED, supported_page(matrix))
+    write(PROGRESS, progress_page(matrix))
+
+
+def verify(matrix):
+    problems = []
+    rows = targets(matrix)
+    names = [row["minecraft"] for row in rows]
+    if len(set(names)) != len(names) or names != sorted(names, key=number):
+        problems.append("the targets have to be unique and sorted")
+    if matrix["base"] not in names:
+        problems.append("the base version is not a target")
+    for row in rows:
+        name = row["minecraft"]
+        problems += [f"{name}: {field} is missing" for field in FIELDS if row.get(field) is None]
+        if row["status"] not in STATUS or row["build"] not in BUILD:
+            problems.append(f"{name}: unknown status {row['status']!r} or build {row['build']!r}")
+        problems += [f"{name}: unknown test {test}" for test in row["tests"] if test not in TESTS]
+        if row["status"] == "supported":
+            if row["build"] != "passed":
+                problems.append(f"{name}: supported, but the build has not passed")
+            problems += [f"{name}: supported, but {test} has not passed" for test in NEEDED if row["tests"].get(test) != "passed"]
+            problems += [f"{name}: supported, but {test} failed" for test, result in row["tests"].items() if result != "passed"]
+        if row["status"] == "blocked" and not row["known_issues"]:
+            problems.append(f"{name}: blocked without a reason in known_issues")
+        wrapper = FABRIC / ("legacy" if row["loader"] == "Legacy Fabric" else "") / "gradle/wrapper/gradle-wrapper.properties"
+        if row["build"] != "not-started" and f"gradle-{row['gradle']}-" not in wrapper.read_text(encoding="utf-8"):
+            problems.append(f"{name}: {wrapper.relative_to(ROOT).as_posix()} does not use Gradle {row['gradle']}")
+    problems += [f"{release}: refers to {target}, which is not a target"
+                 for release, target in matrix["compatible_releases"].items() if target not in names]
+    for file, text in ((SUPPORTED, supported_page(matrix)), (PROGRESS, progress_page(matrix))):
+        if file.read_text(encoding="utf-8") != text:
+            problems.append(f"{file.name} is out of date, run versions.py docs")
+    for problem in problems:
+        print("error:", problem, file=sys.stderr)
+    return 1 if problems else 0
+
+
+# ---------------------------------------------------------------- which versions a change affects
+
+SHARED = ("fabric/common/",)
+MODERN = ("fabric/src/", "fabric/gradle/", "fabric/licenses/")
+CONDITION = re.compile(r"(?:/\*|//|#)\?\s*(?P<text>[^*\n]*?)\s*(?:\*/|$)", re.M)
+
+
+def holds(condition, version):
+    """Evaluates a Stonecutter condition. Returns None for anything that is not a plain version comparison."""
+    result = False
+    for part in condition.split("||"):
+        every = True
+        for term in part.split("&&"):
+            match = re.fullmatch(r"\s*(>=|<=|>|<|=)?\s*(\d+(?:\.\d+)*)\s*", term)
+            if not match:
+                return None
+            wanted, actual = number(match[2]), number(version)
+            length = max(len(wanted), len(actual))
+            wanted, actual = wanted + (0,) * (length - len(wanted)), actual + (0,) * (length - len(actual))
+            every &= {">=": actual >= wanted, "<=": actual <= wanted, ">": actual > wanted, "<": actual < wanted}.get(match[1], actual == wanted)
+        result |= every
+    return result
+
+
+def variant(text, version):
+    """The parts of a source file that matter for this version. What is not understood counts for every version."""
+    parts, stack, position = [], [], 0
+    for match in CONDITION.finditer(text):
+        condition = match["text"]
+        closes, opens = condition.startswith("}"), condition.endswith("{")
+        if not closes and not opens:
+            continue
+        if all(active for active, _ in stack):
+            parts.append(text[position:match.start()])
+        position = match.end()
+        done = False
+        if closes and stack:
+            done = stack.pop()[1]
+        if opens:
+            test = re.sub(r"^\}?\s*(else)?\s*(if)?\s*|\s*\{$", "", condition)
+            value = True if not test else holds(test, version)
+            # The second value says whether an earlier branch has been taken already
+            stack.append((value is None or value and done is not True, True if value else done if value is not None else None))
+    if all(active for active, _ in stack):
+        parts.append(text[position:])
+    return parts
+
+
+def git(*arguments):
+    return subprocess.run(["git", *arguments], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=False).stdout
+
+
+def affected(matrix, commit):
+    rows = targets(matrix)
+    modern = {row["minecraft"] for row in rows if row["loader"] == "Fabric"}
+    legacy = {row["minecraft"] for row in rows} - modern
+    result = set()
+    for path in git("diff", "--name-only", commit, "HEAD").splitlines():
+        if path.endswith(".md"):
+            continue
+        if path == "fabric/version-matrix.json":
+            previous = json.loads(git("show", f"{commit}:{path}") or "{}")
+            before = {row["minecraft"]: row for row in targets(previous)} if "targets" in previous else {}
+            notes = ("status", "tests", "known_issues")
+            strip = lambda row: {key: value for key, value in row.items() if key not in notes} if row else None
+            result |= {row["minecraft"] for row in rows if strip(before.get(row["minecraft"])) != strip(row)}
+            if previous.get("mod_version") != matrix["mod_version"]:
+                result |= modern | legacy
+        elif path.startswith("fabric/legacy/"):
+            result |= legacy
+        elif re.match(r"fabric/versions/[^/]+/src/", path):
+            result |= {path.split("/")[2]} & modern
+        elif path.startswith("fabric/src/"):
+            old, new = git("show", f"{commit}:{path}"), git("show", f"HEAD:{path}")
+            result |= {version for version in modern if variant(old, version) != variant(new, version)}
+        elif path.startswith(MODERN) or re.fullmatch(r"fabric/[^/]+\.(kts|properties)|fabric/gradlew(\.bat)?", path):
+            result |= modern
+        elif path.startswith(SHARED + ("fabric/", ".github/workflows/build-fabric.yml", ".github/workflows/test-fabric.yml")):
+            result |= modern | legacy
+    return result
+
+
+def ci(matrix, commit, only, supported):
+    rows = [row for row in targets(matrix) if row["status"] != "blocked" and row["build"] != "not-started"]
+    if supported:
+        rows = [row for row in rows if row["status"] == "supported"]
+    if only:
+        rows = [row for row in rows if row["minecraft"] in only]
+    elif commit:
+        changed = affected(matrix, commit)
+        rows = [row for row in rows if row["minecraft"] in changed]
+    print(json.dumps({"include": [{
+        "minecraft": row["minecraft"], "java": row["java"]["game"],
+        "jdks": "\n".join(str(java) for java in sorted(set(row["java"].values()))),
+        "project": "legacy" if row["loader"] == "Legacy Fabric" else "modern",
+        # A port that is known not to build yet is shown, but does not turn the whole run red
+        "unfinished": row["build"] != "passed",
+    } for row in rows]}))
+
+
+# ---------------------------------------------------------------- official data
 
 def fetch(url):
     request = urllib.request.Request(url, headers={"User-Agent": "fabric-version-check"})
@@ -51,248 +269,159 @@ def maven_versions(url):
     return re.findall(r"<version>([^<]+)</version>", fetch(url + "/maven-metadata.xml"))
 
 
-def write(path, text):
-    path.write_text(text, encoding="utf-8", newline="\n")
-
-
-def load_profile():
-    return json.loads(PROFILE.read_text(encoding="utf-8"))
-
-
-def number(version):
-    return tuple(int(part) for part in re.findall(r"\d+", version))
-
-
 def newest(candidates):
     return max(candidates, key=number, default=None)
 
 
-def java_of(entry):
-    # The oldest version files do not name a Java version. These games run on Java 8.
-    return fetch_json(entry["url"]).get("javaVersion", {}).get("majorVersion", 8)
+def api_for(version, versions):
+    """Fabric API names either the exact version or, in the past, only the main version (1.16.5 uses +1.16)."""
+    exact = [v for v in versions if v.endswith("+" + version)]
+    if exact:
+        return newest(exact)
+    main = ".".join(version.split(".")[:2])
+    plain = [v for v in versions if re.fullmatch(r"\d+\.\d+\.\d+\+(build\.\d+-)?" + re.escape(main), v)]
+    return newest(plain) if version.startswith("1.") and number(version) < (1, 19) else None
 
 
-def official():
-    """Every stable release from FIRST on, oldest first, with the toolchains that exist for it."""
+def official(since):
+    """The newest tools, a function for the API of a version, and all stable releases after `since`, oldest first."""
     with concurrent.futures.ThreadPoolExecutor(12) as pool:
         manifest = pool.submit(fetch_json, MOJANG)
         fabric = pool.submit(fetch_json, FABRIC_META + "/game")
-        legacy = pool.submit(fetch_json, LEGACY_META + "/game")
         loader = pool.submit(fetch_json, FABRIC_META + "/loader")
         api = pool.submit(maven_versions, FABRIC_MAVEN + "/fabric-api/fabric-api")
         legacy_api = pool.submit(maven_versions, LEGACY_MAVEN + "/net/legacyfabric/legacy-fabric-api/legacy-fabric-api")
         loom = pool.submit(maven_versions, FABRIC_MAVEN + "/fabric-loom")
         legacy_loom = pool.submit(maven_versions, LEGACY_MAVEN + "/legacy-looming/legacy-looming.gradle.plugin")
-
         releases = [v for v in manifest.result()["versions"] if v["type"] == "release"]
-        releases = releases[:[v["id"] for v in releases].index(FIRST) + 1][::-1]
-        java = list(pool.map(java_of, releases))
-        fabric = {v["version"] for v in fabric.result() if v["stable"]}
-        legacy = {v["version"] for v in legacy.result() if v["stable"]}
+        releases = releases[:[v["id"] for v in releases].index(since)][::-1]
+        details = list(pool.map(lambda entry: fetch_json(entry["url"]), releases))
+        available = {v["version"] for v in fabric.result() if v["stable"]}
 
-    def api_for(version, versions):
-        """Fabric API names either the exact version or, in the past, only the main version (1.16.5 uses +1.16)."""
-        exact = [v for v in versions if v.endswith("+" + version)]
-        if exact:
-            return newest(exact)
-        main = ".".join(version.split(".")[:2])
-        plain = [v for v in versions if re.fullmatch(r"\d+\.\d+\.\d+\+(build\.\d+-)?" + re.escape(main), v)]
-        return newest(plain) if version.startswith("1.") and number(version) < (1, 19) else None
+    def stable(versions):
+        return newest([v for v in versions if re.fullmatch(r"\d+\.\d+\.\d+", v)])
 
-    stable_loom = [v for v in loom.result() if re.fullmatch(r"\d+\.\d+\.\d+", v)]
-    stable_legacy_loom = [v for v in legacy_loom.result() if re.fullmatch(r"\d+\.\d+\.\d+", v)]
-    tools = {
-        "fabric_loader": next(v["version"] for v in loader.result() if v["stable"]),
-        "fabric_loom": newest(stable_loom),
-        "legacy_looming": newest(stable_legacy_loom),
-    }
-    result = []
-    for entry, java_version in zip(releases, java):
-        version = entry["id"]
-        toolchain = "Fabric" if version in fabric else "Legacy Fabric" if version in legacy else None
-        result.append({
-            "minecraft": version,
-            "released": entry["releaseTime"][:10],
-            "java": java_version,
-            "toolchain": toolchain,
-            "api": api_for(version, api.result()) if toolchain == "Fabric"
-            else newest([v for v in legacy_api.result() if v.endswith("+" + version)]) if toolchain else None,
-        })
-    return tools, result
+    tools = {"Fabric Loader": next(v["version"] for v in loader.result() if v["stable"]),
+             "Fabric Loom": stable(loom.result()), "Legacy Looming": stable(legacy_loom.result())}
+
+    def api_of(row):
+        if row["loader"] == "Fabric":
+            return api_for(row["minecraft"], api.result())
+        return newest([v for v in legacy_api.result() if v.endswith("+" + row["minecraft"])])
+
+    found = [{"minecraft": entry["id"], "released": entry["releaseTime"][:10], "available": entry["id"] in available,
+              "java": detail.get("javaVersion", {}).get("majorVersion", 8), "api": api_for(entry["id"], api.result())}
+             for entry, detail in zip(releases, details)]
+    return tools, api_of, found
 
 
-def combine(tools, releases, profile):
-    rows = []
-    for release in releases:
-        own = profile["versions"].get(release["minecraft"], {})
-        blocked = release["toolchain"] is None
-        rows.append({
-            **release,
-            "status": own.get("status", "Blocked" if blocked else "Not started"),
-            "tests": own.get("tests"),
-            "note": own.get("note", "Keine Fabric- oder Legacy-Fabric-Toolchain vorhanden" if blocked else None),
-        })
-    return {"newest_tools": tools, "versions": rows}
+def kind(version, matrix):
+    lines = {release_line(row["minecraft"]) for row in matrix["targets"]} | {release_line(matrix["checked_until"])}
+    if release_line(version) in lines:
+        return "patch"
+    return "drop" if number(version)[0] in {line[0] for line in lines} else "year"
 
 
-def table(matrix):
-    rows = matrix["versions"]
-    counted = {status: sum(row["status"] == status for row in rows) for status in STATUS}
-    lines = [
-        "# Unterstützte Minecraft-Versionen",
-        "",
-        "Diese Datei wird von `fabric/tools/versions.py update` erzeugt. Der Stand jeder Version steht in",
-        "[`fabric/versions.json`](fabric/versions.json), die übrigen Angaben stammen aus den offiziellen Versionsdaten",
-        "von Mojang, Fabric und Legacy Fabric.",
-        "",
-        "Nur Versionen mit **Tests passed** oder **Fully supported** werden veröffentlicht. „Build successful“ heißt:",
-        "Die JAR entsteht, aber im Spiel ist sie noch nicht geprüft.",
-        "",
-        ", ".join(f"{status}: {count}" for status, count in counted.items() if count),
-        "",
-        "| Minecraft | Erschienen | Loader | Java | API | Build | Tests | Status | Hinweis |",
-        "|---|---|---|---:|---|---|---|---|---|",
-    ]
-    for row in reversed(rows):
-        built = "ja" if row["status"] in BUILDS - {"In development", "Implemented"} else "–"
-        lines.append(f"| {row['minecraft']} | {row['released']} | {row['toolchain'] or 'keiner'} | {row['java']} | {row['api'] or '–'} "
-                     f"| {built} | {row['tests'] or '–'} | {row['status']} | {row['note'] or ''} |")
-    return "\n".join(lines) + "\n"
+def closest(version, matrix):
+    rows = [row for row in matrix["targets"] if row["loader"] == "Fabric"]
+    return max((row for row in rows if number(row["minecraft"]) < number(version)), key=lambda row: number(row["minecraft"]))
 
 
-def update(official_data=None):
-    profile = load_profile()
-    matrix = combine(*(official_data or official()), profile)
-    write(MATRIX, json.dumps(matrix, indent=2, ensure_ascii=False) + "\n")
-    write(TABLE, table(matrix))
-
-
-def verify():
-    profile = load_profile()
-    matrix = json.loads(MATRIX.read_text(encoding="utf-8"))
-    listed = {row["minecraft"]: row for row in matrix["versions"]}
-    settings = re.findall(r'^\["([^"]+)"\]', SETTINGS.read_text(encoding="utf-8"), re.M)
-    problems = []
-    for version, own in profile["versions"].items():
-        status = own.get("status")
-        if status not in STATUS:
-            problems.append(f"{version}: unknown status {status!r}")
-        if version not in listed:
-            problems.append(f"{version}: missing in version-matrix.json, run versions.py update")
-        elif listed[version]["status"] != status or listed[version]["tests"] != own.get("tests"):
-            problems.append(f"{version}: version-matrix.json is out of date, run versions.py update")
-        if status in RELEASED and not own.get("tests"):
-            problems.append(f"{version}: {status} without a list of the tests that were run")
-        if status in BUILDS and own.get("toolchain") != "legacy" and version not in settings:
-            problems.append(f"{version}: no settings in stonecutter.properties.toml")
-    if profile["base"] not in profile["versions"]:
-        problems.append("the base version is not listed")
-    if TABLE.read_text(encoding="utf-8") != table(matrix):
-        problems.append("SUPPORTED_VERSIONS.md is out of date, run versions.py update")
-    for problem in problems:
-        print("error:", problem, file=sys.stderr)
-    return 1 if problems else 0
-
-
-def unknown(releases, matrix):
-    known = {row["minecraft"] for row in matrix["versions"]}
-    return [release for release in releases if release["minecraft"] not in known]
+KIND = {"patch": "Patch einer schon betrachteten Version", "drop": "neue Unterversion", "year": "neue Jahresversion"}
 
 
 def report(tools, found, matrix):
     lines = []
-    before = matrix["versions"][-1]
+    configured = {"Fabric Loader": matrix["defaults"]["loader_version"], "Fabric Loom": matrix["defaults"]["loom"],
+                  "Legacy Looming": next((row["loom"] for row in matrix["targets"] if row["loader"] == "Legacy Fabric"), None)}
     for release in found:
-        lines += [f"## Minecraft {release['minecraft']} ({release['released']})", ""]
-        lines.append(f"- Loader: {release['toolchain'] or 'noch nicht verfügbar'} {tools['fabric_loader'] if release['toolchain'] else ''}".rstrip())
-        lines.append(f"- Fabric API: {release['api'] or 'noch nicht verfügbar'}")
-        change = "" if release["java"] == before["java"] else f" (bisher {before['java']})"
-        lines.append(f"- Java: {release['java']}{change}")
-        lines.append(f"- Loom: {tools['fabric_loom']}")
-        lines += ["", "Zu tun:", "",
-                  "- [ ] Eintrag in `fabric/stonecutter.properties.toml` anlegen",
-                  "- [ ] Status in `fabric/versions.json` auf „In development“ setzen",
-                  "- [ ] Code anpassen: https://fabricmc.net/blog/ und https://docs.fabricmc.net/develop/porting/",
-                  "- [ ] Spieltests und Client-Durchlauf ausführen, Bilder ansehen",
-                  "- [ ] Alle übrigen Versionen erneut testen", ""]
-    changed = [f"- {name}: {matrix['newest_tools'].get(name)} → {version}" for name, version in tools.items()
-               if matrix["newest_tools"].get(name) != version]
+        version, what = release["minecraft"], kind(release["minecraft"], matrix)
+        model = closest(version, matrix)
+        java = model["java"]["game"]
+        lines += [f"## Minecraft {version} ({release['released']})", "", f"- Art: {KIND[what]}",
+                  f"- Fabric Loader: {'verfügbar' if release['available'] else 'noch nicht verfügbar'}",
+                  f"- Fabric API: {release['api'] or 'noch nicht verfügbar'}",
+                  f"- Java: {release['java']}" + ("" if release["java"] == java else f" (bei {model['minecraft']} noch {java})"),
+                  f"- Vorlage: {model['minecraft']}", ""]
+        if what == "patch":
+            lines += [f"Ein eigenes Build-Ziel ist nur nötig, wenn der Stand von {model['minecraft']} hier nicht läuft.", "",
+                      f"- [ ] Probelauf mit dem unveränderten Code von {model['minecraft']} ansehen (Ergebnis dieses Ablaufs)",
+                      f"- [ ] Läuft er: `\"{version}\": \"{model['minecraft']}\"` unter `compatible_releases` eintragen und das vorbereitete Ziel wieder entfernen",
+                      "- [ ] Läuft er nicht: entscheiden, ob die Version ein eigenes Ziel wert ist", ""]
+        else:
+            lines += ["- [ ] Entscheiden, ob die Version als eigener Stand sinnvoll ist",
+                      "- [ ] Änderungen lesen: https://fabricmc.net/blog/ und https://docs.fabricmc.net/develop/porting/",
+                      "- [ ] Code anpassen, bis JAR-Prüfung, Spieltests und Client-Durchlauf bestehen, Bilder ansehen",
+                      "- [ ] Alle übrigen Ziele erneut testen",
+                      "- [ ] Erst danach `status` auf `supported` setzen", ""]
+    changed = [f"- {name}: {configured[name]} → {version}" for name, version in tools.items() if configured[name] != version]
     if changed:
-        lines += ["## Neue Werkzeugversionen", "", *changed, ""]
+        lines += ["## Neuere Werkzeuge", "", *changed, ""]
     return "\n".join(lines)
 
 
-def prepare(found):
-    profile = load_profile()
-    for release in found:
-        profile["versions"][release["minecraft"]] = {"status": "Not started"}
-    write(PROFILE, json.dumps(profile, indent=2, ensure_ascii=False) + "\n")
+def prepare(found, matrix):
+    """Adds the newest release as a target. It stays unfinished until somebody has tested it."""
+    usable = [release for release in found if release["available"] and release["api"]]
+    if not usable:
+        return
+    release = usable[-1]
+    target = copy.deepcopy(closest(release["minecraft"], matrix))
+    target.update(minecraft=release["minecraft"], fabric_api=release["api"], min_fabric_api=release["api"].split("+")[0], dependencies={},
+                  status="in-development", build="failing", tests={}, known_issues=["Neu erkannt, noch nicht geprüft"])
+    target["java"]["game"] = release["java"]
+    target["java"]["compile"] = max(target["java"]["compile"], release["java"])
+    target["java"]["gradle"] = max(target["java"]["gradle"], release["java"])
+    matrix["targets"] = sorted(matrix["targets"] + [target], key=lambda row: number(row["minecraft"]))
+    matrix["checked_until"] = release["minecraft"]
+    save(matrix)
+    docs(matrix)
 
 
-def depend():
-    tools, releases = official()
-    newest_api = {release["minecraft"]: release["api"] for release in releases if release["toolchain"] == "Fabric"}
-    version, lines, changes = None, [], []
-    for line in SETTINGS.read_text(encoding="utf-8").splitlines():
-        section = re.fullmatch(r'\["([^"]+)"\]', line)
-        version = section.group(1) if section else version
-        setting = re.fullmatch(r'(deps\.fabric_loader|deps\.fabric_api) = "([^"]+)"', line)
-        if setting:
-            name, old = setting.groups()
-            new = tools["fabric_loader"] if name.endswith("loader") else newest_api.get(version)
-            if new and number(new) > number(old):
-                line = f'{name} = "{new}"'
-                changes.append(f"- {version or 'Alle Versionen'}: {name.removeprefix('deps.')} {old} → {new}")
-        lines.append(line)
-    write(SETTINGS, "\n".join(lines) + "\n")
-    update((tools, releases))
+def depend(matrix):
+    tools, api_of, _ = official(matrix["checked_until"])
+    changes = []
+
+    def raise_to(row, field, new, title):
+        if new and number(new.split("+")[0]) > number(row[field].split("+")[0]):
+            changes.append(f"- {title}: {row[field]} → {new}")
+            row[field] = new
+
+    raise_to(matrix["defaults"], "loader_version", tools["Fabric Loader"], "Fabric Loader")
+    for row in matrix["targets"]:
+        raise_to(row, "fabric_api", api_of(row), f"API für {row['minecraft']}")
+    if changes:
+        save(matrix)
+        docs(matrix)
     print("\n".join(changes))
-
-
-def ci(changed_file, only_released):
-    """Everything is built, unless a change only touches files of the legacy project or documentation."""
-    profile = load_profile()
-    modern, legacy = [], []
-    for version, own in profile["versions"].items():
-        if own["status"] in (RELEASED if only_released else BUILDS):
-            (legacy if own.get("toolchain") == "legacy" else modern).append(version)
-    if changed_file:
-        changed = [line.strip() for line in Path(changed_file).read_text(encoding="utf-8").splitlines() if line.strip()]
-        relevant = [path for path in changed if not path.endswith(".md") and path.startswith(("fabric/", ".github/workflows/"))]
-        if relevant and all(path.startswith("fabric/legacy/") for path in relevant):
-            modern = []
-        elif relevant and not any(path.startswith(("fabric/legacy/", "fabric/common/", ".github/", "fabric/versions.json")) for path in relevant):
-            legacy = []
-        if not relevant:
-            modern, legacy = [], []
-    java = {row["minecraft"]: row["java"] for row in json.loads(MATRIX.read_text(encoding="utf-8"))["versions"]}
-    include = [{"minecraft": v, "java": java[v], "project": "modern"} for v in modern]
-    include += [{"minecraft": v, "java": java[v], "project": "legacy"} for v in legacy]
-    print(json.dumps({"include": include}))
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["update", "verify", "new", "prepare", "depend", "ci"])
-    parser.add_argument("--changed", help="file with the changed paths, one per line")
-    parser.add_argument("--released", action="store_true", help="ci: only versions that may be released")
+    parser.add_argument("command", choices=["docs", "verify", "show", "ci", "new", "prepare", "depend"])
+    parser.add_argument("version", nargs="?")
+    parser.add_argument("--since", default="")
+    parser.add_argument("--only", default="")
+    parser.add_argument("--supported", action="store_true")
     arguments = parser.parse_args()
+    matrix = load()
+    if arguments.command == "docs":
+        return docs(matrix)
     if arguments.command == "verify":
-        return verify()
+        return verify(matrix)
+    if arguments.command == "show":
+        found = [row for row in targets(matrix) if row["minecraft"] == arguments.version]
+        print(json.dumps(found, indent=2, ensure_ascii=False))
+        return 0 if found else 1
     if arguments.command == "ci":
-        return ci(arguments.changed, arguments.released)
-    if arguments.command == "update":
-        return update()
+        return ci(matrix, arguments.since, [v.strip() for v in arguments.only.split(",") if v.strip()], arguments.supported)
     if arguments.command == "depend":
-        return depend()
-    tools, releases = official()
-    matrix = json.loads(MATRIX.read_text(encoding="utf-8"))
-    found = unknown(releases, matrix)
+        return depend(matrix)
+    tools, _, found = official(matrix["checked_until"])
     print(report(tools, found, matrix))
     if arguments.command == "prepare":
-        prepare(found)
-        update((tools, releases))
+        prepare(found, matrix)
     return 0
 
 

@@ -8,23 +8,23 @@ plugins {
 
 val minecraft = sc.current.version
 val mc = sc.current.parsed
-fun prop(name: String): String = sc.properties[name]
-fun propOrNull(name: String): String? = sc.properties.getOrNull(name)
+/** The entry of this version in version-matrix.json. */
+@Suppress("UNCHECKED_CAST")
+val target = extra["target"] as Map<String, Any>
+fun prop(name: String): String = target.getValue(name) as String
+@Suppress("UNCHECKED_CAST")
+fun java(name: String): Int = (target["java"] as Map<String, Int>).getValue(name)
+@Suppress("UNCHECKED_CAST")
+fun dependency(name: String): String? = (target["dependencies"] as Map<String, String>)[name]
 
-version = prop("mod.version")
+version = extra["mod_version"] as String
 group = "cam72cam.immersiverailroading"
 base.archivesName = "ImmersiveRailroading-Fabric-$minecraft"
 
 /** What the game itself runs on. */
-val gameJava = when {
-    mc >= "26.1" -> 25
-    mc >= "1.20.5" -> 21
-    mc >= "1.18" -> 17
-    mc >= "1.17" -> 16
-    else -> 8
-}
+val gameJava = java("game")
 /** What the sources are compiled with. The finished JAR of older versions is brought down to [gameJava] afterwards. */
-val sourceJava = maxOf(gameJava, 21)
+val sourceJava = java("compile")
 val downgraded = gameJava < sourceJava
 /** Set by `-Pintegrations`: starts the game together with the supported optional mods. */
 val integrations = providers.gradleProperty("integrations").isPresent
@@ -114,48 +114,48 @@ fun Dependency?.ownFabricApi(): Dependency {
 dependencies {
     "minecraft"("com.mojang:minecraft:$minecraft")
     loomx.applyMojangMappings()
-    modImplementation("net.fabricmc:fabric-loader:${prop("deps.fabric_loader")}")
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${prop("deps.fabric_api")}")
+    modImplementation("net.fabricmc:fabric-loader:${prop("loader_version")}")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:${prop("fabric_api")}")
 
     // Bundled libraries (jar-in-jar)
     implementation("org.luaj:luaj-jse:3.0.1")?.let { "include"(it) }
     implementation("javax.vecmath:vecmath:1.5.2")?.let { "include"(it) }
     // Part of the game since 1.20.5
     if (mc < "1.20.5") implementation("org.lz4:lz4-java:1.8.0")?.let { "include"(it) }
-    propOrNull("deps.energy")?.let { "include"(modImplementation("teamreborn:energy:$it").ownFabricApi()) }
-    propOrNull("deps.permissions")?.let { "include"(modImplementation("me.lucko:fabric-permissions-api:$it").ownFabricApi()) }
+    dependency("energy")?.let { "include"(modImplementation("teamreborn:energy:$it").ownFabricApi()) }
+    dependency("permissions")?.let { "include"(modImplementation("me.lucko:fabric-permissions-api:$it").ownFabricApi()) }
 
-    "productionRuntimeMods"("net.fabricmc.fabric-api:fabric-api:${prop("deps.fabric_api")}")
+    "productionRuntimeMods"("net.fabricmc.fabric-api:fabric-api:${prop("fabric_api")}")
 
     // Optional integrations, never required at runtime
-    propOrNull("deps.cc_tweaked")?.let {
+    dependency("cc_tweaked")?.let {
         modCompileOnly("cc.tweaked:cc-tweaked-$minecraft-fabric-api:$it").ownFabricApi()
         if (integrations) "modLocalRuntime"("cc.tweaked:cc-tweaked-$minecraft-fabric:$it").ownFabricApi()
     }
-    propOrNull("deps.iris")?.let {
+    dependency("iris")?.let {
         modCompileOnly("maven.modrinth:iris:$it").ownFabricApi()
         if (integrations) "modLocalRuntime"("maven.modrinth:iris:$it").ownFabricApi()
     }
-    propOrNull("deps.sodium")?.let {
+    dependency("sodium")?.let {
         if (integrations) "modLocalRuntime"("maven.modrinth:sodium:$it").ownFabricApi()
     }
-    propOrNull("deps.lambdynlights")?.let {
+    dependency("lambdynlights")?.let {
         // The API has not been published on its own for versions before 1.20.1
         modCompileOnly(if (it.startsWith("2.")) "maven.modrinth:lambdynamiclights:$it" else "dev.lambdaurora.lambdynamiclights:lambdynamiclights-api:$it").ownFabricApi()
         if (integrations) "modLocalRuntime"(if (it.startsWith("2.")) "maven.modrinth:lambdynamiclights:$it" else "dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:$it").ownFabricApi()
     }
 }
 
-sc.constants["computercraft"] = propOrNull("deps.cc_tweaked") != null
-sc.constants["iris"] = propOrNull("deps.iris") != null
+sc.constants["computercraft"] = dependency("cc_tweaked") != null
+sc.constants["iris"] = dependency("iris") != null
 // The classes of Iris moved to another package with 1.7
-sc.constants["iris_old"] = propOrNull("deps.iris")?.matches(Regex("1\\.[0-6]\\..*|.*-v1\\..*")) == true
-sc.constants["lambdynlights"] = propOrNull("deps.lambdynlights") != null
-sc.constants["lambdynlights_old"] = propOrNull("deps.lambdynlights")?.startsWith("2.") == true
+sc.constants["iris_old"] = dependency("iris")?.matches(Regex("1\\.[0-6]\\..*|.*-v1\\..*")) == true
+sc.constants["lambdynlights"] = dependency("lambdynlights") != null
+sc.constants["lambdynlights_old"] = dependency("lambdynlights")?.startsWith("2.") == true
 
 java {
     withSourcesJar()
-    toolchain { languageVersion = JavaLanguageVersion.of(maxOf(sourceJava, 21)) }
+    toolchain { languageVersion = JavaLanguageVersion.of(sourceJava) }
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -169,8 +169,8 @@ tasks.named<ProcessResources>("processResources") {
         "version" to project.version.toString(),
         "minecraft" to minecraft,
         "java" to gameJava.toString(),
-        "loader" to prop("mod.min_loader"),
-        "fabric_api" to prop("mod.min_fabric_api"),
+        "loader" to prop("min_loader_version"),
+        "fabric_api" to prop("min_fabric_api"),
         // Fabric API was called "fabric" before 1.19.2
         "fabric_api_id" to if (mc >= "1.19.2") "fabric-api" else "fabric",
     )
@@ -215,19 +215,19 @@ val finishedTests: Provider<RegularFile> = if (mc < "26") {
 }
 
 if (downgraded) {
-    val target = JavaVersion.toVersion(gameJava)
-    jvmdg.downgradeTo = target
+    val lowest = JavaVersion.toVersion(gameJava)
+    jvmdg.downgradeTo = lowest
     fun downgrade(name: String, input: TaskProvider<Jar>, into: String): TaskProvider<xyz.wagyourtail.jvmdg.gradle.task.ShadeJar> {
         val lowered = tasks.register<xyz.wagyourtail.jvmdg.gradle.task.DowngradeJar>("downgrade$name") {
             inputFile = input.flatMap { it.archiveFile }
-            downgradeTo = target
+            downgradeTo = lowest
             classpath = gametest.compileClasspath
             archiveClassifier = "$into-java$gameJava"
             destinationDirectory = layout.buildDirectory.dir("devlibs")
         }
         return tasks.register<xyz.wagyourtail.jvmdg.gradle.task.ShadeJar>("shade$name") {
             inputFile = lowered.flatMap { it.archiveFile }
-            downgradeTo = target
+            downgradeTo = lowest
             shadePath = "cam72cam/immersiverailroading/$into/jvmdg"
             archiveClassifier = "$into-java$gameJava-complete"
             destinationDirectory = layout.buildDirectory.dir("devlibs")

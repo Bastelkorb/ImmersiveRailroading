@@ -1,6 +1,6 @@
 name: Check Minecraft versions
 
-# Looks for new stable Minecraft releases every day and prepares a pull request for them.
+# Looks for new stable Minecraft releases every day and prepares a pull request with a trial build.
 # GitHub runs schedules only from the default branch.
 on:
   schedule:
@@ -27,25 +27,26 @@ defaults:
 jobs:
   check:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.branch.outputs.version }}
+      branch: ${{ steps.branch.outputs.branch }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ env.TARGET }}
-          sparse-checkout: |
-            fabric/tools
+          sparse-checkout: fabric/tools
       - name: Compare with the official data
         id: compare
         run: |
           python3 fabric/tools/versions.py prepare > "$RUNNER_TEMP/report.md"
           cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
-          version=$(grep -oP '^## Minecraft \K\S+' "$RUNNER_TEMP/report.md" | tail -1 || true)
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Prepare a pull request
-        if: steps.compare.outputs.version != ''
-        env:
-          VERSION: ${{ steps.compare.outputs.version }}
+      - name: Prepare a branch
+        id: branch
         run: |
-          branch="fabric/minecraft-$VERSION"
+          # The matrix changes only when there is a release that Fabric supports already
+          if git diff --quiet -- fabric/version-matrix.json; then exit 0; fi
+          version=$(jq -r .checked_until fabric/version-matrix.json)
+          branch="fabric/minecraft-$version"
           if git ls-remote --exit-code origin "refs/heads/$branch" > /dev/null; then
             echo "$branch exists already" >> "$GITHUB_STEP_SUMMARY"
             exit 0
@@ -53,10 +54,43 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
-          git add fabric/versions.json fabric/version-matrix.json SUPPORTED_VERSIONS.md
-          git commit -m "Register Minecraft $VERSION as not started"
+          git add fabric/version-matrix.json SUPPORTED_VERSIONS.md PORTING_STATUS.md
+          git commit -m "Prepare Minecraft $version, not tested"
           git push origin "$branch"
+          { echo "version=$version"; echo "branch=$branch"; } >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: steps.branch.outputs.branch != ''
+        with:
+          name: report
+          path: ${{ runner.temp }}/report.md
+
+  # Shows how far the unchanged code of the closest version gets
+  trial:
+    needs: check
+    if: needs.check.outputs.branch != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-fabric.yml
+    with:
+      ref: ${{ needs.check.outputs.branch }}
+      versions: ${{ needs.check.outputs.version }}
+
+  propose:
+    needs: [check, trial]
+    if: always() && needs.check.outputs.branch != ''
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      BRANCH: ${{ needs.check.outputs.branch }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: report
+      - name: Pull request or issue
+        run: |
+          printf '\nProbelauf mit unverändertem Code: %s\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> report.md
           # Pull requests by Actions have to be allowed in the repository settings. An issue is the second choice.
-          gh pr create --draft --base "$TARGET" --head "$branch" --title "Port to Minecraft $VERSION" --body-file "$RUNNER_TEMP/report.md" \
-            || gh issue create --title "Port to Minecraft $VERSION" --body-file "$RUNNER_TEMP/report.md" \
-            || echo "::warning::Minecraft $VERSION is out. The branch $branch is ready, but neither a pull request nor an issue could be created."
+          gh pr create --draft --base "$TARGET" --head "$BRANCH" --title "Minecraft $VERSION" --body-file report.md \
+            || gh issue create --title "Minecraft $VERSION" --body-file report.md \
+            || echo "::warning::Minecraft $VERSION is out. The branch $BRANCH is ready, but neither a pull request nor an issue could be created."

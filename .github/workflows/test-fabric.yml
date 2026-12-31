@@ -2,22 +2,33 @@ name: Test Fabric client
 
 # Starts the real client for each version, drives through the test scenario and keeps the screenshots.
 on:
+  push:
+    branches: ['fabric/**']
+    paths: ['fabric/src/**', 'fabric/common/**', 'fabric/version-matrix.json', '.github/workflows/test-fabric.yml']
   workflow_dispatch:
     inputs:
       versions:
         description: 'Minecraft versions, separated by commas (empty: all)'
         type: string
         default: ''
-  push:
-    branches: ['fabric/**']
-    paths: ['fabric/src/**', 'fabric/common/**', '.github/workflows/test-fabric.yml']
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ''
+      supported:
+        type: boolean
+        default: false
+      versions:
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: client-${{ github.ref }}
-  cancel-in-progress: true
+  group: client-${{ github.workflow }}-${{ inputs.ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 # With this shell a step also fails when the first command of a pipe fails
 defaults:
@@ -29,20 +40,33 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
+      any: ${{ steps.matrix.outputs.any }}
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          filter: blob:none
           sparse-checkout: fabric/tools
       - id: matrix
         env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          CALLED: ${{ inputs.ref }}
+          SUPPORTED: ${{ inputs.supported && '--supported' || '' }}
           VERSIONS: ${{ inputs.versions }}
         run: |
-          git checkout HEAD -- fabric/versions.json fabric/version-matrix.json 2>/dev/null || true
-          echo "matrix=$(python3 fabric/tools/versions.py ci | jq -c --arg v "$VERSIONS" '($v | split(",") | map(gsub(" "; "")) | map(select(. != ""))) as $w | .include |= map(select(.project == "modern" and (($w | length) == 0 or (.minecraft as $m | $w | index($m)))))')" >> "$GITHUB_OUTPUT"
+          since=""
+          if [ -z "$CALLED" ] && [ "$EVENT" = push ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then since="$BEFORE"; fi
+          # There is nothing to start as long as a port does not build
+          matrix=$(python3 fabric/tools/versions.py ci --since "$since" --only "$VERSIONS" $SUPPORTED | jq -c '.include |= map(select(.unfinished | not))')
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "any=$(echo "$matrix" | jq '.include | length > 0')" >> "$GITHUB_OUTPUT"
 
   client:
     name: Minecraft ${{ matrix.minecraft }}
     needs: plan
+    if: needs.plan.outputs.any == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -51,35 +75,53 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       MC: ${{ matrix.minecraft }}
+      PROJECT_DIR: ${{ matrix.project == 'legacy' && 'fabric/legacy' || 'fabric' }}
+      SELECT: ${{ matrix.project == 'legacy' && ' ' || format('-Pmc={0}', matrix.minecraft) }}
+      TASK: ${{ matrix.project == 'legacy' && ':' || format(':{0}:', matrix.minecraft) }}
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      ALSOFT_DRIVERS: 'null'
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: |
-            ${{ matrix.java }}
-            21
-            25
+          java-version: ${{ matrix.jdks }}
       - uses: gradle/actions/setup-gradle@v6
       - name: Virtual screen
         run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libopenal1
       - name: Client scenario
-        working-directory: fabric
-        env:
-          LIBGL_ALWAYS_SOFTWARE: '1'
-          ALSOFT_DRIVERS: 'null'
+        id: client
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           chmod +x gradlew
-          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew ":$MC:runClientTest" "-Pmc=$MC" --stacktrace 2>&1 | tee "$RUNNER_TEMP/client.log"
+          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew "${TASK}runClientTest" $SELECT --stacktrace 2>&1 | tee "$RUNNER_TEMP/client.log"
+      # The same with the JAR that players get, on the Java version of the game
+      - name: Finished JAR
+        id: finished
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew "${TASK}runFinishedJar" $SELECT --stacktrace 2>&1 | tee "$RUNNER_TEMP/finished.log"
+      - name: Report
+        if: always()
+        run: |
+          {
+            echo "### Minecraft $MC"
+            echo "| Test | Result |"
+            echo "|---|---|"
+            echo "| Client | ${{ steps.client.outcome }} |"
+            echo "| Finished JAR | ${{ steps.finished.outcome }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Errors
         if: failure()
-        run: bash fabric/tools/annotate.sh "$RUNNER_TEMP/client.log"
+        run: for log in client finished; do [ ! -f "$RUNNER_TEMP/$log.log" ] || bash fabric/tools/annotate.sh "$RUNNER_TEMP/$log.log"; done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: screenshots-${{ matrix.minecraft }}
           path: |
-            fabric/run/${{ matrix.minecraft }}/clienttest/screenshots
-            fabric/run/${{ matrix.minecraft }}/clienttest/logs/latest.log
-            ${{ runner.temp }}/client.log
+            fabric/run/${{ matrix.minecraft }}/*/screenshots
+            fabric/run/${{ matrix.minecraft }}/*/logs/latest.log
+            fabric/run/${{ matrix.minecraft }}/*/crash-reports
+            ${{ runner.temp }}/*.log
           retention-days: 14

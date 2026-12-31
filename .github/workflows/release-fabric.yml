@@ -1,6 +1,7 @@
 name: Release Fabric
 
-# A tag such as fabric-v1.12.0 publishes the JARs of all versions that are marked as tested in fabric/versions.json.
+# A tag such as fabric-v1.12.0 publishes the JARs of all versions that are marked as supported in fabric/version-matrix.json
+# and that pass all tests once more.
 on:
   push:
     tags: ['fabric-v*']
@@ -24,10 +25,16 @@ jobs:
     uses: ./.github/workflows/build-fabric.yml
     with:
       ref: ${{ inputs.tag || github.ref_name }}
-      released: true
+      supported: true
+
+  test:
+    uses: ./.github/workflows/test-fabric.yml
+    with:
+      ref: ${{ inputs.tag || github.ref_name }}
+      supported: true
 
   release:
-    needs: build
+    needs: [build, test]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -53,9 +60,10 @@ jobs:
             echo
             echo "| Minecraft | Java | Datei |"
             echo "|---|---|---|"
-            python3 ../fabric/tools/versions.py ci --released | jq -r '.include[] | "| \(.minecraft) | \(.java) | ImmersiveRailroading-Fabric-\(.minecraft).jar |"'
+            python3 ../fabric/tools/versions.py ci --supported | jq -r '.include[] | "| \(.minecraft) | \(.java) | ImmersiveRailroading-Fabric-\(.minecraft).jar |"'
             echo
             echo "Commit: $(git rev-parse HEAD)"
+            echo "Prüfbericht: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           } > ../notes.md
       - name: Publish
         run: |

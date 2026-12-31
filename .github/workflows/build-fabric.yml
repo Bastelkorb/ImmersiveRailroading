@@ -4,9 +4,9 @@ name: Build Fabric
 on:
   push:
     branches: ['fabric/**']
-    paths: ['fabric/**', '.github/workflows/build-fabric.yml']
+    paths: ['fabric/**', '!fabric/**.md', '.github/workflows/build-fabric.yml']
   pull_request:
-    paths: ['fabric/**', '.github/workflows/build-fabric.yml']
+    paths: ['fabric/**', '!fabric/**.md', '.github/workflows/build-fabric.yml']
   workflow_dispatch:
     inputs:
       versions:
@@ -18,7 +18,7 @@ on:
       ref:
         type: string
         default: ''
-      released:
+      supported:
         description: 'Only versions that may be released'
         type: boolean
         default: false
@@ -54,35 +54,22 @@ jobs:
           sparse-checkout: |
             fabric/tools
             .github
-      - name: Files of this change
-        id: changed
+      - name: Build matrix
+        id: matrix
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
           BASE: ${{ github.event.pull_request.base.sha }}
           CALLED: ${{ inputs.ref }}
-        run: |
-          git checkout HEAD -- fabric/versions.json fabric/version-matrix.json 2>/dev/null || true
-          from=""
-          if [ -z "$CALLED" ]; then
-            if [ "$EVENT" = pull_request ]; then from="$BASE"; fi
-            if [ "$EVENT" = push ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then from="$BEFORE"; fi
-          fi
-          if [ -n "$from" ]; then
-            git diff --name-only "$from" HEAD > "$RUNNER_TEMP/changed.txt"
-            echo "option=--changed $RUNNER_TEMP/changed.txt" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Build matrix
-        id: matrix
-        env:
-          OPTION: ${{ steps.changed.outputs.option }}
-          RELEASED: ${{ inputs.released && '--released' || '' }}
+          SUPPORTED: ${{ inputs.supported && '--supported' || '' }}
           VERSIONS: ${{ inputs.versions }}
         run: |
-          matrix=$(python3 fabric/tools/versions.py ci $OPTION $RELEASED)
-          if [ -n "$VERSIONS" ]; then
-            matrix=$(echo "$matrix" | jq -c --arg v "$VERSIONS" '($v | split(",") | map(gsub(" "; ""))) as $w | .include |= map(select(.minecraft as $m | $w | index($m)))')
+          since=""
+          if [ -z "$CALLED" ]; then
+            if [ "$EVENT" = pull_request ]; then since="$BASE"; fi
+            if [ "$EVENT" = push ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then since="$BEFORE"; fi
           fi
+          matrix=$(python3 fabric/tools/versions.py ci --since "$since" --only "$VERSIONS" $SUPPORTED)
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "any=$(echo "$matrix" | jq '.include | length > 0')" >> "$GITHUB_OUTPUT"
           echo "$matrix" | jq -r '"Versions: " + ([.include[].minecraft] | join(", "))' >> "$GITHUB_STEP_SUMMARY"
@@ -93,6 +80,8 @@ jobs:
     if: needs.plan.outputs.any == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # Ports that are known not to build yet are shown, but do not hide the result of the others
+    continue-on-error: ${{ matrix.unfinished }}
     strategy:
       fail-fast: false
       max-parallel: 8
@@ -110,10 +99,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: |
-            ${{ matrix.java }}
-            21
-            25
+          java-version: ${{ matrix.jdks }}
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}

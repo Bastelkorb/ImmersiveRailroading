@@ -17,23 +17,33 @@ plugins {
 }
 
 /**
- * versions.json lists the versions that this project builds. `-Pmc=1.20.1,1.21.1` limits a run to some of them,
- * which saves a lot of time because Loom has to set up every version that takes part.
+ * version-matrix.json is the only place where the versions are configured. `-Pmc=1.20.1,1.21.1` limits a run to some
+ * of them, which saves a lot of time because Loom has to set up every version that takes part.
  */
 @Suppress("UNCHECKED_CAST")
-val profiles = JsonSlurper().parse(file("versions.json")) as Map<String, Any>
+val matrix = JsonSlurper().parse(file("version-matrix.json")) as Map<String, Any>
 @Suppress("UNCHECKED_CAST")
-val known = (profiles["versions"] as Map<String, Map<String, Any>>)
-    .filterValues { it["toolchain"] != "legacy" && it["status"] !in setOf("Not started", "Blocked") }.keys.toList()
-val base = profiles["base"] as String
+val targets = (matrix["targets"] as List<Map<String, Any>>)
+    .filter { it["loader"] == "Fabric" }
+    .associate { it["minecraft"] as String to (matrix["defaults"] as Map<String, Any>) + it }
+val base = matrix["base"] as String
+val known = targets.filterValues { it["status"] != "blocked" && it["build"] != "not-started" }.keys.toList()
 val wanted = providers.gradleProperty("mc").orNull?.split(',')?.map(String::trim)?.filter(String::isNotEmpty)
-wanted?.forEach { require(it in known) { "Minecraft $it is not listed in versions.json" } }
+wanted?.forEach { require(it in targets) { "Minecraft $it is not a Fabric target in version-matrix.json" } }
 
 stonecutter {
     create(rootProject) {
         // The sources are always committed in the state of the base version
         versions((wanted.orEmpty().ifEmpty { known } + base).distinct())
         vcsVersion = base
+    }
+}
+
+gradle.beforeProject {
+    targets[name]?.let {
+        extra["target"] = it
+        extra["mod_version"] = matrix["mod_version"]
+        extra["loomx.loom_version"] = it["loom"]
     }
 }
 

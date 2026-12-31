@@ -43,7 +43,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$name"
-          git add fabric/stonecutter.properties.toml fabric/version-matrix.json SUPPORTED_VERSIONS.md
+          git add fabric/version-matrix.json SUPPORTED_VERSIONS.md PORTING_STATUS.md
           git commit -m "Update Fabric Loader and Fabric API"
           git push origin "$name"
           { echo "branch=$name"; echo "report<<END"; echo "$changes"; echo "END"; } >> "$GITHUB_OUTPUT"
@@ -55,8 +55,15 @@ jobs:
     with:
       ref: ${{ needs.update.outputs.branch }}
 
+  test:
+    needs: update
+    if: needs.update.outputs.branch != ''
+    uses: ./.github/workflows/test-fabric.yml
+    with:
+      ref: ${{ needs.update.outputs.branch }}
+
   propose:
-    needs: [update, build]
+    needs: [update, build, test]
     runs-on: ubuntu-latest
     env:
       REPORT: ${{ needs.update.outputs.report }}
