@@ -14,7 +14,7 @@ public class TextField implements IWidget{
         this(builder,
               //Offset x&y by 1 and minus width&height by 2 to let border be within the range specified
               new EditBox(Minecraft.getInstance().font, builder.getWidth() / 2 + x + 1, builder.getHeight() / 4 + y + 1, width - 2, height - 2,
-                          Component.literal("")));
+                          /*? if >=1.16 {*/Component.literal("")/*?} else {*//*""*//*?}*/));
     }
 
     /** Internal, can be overridden to support custom GuiTextFields */

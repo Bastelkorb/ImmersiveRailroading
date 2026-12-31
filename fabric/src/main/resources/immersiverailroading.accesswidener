@@ -2,6 +2,7 @@ accessWidener v2 named
 
 accessible field net/minecraft/server/level/ServerChunkCache distanceManager Lnet/minecraft/server/level/DistanceManager;
 accessible field net/minecraft/server/level/DistanceManager tickets Lit/unimi/dsi/fastutil/longs/Long2ObjectOpenHashMap;
+#? if >=1.16
 accessible field net/minecraft/server/MinecraftServer storageSource Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;
 accessible method net/minecraft/server/level/ChunkMap getChunks ()Ljava/lang/Iterable;
 extendable method net/minecraft/world/entity/Entity getBoundingBox ()Lnet/minecraft/world/phys/AABB;
@@ -70,4 +71,12 @@ accessible method net/minecraft/world/item/component/CustomData <init> (Lnet/min
 #? if <1.17 {
 #accessible field net/minecraft/client/MouseHandler isMiddlePressed Z
 #accessible field net/minecraft/client/renderer/block/model/BakedQuad sprite Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;
+#?}
+#? if <1.16 {
+#accessible method net/minecraft/world/level/block/Block$Properties sound (Lnet/minecraft/world/level/block/SoundType;)Lnet/minecraft/world/level/block/Block$Properties;
+#accessible method net/minecraft/world/level/block/Block$Properties dynamicShape ()Lnet/minecraft/world/level/block/Block$Properties;
+#accessible field net/minecraft/server/level/ServerLevel entitiesById Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;
+#accessible field net/minecraft/client/gui/components/AbstractWidget height I
+#accessible field net/minecraft/world/item/CreativeModeTab langId Ljava/lang/String;
+#mutable field net/minecraft/world/item/CreativeModeTab langId Ljava/lang/String;
 #?}

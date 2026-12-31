@@ -10,7 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.storage.LevelResource;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -43,7 +42,7 @@ public class ServerScenario implements DedicatedServerModInitializer {
     private void run() {
         int failures = 0;
         try {
-            Path saved = server.getWorldPath(LevelResource.ROOT).resolve("scenario.txt");
+            Path saved = /*? if >=1.16 {*/server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)/*?} else {*//*server.overworld().getLevelStorage().getFolder().toPath()*//*?}*/.resolve("scenario.txt");
             if (Files.exists(saved)) {
                 restarted(Files.readString(saved).split(" "));
             } else {

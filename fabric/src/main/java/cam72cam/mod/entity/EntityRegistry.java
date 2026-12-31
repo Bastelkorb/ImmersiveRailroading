@@ -46,6 +46,9 @@ public class EntityRegistry {
 
         CommonEvents.Entity.REGISTER.subscribe(helper -> {
             EntityType.EntityFactory<ModdedEntity> factory = (et, world) -> new ModdedEntity(et, world, ctr);
+            //? if <1.16 {
+            /*EntityType<ModdedEntity> et = new cam72cam.mod.platform.TrackedEntityType<>(factory, distance, 20, ctr.get().isImmuneToFire());
+            *///?} else {
             EntityType.Builder<ModdedEntity> builder = EntityType.Builder.of(factory, MobCategory.MISC)
                     //? if >=1.20.5 {
                     .alwaysUpdateVelocity(false)
@@ -57,6 +60,7 @@ public class EntityRegistry {
                 builder = builder.fireImmune();
             }
             EntityType<? extends ModdedEntity> et = builder.build(id.toString());
+            //?}
             helper.register(id.internal, et);
             registered.put(type, et);
         });
@@ -116,7 +120,7 @@ public class EntityRegistry {
                     //?} else {
                     /*Minecraft.getInstance().clearLevel();
                     *///?}
-                    Minecraft.getInstance().setScreen(new DisconnectedScreen(new JoinMultiplayerScreen(new TitleScreen()), Component.translatable("disconnect.lost"), PlayerMessage.direct(missingResources).internal));
+                    Minecraft.getInstance().setScreen(new DisconnectedScreen(new JoinMultiplayerScreen(new TitleScreen()), /*? if >=1.16 {*/Component.translatable("disconnect.lost")/*?} else {*//*"disconnect.lost"*//*?}*/, PlayerMessage.direct(missingResources).internal));
                     missingResources = null;
                 }
             });

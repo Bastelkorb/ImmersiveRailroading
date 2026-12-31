@@ -69,12 +69,12 @@ public class RegisterItemTagEvent {
 
     public void registerTag(ResourceLocation ident, Item entry) {
         map.computeIfAbsent(ident, id -> net.minecraft.tags.Tag.Builder.tag())
-           .addElement(net.minecraft.core.Registry.ITEM.getKey(entry), "universalmodcore_generated");
+           /^? if >=1.16 {^/.addElement(net.minecraft.core.Registry.ITEM.getKey(entry), "universalmodcore_generated")/^?} else {^//^.add(entry)^//^?}^/;
     }
 
     public void registerTag(ResourceLocation ident, TagKey<Item> includes) {
         map.computeIfAbsent(ident, id -> net.minecraft.tags.Tag.Builder.tag())
-           .addTag(includes.location(), "universalmodcore_generated");
+           /^? if >=1.16 {^/.addTag(includes.location(), "universalmodcore_generated")/^?} else {^//^.add(new net.minecraft.tags.Tag.TagEntry<>(includes.location()))^//^?}^/;
     }
 
     public void registerTag(ResourceLocation ident, ItemStack itemStack) {

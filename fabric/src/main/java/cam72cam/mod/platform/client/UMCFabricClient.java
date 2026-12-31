@@ -9,9 +9,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+//? if >=1.16 {
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
+//?}
 import net.minecraft.CrashReport;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -40,6 +42,8 @@ public class UMCFabricClient implements ClientModInitializer {
         *///?}
         ClientChunkEvents.CHUNK_LOAD.register((level, chunk) -> CommonEvents.Hooks.chunkLoad(chunk));
 
+        // MixinLevelRenderer and MixinMouseHandlerScreens do this in older versions
+        //? if >=1.16 {
         WorldRenderEvents.BLOCK_OUTLINE.register((context, outline) -> {
             if (context.matrixStack() != null) {
                 ClientEvents.Hooks.mouseover(context.matrixStack(), context./*? if >=1.21 {*/tickCounter().getGameTimeDeltaPartialTick(true)/*?} else {*//*tickDelta()*//*?}*/);
@@ -56,6 +60,7 @@ public class UMCFabricClient implements ClientModInitializer {
             ScreenMouseEvents.allowMouseScroll(screen).register((current, x, y, horizontal, vertical) ->
                     ClientEvents.Hooks.guiMouse(ClientEvents.MouseAction.SCROLL, x, y, -1, vertical));
         });
+        //?}
     }
 
     /** Called right before the resource packs are discovered for the first time, OpenGL is available */

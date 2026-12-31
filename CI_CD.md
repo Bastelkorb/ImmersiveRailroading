@@ -91,4 +91,6 @@ gradlew :1.20.1:runFinishedJar -Pmc=1.20.1
 
 - Klassen, die dort völlig anders aussehen (Grafik ohne Shader, Energie, Verwaltung der Entities), liegen in `fabric/src/before1.17/java` und ersetzen die gleichnamigen aus `fabric/src/main/java`. Änderungen daran bauen nur diese Versionen neu.
 - Das Spiel und die Fabric API haben dort noch keine Spieltests. `fabric/src/before1.17/gametest` enthält einen eigenen kleinen Läufer für dieselben Tests. `runGametest` startet dafür die fertige JAR in einem Client auf der Java-Version des Spiels.
+- Einem reinen Server fehlen dort viele Methoden gemeinsamer Klassen, die beim Übersetzen vorhanden sind. `checkServerSide` (`fabric/tools/ClientOnly.java`) sucht nach solchen Aufrufen und läuft vor `collectJar`.
+- Vor 1.16 gibt es in der Fabric API weder Schnittstellen für Lager noch für Fenster und Maus. Der Ersatz liegt in `fabric/src/before1.16/java`: Gegenstände laufen über die Behälter von Minecraft (Trichter usw.), Flüssigkeiten nur zwischen Blöcken dieser Mod und über Eimer.
 - `runClientTest` ist dort nicht verlässlich: LWJGL 3.2.2 stürzt auf Java 21 mit beschädigtem Speicher ab. `runFinishedJar` spielt denselben Durchlauf auf Java 8.

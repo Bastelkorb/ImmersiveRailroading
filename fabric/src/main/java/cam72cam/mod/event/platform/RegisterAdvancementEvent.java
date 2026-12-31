@@ -37,7 +37,7 @@ public class RegisterAdvancementEvent {
         Criterion<RecipeUnlockedTrigger.TriggerInstance> alreadyHasRecipe
                 = new Criterion<>(CriteriaTriggers.RECIPE_UNLOCKED, new RecipeUnlockedTrigger.TriggerInstance(Optional.empty(), recipe));
         //?} else {
-        /*Criterion alreadyHasRecipe = new Criterion(new RecipeUnlockedTrigger.TriggerInstance(ContextAwarePredicate.ANY, recipe));
+        /*Criterion alreadyHasRecipe = new Criterion(new RecipeUnlockedTrigger.TriggerInstance(/^? if >=1.16 {^/ContextAwarePredicate.ANY, /^?}^/recipe));
         *///?}
         builder.addCriterion("already_has_recipe", alreadyHasRecipe);
         stringList.add("already_has_recipe");
@@ -50,7 +50,7 @@ public class RegisterAdvancementEvent {
             Criterion<InventoryChangeTrigger.TriggerInstance> hasItem = InventoryChangeTrigger.TriggerInstance
                     .hasItems(ItemPredicate.Builder.item().of(ingredient.getTag()).build());
             //?} else {
-            /*Criterion hasItem = new Criterion(InventoryChangeTrigger.TriggerInstance.hasItems(
+            /*Criterion hasItem = new Criterion(InventoryChangeTrigger.TriggerInstance./^? if >=1.16 {^/hasItems/^?} else {^//^hasItem^//^?}^/(
                     ItemPredicate.Builder.item().of(ingredient.getTag()).build()));
             *///?}
             String name = "has" + ingredient + i;

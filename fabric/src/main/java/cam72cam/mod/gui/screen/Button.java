@@ -37,7 +37,7 @@ public class Button implements IWidget{
         private Integer textColor = null;
 
         public InternalButton(int xIn, int yIn, int widthIn, int heightIn, String msg) {
-            super(xIn, yIn, widthIn, heightIn, Component.literal(msg));
+            super(xIn, yIn, widthIn, heightIn, /*? if >=1.16 {*/Component.literal(msg)/*?} else {*//*msg*//*?}*/);
         }
 
         @Override
@@ -68,10 +68,15 @@ public class Button implements IWidget{
         public void renderString(/*? if >=1.20 {*/GuiGraphics/*?} else {*//*com.mojang.blaze3d.vertex.PoseStack*//*?}*/ graphics, Font font, int color) {
             super.renderString(graphics, font, textColor == null ? color : (textColor & 0xFFFFFF) | (color & 0xFF000000));
         }
-        //?} else {
+        //?} else if >=1.16 {
         /*@Override
         public Component getMessage() {
             return textColor == null ? super.getMessage() : super.getMessage().copy().withStyle(style -> style.withColor(net.minecraft.network.chat.TextColor.fromRgb(textColor & 0xFFFFFF)));
+        }
+        *///?} else {
+        /*@Override
+        public String getMessage() {
+            return textColor == null ? super.getMessage() : colored(super.getMessage(), textColor);
         }
         *///?}
 
@@ -126,7 +131,7 @@ public class Button implements IWidget{
 
     @Override
     public void setText(String text) {
-        button.setMessage(Component.literal(text));
+        button.setMessage(/*? if >=1.16 {*/Component.literal(text)/*?} else {*//*text*//*?}*/);
     }
 
     protected void onClickInternal(Player.Hand hand) {
@@ -139,7 +144,7 @@ public class Button implements IWidget{
 
     @Override
     public String getText() {
-        return button.getMessage().getString();
+        return button.getMessage()/*? if >=1.16 {*/.getString()/*?}*/;
     }
 
     @Override
@@ -181,9 +186,38 @@ public class Button implements IWidget{
         if (button instanceof InternalButton internal) {
             internal.textColor = i;
         } else {
-            button.setMessage(button.getMessage().copy()./*? if >=1.20.3 {*/withColor(i)/*?} else {*//*withStyle(style -> style.withColor(net.minecraft.network.chat.TextColor.fromRgb(i)))*//*?}*/);
+            //? if >=1.20.3 {
+            button.setMessage(button.getMessage().copy().withColor(i));
+            //?} else if >=1.16 {
+            /*button.setMessage(button.getMessage().copy().withStyle(style -> style.withColor(net.minecraft.network.chat.TextColor.fromRgb(i))));
+            *///?} else {
+            /*button.setMessage(colored(button.getMessage(), i));
+            *///?}
         }
     }
+
+    //? if <1.16 {
+    /*/^* Only the 16 colors of the chat are possible here, so it is the one that comes closest ^/
+    private static String colored(String text, int color) {
+        net.minecraft.ChatFormatting closest = net.minecraft.ChatFormatting.WHITE;
+        int best = Integer.MAX_VALUE;
+        for (net.minecraft.ChatFormatting format : net.minecraft.ChatFormatting.values()) {
+            if (format.getColor() == null) {
+                continue;
+            }
+            int distance = 0;
+            for (int shift = 0; shift <= 16; shift += 8) {
+                int difference = (color >> shift & 0xFF) - (format.getColor() >> shift & 0xFF);
+                distance += difference * difference;
+            }
+            if (distance < best) {
+                best = distance;
+                closest = format;
+            }
+        }
+        return closest + net.minecraft.ChatFormatting.stripFormatting(text);
+    }
+    *///?}
 
     public boolean isHovering() {
 //        return button.isMouseOver(Minecraft.getInstance().mouseHelper.getMouseX(), Minecraft.getInstance().mouseHelper.getMouseY());
@@ -199,6 +233,6 @@ public class Button implements IWidget{
         int y = button.y;
         *///?}
         return isVisible() && mouseX >= x && mouseX <= x + button.getWidth()
-                           && mouseY >= y && mouseY <= y + button.getHeight();
+                           && mouseY >= y && mouseY <= y + button./*? if >=1.16 {*/getHeight()/*?} else {*//*height*//*?}*/;
     }
 }

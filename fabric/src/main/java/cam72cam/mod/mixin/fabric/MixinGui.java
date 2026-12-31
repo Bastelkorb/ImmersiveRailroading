@@ -28,6 +28,10 @@ public class MixinGui {
     /*@Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;getPlayerMode()Lnet/minecraft/world/level/GameType;", ordinal = 0))
     private void renderOverlay(GuiGraphics graphics, float partialTicks, CallbackInfo ci) {
         ClientEvents.Hooks.overlay(graphics, partialTicks);
+    *///?} else if <1.16 {
+    /*@Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;getPlayerMode()Lnet/minecraft/world/level/GameType;", ordinal = 0))
+    private void renderOverlay(float partialTicks, CallbackInfo ci) {
+        ClientEvents.Hooks.overlay(GuiGraphics.current(), partialTicks);
     *///?} else {
     /*@Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;getPlayerMode()Lnet/minecraft/world/level/GameType;", ordinal = 0))
     private void renderOverlay(com.mojang.blaze3d.vertex.PoseStack pose, float partialTicks, CallbackInfo ci) {

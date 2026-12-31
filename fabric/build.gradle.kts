@@ -68,19 +68,26 @@ val absent = listOfNotNull(
     "large_entity_collision.MixinLevel".takeIf { mc >= "1.17" },
     "MixinServerLevelEntities".takeIf { mc >= "1.17" },
     "MixinClientLevelEntities".takeIf { mc >= "1.17" },
+    "data_registry.MixinReloadableServerResources".takeIf { mc < "1.16" },
+    "MixinItemRenderer".takeIf { mc >= "1.16" },
+    "MixinLevelRenderer".takeIf { mc >= "1.16" },
+    "MixinLivingEntity".takeIf { mc >= "1.16" },
+    "MixinMouseHandlerScreens".takeIf { mc >= "1.16" },
 )
+/** Classes which are entirely different in older versions, by the first version that does not need them. The later ones win. */
+val older = listOf("1.17", "1.16").filter { mc < it }
+/** Connect our storages to Fabric's transfer API, which does not exist before 1.16. */
+val transfer = listOf("FluidHandlerStorage", "ItemHandlerStorage", "StorageFluidHandler").map { "cam72cam/mod/platform/transfer/$it.java" }
 sourceSets.main {
     java.srcDir(common.resolve("java"))
     resources.srcDir(common.resolve("resources"))
     java.exclude { file -> file.path.startsWith("cam72cam/mod/mixin/") && absent.any { file.path.endsWith("/${it.replace('.', '/')}.java") } }
-    // Classes for the graphics without shaders and other things that are entirely different there.
-    // They take the place of the classes with the same name.
-    if (mc < "1.17") {
-        val older = rootProject.file("src/before1.17/java")
-        val replaced = older.walk().filter { it.isFile }.map { it.relativeTo(older).invariantSeparatorsPath }.toSet()
-        java.srcDir(older)
-        java.exclude { !it.isDirectory && it.path in replaced && !it.file.startsWith(older) }
-    }
+    if (mc < "1.16") java.exclude { it.path in transfer }
+    // Graphics without shaders and the like. They take the place of the classes with the same name.
+    val folders = older.map { rootProject.file("src/before$it/java") }
+    val origin = folders.flatMap { folder -> folder.walk().filter { it.isFile }.map { it.relativeTo(folder).invariantSeparatorsPath to folder } }.toMap()
+    java.srcDirs(folders)
+    java.exclude { file -> !file.isDirectory && origin[file.path]?.let { !file.file.startsWith(it) } == true }
 }
 // Automated tests, which run inside of the real game
 val gametest: SourceSet = sourceSets.create("gametest") {
@@ -334,6 +341,30 @@ val cleanGametestWorld = tasks.register<Delete>("cleanGametestWorld") {
 afterEvaluate { tasks.named("runGametest") { dependsOn(cleanGametestWorld) } }
 
 /** Collects the finished JARs of all versions in build/libs of the main project. */
+// Later versions of the server come with everything
+if (mc < "1.17") {
+    val checkServerSide = tasks.register<Exec>("checkServerSide") {
+        group = "verification"
+        description = "Finds uses of methods that a dedicated server does not have"
+        val tool = rootProject.file("tools/ClientOnly.java")
+        val classes = sourceSets.main.get().output.classesDirs
+        val path = sourceSets.main.get().compileClasspath
+        inputs.files(tool, classes, path)
+        val launcher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(sourceJava) }
+        dependsOn(tasks.compileJava)
+        doFirst {
+            executable = launcher.get().executablePath.asFile.path
+            val arguments = temporaryDir.resolve("arguments")
+            arguments.writeText(listOf("-cp", path.asPath, tool.path, path.asPath, *classes.map { it.path }.toTypedArray())
+                    .joinToString("\n") { "\"" + it.replace("\\", "\\\\") + "\"" })
+            // Options and the class path are too long for a command line
+            args("@" + arguments.path)
+        }
+    }
+    tasks.named("check") { dependsOn(checkServerSide) }
+    tasks.matching { it.name == "collectJar" }.configureEach { dependsOn(checkServerSide) }
+}
+
 tasks.register<Copy>("collectJar") {
     group = "build"
     description = "Builds the mod for this Minecraft version and copies it to fabric/build/libs"

@@ -11,6 +11,7 @@ import cam72cam.mod.render.opengl.RenderContext;
 import cam72cam.mod.render.opengl.RenderState;
 import cam72cam.mod.util.With;
 import net.minecraft.client.Camera;
+//? if >=1.16
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -99,7 +100,7 @@ public class GlobalRender {
         EntityRenderDispatcher renderManager = Minecraft.getInstance().getEntityRenderDispatcher();
         float viewerYaw = renderManager.camera.getYRot() + rotate;
         float viewerPitch = renderManager.camera.getXRot();
-        boolean isThirdPersonFrontal = renderManager.options.getCameraType() == CameraType.THIRD_PERSON_FRONT;
+        boolean isThirdPersonFrontal = renderManager.options./*? if >=1.16 {*/getCameraType() == CameraType.THIRD_PERSON_FRONT/*?} else {*//*thirdPersonView == 2*//*?}*/;
 
         Font fontRendererIn = Minecraft.getInstance().font;
 
@@ -115,7 +116,7 @@ public class GlobalRender {
                      .stage(RenderContext.Stage.OVERLAY_TEXT);
 
         try (With ctx = RenderContext.apply(state)) {
-            fontRendererIn.drawInBatch(str, -fontRendererIn.width(str) / 2, 0, -1, false, Matrices.identity(), RenderContext.IMMEDIATE, Font.DisplayMode.SEE_THROUGH, 0, 15728880, fontRendererIn.isBidirectional());
+            fontRendererIn.drawInBatch(str, -fontRendererIn.width(str) / 2, 0, -1, false, Matrices.identity(), RenderContext.IMMEDIATE, Font.DisplayMode.SEE_THROUGH, 0, 15728880);
             RenderContext.IMMEDIATE.endBatch();
         }
     }
@@ -129,8 +130,7 @@ public class GlobalRender {
 
         try (With ignored = RenderContext.apply(state)) {
             fontRendererIn.drawInBatch(str, -fontRendererIn.width(str) / 2f, 0, color, false, Matrices.identity(),
-                                       RenderContext.IMMEDIATE, Font.DisplayMode.NORMAL, 0, 15728880,
-                                       fontRendererIn.isBidirectional());
+                                       RenderContext.IMMEDIATE, Font.DisplayMode.NORMAL, 0, 15728880);
             RenderContext.IMMEDIATE.endBatch();
         }
     }
@@ -145,8 +145,7 @@ public class GlobalRender {
 
         try (With ignored = RenderContext.apply(state)) {
             fontRendererIn.drawInBatch(str, 0, 0, color, false, Matrices.identity(),
-                                       RenderContext.IMMEDIATE, Font.DisplayMode.NORMAL, 0, 15728880,
-                                       fontRendererIn.isBidirectional());
+                                       RenderContext.IMMEDIATE, Font.DisplayMode.NORMAL, 0, 15728880);
             RenderContext.IMMEDIATE.endBatch();
         }
     }
@@ -160,8 +159,7 @@ public class GlobalRender {
 
         try (With ignored = RenderContext.apply(state)) {
             fontRendererIn.drawInBatch(str, -fontRendererIn.width(str), 0, color, false, Matrices.identity(),
-                                       RenderContext.IMMEDIATE, Font.DisplayMode.NORMAL, 0, 15728880,
-                                       fontRendererIn.isBidirectional());
+                                       RenderContext.IMMEDIATE, Font.DisplayMode.NORMAL, 0, 15728880);
             RenderContext.IMMEDIATE.endBatch();
         }
     }

@@ -40,7 +40,9 @@
       "mappings": "Mojang",
       "fabric_api": "0.28.5+1.14",
       "min_fabric_api": "0.28.5",
-      "dependencies": {},
+      "dependencies": {
+        "energy": "0.1.1"
+      },
       "status": "in-development",
       "build": "not-started",
       "tests": {},
@@ -57,11 +59,20 @@
       "mappings": "Mojang",
       "fabric_api": "0.28.5+1.15",
       "min_fabric_api": "0.28.5",
-      "dependencies": {},
+      "dependencies": {
+        "energy": "0.1.1"
+      },
       "status": "in-development",
-      "build": "not-started",
-      "tests": {},
-      "known_issues": []
+      "build": "passed",
+      "tests": {
+        "game_tests": "passed",
+        "finished_jar": "passed",
+        "client": "passed"
+      },
+      "known_issues": [
+        "Tanks anderer Mods werden nicht erkannt, da Fabric vor 1.16 keine gemeinsame Schnittstelle für Flüssigkeiten hat. Eimer und die Tanks dieser Mod funktionieren.",
+        "Rechte lassen sich nicht über Rechte-Mods vergeben, es zählt der Operator-Status."
+      ]
     },
     {
       "minecraft": "1.16.5",

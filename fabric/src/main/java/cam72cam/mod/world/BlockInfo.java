@@ -14,6 +14,7 @@ import net.minecraft.core.HolderSet;
 //?}
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtUtils;
+//? if >=1.19.3
 import net.minecraft.resources.ResourceKey;
 //? if >=1.19.3 {
 import net.minecraft.tags.TagKey;

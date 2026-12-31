@@ -39,7 +39,7 @@ public class PlayerMessage {
             String link = matcher.group();
             message.append(url.substring(last, matcher.start()));
             message.append(Component.literal(link).withStyle(style -> style
-                    .withUnderlined(true)
+                    /*? if >=1.17 || <1.16 {*/.withUnderlined(true)/*?} else {*//*.applyFormat(net.minecraft.ChatFormatting.UNDERLINE)*//*?}*/
                     .withColor(ChatFormatting.BLUE)
                     .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, link))));
             last = matcher.end();

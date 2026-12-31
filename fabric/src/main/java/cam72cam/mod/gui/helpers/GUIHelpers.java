@@ -1,7 +1,9 @@
 package cam72cam.mod.gui.helpers;
 
+//? if >=1.16 {
 import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+//?}
 import cam72cam.mod.MinecraftClient;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.fluid.Fluid;
@@ -83,11 +85,21 @@ public class GUIHelpers {
 
     /** Draw fluid block at coords */
     public static void drawFluid(Fluid fluid, int x, int y, int width, int height) {
+        //? if >=1.16 {
         FluidVariant variant = FluidVariant.of(fluid.internal.getFirst());
         TextureAtlasSprite sprite = variant.isBlank() ? null : FluidVariantRendering.getSprite(variant);
         if (sprite != null) {
             drawSprite(sprite, FluidVariantRendering.getColor(variant), x, y, width, height);
         }
+        //?} else {
+        /*net.minecraft.world.level.material.Fluid internal = fluid.internal.get(0);
+        var renderer = net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry.INSTANCE.get(internal);
+        if (renderer != null) {
+            // The color of water depends on the biome, this is the one of most of them
+            int color = internal == net.minecraft.world.level.material.Fluids.WATER ? 0x3F76E4 : renderer.getFluidColor(null, null, internal.defaultFluidState());
+            drawSprite(renderer.getFluidSprites(null, null, internal.defaultFluidState())[0], color | 0xFF000000, x, y, width, height);
+        }
+        *///?}
     }
 
     /** Draw a texture sprite at coords, tinted with col  */

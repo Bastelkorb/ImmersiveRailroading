@@ -22,7 +22,18 @@ public class MixinTerrainParticle {
     private boolean untinted(boolean isGrass, ClientLevel level, double x, double y, double z, double dx, double dy, double dz, BlockState state, BlockPos pos) {
         return isGrass || state.getBlock() instanceof BlockType.BlockInternal;
     }
-    //?} else {
+    //?} else if <1.16 {
+    /*@org.spongepowered.asm.mixin.Shadow
+    @org.spongepowered.asm.mixin.Final
+    private BlockState blockState;
+
+    @org.spongepowered.asm.mixin.injection.Inject(method = "multiplyColor", at = @At("HEAD"), cancellable = true)
+    private void untinted(BlockPos pos, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        if (blockState.getBlock() instanceof BlockType.BlockInternal) {
+            ci.cancel();
+        }
+    }
+    *///?} else {
     /*@org.spongepowered.asm.mixin.Shadow
     @org.spongepowered.asm.mixin.Final
     private BlockState blockState;

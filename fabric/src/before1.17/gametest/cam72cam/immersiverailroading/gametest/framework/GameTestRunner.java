@@ -64,7 +64,7 @@ public final class GameTestRunner {
         for (Class<?> type : classes) {
             for (Method method : type.getDeclaredMethods()) {
                 if (method.isAnnotationPresent(GameTest.class)) {
-                    runner.tests.add(new Test(method, new GameTestHelper(server.overworld())));
+                    runner.tests.add(new Test(method, new GameTestHelper(server.getAllLevels().iterator().next())));
                 }
             }
         }

@@ -1,5 +1,6 @@
 package cam72cam.mod.entity;
 
+//? if >=1.16
 import me.lucko.fabric.api.permissions.v0.Permissions;
 import cam72cam.mod.item.ClickResult;
 import cam72cam.mod.item.IInventory;
@@ -80,7 +81,7 @@ public class Player extends Entity {
         // TODO 1.18.2 true is probably overly permissive
         if (internal instanceof ServerPlayer player) {
             boolean fallback = !action.opRequired || player.server.getPlayerList().isOp(player.getGameProfile());
-            return Permissions.check(player, action.node, fallback);
+            return /*? if >=1.16 {*/Permissions.check(player, action.node, fallback)/*?} else {*//*fallback*//*?}*/;
         }
         return true;
     }

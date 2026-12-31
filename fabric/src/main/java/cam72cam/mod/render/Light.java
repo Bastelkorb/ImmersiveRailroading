@@ -77,11 +77,16 @@ public class Light {
     public static void register() {
         CommonEvents.Entity.REGISTER.subscribe(helper -> {
             for (int i = 1; i <= 15; i++) {
+                //? if <1.16 {
+                /*EntityType<LightEntity> et = new cam72cam.mod.platform.TrackedEntityType<>(LightEntity::new, 5, 3, true,
+                        net.minecraft.world.entity.EntityDimensions.scalable(0, 0));
+                *///?} else {
                 EntityType.Builder<LightEntity> builder = EntityType.Builder.of(LightEntity::new, MobCategory.MISC);
                 builder.fireImmune();
                 builder.sized(0, 0);
 
                 EntityType<LightEntity> et = builder.build("light" + i);
+                //?}
                 helper.register(Objects.requireNonNull(ResourceLocation.tryParse("universalmodcore:light" + i)), et);
                 types[i] = et;
             }

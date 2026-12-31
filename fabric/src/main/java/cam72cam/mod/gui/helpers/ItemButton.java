@@ -21,16 +21,19 @@ public abstract class ItemButton extends AbstractButton {
     public ItemStack stack;
 
     public ItemButton(ItemStack stack, int x, int y) {
-        super(x, y, 32, 32, Component.literal(""));
+        super(x, y, 32, 32, /*? if >=1.16 {*/Component.literal("")/*?} else {*//*""*//*?}*/);
         this.stack = stack;
     }
 
     @Override
     //? if >=1.20 {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-    //?} else {
+    //?} else if >=1.16 {
     /*public void render(com.mojang.blaze3d.vertex.PoseStack pose, int mouseX, int mouseY, float partialTicks) {
         GuiGraphics graphics = new GuiGraphics(pose);
+    *///?} else {
+    /*public void render(int mouseX, int mouseY, float partialTicks) {
+        GuiGraphics graphics = GuiGraphics.current();
     *///?}
         graphics.fill(getX(), getY(), getX() + 32, getY() + 32, 0xFFFFFFFF);
         // Pollutes global state...

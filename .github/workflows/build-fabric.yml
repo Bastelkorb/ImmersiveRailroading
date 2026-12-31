@@ -124,6 +124,11 @@ jobs:
           if [ "${{ matrix.java }}" = 8 ]; then
             sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libopenal1
             screen=(xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX")
+            # Thousands of small files, the server refuses some of them every now and then
+            for wait in 30 60 120; do
+              if ./gradlew "${TASK}downloadAssets" $SELECT; then break; fi
+              sleep "$wait"
+            done
           fi
           "${screen[@]}" ./gradlew "${TASK}runGametest" $SELECT --stacktrace 2>&1 | tee "$RUNNER_TEMP/tests.log"
       - name: Report

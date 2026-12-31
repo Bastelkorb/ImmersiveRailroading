@@ -100,7 +100,7 @@ public class TrackTests implements FabricGameTest {
 
         BlockEntity internal = parent.internal;
         CompoundTag data = internal./*? if >=1.20.5 {*/saveWithFullMetadata(site.level.registryAccess())/*?} else if >=1.18 {*//*saveWithFullMetadata()*//*?} else {*//*save(new CompoundTag())*//*?}*/;
-        BlockEntity loaded = BlockEntity.loadStatic(/*? if >=1.17 {*/internal.getBlockPos(), /*?}*/internal.getBlockState(), data/*? if >=1.20.5 {*/, site.level.registryAccess()/*?}*/);
+        BlockEntity loaded = BlockEntity.loadStatic(/*? if >=1.17 {*/internal.getBlockPos(), /*?}*//*? if >=1.16 {*/internal.getBlockState(), /*?}*/data/*? if >=1.20.5 {*/, site.level.registryAccess()/*?}*/);
         Site.check(loaded != null, "Not loaded");
         site.level.setBlockEntity(/*? if <1.17 {*//*internal.getBlockPos(), *//*?}*/loaded);
 

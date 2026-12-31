@@ -43,7 +43,7 @@ public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplat
                 source.getSprite(),
                 Facing.fromNormal(plane.normal.scale(-1)),
                 source.getTintIndex(),
-                source.isShade(),
+                /*? if >=1.16 {*/source.isShade()/*?} else {*//*true*//*?}*/,
                 DefaultVertexFormat.BLOCK,
                 source,
                 quads,
@@ -103,8 +103,8 @@ public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplat
                     data,
                     primitive.getTintIndex(),
                     primitive.getDirection(),
-                    primitive.getSprite(),
-                    primitive.isShade()
+                    primitive.getSprite()/*? if >=1.16 {*/,
+                    primitive.isShade()/*?}*/
             ));
         }
         return result;
@@ -132,8 +132,8 @@ public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplat
                     data,
                     template.source.getTintIndex(),
                     template.facing.internal,
-                    template.source.getSprite(),
-                    template.source.isShade()
+                    template.source.getSprite()/*? if >=1.16 {*/,
+                    template.source.isShade()/*?}*/
             ));
         }
         return result;

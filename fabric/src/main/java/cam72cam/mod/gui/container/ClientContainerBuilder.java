@@ -57,9 +57,12 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
     @Override
     //? if >=1.20 {
     protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
-    //?} else {
+    //?} else if >=1.16 {
     /*protected void renderBg(com.mojang.blaze3d.vertex.PoseStack pose, float partialTicks, int mouseX, int mouseY) {
         GuiGraphics graphics = new GuiGraphics(pose);
+    *///?} else {
+    /*protected void renderBg(float partialTicks, int mouseX, int mouseY) {
+        GuiGraphics graphics = GuiGraphics.current();
     *///?}
         try (With ctx = RenderContext.apply(
                 new RenderState(graphics.pose()).color(1, 1, 1, 1).stage(RenderContext.Stage.GUI)
@@ -260,11 +263,14 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
     @Override
     //? if >=1.20 {
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-    //?} else {
+    //?} else if >=1.16 {
     /*protected void renderLabels(com.mojang.blaze3d.vertex.PoseStack pose, int mouseX, int mouseY) {
         GuiGraphics graphics = new GuiGraphics(pose);
+    *///?} else {
+    /*protected void renderLabels(int mouseX, int mouseY) {
+        GuiGraphics graphics = GuiGraphics.current();
     *///?}
-        graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 4210752, false);
+        graphics.drawString(this.font, this.title, /*? if >=1.16 {*/this.titleLabelX, this.titleLabelY/*?} else {*//*8, 6*//*?}*/, 4210752, false);
      }
     private void drawPlayerInventoryLabel(int x, int y){
         graphics.drawString(this.font, /*? if >=1.17 {*/this.playerInventoryTitle/*?} else {*//*this.inventory.getDisplayName()*//*?}*/, centerX + x, centerY + y, 4210752, false);
@@ -273,9 +279,12 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
     @Override
     //? if >=1.20 {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-    //?} else {
+    //?} else if >=1.16 {
     /*public void render(com.mojang.blaze3d.vertex.PoseStack pose, int mouseX, int mouseY, float partialTicks) {
         GuiGraphics graphics = new GuiGraphics(pose);
+    *///?} else {
+    /*public void render(int mouseX, int mouseY, float partialTicks) {
+        GuiGraphics graphics = GuiGraphics.current();
     *///?}
         this.graphics = graphics;
         GUIHelpers.graphics = graphics;// This is horrifying and needs to change

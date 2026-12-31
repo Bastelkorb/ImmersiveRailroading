@@ -91,6 +91,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Virtual screen
         run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libopenal1
+      # Thousands of small files, the server refuses some of them every now and then
+      - name: Assets
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          chmod +x gradlew
+          for wait in 30 60 120; do
+            if ./gradlew "${TASK}downloadAssets" $SELECT; then exit 0; fi
+            sleep "$wait"
+          done
+          ./gradlew "${TASK}downloadAssets" $SELECT --stacktrace
       # The libraries of older versions are unstable on the Java version of the sources, the finished JAR has to do there
       - name: Client scenario
         id: client

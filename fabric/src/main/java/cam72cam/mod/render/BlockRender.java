@@ -143,7 +143,11 @@ public class BlockRender {
                         // One last pass for the quads that do not belong to a side
                         Direction side = i < Direction.values().length ? Direction.values()[i] : null;
                         for (BakedQuad quad : out.getQuads(side, randomSupplier.get())) {
+                            //? if >=1.16 {
                             emitter.fromVanilla(quad, material, side);
+                            //?} else {
+                            /*emitter.fromVanilla(quad.getVertices(), 0, false).colorIndex(quad.getTintIndex()).material(material).cullFace(side).nominalFace(quad.getDirection());
+                            *///?}
                             emitter.emit();
                         }
                     }
@@ -176,7 +180,7 @@ public class BlockRender {
 
                 @Override
                 public TextureAtlasSprite getParticleIcon() {
-                    if (block.internal./*? if >=1.20 {*/defaultMapColor() == MapColor.METAL/*?} else {*//*defaultMaterialColor() == MaterialColor.METAL*//*?}*/) {
+                    if (block.internal./*? if >=1.20 {*/defaultMapColor() == MapColor.METAL/*?} else if >=1.16 {*//*defaultMaterialColor() == MaterialColor.METAL*//*?} else {*//*defaultBlockState().getMaterial().getColor() == MaterialColor.METAL*//*?}*/) {
                         return Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(Blocks.IRON_BLOCK.defaultBlockState()).getParticleIcon();
                     }
                     return Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(Blocks.STONE.defaultBlockState()).getParticleIcon();

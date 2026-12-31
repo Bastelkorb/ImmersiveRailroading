@@ -27,10 +27,12 @@ import cam72cam.mod.render.cutter.Polygon;
 import cam72cam.mod.render.cutter.PrimitiveAdapter;
 import cam72cam.mod.resource.TransferContext;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+//? if >=1.16 {
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+//?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -73,7 +75,9 @@ public class FeatureTests implements FabricGameTest {
         Site.check(start != null, multiblock.getName() + " has not been placed");
         site.use(new ItemStack(IRItems.ITEM_LARGE_WRENCH, 1), start);
         List<BlockPos> parts = machineParts(site);
-        Site.check(parts.size() == multiblock.blueprint().size(), multiblock.getName() + ": " + parts.size() + " parts instead of " + multiblock.blueprint().size());
+        Site.check(parts.size() == multiblock.blueprint().size(), multiblock.getName() + ": " + parts.size() + " parts instead of " + multiblock.blueprint().size()
+                + ", needs " + multiblock.blueprint().values().stream().map(ItemStack::toString).distinct().toList()
+                + ", clicked on " + site.level.getBlockState(start) + " = " + site.world.getItemStack(new Vec3i(start)));
         return parts;
     }
 
@@ -89,22 +93,63 @@ public class FeatureTests implements FabricGameTest {
         helper.succeed();
     }
 
+    /** Insert one item from above, the way other mods and hoppers do it */
+    private static int insert(Site site, BlockPos pos, net.minecraft.world.item.ItemStack stack) {
+        //? if >=1.16 {
+        Storage<ItemVariant> items = ItemStorage.SIDED.find(site.level, pos, Direction.UP);
+        if (items == null) {
+            return 0;
+        }
+        try (Transaction transaction = Transaction.openOuter()) {
+            int inserted = (int) items.insert(ItemVariant.of(stack), 1, transaction);
+            transaction.commit();
+            return inserted;
+        }
+        //?} else {
+        /*net.minecraft.world.Container container = net.minecraft.world.level.block.entity.HopperBlockEntity.getContainerAt(site.level, pos);
+        if (container == null) {
+            return 0;
+        }
+        net.minecraft.world.item.ItemStack one = stack.copy();
+        one.setCount(1);
+        return net.minecraft.world.level.block.entity.HopperBlockEntity.addItem(null, container, one, Direction.UP).isEmpty() ? 1 : 0;
+        *///?}
+    }
+
+    /** How many of these items could be taken from above */
+    private static long extractable(Site site, BlockPos pos, net.minecraft.world.item.Item item) {
+        //? if >=1.16 {
+        Storage<ItemVariant> items = ItemStorage.SIDED.find(site.level, pos, Direction.UP);
+        if (items == null) {
+            return 0;
+        }
+        try (Transaction transaction = Transaction.openOuter()) {
+            return items.extract(ItemVariant.of(item), 64, transaction);
+        }
+        //?} else {
+        /*net.minecraft.world.Container container = net.minecraft.world.level.block.entity.HopperBlockEntity.getContainerAt(site.level, pos);
+        long found = 0;
+        if (container instanceof net.minecraft.world.WorldlyContainer sided) {
+            for (int slot : sided.getSlotsForFace(Direction.UP)) {
+                net.minecraft.world.item.ItemStack stack = sided.getItem(slot);
+                if (stack.getItem() == item && sided.canTakeItemThroughFace(slot, stack, Direction.UP)) {
+                    found += stack.getCount();
+                }
+            }
+        }
+        return found;
+        *///?}
+    }
+
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
     public void plateRollerWorks(GameTestHelper helper) {
         Site site = new Site(helper, 45, 45);
         List<BlockPos> parts = machine(helper, site, MultiblockRegistry.get(PlateRollerMultiblock.NAME));
         ItemStack result = new ItemStack(Items.IRON_INGOT.getDefaultInstance());
-        ItemVariant steel = ItemVariant.of(IRFuzzy.steelBlockOrFallback().example().internal());
         int inserted = 0;
         for (BlockPos pos : parts) {
             site.world.getBlockEntity(new Vec3i(pos), TileMultiblock.class).setCraftItem(result);
-            Storage<ItemVariant> items = ItemStorage.SIDED.find(site.level, pos, Direction.UP);
-            if (items != null) {
-                try (Transaction transaction = Transaction.openOuter()) {
-                    inserted += (int) items.insert(steel, 1, transaction);
-                    transaction.commit();
-                }
-            }
+            inserted += insert(site, pos, IRFuzzy.steelBlockOrFallback().example().internal());
         }
         Site.check(inserted == 1, "Inserted " + inserted);
         helper.onEachTick(() -> {
@@ -128,12 +173,7 @@ public class FeatureTests implements FabricGameTest {
         helper.succeedWhen(() -> {
             long extracted = 0;
             for (BlockPos pos : parts) {
-                Storage<ItemVariant> items = ItemStorage.SIDED.find(site.level, pos, Direction.UP);
-                if (items != null) {
-                    try (Transaction transaction = Transaction.openOuter()) {
-                        extracted += items.extract(ItemVariant.of(Items.IRON_INGOT), 64, transaction);
-                    }
-                }
+                extracted += extractable(site, pos, Items.IRON_INGOT);
             }
             StringBuilder state = new StringBuilder();
             for (BlockPos pos : parts) {

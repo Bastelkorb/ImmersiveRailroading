@@ -55,7 +55,7 @@ public class CreativeTab {
                     }
                 })
                 .build();
-        internal.displayName = Component.translatable("itemGroup." + label);
+        internal./^? if >=1.16 {^/displayName = Component.translatable("itemGroup." + label)/^?} else {^//^langId = label^//^?}^/;
         *///?}
         //? if >=1.20
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id, internal);

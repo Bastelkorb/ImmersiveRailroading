@@ -259,10 +259,20 @@ public class ItemRender {
         *///?}
     }
 
+    //? if <1.16 {
+    /*/^* What the item is drawn for at the moment, set by MixinItemRenderer ^/
+    public static ItemTransforms.TransformType renderedMode = ItemTransforms.TransformType.NONE;
+    *///?}
+
     /** Draws the custom model instead of baked quads */
-    private record CustomModelRenderer(IItemModel model) implements BuiltinItemRendererRegistry.DynamicItemRenderer {
+    private record CustomModelRenderer(IItemModel model) implements /*? if >=1.16 {*/BuiltinItemRendererRegistry.DynamicItemRenderer/*?} else {*//*net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRenderer*//*?}*/ {
         @Override
+        //? if >=1.16 {
         public void render(net.minecraft.world.item.ItemStack internal, ItemDisplayContext mode, PoseStack matrices, MultiBufferSource buffers, int light, int overlay) {
+        //?} else {
+        /*public void render(net.minecraft.world.item.ItemStack internal, PoseStack matrices, MultiBufferSource buffers, int light, int overlay) {
+            ItemDisplayContext mode = renderedMode;
+        *///?}
             if (ModCore.isInReload() || !MinecraftClient.isReady()) {
                 return;
             }

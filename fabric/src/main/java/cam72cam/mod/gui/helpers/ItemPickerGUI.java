@@ -70,9 +70,12 @@ public class ItemPickerGUI {
         @Override
         //? if >=1.20 {
         public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        //?} else {
+        //?} else if >=1.16 {
         /*public void render(com.mojang.blaze3d.vertex.PoseStack pose, int mouseX, int mouseY, float partialTicks) {
             GuiGraphics graphics = new GuiGraphics(pose);
+        *///?} else {
+        /*public void render(int mouseX, int mouseY, float partialTicks) {
+            GuiGraphics graphics = GuiGraphics.current();
         *///?}
             //? if >=1.20.2 {
             this.renderBackground(graphics, mouseX, mouseY, partialTicks);
@@ -125,7 +128,7 @@ public class ItemPickerGUI {
             this.buttonCoordList.clear();
 
             if (search == null) {
-                this.search = new EditBox(Minecraft.getInstance().font, width / 2 - 100, 20, 200, 20, Component.literal(""));
+                this.search = new EditBox(Minecraft.getInstance().font, width / 2 - 100, 20, 200, 20, /*? if >=1.16 {*/Component.literal("")/*?} else {*//*""*//*?}*/);
             } else {
                 //? if >=1.19.3 {
                 this.search.setX(width / 2 - 100);

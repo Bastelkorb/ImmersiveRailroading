@@ -33,7 +33,7 @@ public enum Material {
     STONE(net.minecraft.world.level.material.Material.STONE, SoundType.STONE),
     LEAF(net.minecraft.world.level.material.Material.LEAVES, SoundType.GRASS),
     PLANT(net.minecraft.world.level.material.Material.PLANT, SoundType.GRASS),
-    VINE(net.minecraft.world.level.material.Material.REPLACEABLE_PLANT, SoundType.VINE),
+    VINE(net.minecraft.world.level.material.Material.REPLACEABLE_PLANT, /^? if >=1.16 {^/SoundType.VINE/^?} else {^//^SoundType.GRASS^//^?}^/),
     SAND(net.minecraft.world.level.material.Material.SAND, SoundType.SAND),
     GLASS(net.minecraft.world.level.material.Material.GLASS, SoundType.GLASS),
     ICE(net.minecraft.world.level.material.Material.ICE, SoundType.GLASS),

@@ -274,7 +274,7 @@ public class ConfigGui implements IScreen {
 
     @Override
     public void draw(IScreenBuilder builder) {
-        ((Screen)builder).renderBackground(new GuiGraphics(Minecraft.getInstance(), Minecraft.getInstance().renderBuffers().bufferSource())/*? if >=1.20.2 {*/, 0, 0, 0/*?} else if <1.20 {*//*.pose()*//*?}*/);
+        ((Screen)builder).renderBackground(/*? if >=1.16 {*/new GuiGraphics(Minecraft.getInstance(), Minecraft.getInstance().renderBuffers().bufferSource())/*?}*//*? if >=1.20.2 {*/, 0, 0, 0/*?} else if <1.20 && >=1.16 {*//*.pose()*//*?}*/);
 
         String name = "";
         ConfigGui iter = this;

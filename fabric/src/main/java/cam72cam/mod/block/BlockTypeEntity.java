@@ -162,7 +162,15 @@ public abstract class BlockTypeEntity extends BlockType {
         return 0;
     }
 
-    public class BlockTypeInternal extends BlockInternal implements EntityBlock {
+    public class BlockTypeInternal extends BlockInternal implements EntityBlock/*? if <1.16 {*//*, net.minecraft.world.WorldlyContainerHolder*//*?}*/ {
+        //? if <1.16 {
+        /*/^* Hoppers and the like ^/
+        @Override
+        public net.minecraft.world.WorldlyContainer getContainer(BlockState state, net.minecraft.world.level.LevelAccessor level, BlockPos pos) {
+            return cam72cam.mod.platform.transfer.BlockStorages.container(level.getBlockEntity(pos));
+        }
+        *///?}
+
         //? if >=1.17 {
         @Override
         public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos p_153215_, BlockState p_153216_) {

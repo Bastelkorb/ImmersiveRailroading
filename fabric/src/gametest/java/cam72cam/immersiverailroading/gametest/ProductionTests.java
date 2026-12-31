@@ -187,7 +187,8 @@ public class ProductionTests implements FabricGameTest {
         helper.runAfterDelay(20, () -> drive(loco, 1));
         helper.succeedWhen(() -> {
             Site.check(loco.getChestPressureBar() > 0, "No steam in the cylinders, boiler " + loco.getBoilerPressureBar());
-            Site.check(loco.getPosition().x - start > 20, "Moved " + (loco.getPosition().x - start) + ", boiler " + loco.getBoilerPressureBar() + " bar, cylinders " + loco.getChestPressureBar());
+            Site.check(loco.getPosition().x - start > 20, "Moved " + (loco.getPosition().x - start) + ", boiler " + loco.getBoilerPressureBar() + " bar, cylinders " + loco.getChestPressureBar()
+                    + ", hit " + loco.getWorld().blocksInBounds(loco.getCollision()).stream().map(pos -> site.level.getBlockState(pos.internal()) + "@" + pos).limit(5).toList());
         });
     }
 

@@ -114,7 +114,7 @@ class BakedScaledModel implements BakedModel {
                             | ((int) normal.z & 0xFF) << 16;
                 }
             }
-            result.add(new BakedQuad(vertices, quad.getTintIndex(), quad.getDirection(), quad.getSprite(), quad.isShade()));
+            result.add(new BakedQuad(vertices, quad.getTintIndex(), quad.getDirection(), quad.getSprite()/*? if >=1.16 {*/, quad.isShade()/*?}*/));
         }
         return result;
     }

@@ -152,7 +152,13 @@ public class ClientScenario implements ClientModInitializer {
             mc.createWorldOpenFlows().createFreshLevel(world, settings, new WorldOptions(0, false, false),
                     access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions()
                     /*? if >=1.20.3 {*/, new TitleScreen()/*?}*/);
-            //?} else {
+            //?} else if <1.16 {
+            /*mc.selectLevel(world, "scenario", new LevelSettings(0, GameType.CREATIVE, false, false, net.minecraft.world.level.LevelType.FLAT).enableSinglePlayerCommands());
+            for (var rule : java.util.List.of(GameRules.RULE_DOMOBSPAWNING, GameRules.RULE_DAYLIGHT, GameRules.RULE_WEATHER_CYCLE)) {
+                mc.getSingleplayerServer().getGameRules().getRule(rule).set(false, mc.getSingleplayerServer());
+            }
+            mc.getSingleplayerServer().setDifficulty(Difficulty.PEACEFUL, true);
+            *///?} else {
             /*LevelSettings settings = new LevelSettings("scenario", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules, net.minecraft.world.level.DataPackConfig.DEFAULT);
             //? if >=1.18.2 {
             net.minecraft.core.RegistryAccess access = net.minecraft.core.RegistryAccess.builtinCopy().freeze();
@@ -313,14 +319,14 @@ public class ClientScenario implements ClientModInitializer {
         createWorld();
         step("blocks", () -> client(() -> {
             var missing = mc.getModelManager().getMissingModel().getParticleIcon();
-            BuiltInRegistries.BLOCK.entrySet().stream()
-                    .filter(entry -> entry.getKey().location().getNamespace().equals("immersiverailroading"))
-                    .forEach(entry -> check(mc.getBlockRenderer().getBlockModelShaper().getParticleIcon(entry.getValue().defaultBlockState()) != missing,
-                            "No particle texture for " + entry.getKey().location()));
-            BuiltInRegistries.ITEM.entrySet().stream()
-                    .filter(entry -> entry.getKey().location().getNamespace().equals("immersiverailroading"))
-                    .forEach(entry -> check(mc.getItemRenderer().getItemModelShaper().getItemModel(entry.getValue()).getParticleIcon() != missing,
-                            "No particle texture for item " + entry.getKey().location()));
+            BuiltInRegistries.BLOCK.keySet().stream()
+                    .filter(id -> id.getNamespace().equals("immersiverailroading"))
+                    .forEach(id -> check(mc.getBlockRenderer().getBlockModelShaper().getParticleIcon(BuiltInRegistries.BLOCK.get(id).defaultBlockState()) != missing,
+                            "No particle texture for " + id));
+            BuiltInRegistries.ITEM.keySet().stream()
+                    .filter(id -> id.getNamespace().equals("immersiverailroading"))
+                    .forEach(id -> check(mc.getItemRenderer().getItemModelShaper().getItemModel(BuiltInRegistries.ITEM.get(id)).getParticleIcon() != missing,
+                            "No particle texture for item " + id));
             return null;
         }));
         step("track styles", () -> {
@@ -614,6 +620,9 @@ public class ClientScenario implements ClientModInitializer {
                     site.player.stopRiding();
                     return null;
                 });
+                // Older clients would ignore the next teleport until they know that they have got off
+                waitFor("getting off", 10, () -> mc.player.getVehicle() == null);
+                sleep(200);
             }
         });
 
@@ -680,7 +689,7 @@ public class ClientScenario implements ClientModInitializer {
                 sleep(1500);
                 shot("machine_" + machine.getName().toLowerCase());
                 look(part.getX(), 2, part.getZ() - 3, 0, 40);
-                client(() -> mc.gameMode.useItemOn(mc.player, /*? if <1.19 {*//*mc.level, *//*?}*/InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(part), Direction.UP, part, false)));
+                client(() -> mc.gameMode.useItemOn(mc.player, /*? if <1.19 {*//*mc.level, *//*?}*/InteractionHand.MAIN_HAND, new BlockHitResult(new Vec3(part.getX() + 0.5, part.getY() + 0.5, part.getZ() + 0.5), Direction.UP, part, false)));
                 sleep(1000);
                 LOGGER.info("SCENARIO {} opens {}", machine.getName(), mc.screen);
                 if (mc.screen != null) {
@@ -751,7 +760,7 @@ public class ClientScenario implements ClientModInitializer {
             });
             sleep(1000);
             client(() -> {
-                mc./*? if >=1.20.5 {*/createWorldOpenFlows().openWorld(world, () -> { })/*?} else if >=1.20.3 {*//*createWorldOpenFlows().checkForBackupAndLoad(world, () -> { })*//*?} else if >=1.19 {*//*createWorldOpenFlows().loadLevel(new TitleScreen(), world)*//*?} else {*//*loadLevel(world)*//*?}*/;
+                mc./*? if >=1.20.5 {*/createWorldOpenFlows().openWorld(world, () -> { })/*?} else if >=1.20.3 {*//*createWorldOpenFlows().checkForBackupAndLoad(world, () -> { })*//*?} else if >=1.19 {*//*createWorldOpenFlows().loadLevel(new TitleScreen(), world)*//*?} else if >=1.16 {*//*loadLevel(world)*//*?} else {*//*selectLevel(world, world, null)*//*?}*/;
                 return null;
             });
             waitFor("world or warning", 60, () -> mc.screen instanceof BackupConfirmScreen || mc.player != null && mc.screen == null);
@@ -910,7 +919,7 @@ public class ClientScenario implements ClientModInitializer {
                 .filter(tab -> tab.getDisplayName().getString().contains("Immersive Railroading")).toList();
         *///?} else {
         /*return java.util.Arrays.stream(CreativeModeTab.TABS)
-                .filter(tab -> tab.getDisplayName().getString().contains("Immersive Railroading")).toList();
+                .filter(tab -> /^? if >=1.16 {^/tab.getDisplayName().getString()/^?} else {^//^net.minecraft.client.resources.language.I18n.get(tab.getName())^//^?}^/.contains("Immersive Railroading")).toList();
         *///?}
     }
 

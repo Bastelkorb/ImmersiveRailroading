@@ -222,7 +222,7 @@ public class World {
     }
 
     private static String id(Level world) {
-        return keyCache.computeIfAbsent(world.dimension().location(), ResourceLocation::toString);
+        return keyCache.computeIfAbsent(/*? if >=1.16 {*/world.dimension().location()/*?} else {*//*net.minecraft.world.level.dimension.DimensionType.getName(world.dimension.getType())*//*?}*/, ResourceLocation::toString);
     }
 
     /* Event Methods */
@@ -425,7 +425,7 @@ public class World {
         TagCompound data = TileEntity.legacyConverter(datain);
         //We don't know the actual block state, pass in a default one here to avoid NPE for mixins
         BlockPos blockpos = new BlockPos(data.internal.getInt("x"), data.internal.getInt("y"), data.internal.getInt("z"));
-        TileEntity te = (TileEntity) TileEntity.loadStatic(/*? if >=1.17 {*/blockpos, /*?}*/Blocks.AIR.defaultBlockState(), data.internal/*? if >=1.20.5 {*/, internal.registryAccess()/*?}*/);
+        TileEntity te = (TileEntity) TileEntity.loadStatic(/*? if >=1.17 {*/blockpos, /*?}*//*? if >=1.16 {*/Blocks.AIR.defaultBlockState(), /*?}*/data.internal/*? if >=1.20.5 {*/, internal.registryAccess()/*?}*/);
         if (te == null) {
             ModCore.warn("BAD TE DATA " + data);
             return null;
@@ -561,7 +561,7 @@ public class World {
     /** Temp in celsius */
     public float getTemperature(Vec3i pos) {
         // TODO 1.18.2 float mctemp = internal.getBiome(pos.internal()).value().getTemperature(pos.internal());
-        float mctemp = internal.getBiome(pos.internal()).value().getBaseTemperature();
+        float mctemp = internal.getBiome(pos.internal()).value()./*? if >=1.16 {*/getBaseTemperature()/*?} else {*//*getTemperature()*//*?}*/;
         //https://www.reddit.com/r/Minecraft/comments/3eh7yu/the_rl_temperature_of_minecraft_biomes_revealed/ctex050/
         return (13.6484805403f * mctemp) + 7.0879687222f;
     }

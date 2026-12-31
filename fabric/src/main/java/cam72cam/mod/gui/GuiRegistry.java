@@ -4,6 +4,7 @@ import cam72cam.mod.platform.Platform;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+//? if >=1.16
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 //? if >=1.18 {
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
@@ -67,6 +68,11 @@ public class GuiRegistry {
         *///?}
     }
 
+    //? if <1.16 {
+    /*private static final ResourceLocation ID = new ResourceLocation(ModCore.MODID, "alltheguis");
+    // Fabric opens these containers on its own, without a type
+    private static final MenuType<ServerContainerBuilder> TYPE = null;
+    *///?} else {
     private static final MenuType<ServerContainerBuilder> TYPE = /*? if >=1.18 {*/new ExtendedScreenHandlerType<>(/*?} else {*//*net.fabricmc.fabric.api.screenhandler.v1.ScreenHandlerRegistry.registerExtended(new ResourceLocation(ModCore.MODID, "alltheguis"),*//*?}*/
             //? if >=1.20.5 {
             (id, inv, data) -> registry.get(data.gui()).apply(new CreateEvent(id, inv, data.entityIDorX(), data.y(), data.z())),
@@ -78,14 +84,21 @@ public class GuiRegistry {
             }
             *///?}
     );
+    //?}
 
     public static void registerEvents() {
         //? if >=1.18 {
         CommonEvents.CONTAINER_REGISTRY.subscribe(helper ->
                      helper.register(Objects.requireNonNull(ResourceLocation.fromNamespaceAndPath(ModCore.MODID, "alltheguis")), TYPE));
-        //?} else {
+        //?} else if >=1.16 {
         /*// Creating the type registers it
         CommonEvents.CONTAINER_REGISTRY.subscribe(helper -> Objects.requireNonNull(TYPE));
+        *///?} else {
+        /*CommonEvents.CONTAINER_REGISTRY.subscribe(helper ->
+                net.fabricmc.fabric.api.container.ContainerProviderRegistry.INSTANCE.registerFactory(ID, (id, type, player, buffer) -> {
+                    OpenData data = new OpenData(buffer);
+                    return registry.get(data.gui()).apply(new CreateEvent(id, player.inventory, data.entityIDorX(), data.y(), data.z()));
+                }));
         *///?}
     }
 
@@ -93,7 +106,14 @@ public class GuiRegistry {
     /** Internal event registration, do not use */
     @Environment(EnvType.CLIENT)
     public static void registerClientEvents() {
-        /*? if >=1.18 {*/MenuScreens/*?} else {*//*net.fabricmc.fabric.api.client.screenhandler.v1.ScreenRegistry*//*?}*/.register(TYPE, ClientContainerBuilder::new);
+        //? if >=1.18 {
+        MenuScreens.register(TYPE, ClientContainerBuilder::new);
+        //?} else if >=1.16 {
+        /*net.fabricmc.fabric.api.client.screenhandler.v1.ScreenRegistry.register(TYPE, ClientContainerBuilder::new);
+        *///?} else {
+        /*net.fabricmc.fabric.api.client.screen.ScreenProviderRegistry.INSTANCE.<ServerContainerBuilder>registerFactory(ID,
+                container -> new ClientContainerBuilder(container, Minecraft.getInstance().player.inventory, Component.literal("")));
+        *///?}
     }
 
     public GuiRegistry() {
@@ -221,6 +241,9 @@ public class GuiRegistry {
     }
 
     private static void open(ServerPlayer player, OpenData data) {
+        //? if <1.16 {
+        /*net.fabricmc.fabric.api.container.ContainerProviderRegistry.INSTANCE.openContainer(ID, player, data::write);
+        *///?} else {
         //? if >=1.20.5 {
         player.openMenu(new ExtendedScreenHandlerFactory<OpenData>() {
             @Override
@@ -246,6 +269,7 @@ public class GuiRegistry {
                 return registry.get(data.gui()).apply(new CreateEvent(id, inventory, data.entityIDorX(), data.y(), data.z()));
             }
         });
+        //?}
     }
 
     /** Used to represent a client or server create event (for passing params) */

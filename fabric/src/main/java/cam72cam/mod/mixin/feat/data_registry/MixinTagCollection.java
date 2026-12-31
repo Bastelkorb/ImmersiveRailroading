@@ -8,6 +8,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
+//? if >=1.16
 import net.minecraft.tags.TagLoader;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,7 +22,7 @@ import java.util.Map;
  * @see RegisterBlockTagEvent
  * @see RegisterItemTagEvent
  */
-@Mixin(TagLoader.class)
+@Mixin(/*? if >=1.16 {*/TagLoader/*?} else {*//*net.minecraft.tags.TagCollection*//*?}*/.class)
 public class MixinTagCollection {
     @Shadow
     @Final
@@ -36,7 +37,7 @@ public class MixinTagCollection {
     }
     //?} else {
     /*@org.spongepowered.asm.mixin.injection.Inject(method = "load", at = @org.spongepowered.asm.mixin.injection.At("HEAD"))
-    public void onRegisterTag(Map<ResourceLocation, net.minecraft.tags.Tag.Builder> map, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<?> ci) {
+    public void onRegisterTag(Map<ResourceLocation, net.minecraft.tags.Tag.Builder> map, /^? if >=1.16 {^/org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<?>/^?} else {^//^org.spongepowered.asm.mixin.injection.callback.CallbackInfo^//^?}^/ ci) {
         umc$fire(map);
     }
     *///?}

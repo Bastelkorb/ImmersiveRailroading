@@ -19,6 +19,8 @@ stonecutter parameters {
             replace("<RandomSource>", "<Random>")
         }
         if (current.parsed < "1.17") string(true) {
+            // These only exist on the client
+            replace("state.getBlock().getCloneItemStack(internal, pos.internal(), state)", "new net.minecraft.world.item.ItemStack(state.getBlock())")
             replace("internal.getXRot()", "internal.xRot")
             replace("internal.getYRot()", "internal.yRot")
             replace("internal.setXRot(pitch)", "internal.xRot = pitch")
@@ -43,12 +45,42 @@ stonecutter parameters {
             replace("ource.getSprite()", "ource.sprite")
             replace("primitive.getSprite()", "primitive.sprite")
         }
+        if (current.parsed < "1.16") string(true) {
+            replace("net.minecraft.world.item.context.", "net.minecraft.world.item.")
+            replace("net.minecraft.server.packs.PackResources;", "net.minecraft.server.packs.Pack;")
+            replace("<PackResources>", "<Pack>")
+            replace("(PackResources ", "(Pack ")
+            replace(" PackResources ", " Pack ")
+            replace("import net.minecraft.server.packs.AbstractPackResources;", "")
+            replace("import net.minecraft.server.packs.repository.PackSource;", "")
+            replace(" AbstractPackResources.", " net.minecraft.server.packs.AbstractResourcePack.")
+            replace("extends AbstractPackResources", "extends net.minecraft.server.packs.AbstractResourcePack")
+            replace("extends FolderPackResources", "extends net.minecraft.server.packs.FolderResourcePack")
+            replace("extends FilePackResources", "extends net.minecraft.server.packs.FileResourcePack")
+            replace("import net.minecraft.network.chat.MutableComponent;", "")
+            replace("MutableComponent ", "Component ")
+            replace(".withClickEvent(", ".setClickEvent(")
+            replace(".withUnderlined(true)", ".setUnderlined(true)")
+            replace(".withColor(ChatFormatting", ".setColor(ChatFormatting")
+            replace("handleComponentClicked(component.getStyle())", "handleComponentClicked(component)")
+            replace(".clientTrackingRange()", ".chunkRange()")
+            replace("internal).getAllEntities()", "internal).entitiesById.values()")
+            replace("Vec3.atLowerCornerOf(", "new Vec3(")
+            replace("mc.player.blockPosition()", "new net.minecraft.core.BlockPos(mc.player)")
+            replace("server.overworld()", "server.getLevel(net.minecraft.world.level.dimension.DimensionType.OVERWORLD)")
+            replace("ChunkPos(x.blockPosition())", "ChunkPos(new net.minecraft.core.BlockPos(x))")
+            replace("entity.blockPosition()", "new net.minecraft.core.BlockPos(entity)")
+            replace("internal.blockPosition()", "new net.minecraft.core.BlockPos(internal)")
+            replace("Language.getInstance().getOrDefault(", "Language.getInstance().getElement(")
+        }
         if (current.parsed < "1.18.2") string(true) {
+            // Tags are only known by their own class before 1.16
+            val name = if (current.parsed < "1.16") "getId()" else "getName()"
             replace("import net.minecraft.tags.TagKey;", "import net.minecraft.tags.Tag;")
-            replace("TagKey<", "Tag.Named<")
-            replace("tag.location()", "tag.getName()")
-            replace("getTag().location()", "getTag().getName()")
-            replace("includes.location()", "includes.getName()")
+            replace("TagKey<", if (current.parsed < "1.16") "Tag<" else "Tag.Named<")
+            replace("tag.location()", "tag.$name")
+            replace("getTag().location()", "getTag().$name")
+            replace("includes.location()", "includes.$name")
             replace("internal()).value()", "internal())")
         }
         if (current.parsed < "1.19.3") string(true) {
@@ -56,8 +88,14 @@ stonecutter parameters {
             replace("import net.minecraft.core.registries.Registries;", "import net.minecraft.core.Registry;")
             replace("BuiltInRegistries.", "Registry.")
             replace("(Registries.ITEM", "(Registry.ITEM_REGISTRY")
-            replace("import net.minecraft.core.HolderLookup;", "import net.minecraft.core.RegistryAccess;")
-            replace("HolderLookup.Provider", "RegistryAccess")
+            // All registries are known everywhere before 1.16
+            if (current.parsed < "1.16") {
+                replace("import net.minecraft.core.HolderLookup;", "")
+                replace("HolderLookup.Provider", "Object")
+            } else {
+                replace("import net.minecraft.core.HolderLookup;", "import net.minecraft.core.RegistryAccess;")
+                replace("HolderLookup.Provider", "RegistryAccess")
+            }
             replace("updateWidgetNarration(", "updateNarration(")
         }
         if (current.parsed < "1.19.4") string(true) {
@@ -76,10 +114,13 @@ stonecutter parameters {
             replace("ContextAwarePredicate.ANY", "EntityPredicate.Composite.ANY")
             replace("fill(RenderType.guiOverlay(), ", "fillOverlay(")
             // Screens take the pose, the drawing methods come from cam72cam.mod.platform.client.GuiGraphics
-            replace("super.render(graphics,", "super.render(graphics.pose(),")
-            replace("search.render(graphics,", "search.render(graphics.pose(),")
-            replace("this.renderBackground(graphics)", "this.renderBackground(graphics.pose())")
-            replace("this.renderTooltip(graphics,", "this.renderTooltip(graphics.pose(),")
+            // or nothing at all before 1.16
+            val pose = if (current.parsed < "1.16") "" else "graphics.pose()"
+            val first = if (current.parsed < "1.16") "" else "graphics.pose(), "
+            replace("super.render(graphics, ", "super.render($first")
+            replace("search.render(graphics, ", "search.render($first")
+            replace("this.renderBackground(graphics)", "this.renderBackground($pose)")
+            replace("this.renderTooltip(graphics, ", "this.renderTooltip($first")
         }
     }
 }

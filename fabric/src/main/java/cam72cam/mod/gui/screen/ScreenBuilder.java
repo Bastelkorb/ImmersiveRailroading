@@ -114,9 +114,12 @@ public class ScreenBuilder extends Screen implements IScreenBuilder {
     @Override
     //? if >=1.20 {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-    //?} else {
+    //?} else if >=1.16 {
     /*public void render(com.mojang.blaze3d.vertex.PoseStack pose, int mouseX, int mouseY, float partialTicks) {
         GuiGraphics graphics = new GuiGraphics(pose);
+    *///?} else {
+    /*public void render(int mouseX, int mouseY, float partialTicks) {
+        GuiGraphics graphics = GuiGraphics.current();
     *///?}
         this.graphics = graphics;
         GUIHelpers.graphics = graphics;// This is horrifying and needs to change

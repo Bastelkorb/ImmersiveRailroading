@@ -28,6 +28,9 @@ public class SeatEntity extends Entity implements SpawnDataEntity {
 
     private static EntityType<SeatEntity> makeType() {
         EntityType.EntityFactory<SeatEntity> ctr = SeatEntity::new;
+        //? if <1.16 {
+        /*return new cam72cam.mod.platform.TrackedEntityType<>(ctr, 512, 20, true);
+        *///?} else {
         EntityType<SeatEntity> et = EntityType.Builder.of(ctr, MobCategory.MISC)
                 //? if >=1.20.5 {
                 .alwaysUpdateVelocity(false)
@@ -38,6 +41,7 @@ public class SeatEntity extends Entity implements SpawnDataEntity {
 //                .setCustomClientFactory((msg, world) -> new SeatEntity(BuiltInRegistries.ENTITY_TYPE.byId(msg.getTypeId()), world))
                 .build(SeatEntity.ID.toString());
         return et;
+        //?}
     }
 
     static {
@@ -172,7 +176,7 @@ public class SeatEntity extends Entity implements SpawnDataEntity {
     public Vec3 getPassengerRidingPosition(Entity entity) {
         return super.getPassengerRidingPosition(entity);
     //?} else {
-    /*public double getPassengersRidingOffset() {
+    /*public double /^? if >=1.16 {^/getPassengersRidingOffset/^?} else {^//^getRideHeight^//^?}^/() {
         return 0;
     *///?}
     }
@@ -208,10 +212,13 @@ public class SeatEntity extends Entity implements SpawnDataEntity {
     }
 
 
+    // See MixinLivingEntity for older versions
+    //? if >=1.16 {
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity livingEntity) {
         return livingEntity.position();
     }
+    //?}
 
 //    @Override
 //    public Packet<ClientGamePacketListener> getAddEntityPacket() {

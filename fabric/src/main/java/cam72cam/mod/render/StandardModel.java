@@ -57,7 +57,7 @@ public class StandardModel {
         BlockState state = Fuzzy.CONCRETE.enumerate()
                 .stream()
                 .map(x -> Block.byItem(x.internal().getItem()))
-                .filter(x -> x./*? if >=1.20 {*/defaultMapColor() == color.internal.getMapColor()/*?} else {*//*defaultMaterialColor() == color.internal.getMaterialColor()*//*?}*/)
+                .filter(x -> x./*? if >=1.20 {*/defaultMapColor() == color.internal.getMapColor()/*?} else if >=1.16 {*//*defaultMaterialColor() == color.internal.getMaterialColor()*//*?} else {*//*getMapColor(x.defaultBlockState(), null, null) == color.internal.getMaterialColor()*//*?}*/)
                 .map(Block::defaultBlockState)
                 .findFirst().get();
 

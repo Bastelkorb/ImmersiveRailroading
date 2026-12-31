@@ -272,8 +272,8 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
     /* Player Interact */
     /** @see IClickable */
     @Override
-    public final InteractionResult interact(net.minecraft.world.entity.player.Player player, InteractionHand hand) {
-        return iClickable.onClick(new Player(player), Player.Hand.from(hand)).internal;
+    public final /*? if >=1.16 {*/InteractionResult/*?} else {*//*boolean*//*?}*/ interact(net.minecraft.world.entity.player.Player player, InteractionHand hand) {
+        return iClickable.onClick(new Player(player), Player.Hand.from(hand)).internal/*? if <1.16 {*//*.consumesAction()*//*?}*/;
     }
 
     /* Death */
@@ -588,10 +588,17 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
     public boolean isPickable() {
         return true;
     }
+    //? if >=1.16 {
     @Override
     public boolean canBeCollidedWith() {
         return true;
     }
+    //?} else {
+    /*@Override
+    public AABB getCollideBox() {
+        return getBoundingBox();
+    }
+    *///?}
 
     @Override
     public boolean isPushable() {

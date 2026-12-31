@@ -53,7 +53,16 @@ public record SpawnDataPayload(int entityId, CompoundTag data) /*? if >=1.20.2 {
     }
     *///?} else {
     /*public SpawnDataPayload(FriendlyByteBuf buffer) {
-        this(buffer.readVarInt(), buffer.readNbt(net.minecraft.nbt.NbtAccounter.UNLIMITED));
+        this(buffer.readVarInt(), /^? if >=1.16 {^/buffer.readNbt(net.minecraft.nbt.NbtAccounter.UNLIMITED)/^?} else {^//^unlimited(buffer)^//^?}^/);
+    }
+    *///?}
+    //? if <1.16 {
+    /*private static CompoundTag unlimited(FriendlyByteBuf buffer) {
+        try {
+            return net.minecraft.nbt.NbtIo.read(new java.io.DataInputStream(new io.netty.buffer.ByteBufInputStream(buffer)), net.minecraft.nbt.NbtAccounter.UNLIMITED);
+        } catch (java.io.IOException e) {
+            throw new io.netty.handler.codec.DecoderException(e);
+        }
     }
     *///?}
 

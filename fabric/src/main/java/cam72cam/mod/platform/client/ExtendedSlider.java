@@ -20,7 +20,7 @@ public class ExtendedSlider extends AbstractSliderButton {
     /** @param precision Number of displayed decimal places */
     public ExtendedSlider(int x, int y, int width, int height, Component prefix, Component suffix,
                           double minValue, double maxValue, double currentValue, int precision) {
-        super(x, y, width, height, Component.empty(), 0);
+        super(x, y, width, height, /*? if >=1.16 {*/Component.empty(), /*?}*/0);
         this.prefix = prefix;
         this.suffix = suffix;
         this.minValue = minValue;
@@ -49,7 +49,7 @@ public class ExtendedSlider extends AbstractSliderButton {
 
     @Override
     protected void updateMessage() {
-        this.setMessage(Component.empty().append(prefix).append(format.format(getValue())).append(suffix));
+        this.setMessage(Component.empty().append(prefix).append(format.format(getValue())).append(suffix)/*? if <1.16 {*//*.getColoredString()*//*?}*/);
     }
 
     @Override

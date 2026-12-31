@@ -82,10 +82,12 @@ public class MinecraftTexture implements Texture {
                             }
                             *///?}
 
+                            //? if >=1.16 {
                             @Override
                             public Stream<PackResources> listPacks() {
                                 throw new RuntimeException("INVALID");
                             }
+                            //?}
 
                             //? if >=1.19 {
                             @Override

@@ -10,6 +10,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 //? if >=1.18.2 {
 import net.minecraft.core.Holder;
 //?}
+//? if >=1.16
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -76,6 +77,12 @@ public class RegistryUtil {
     }
     *///?}
 
+    //? if <1.16 {
+    /*/^* All registries are known everywhere ^/
+    public static Object getRegistry() {
+        return null;
+    }
+    *///?} else {
     public static RegistryAccess getRegistry() {
         MinecraftServer server = Platform.currentServer();
         if (server != null && server.isSameThread()) {
@@ -100,4 +107,5 @@ public class RegistryUtil {
     private static class Builtin {
         private static final RegistryAccess ACCESS = /*? if >=1.18.2 {*/RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)/*?} else {*//*RegistryAccess.builtin()*//*?}*/;
     }
+    //?}
 }

@@ -229,7 +229,7 @@ public class AugmentTests implements FabricGameTest {
         TileRailBase rail = site.rail(X, 1, 0);
         rail.setSelectedScript(new RailAugmentGUI.ScriptDef("test", new Identifier("immersiverailroading", "gametest/track.lua")));
         CompoundTag saved = rail.internal./*? if >=1.20.5 {*/saveWithFullMetadata(site.level.registryAccess())/*?} else if >=1.18 {*//*saveWithFullMetadata()*//*?} else {*//*save(new CompoundTag())*//*?}*/;
-        rail.internal./*? if >=1.20.5 {*/loadWithComponents(saved, site.level.registryAccess())/*?} else if >=1.17 {*//*load(saved)*//*?} else {*//*load(rail.internal.getBlockState(), saved)*//*?}*/;
+        rail.internal./*? if >=1.20.5 {*/loadWithComponents(saved, site.level.registryAccess())/*?} else if >=1.17 || <1.16 {*//*load(saved)*//*?} else {*//*load(rail.internal.getBlockState(), saved)*//*?}*/;
         LocomotiveDiesel loco = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, X, 0);
         helper.succeedWhen(() -> {
             Site.check(Math.abs(loco.getThrottle() - 0.25) < 0.01, "Throttle " + loco.getThrottle());

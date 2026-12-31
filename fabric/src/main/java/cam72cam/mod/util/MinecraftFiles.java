@@ -1,6 +1,7 @@
 package cam72cam.mod.util;
 
 import cam72cam.mod.platform.Platform;
+//? if >=1.16
 import net.minecraft.world.level.storage.LevelResource;
 import cam72cam.mod.world.World;
 
@@ -23,7 +24,7 @@ public class MinecraftFiles {
      */
     public static File getSaveDir(World world) {
         if (world.internal.getServer() != null) {
-            return world.internal.getServer().getWorldPath(LevelResource.ROOT).toFile();
+            return /*? if >=1.16 {*/world.internal.getServer().getWorldPath(LevelResource.ROOT).toFile()/*?} else {*//*((net.minecraft.server.level.ServerLevel) world.internal).getLevelStorage().getFolder()*//*?}*/;
         }
         return null;
     }

@@ -1,5 +1,6 @@
 package cam72cam.mod.fluid;
 
+//? if >=1.18.2
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 //? if >=1.18.2 {
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;

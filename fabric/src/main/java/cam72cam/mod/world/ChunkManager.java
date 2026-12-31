@@ -34,7 +34,7 @@ public class ChunkManager {
     }
 
     private static Path chunkData(ServerLevel world) {
-        File dir = new File(world.getServer().storageSource.getDimensionPath(world.dimension()).toString(), "umc");
+        File dir = new File(/*? if >=1.16 {*/world.getServer().storageSource.getDimensionPath(world.dimension()).toString()/*?} else {*//*world.dimension.getType().getStorageFolder(world.getLevelStorage().getFolder())*//*?}*/, "umc");
         dir.mkdirs();
         return new File(dir, "chunks.raw").toPath();
     }

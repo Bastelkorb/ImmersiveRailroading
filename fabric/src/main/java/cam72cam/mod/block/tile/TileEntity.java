@@ -124,7 +124,10 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
 
     @Override
     public double getViewDistance() {
-        return instance() != null ? instance().getRenderDistance() : super.getViewDistance();
+        /^? if >=1.16 {^/return instance() != null ? instance().getRenderDistance() : super.getViewDistance();
+        /^?} else {^//^// This is the square of it
+        return instance() != null ? instance().getRenderDistance() * instance().getRenderDistance() : super.getViewDistance();
+        ^//^?}^/
     }
     *///?}
 
@@ -237,7 +240,7 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
     //? if >=1.20.5 {
     public final void loadAdditional(CompoundTag compound, HolderLookup.Provider provider) {
         super.loadAdditional(compound, provider);
-    //?} else if >=1.17 {
+    //?} else if >=1.17 || <1.16 {
     /*public final void load(CompoundTag compound) {
         super.load(compound);
     *///?} else {

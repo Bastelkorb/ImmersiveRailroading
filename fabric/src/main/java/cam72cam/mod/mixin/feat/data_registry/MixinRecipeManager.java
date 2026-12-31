@@ -69,7 +69,7 @@ public abstract class MixinRecipeManager extends SimpleJsonResourceReloadListene
                           .findFirst()
                           .ifPresent(result -> RegistryUtil.recipeBuildingContext(/*? if >=1.19.3 {*/result.tags()/*?} else {*//*RegistryUtil.tagContent(result.tags())*//*?}*/));
             //?} else {
-            /*RegistryUtil.recipeBuildingContext(umc$tagManager.getTags()./^? if >=1.17 {^/getOrEmpty(Registry.ITEM_REGISTRY)/^?} else {^//^getItems()^//^?}^/);
+            /*RegistryUtil.recipeBuildingContext(umc$tagManager/^? if >=1.16 {^/.getTags()/^?}^/./^? if >=1.17 {^/getOrEmpty(Registry.ITEM_REGISTRY)/^?} else {^//^getItems()^//^?}^/);
             *///?}
         }
         try {

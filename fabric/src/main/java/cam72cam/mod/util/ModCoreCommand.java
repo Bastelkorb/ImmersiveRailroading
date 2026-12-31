@@ -179,7 +179,9 @@ public class ModCoreCommand extends Command {
 
 		ServerChunkCache provider = (ServerChunkCache) world.internal.getChunkSource();
 		List<LevelChunk> chunks = StreamSupport.stream(provider.chunkMap.getChunks().spliterator(), false)
+											   //? if >=1.17 {
 											   .filter(holder -> holder./*? if >=1.21 {*/getLatestStatus/*?} else {*//*getLastAvailableStatus*//*?}*/() == ChunkStatus.FULL)
+											   //?}
 											   .map(ChunkHolder::getTickingChunk)
 											   .filter(Objects::nonNull)
 											   .sorted(Comparator.comparingInt((LevelChunk a) -> a.getPos().x * 1000000 + a.getPos().z))

@@ -22,7 +22,7 @@ public class CheckBox extends Button {
             //?} else if >=1.20.3 {
             /*super(xIn, yIn, Component.literal(msg), Minecraft.getInstance().font, enabled, (checkbox, b) -> {});
             *///?} else {
-            /*super(xIn, yIn, widthIn, heightIn, Component.literal(msg), enabled);
+            /*super(xIn, yIn, widthIn, heightIn, /^? if >=1.16 {^/Component.literal(msg)/^?} else {^//^msg^//^?}^/, enabled);
             *///?}
         }
 
