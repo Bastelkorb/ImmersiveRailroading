@@ -7,7 +7,9 @@ import net.fabricmc.loader.api.metadata.ModOrigin;
 import java.util.concurrent.ConcurrentHashMap;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.event.platform.LoadDatapackEvent;
+//? if >=1.18.2 {
 import com.mojang.logging.LogUtils;
+//?}
 import net.minecraft.FileUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -409,7 +411,7 @@ public class BuiltinPack {
                        ? new Identifier.IoInputStreamMod(IoSupplier.create(path), path.toFile().lastModified())
                        : null;
             } catch (IllegalStateException|IndexOutOfBoundsException e) {
-                LogUtils.getLogger().error("Invalid path {}", p_250145_);
+                /*? if >=1.18.2 {*/LogUtils/*?} else {*//*org.apache.logging.log4j.LogManager*//*?}*/.getLogger().error("Invalid path {}", p_250145_);
                 return null;
             }
         }

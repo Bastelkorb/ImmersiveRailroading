@@ -238,14 +238,19 @@ public class RenderContext {
             if (!MODEL_NORMAL.isFinite()) {
                 MODEL_NORMAL.identity();
             }
+            //? if >=1.18 {
             shader.safeGetUniform("ModelNormalMat").set(/*? if >=1.19.3 {*/MODEL_NORMAL/*?} else {*//*Matrices.toMinecraft(MODEL_NORMAL)*//*?}*/);
+            //?} else {
+            /*org.joml.Matrix3f normal = MODEL_NORMAL;
+            shader.safeGetUniform("ModelNormalMat").setMat3x3(normal.m00, normal.m01, normal.m02, normal.m10, normal.m11, normal.m12, normal.m20, normal.m21, normal.m22);
+            *///?}
         }
 
         if (shader.PROJECTION_MATRIX != null) {
             shader.PROJECTION_MATRIX.set(RenderSystem.getProjectionMatrix());
         }
 
-        //? if <1.20.5 {
+        //? if <1.20.5 && >=1.18 {
         /*if (shader.INVERSE_VIEW_ROTATION_MATRIX != null) {
             shader.INVERSE_VIEW_ROTATION_MATRIX.set(RenderSystem.getInverseViewRotationMatrix());
         }
@@ -272,9 +277,11 @@ public class RenderContext {
             shader.FOG_COLOR.set(RenderSystem.getShaderFogColor());
         }
 
+        //? if >=1.18 {
         if (shader.FOG_SHAPE != null) {
             shader.FOG_SHAPE.set(RenderSystem.getShaderFogShape().getIndex());
         }
+        //?}
 
         if (shader.TEXTURE_MATRIX != null) {
             shader.TEXTURE_MATRIX.set(RenderSystem.getTextureMatrix());

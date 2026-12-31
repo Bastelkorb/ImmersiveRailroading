@@ -17,7 +17,9 @@ uniform mat4 ModelViewMat;
 uniform mat3 ModelNormalMat;
 uniform mat4 ProjMat;
 
+//? if >=1.18 {
 uniform int FogShape;
+//?}
 
 uniform vec3 Light0_Direction;
 uniform vec3 Light1_Direction;
@@ -32,9 +34,11 @@ void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
     //? if >=1.20.5 {
     vertexDistance = fog_distance(gl_Position.xyz, FogShape);
-    //?} else {
+    //?} else if >=1.18 {
     /*// The position is relative to the model, which may start far away (long tracks)
     vertexDistance = fog_distance(mat4(1.0), (ModelViewMat * vec4(Position, 1.0)).xyz, FogShape);
+    *///?} else {
+    /*vertexDistance = length((ModelViewMat * vec4(Position, 1.0)).xyz);
     *///?}
 
     if (UV2.x == 240 && UV2.y == 240) {

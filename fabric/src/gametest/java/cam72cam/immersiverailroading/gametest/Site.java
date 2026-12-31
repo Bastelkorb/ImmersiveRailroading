@@ -36,6 +36,9 @@ import java.util.function.Consumer;
 
 /** Its own piece of land far away from all the other tests, with a player that uses items like a real one */
 class Site {
+    /** Height of the grass in flat worlds */
+    static final int GRASS = /*? if >=1.18 {*/-61/*?} else {*//*3*//*?}*/;
+
     private static final AtomicInteger COUNT = new AtomicInteger();
     static final float EAST = -90;
 

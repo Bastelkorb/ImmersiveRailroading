@@ -19,7 +19,7 @@
   ],
   "client": [
     "data_registry.MixinSpriteResourceLoader",
-    "global_renderer.MixinRenderGlobal",
-    "iris_pbr.MixinNewWorldRenderingPipeline"
+    "iris_pbr.MixinNewWorldRenderingPipeline",
+    "global_renderer.MixinRenderGlobal"
   ]
 }

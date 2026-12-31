@@ -30,7 +30,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+//? if >=1.19.4 {
 import net.minecraft.core.Holder;
+//?}
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.ResourceLocation;
@@ -538,7 +540,7 @@ public class World {
         return biome.getPrecipitationAt(position.internal());
         //?} else {
         /*return biome.getPrecipitation() == Biome.Precipitation.NONE ? Biome.Precipitation.NONE
-                : biome.coldEnoughToSnow(position.internal()) ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN;
+                : /^? if >=1.18 {^/biome.coldEnoughToSnow(position.internal())/^?} else {^//^biome.getTemperature(position.internal()) < 0.15F^//^?}^/ ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN;
         *///?}
     }
 

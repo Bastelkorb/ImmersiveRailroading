@@ -334,7 +334,7 @@ public class TagCompound {
             TagCompound ted = new TagCompound();
             ted.setWorld("world", tile.getWorld());
 
-            TagCompound data = new TagCompound(tile.internal.saveWithFullMetadata(/*? if >=1.20.5 {*/tile.getWorld().internal.registryAccess()/*?}*/));
+            TagCompound data = new TagCompound(tile.internal./*? if >=1.20.5 {*/saveWithFullMetadata(tile.getWorld().internal.registryAccess())/*?} else if >=1.18 {*//*saveWithFullMetadata()*//*?} else {*//*save(new CompoundTag())*//*?}*/);
             ted.set("data", data);
 
             set(key, ted);

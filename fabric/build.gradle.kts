@@ -191,9 +191,26 @@ tasks.named<ProcessResources>("processResources") {
         "always_shown_tab.MixinCreativeModeTab".takeIf { mc < "1.19.3" },
         "data_registry.MixinSpriteResourceLoader".takeIf { mc < "1.19.3" },
         "block_replacement.MixinBlockStatePredictionHandler".takeIf { mc < "1.19" },
+        "iris_pbr.MixinNewWorldRenderingPipeline".takeIf { mc < "1.18" },
+        // Only 1.18 and newer lose the entities of old chunks
+        "entity_data_migration.MixinChunkStorage".takeIf { mc < "1.18" },
+        "MixinGameRenderer".takeIf { mc >= "1.18" },
     )
-    inputs.property("absentMixins", absent)
+    // The rules below are not an input on their own
+    inputs.file(buildFile)
     // None of them may be the last one of its list
+    if (mc < "1.18") {
+        // The game always fills in 16 numbers there, no matter how large the matrix is
+        filesMatching("assets/minecraft/shaders/core/umc_core.json") {
+            filter {
+                it.replace(
+                    "\"type\": \"matrix3x3\", \"count\": 9, \"values\": [ 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0 ]",
+                    "\"type\": \"matrix3x3\", \"count\": 16, \"values\": [ 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 ]"
+                )
+            }
+            filter { line -> if ("\"FogShape\"" in line) "" else line }
+        }
+    }
     filesMatching("mixins.*.json") {
         filter { it.replace("JAVA_21", level) }
         filter { line -> if (absent.any { "\"$it\"" in line }) "" else line }

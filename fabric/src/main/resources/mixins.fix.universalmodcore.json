@@ -11,8 +11,8 @@
   },
   "mixins": [
     "always_shown_tab.MixinCreativeModeTab",
-    "custom_bb_collision.MixinVoxelShapes",
-    "entity_data_migration.MixinChunkStorage"
+    "entity_data_migration.MixinChunkStorage",
+    "custom_bb_collision.MixinVoxelShapes"
   ],
   "client": [
     "block_replacement.MixinBlockStatePredictionHandler",

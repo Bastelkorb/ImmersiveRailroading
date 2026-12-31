@@ -20,7 +20,6 @@ import cam72cam.mod.item.ItemStack;
 import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.math.Vec3i;
 import cam72cam.mod.world.World;
-import com.mojang.logging.LogUtils;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.minecraft.client.Minecraft;
@@ -59,7 +58,8 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import org.slf4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -80,7 +80,7 @@ import java.util.function.Supplier;
  * runHostTest and runGuestTest are two clients in the same game, start both at the same time.
  */
 public class ClientScenario implements ClientModInitializer {
-    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogManager.getLogger("ClientScenario");
     private static final int PORT = Integer.getInteger("immersiverailroading.port", 25699);
     private final Minecraft mc = Minecraft.getInstance();
     private final String world = "scenario-" + System.currentTimeMillis();
@@ -151,9 +151,18 @@ public class ClientScenario implements ClientModInitializer {
                     /*? if >=1.20.3 {*/, new TitleScreen()/*?}*/);
             //?} else {
             /*LevelSettings settings = new LevelSettings("scenario", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules, net.minecraft.world.level.DataPackConfig.DEFAULT);
+            //? if >=1.18.2 {
             net.minecraft.core.RegistryAccess access = net.minecraft.core.RegistryAccess.builtinCopy().freeze();
             mc.createLevel(world, settings, access, net.minecraft.world.level.levelgen.WorldGenSettings.create(access,
                     new net.minecraft.server.dedicated.DedicatedServerProperties.WorldGenProperties("0", new com.google.gson.JsonObject(), false, "flat")));
+            //?} else {
+            /^java.util.Properties properties = new java.util.Properties();
+            properties.setProperty("level-seed", "0");
+            properties.setProperty("generate-structures", "false");
+            properties.setProperty("level-type", "flat");
+            net.minecraft.core.RegistryAccess.RegistryHolder access = net.minecraft.core.RegistryAccess.builtin();
+            mc.createLevel(world, settings, access, net.minecraft.world.level.levelgen.WorldGenSettings.create(access, properties));
+            ^///?}
             *///?}
             return null;
         });
@@ -192,7 +201,7 @@ public class ClientScenario implements ClientModInitializer {
                 guest.setGameMode(GameType.CREATIVE);
                 guest.getAbilities().flying = true;
                 guest.onUpdateAbilities();
-                guest.teleportTo(site.level, stock[0].getPosition().x, -59, -3.5, 0, 0);
+                guest.teleportTo(site.level, stock[0].getPosition().x, Site.GRASS + 2, -3.5, 0, 0);
                 return null;
             });
         });
@@ -259,7 +268,7 @@ public class ClientScenario implements ClientModInitializer {
             shot("guest_drives");
         });
 
-        step("sees new track", () -> waitFor("track", 30, () -> client(() -> World.get(mc.level).getBlockEntity(new Vec3i(45, -60, 12), TileRailBase.class) != null)));
+        step("sees new track", () -> waitFor("track", 30, () -> client(() -> World.get(mc.level).getBlockEntity(new Vec3i(45, Site.GRASS + 1, 12), TileRailBase.class) != null)));
         sleep(3000);
         client(() -> {
             mc.level.disconnect();
@@ -818,7 +827,7 @@ public class ClientScenario implements ClientModInitializer {
         return mc.getSingleplayerServer().submit(() -> {
             ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
             // Grass of the flat world
-            Site site = new Site(player./*? if >=1.20 {*/serverLevel/*?} else {*//*getLevel*//*?}*/(), new BlockPos(0, -61, 0), player);
+            Site site = new Site(player./*? if >=1.20 {*/serverLevel/*?} else {*//*getLevel*//*?}*/(), new BlockPos(0, Site.GRASS, 0), player);
             for (int i = 0; i < stock.length; i++) {
                 if (stock[i] != null) {
                     EntityRollingStock current = site.world.getEntity(stock[i].getUUID(), EntityRollingStock.class);

@@ -5,7 +5,9 @@ import io.netty.buffer.ByteBuf;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+//? if >=1.18 {
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+//?}
 import net.minecraft.client.gui.screens.MenuScreens;
 //? if >=1.20.5
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -65,7 +67,7 @@ public class GuiRegistry {
         *///?}
     }
 
-    private static final MenuType<ServerContainerBuilder> TYPE = new ExtendedScreenHandlerType<>(
+    private static final MenuType<ServerContainerBuilder> TYPE = /*? if >=1.18 {*/new ExtendedScreenHandlerType<>(/*?} else {*//*net.fabricmc.fabric.api.screenhandler.v1.ScreenHandlerRegistry.registerExtended(new ResourceLocation(ModCore.MODID, "alltheguis"),*//*?}*/
             //? if >=1.20.5 {
             (id, inv, data) -> registry.get(data.gui()).apply(new CreateEvent(id, inv, data.entityIDorX(), data.y(), data.z())),
             OpenData.CODEC.<net.minecraft.network.RegistryFriendlyByteBuf>cast()
@@ -78,15 +80,20 @@ public class GuiRegistry {
     );
 
     public static void registerEvents() {
+        //? if >=1.18 {
         CommonEvents.CONTAINER_REGISTRY.subscribe(helper ->
                      helper.register(Objects.requireNonNull(ResourceLocation.fromNamespaceAndPath(ModCore.MODID, "alltheguis")), TYPE));
+        //?} else {
+        /*// Creating the type registers it
+        CommonEvents.CONTAINER_REGISTRY.subscribe(helper -> Objects.requireNonNull(TYPE));
+        *///?}
     }
 
 
     /** Internal event registration, do not use */
     @Environment(EnvType.CLIENT)
     public static void registerClientEvents() {
-        MenuScreens.register(TYPE, ClientContainerBuilder::new);
+        /*? if >=1.18 {*/MenuScreens/*?} else {*//*net.fabricmc.fabric.api.client.screenhandler.v1.ScreenRegistry*//*?}*/.register(TYPE, ClientContainerBuilder::new);
     }
 
     public GuiRegistry() {

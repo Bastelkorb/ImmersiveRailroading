@@ -18,6 +18,7 @@
   "client": [
     "MixinClientPacketListener",
     "MixinDebugScreenOverlay",
+    "MixinGameRenderer",
     "MixinGui",
     "MixinTerrainParticle",
     "MixinLivingEntityRenderer",

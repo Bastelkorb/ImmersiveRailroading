@@ -277,9 +277,16 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
     //? if >=1.20.5 {
     public void saveAdditional(CompoundTag compound, HolderLookup.Provider provider) {
         super.saveAdditional(compound, provider);
-    //?} else {
+    //?} else if >=1.18 {
     /*public void saveAdditional(CompoundTag compound) {
         super.saveAdditional(compound);
+    *///?} else {
+    /*public CompoundTag save(CompoundTag compound) {
+        saveAdditional(super.save(compound));
+        return compound;
+    }
+
+    private void saveAdditional(CompoundTag compound) {
     *///?}
 
         TagCompound data = new TagCompound(compound);
@@ -303,7 +310,8 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
         //? if >=1.20.5 {
         return ClientboundBlockEntityDataPacket.create(this, (e, access) -> getUpdateTag(true, access));
         //?} else {
-        /*return ClientboundBlockEntityDataPacket.create(this, e -> getUpdateTag(true));
+        /*// The type is meant for vanilla, see MixinClientPacketListener
+        return /^? if >=1.18 {^/ClientboundBlockEntityDataPacket.create(this, e -> getUpdateTag(true))/^?} else {^//^new ClientboundBlockEntityDataPacket(worldPosition, 1, getUpdateTag(true))^//^?}^/;
         *///?}
     }
 

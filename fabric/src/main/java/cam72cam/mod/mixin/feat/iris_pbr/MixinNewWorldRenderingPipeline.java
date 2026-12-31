@@ -9,7 +9,7 @@ import net.irisshaders.iris.pipeline.IrisRenderingPipeline;
 //?} else if !iris_old {
 /*import net.irisshaders.iris.texture.pbr.PBRTextureManager;
 import net.irisshaders.iris.pipeline.IrisRenderingPipeline;
-*///?} else {
+*///?} else if >=1.18 {
 /*import net.coderbot.iris.texture.pbr.PBRTextureManager;
 import net.coderbot.iris.pipeline.newshader.NewWorldRenderingPipeline;
 *///?}
@@ -21,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 
+//? if >=1.18 {
 /**
  * PBR handler for RenderContext (optional)
  */
@@ -57,3 +58,4 @@ public class MixinNewWorldRenderingPipeline {
         }
     }
 }
+//?}

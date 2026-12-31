@@ -61,4 +61,15 @@ public class MixinClientPacketListener {
         }
     }
     *///?}
+
+    //? if <1.18 {
+    /*/^* The game only knows its own types of block entities here ^/
+    @Inject(method = "handleBlockEntityData", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/util/thread/BlockableEventLoop;)V", shift = At.Shift.AFTER), cancellable = true)
+    private void updateTile(net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket packet, CallbackInfo ci) {
+        if (level.getBlockEntity(packet.getPos()) instanceof cam72cam.mod.block.tile.TileEntity tile) {
+            tile.load(packet.getTag());
+            ci.cancel();
+        }
+    }
+    *///?}
 }

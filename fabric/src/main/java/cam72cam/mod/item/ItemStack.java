@@ -233,7 +233,11 @@ public class ItemStack {
      * Think about milk bucket when crafting cakes
      */
     public ItemStack getRemainder() {
+        //? if >=1.18.2 {
         net.minecraft.world.item.ItemStack remainder = internal().getRecipeRemainder();
+        //?} else {
+        /*net.minecraft.world.item.ItemStack remainder = new net.minecraft.world.item.ItemStack(internal().getItem().getCraftingRemainingItem());
+        *///?}
         return remainder.isEmpty() ? EMPTY : new ItemStack(remainder);
     }
 

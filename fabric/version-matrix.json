@@ -95,12 +95,18 @@
       "fabric_api": "0.46.1+1.17",
       "min_fabric_api": "0.46.1",
       "dependencies": {
+        "energy": "2.2.0",
+        "permissions": "0.3.1",
         "iris": "1.17.x-v1.2.7",
         "sodium": "mc1.17.1-0.3.4"
       },
       "status": "in-development",
-      "build": "failing",
-      "tests": {},
+      "build": "passed",
+      "tests": {
+        "game_tests": "passed",
+        "client": "passed",
+        "finished_jar": "passed"
+      },
       "known_issues": []
     },
     {
@@ -120,7 +126,7 @@
         "iris": "1.6.11+1.18.2",
         "sodium": "mc1.18.2-0.4.1"
       },
-      "status": "in-development",
+      "status": "supported",
       "build": "passed",
       "tests": {
         "game_tests": "passed",
@@ -147,11 +153,12 @@
         "iris": "1.6.11+1.19.4",
         "sodium": "mc1.19.4-0.4.10"
       },
-      "status": "in-development",
+      "status": "supported",
       "build": "passed",
       "tests": {
         "game_tests": "passed",
-        "client": "passed"
+        "client": "passed",
+        "finished_jar": "passed"
       },
       "known_issues": []
     },
@@ -174,11 +181,12 @@
         "sodium": "mc1.20.1-0.5.13-fabric",
         "lambdynlights": "4.4.0+1.20.1"
       },
-      "status": "in-development",
+      "status": "supported",
       "build": "passed",
       "tests": {
         "game_tests": "passed",
-        "client": "passed"
+        "client": "passed",
+        "finished_jar": "passed"
       },
       "known_issues": []
     },

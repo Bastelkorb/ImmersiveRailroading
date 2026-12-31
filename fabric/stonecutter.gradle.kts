@@ -18,6 +18,14 @@ stonecutter parameters {
             replace("RandomSource quadRand", "Random quadRand")
             replace("<RandomSource>", "<Random>")
         }
+        if (current.parsed < "1.18.2") string(true) {
+            replace("import net.minecraft.tags.TagKey;", "import net.minecraft.tags.Tag;")
+            replace("TagKey<", "Tag.Named<")
+            replace("tag.location()", "tag.getName()")
+            replace("getTag().location()", "getTag().getName()")
+            replace("includes.location()", "includes.getName()")
+            replace("internal()).value()", "internal())")
+        }
         if (current.parsed < "1.19.3") string(true) {
             replace("import net.minecraft.core.registries.BuiltInRegistries;", "import net.minecraft.core.Registry;")
             replace("import net.minecraft.core.registries.Registries;", "import net.minecraft.core.Registry;")

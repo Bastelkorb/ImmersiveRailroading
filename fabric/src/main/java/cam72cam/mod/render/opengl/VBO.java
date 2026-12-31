@@ -1,6 +1,8 @@
 package cam72cam.mod.render.opengl;
 
+//? if >=1.18 {
 import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
+//?}
 import cam72cam.mod.event.ClientEvents;
 import cam72cam.mod.model.util.VertexBuffer;
 import cam72cam.mod.render.ShaderHelper;
@@ -38,11 +40,15 @@ public class VBO {
                 }
             }
         });
+        //? if >=1.18 {
         CoreShaderRegistrationCallback.EVENT.register(context -> context.register(
                 ResourceLocation.fromNamespaceAndPath("minecraft", "umc_core"),
                 DefaultVertexFormat.NEW_ENTITY,
                 instance -> RenderContext.UMC_CORE = instance
         ));
+        //?} else {
+        /*// See MixinGameRenderer
+        *///?}
     }
 
     private final Supplier<VertexBuffer> buffer;

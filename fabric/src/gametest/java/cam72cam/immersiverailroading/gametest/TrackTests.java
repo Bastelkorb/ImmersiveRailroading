@@ -99,7 +99,7 @@ public class TrackTests implements FabricGameTest {
         TileRail parent = any instanceof TileRail rail ? rail : any.getParentTile();
 
         BlockEntity internal = parent.internal;
-        CompoundTag data = internal.saveWithFullMetadata(/*? if >=1.20.5 {*/site.level.registryAccess()/*?}*/);
+        CompoundTag data = internal./*? if >=1.20.5 {*/saveWithFullMetadata(site.level.registryAccess())/*?} else if >=1.18 {*//*saveWithFullMetadata()*//*?} else {*//*save(new CompoundTag())*//*?}*/;
         BlockEntity loaded = BlockEntity.loadStatic(internal.getBlockPos(), internal.getBlockState(), data/*? if >=1.20.5 {*/, site.level.registryAccess()/*?}*/);
         Site.check(loaded != null, "Not loaded");
         site.level.setBlockEntity(loaded);

@@ -50,7 +50,7 @@ public class MixinEntitySectionStorage<T extends EntityAccess> {
     }
 
     /** Minecraft only looks two blocks beyond the requested area, but our entities may be a lot larger than that */
-    @Inject(method = "forEachAccessibleNonEmptySection", at = @At("TAIL"))
+    @Inject(method = /*? if >=1.18.2 {*/"forEachAccessibleNonEmptySection"/*?} else {*//*"forEachAccessibleSection"*//*?}*/, at = @At("TAIL"))
     private void addLargeEntities(AABB bounds, /*? if >=1.19.3 {*/AbortableIterationConsumer/*?} else {*//*Consumer*//*?}*/<EntitySection<T>> consumer, CallbackInfo ci) {
         Level level = umc$findLevel();
         World world = level == null ? null : World.get(level);
@@ -60,10 +60,10 @@ public class MixinEntitySectionStorage<T extends EntityAccess> {
 
         // These are the sections that have been visited already
         int minX = SectionPos.posToSectionCoord(bounds.minX - 2.0);
-        int minY = SectionPos.posToSectionCoord(bounds.minY - 4.0);
+        int minY = SectionPos.posToSectionCoord(bounds.minY - /*? if >=1.18.2 {*/4.0/*?} else {*//*2.0*//*?}*/);
         int minZ = SectionPos.posToSectionCoord(bounds.minZ - 2.0);
         int maxX = SectionPos.posToSectionCoord(bounds.maxX + 2.0);
-        int maxY = SectionPos.posToSectionCoord(bounds.maxY);
+        int maxY = SectionPos.posToSectionCoord(bounds.maxY/*? if <1.18.2 {*//* + 2.0*//*?}*/);
         int maxZ = SectionPos.posToSectionCoord(bounds.maxZ + 2.0);
 
         for (long pos : world.tracker.querySectionsAround(minX, minY, minZ, maxX, maxY, maxZ)) {

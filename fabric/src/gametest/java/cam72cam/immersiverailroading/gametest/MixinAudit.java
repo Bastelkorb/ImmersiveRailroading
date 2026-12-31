@@ -4,8 +4,8 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AnnotationNode;
@@ -24,7 +24,7 @@ import java.util.TreeSet;
  * only noticed once its target is loaded, and only the first one of them.
  */
 public class MixinAudit implements PreLaunchEntrypoint {
-    private static final Logger LOGGER = LoggerFactory.getLogger("MixinAudit");
+    private static final Logger LOGGER = LogManager.getLogger("MixinAudit");
 
     @Override
     public void onPreLaunch() {

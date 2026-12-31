@@ -3,15 +3,21 @@ package cam72cam.mod.world;
 import cam72cam.mod.serialization.TagCompound;
 import cam72cam.mod.serialization.TagField;
 import cam72cam.mod.serialization.TagMapped;
+//? if >=1.19.3 {
 import net.minecraft.core.Holder;
+//?}
 //? if >=1.19.3 {
 import net.minecraft.core.HolderGetter;
 //?}
+//? if >=1.19.3 {
 import net.minecraft.core.HolderSet;
+//?}
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceKey;
+//? if >=1.19.3 {
 import net.minecraft.tags.TagKey;
+//?}
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 

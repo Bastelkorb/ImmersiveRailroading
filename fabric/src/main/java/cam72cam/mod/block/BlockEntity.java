@@ -103,7 +103,7 @@ public abstract class BlockEntity {
         //? if >=1.20.5 {
         TagCompound data = new TagCompound(internal.saveWithFullMetadata(getWorld().internal.registryAccess()));
         //?} else {
-        /*TagCompound data = new TagCompound(internal.saveWithFullMetadata());
+        /*TagCompound data = new TagCompound(internal./^? if >=1.18 {^/saveWithFullMetadata()/^?} else {^//^save(new net.minecraft.nbt.CompoundTag())^//^?}^/);
         *///?}
         return data;
     }

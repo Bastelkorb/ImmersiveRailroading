@@ -97,7 +97,7 @@ public class UMCFabricClient implements ClientModInitializer {
                 phase.run();
             } catch (Throwable e) {
                 ModCore.catching(e);
-                Minecraft.getInstance().delayCrash(/*? if <1.19 {*//*() -> *//*?}*/CrashReport.forThrowable(e, "Loading Immersive Railroading"));
+                Minecraft.getInstance().delayCrash(/*? if <1.19 && >=1.18 {*//*() -> *//*?}*/CrashReport.forThrowable(e, "Loading Immersive Railroading"));
                 throw e;
             }
         }

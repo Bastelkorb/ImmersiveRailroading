@@ -34,6 +34,11 @@ public class RegisterRecipeEvent {
         this.byName = byName;
     }
 
+    /^* Before 1.18.2 the recipes are only kept by their type ^/
+    public RegisterRecipeEvent(java.util.Map<RecipeType<?>, ImmutableMap.Builder<ResourceLocation, net.minecraft.world.item.crafting.Recipe<?>>> byType) {
+        this(byType, ImmutableMap.builder());
+    }
+
     public void registerCraftingRecipe(ShapedRecipe recipe, Fuzzy... triggers) {
         ResourceLocation id = recipe.getId();
     *///?}

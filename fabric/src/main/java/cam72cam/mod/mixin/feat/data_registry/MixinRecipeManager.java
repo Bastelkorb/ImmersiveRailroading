@@ -43,8 +43,10 @@ public abstract class MixinRecipeManager extends SimpleJsonResourceReloadListene
     @Inject(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
             //? if >=1.20.5 {
             at = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/core/HolderLookup$Provider;createSerializationContext(Lcom/mojang/serialization/DynamicOps;)Lnet/minecraft/resources/RegistryOps;"))
-            //?} else {
+            //?} else if >=1.18.2 {
             /*at = @At(value = "INVOKE_ASSIGN", target = "Lcom/google/common/collect/ImmutableMap;builder()Lcom/google/common/collect/ImmutableMap$Builder;", ordinal = 0, remap = false))
+            *///?} else {
+            /*at = @At(value = "INVOKE_ASSIGN", target = "Lcom/google/common/collect/Maps;newHashMap()Ljava/util/HashMap;", remap = false))
             *///?}
     public void captureBuilder(Map<ResourceLocation, JsonElement> p_44037_, ResourceManager p_44038_, ProfilerFiller p_44039_, CallbackInfo ci,
                                //? if >=1.20.5 {
@@ -53,19 +55,25 @@ public abstract class MixinRecipeManager extends SimpleJsonResourceReloadListene
                                //?} else if >=1.20.2 {
                                /*@Local(ordinal = 1) Map<RecipeType<?>, ImmutableMap.Builder<ResourceLocation, RecipeHolder<?>>> builder,
                                @Local ImmutableMap.Builder<ResourceLocation, RecipeHolder<?>> builder1) {
-                               *///?} else {
+                               *///?} else if >=1.18.2 {
                                /*@Local(ordinal = 1) Map<RecipeType<?>, ImmutableMap.Builder<ResourceLocation, net.minecraft.world.item.crafting.Recipe<?>>> builder,
                                @Local ImmutableMap.Builder<ResourceLocation, net.minecraft.world.item.crafting.Recipe<?>> builder1) {
+                               *///?} else {
+                               /*@Local(ordinal = 1) Map<RecipeType<?>, ImmutableMap.Builder<ResourceLocation, net.minecraft.world.item.crafting.Recipe<?>>> builder) {
                                *///?}
         if (umc$tagManager != null) {
             // Tags are loaded, but not bound to the items yet
+            //? if >=1.18.2 {
             umc$tagManager.getResult().stream()
                           .filter(result -> result.key().equals(/*? if >=1.19.3 {*/Registries.ITEM/*?} else {*//*Registry.ITEM_REGISTRY*//*?}*/))
                           .findFirst()
                           .ifPresent(result -> RegistryUtil.recipeBuildingContext(/*? if >=1.19.3 {*/result.tags()/*?} else {*//*RegistryUtil.tagContent(result.tags())*//*?}*/));
+            //?} else {
+            /*RegistryUtil.recipeBuildingContext(umc$tagManager.getTags().getOrEmpty(Registry.ITEM_REGISTRY));
+            *///?}
         }
         try {
-            CommonEvents.Hooks.recipes(new RegisterRecipeEvent(builder, builder1));
+            CommonEvents.Hooks.recipes(new RegisterRecipeEvent(builder/*? if >=1.18.2 {*/, builder1/*?}*/));
         } finally {
             RegistryUtil.recipeBuildingContext(null);
         }

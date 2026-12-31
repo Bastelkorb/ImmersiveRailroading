@@ -1,7 +1,9 @@
 package cam72cam.mod.fluid;
 
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+//? if >=1.18.2 {
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
+//?}
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.Fluids;
@@ -58,7 +60,7 @@ public class Fluid {
         if (fluid == Fluids.LAVA) {
             return 3000;
         }
-        return FluidVariantAttributes.isLighterThanAir(FluidVariant.of(fluid)) ? -1000 : 1000;
+        return /*? if >=1.18.2 {*/FluidVariantAttributes.isLighterThanAir(FluidVariant.of(fluid)) ? -1000 : /*?}*/1000;
     }
 
     public String toString() {

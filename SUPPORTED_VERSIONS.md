@@ -4,4 +4,8 @@ Hier stehen nur Versionen, deren JAR gebaut und im Spiel getestet ist. Den Forts
 [`PORTING_STATUS.md`](PORTING_STATUS.md). Die Tabelle entsteht mit `python fabric/tools/versions.py docs` aus
 [`fabric/version-matrix.json`](fabric/version-matrix.json).
 
-Noch ist keine Version freigegeben.
+| Minecraft | Loader | Java | Fabric API | Build | Tests | Bekannte Probleme |
+|---|---|---:|---|---|---|---|
+| 1.20.1 | Fabric ab 0.16.10 | 17 | ab 0.92.0 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
+| 1.19.4 | Fabric ab 0.16.10 | 17 | ab 0.87.0 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
+| 1.18.2 | Fabric ab 0.16.10 | 17 | ab 0.77.0 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |

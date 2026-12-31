@@ -14,9 +14,9 @@ import net.minecraft.world.item.ShovelItem;
 
 /** What class a tool fits into */
 public enum ToolType {
-    PICKAXE("pickaxe_dig", PickaxeItem.class, /*? if >=1.19.4 {*/ItemTags.PICKAXES/*?} else {*//*TagKey.create(Registries.ITEM, new ResourceLocation("c", "pickaxes"))*//*?}*/),
-    AXE("axe_dig", AxeItem.class, /*? if >=1.19.4 {*/ItemTags.AXES/*?} else {*//*TagKey.create(Registries.ITEM, new ResourceLocation("c", "axes"))*//*?}*/),
-    SHOVEL("shovel_dig", ShovelItem.class, /*? if >=1.19.4 {*/ItemTags.SHOVELS/*?} else {*//*TagKey.create(Registries.ITEM, new ResourceLocation("c", "shovels"))*//*?}*/),
+    PICKAXE("pickaxe_dig", PickaxeItem.class, /*? if >=1.19.4 {*/ItemTags.PICKAXES/*?} else {*//*cam72cam.mod.platform.item.Tags.item(new ResourceLocation("c", "pickaxes"))*//*?}*/),
+    AXE("axe_dig", AxeItem.class, /*? if >=1.19.4 {*/ItemTags.AXES/*?} else {*//*cam72cam.mod.platform.item.Tags.item(new ResourceLocation("c", "axes"))*//*?}*/),
+    SHOVEL("shovel_dig", ShovelItem.class, /*? if >=1.19.4 {*/ItemTags.SHOVELS/*?} else {*//*cam72cam.mod.platform.item.Tags.item(new ResourceLocation("c", "shovels"))*//*?}*/),
     ;
 
     private final String name;

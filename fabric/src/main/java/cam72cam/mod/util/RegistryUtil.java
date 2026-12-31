@@ -7,7 +7,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+//? if >=1.18.2 {
 import net.minecraft.core.Holder;
+//?}
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -30,6 +32,7 @@ public class RegistryUtil {
     public static final String ITEM_TAGS = "tags/items";
     *///?}
 
+    //? if >=1.18.2 {
     /** Content of the item tags while recipes are loaded, as they are not bound to the items at that point */
     private static volatile Map<ResourceLocation, ? extends Collection<? extends Holder<?>>> itemTags = null;
 
@@ -56,6 +59,22 @@ public class RegistryUtil {
                       .map(holder -> new ItemStack(new net.minecraft.world.item.ItemStack((Item) holder.value())))
                       .toList();
     }
+    //?} else {
+    /*private static volatile net.minecraft.tags.TagCollection<Item> itemTags = null;
+
+    public static void recipeBuildingContext(@Nullable net.minecraft.tags.TagCollection<Item> tags) {
+        itemTags = tags;
+    }
+
+    public static List<ItemStack> resolveTagsRecipePhase(@NotNull Fuzzy fuzzy) {
+        net.minecraft.tags.TagCollection<Item> tags = itemTags;
+        net.minecraft.tags.Tag<Item> tag = tags == null ? null : tags.getTag(fuzzy.getTag().location());
+        if (tag == null) {
+            return List.of();
+        }
+        return tag.getValues().stream().map(item -> new ItemStack(new net.minecraft.world.item.ItemStack(item))).toList();
+    }
+    *///?}
 
     public static RegistryAccess getRegistry() {
         MinecraftServer server = Platform.currentServer();
@@ -79,6 +98,6 @@ public class RegistryUtil {
     }
 
     private static class Builtin {
-        private static final RegistryAccess ACCESS = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        private static final RegistryAccess ACCESS = /*? if >=1.18.2 {*/RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)/*?} else {*//*RegistryAccess.builtin()*//*?}*/;
     }
 }

@@ -4,7 +4,6 @@ import cam72cam.immersiverailroading.Config;
 import cam72cam.immersiverailroading.IRItems;
 import cam72cam.immersiverailroading.entity.LocomotiveDiesel;
 import cam72cam.mod.world.World;
-import com.mojang.logging.LogUtils;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
@@ -12,7 +11,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.LevelResource;
-import org.slf4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,7 +24,7 @@ import java.util.function.Supplier;
  * When it is started again with the same world, it checks that the locomotive is still there.
  */
 public class ServerScenario implements DedicatedServerModInitializer {
-    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogManager.getLogger("ServerScenario");
     private MinecraftServer server;
 
     @Override
@@ -71,8 +71,8 @@ public class ServerScenario implements DedicatedServerModInitializer {
             placed.setIndependentBrake(0);
             placed.setHandBrake(0);
             placed.setReverser(1);
-            put("Watcher", 48, -56, -18, 0, 10);
-            put("Driver", placed.getPosition().x, -59, -3.5, 0, 0);
+            put("Watcher", 48, Site.GRASS + 5, -18, 0, 10);
+            put("Driver", placed.getPosition().x, Site.GRASS + 2, -3.5, 0, 0);
             return placed;
         });
         double start = loco.getPosition().x;
@@ -81,7 +81,7 @@ public class ServerScenario implements DedicatedServerModInitializer {
         LOGGER.info("SCENARIO driven from {} to {}", start, loco.getPosition().x);
         call(() -> {
             site("Watcher").track(40, 12, s -> s.length = 20);
-            put("Watcher", 48, -56, -18, 0, 10);
+            put("Watcher", 48, Site.GRASS + 5, -18, 0, 10);
             return null;
         });
         waitFor("players leave", 120, () -> server.getPlayerCount() == 0);
@@ -115,7 +115,7 @@ public class ServerScenario implements DedicatedServerModInitializer {
 
     /** Grass of the flat world */
     private Site site(String name) {
-        return new Site(server.overworld(), new BlockPos(0, -61, 0), player(name));
+        return new Site(server.overworld(), new BlockPos(0, Site.GRASS, 0), player(name));
     }
 
     private void put(String name, double x, double y, double z, float yaw, float pitch) {
