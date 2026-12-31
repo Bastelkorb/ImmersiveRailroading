@@ -146,6 +146,8 @@ dependencies {
 
 sc.constants["computercraft"] = propOrNull("deps.cc_tweaked") != null
 sc.constants["iris"] = propOrNull("deps.iris") != null
+// The classes of Iris moved to another package with 1.7
+sc.constants["iris_old"] = propOrNull("deps.iris")?.matches(Regex("1\\.[0-6]\\..*|.*-v1\\..*")) == true
 sc.constants["lambdynlights"] = propOrNull("deps.lambdynlights") != null
 sc.constants["lambdynlights_old"] = propOrNull("deps.lambdynlights")?.startsWith("2.") == true
 

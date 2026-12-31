@@ -46,7 +46,7 @@ class Site {
     final BlockPos ground;
 
     Site(GameTestHelper helper, int length, int width) {
-        this(helper.getLevel(), new BlockPos(0, 100, 2000 + 500 * COUNT.getAndIncrement()), helper.makeMockServerPlayerInLevel());
+        this(helper.getLevel(), new BlockPos(0, 100, 2000 + 500 * COUNT.getAndIncrement()), /*? if >=1.20 {*/helper.makeMockServerPlayerInLevel()/*?} else {*//*mockPlayer(helper.getLevel())*//*?}*/);
         // Nothing is ticked otherwise, as there is no real player
         for (int x = (ground.getX() - 10) >> 4; x <= (ground.getX() + length) >> 4; x++) {
             for (int z = (ground.getZ() - width) >> 4; z <= (ground.getZ() + width) >> 4; z++) {
@@ -60,6 +60,25 @@ class Site {
         }
         move(0, 0);
     }
+
+    //? if <1.20 {
+    /*/^* GameTestHelper has this since 1.20 ^/
+    private static ServerPlayer mockPlayer(ServerLevel level) {
+        ServerPlayer player = new ServerPlayer(level.getServer(), level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "test-mock-player")) {
+            @Override
+            public boolean isSpectator() {
+                return false;
+            }
+
+            @Override
+            public boolean isCreative() {
+                return true;
+            }
+        };
+        level.getServer().getPlayerList().placeNewPlayer(new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND), player);
+        return player;
+    }
+    *///?}
 
     Site(ServerLevel level, BlockPos ground, ServerPlayer player) {
         this.level = level;

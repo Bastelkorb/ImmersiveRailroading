@@ -209,7 +209,7 @@ public class ClientScenario implements ClientModInitializer {
     private void join() throws Exception {
         client(() -> {
             String address = "127.0.0.1:" + PORT;
-            ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(address), new ServerData("host", address, /*? if >=1.20.2 {*/ServerData.Type.OTHER/*?} else {*//*false*//*?}*/), false/*? if >=1.20.5 {*/, null/*?}*/);
+            ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(address), new ServerData("host", address, /*? if >=1.20.2 {*/ServerData.Type.OTHER/*?} else {*//*false*//*?}*/)/*? if >=1.20 {*/, false/*?}*//*? if >=1.20.5 {*/, null/*?}*/);
             return null;
         });
         waitFor("world", 60, () -> mc.player != null && mc.screen == null && mc.level != null);
@@ -371,17 +371,14 @@ public class ClientScenario implements ClientModInitializer {
         step("items", () -> {
             Field selected = field(CreativeModeInventoryScreen.class, CreativeModeTab.class.getName());
             int count = 0;
-            for (var entry : BuiltInRegistries.CREATIVE_MODE_TAB.entrySet()) {
-                if (!entry.getKey().location().toString().contains("immersiverailroading")) {
-                    continue;
-                }
-                selected.set(null, entry.getValue());
-                showPage(entry.getValue());
+            for (CreativeModeTab tab : modTabs()) {
+                selected.set(null, tab);
+                showPage(tab);
                 client(() -> {
                     mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), false));
                     return null;
                 });
-                int rows = (entry.getValue().getDisplayItems().size() + 8) / 9;
+                int rows = (tab.getDisplayItems().size() + 8) / 9;
                 int pages = Math.max(1, (rows + 4) / 5);
                 for (int page = 0; page < pages; page++) {
                     float scroll = rows <= 5 ? 0 : Math.min(1, page * 5f / (rows - 5));
@@ -683,10 +680,7 @@ public class ClientScenario implements ClientModInitializer {
         });
 
         step("creative tabs", () -> {
-            List<CreativeModeTab> tabs = new ArrayList<>();
-            BuiltInRegistries.CREATIVE_MODE_TAB.entrySet().stream()
-                    .filter(entry -> entry.getKey().location().toString().contains("immersiverailroading"))
-                    .forEach(entry -> tabs.add(entry.getValue()));
+            List<CreativeModeTab> tabs = modTabs();
             LOGGER.info("SCENARIO {} tabs", tabs.size());
             check(!tabs.isEmpty(), "No tabs");
             Field selected = field(CreativeModeInventoryScreen.class, CreativeModeTab.class.getName());
@@ -803,7 +797,7 @@ public class ClientScenario implements ClientModInitializer {
         return mc.getSingleplayerServer().submit(() -> {
             ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
             // Grass of the flat world
-            Site site = new Site(player.serverLevel(), new BlockPos(0, -61, 0), player);
+            Site site = new Site(player./*? if >=1.20 {*/serverLevel/*?} else {*//*getLevel*//*?}*/(), new BlockPos(0, -61, 0), player);
             for (int i = 0; i < stock.length; i++) {
                 if (stock[i] != null) {
                     EntityRollingStock current = site.world.getEntity(stock[i].getUUID(), EntityRollingStock.class);
@@ -849,6 +843,17 @@ public class ClientScenario implements ClientModInitializer {
             }
             sleep(100);
         }
+    }
+
+    private static List<CreativeModeTab> modTabs() {
+        //? if >=1.20 {
+        return BuiltInRegistries.CREATIVE_MODE_TAB.entrySet().stream()
+                .filter(entry -> entry.getKey().location().toString().contains("immersiverailroading"))
+                .map(java.util.Map.Entry::getValue).toList();
+        //?} else {
+        /*return net.minecraft.world.item.CreativeModeTabs.allTabs().stream()
+                .filter(tab -> tab.getDisplayName().getString().contains("Immersive Railroading")).toList();
+        *///?}
     }
 
     /** Older versions of Fabric API do not turn to the page of the selected tab on their own */

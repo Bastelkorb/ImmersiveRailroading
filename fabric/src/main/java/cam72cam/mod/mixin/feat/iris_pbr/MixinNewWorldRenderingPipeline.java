@@ -5,10 +5,14 @@ import cam72cam.mod.render.opengl.RenderState;
 import cam72cam.mod.render.opengl.Texture;
 //? if >=1.21 {
 import net.irisshaders.iris.pbr.texture.PBRTextureManager;
-//?} else {
-/*import net.irisshaders.iris.texture.pbr.PBRTextureManager;
-*///?}
 import net.irisshaders.iris.pipeline.IrisRenderingPipeline;
+//?} else if !iris_old {
+/*import net.irisshaders.iris.texture.pbr.PBRTextureManager;
+import net.irisshaders.iris.pipeline.IrisRenderingPipeline;
+*///?} else {
+/*import net.coderbot.iris.texture.pbr.PBRTextureManager;
+import net.coderbot.iris.pipeline.newshader.NewWorldRenderingPipeline;
+*///?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
@@ -21,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * PBR handler for RenderContext (optional)
  */
 @Pseudo
-@Mixin(value = IrisRenderingPipeline.class, remap = false)
+@Mixin(value = /*? if !iris_old {*/IrisRenderingPipeline/*?} else {*//*NewWorldRenderingPipeline*//*?}*/.class, remap = false)
 public class MixinNewWorldRenderingPipeline {
     @Shadow
     private int currentNormalTexture;

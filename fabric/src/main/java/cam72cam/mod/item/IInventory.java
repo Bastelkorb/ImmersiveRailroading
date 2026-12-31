@@ -76,7 +76,7 @@ public interface IInventory {
                 }
 
                 if (!current.isEmpty()) {
-                    if (!net.minecraft.world.item.ItemStack.isSameItem(source.internal(), current)
+                    if (!net.minecraft.world.item.ItemStack./*? if >=1.20 {*/isSameItem/*?} else {*//*isSame*//*?}*/(source.internal(), current)
                         || !net.minecraft.world.item.ItemStack./*? if >=1.20.5 {*/isSameItemSameComponents/*?} else {*//*isSameItemSameTags*//*?}*/(source.internal(), current)) {
                         return source;
                     }

@@ -172,7 +172,7 @@ public class ItemStack {
 
     /** Compares: item, damage */
     public boolean is(ItemStack stack) {
-        return net.minecraft.world.item.ItemStack.isSameItem(internal(), stack.internal());
+        return net.minecraft.world.item.ItemStack./*? if >=1.20 {*/isSameItem/*?} else {*//*isSame*//*?}*/(internal(), stack.internal());
     }
 
     public boolean is(Fuzzy fuzzy) {

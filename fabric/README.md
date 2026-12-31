@@ -50,33 +50,38 @@ Die Einstellungen liegen in `config/immersiverailroading*.cfg`. Beschreibung und
 
 ## Selbst bauen
 
-JDK 21 wird benötigt. Unter Linux und macOS `./gradlew` statt `gradlew` verwenden.
+Gradle läuft mit JDK 25. Die Java-Version des jeweiligen Spiels lädt Gradle bei Bedarf selbst. Unter Linux und macOS `./gradlew` statt `gradlew` verwenden. In den Beispielen steht `1.20.1` für die gewünschte Minecraft-Version.
 
 ```
 cd fabric
-gradlew build
+gradlew :1.20.1:collectJar -Pmc=1.20.1
 ```
 
-Die fertige Datei liegt danach in `build/libs/` (die ohne `-sources` im Namen).
+Die fertige Datei liegt danach in `build/libs/`. `-Pmc=…` lädt nur die genannten Versionen (mehrere mit Komma). Ohne die Angabe werden alle geladen, das dauert deutlich länger. `gradlew collectJar` baut alle.
 
-| Befehl | Zweck |
+| Befehl, jeweils mit `-Pmc=1.20.1` | Zweck |
 |---|---|
-| `gradlew runClient` | Spiel aus dem Quellcode starten |
-| `gradlew runGametest` | automatische Spieltests auf einem Server |
-| `gradlew runClientTest` | Durchlauf in einem echten Client mit Bildschirmfotos |
-| `gradlew runGalleryTest` | Bilder aller Fahrzeuge, Lackierungen, Gleisstile und Gegenstände, mit `-Pgallery=class_38,br01` nur einzelne Fahrzeuge |
-| `gradlew runHostTest` und gleichzeitig `gradlew runGuestTest` | Netzwerkspiel mit zwei Clients auf diesem Rechner |
-| `gradlew runFinishedJar` | derselbe Durchlauf mit der fertigen JAR |
-| `gradlew runFinishedServer`, dann `runGuestTest` und `runWatcherTest` | eigenständiger Server mit der fertigen JAR und zwei Clients. Nötig sind `eula.txt` und eine `server.properties` in `run/servertest` mit `server-port=25599`, `online-mode=false`, `server-ip=127.0.0.1` und `level-type=minecraft\:flat` |
+| `gradlew :1.20.1:runClient` | Spiel aus dem Quellcode starten |
+| `gradlew :1.20.1:runGametest` | automatische Spieltests auf einem Server |
+| `gradlew :1.20.1:runClientTest` | Durchlauf in einem echten Client mit Bildschirmfotos |
+| `gradlew :1.20.1:runGalleryTest` | Bilder aller Fahrzeuge, Lackierungen, Gleisstile und Gegenstände, mit `-Pgallery=class_38,br01` nur einzelne Fahrzeuge |
+| `gradlew :1.20.1:runHostTest` und gleichzeitig `runGuestTest` | Netzwerkspiel mit zwei Clients auf diesem Rechner |
+| `gradlew :1.20.1:runFinishedJar` | derselbe Durchlauf mit der fertigen JAR |
+| `gradlew :1.20.1:runFinishedServer`, dann `runGuestTest` und `runWatcherTest` | eigenständiger Server mit der fertigen JAR und zwei Clients. Nötig sind `eula.txt` und eine `server.properties` in `run/1.20.1/servertest` mit `online-mode=false`, `server-ip=127.0.0.1`, `level-type=minecraft\:flat` und dem `server-port` der Version (25700 plus ihre Stelle in der Projektliste) |
 
-Mit `-Pintegrations` starten `runGametest` und `runClientTest` zusammen mit CC:Tweaked, Iris, Sodium und LambDynamicLights.
+Mit `-Pintegrations` starten `runGametest` und `runClientTest` zusammen mit CC:Tweaked, Iris, Sodium und LambDynamicLights, soweit es sie für die Version gibt.
 
 ## Aufbau
 
-- `src/main/java/cam72cam/immersiverailroading`: der Mod selbst
-- `src/main/java/cam72cam/mod`: Universal Mod Core, die Schicht zwischen Mod und Minecraft, für Fabric umgeschrieben
+- `common/src/main/java`: der Mod selbst und gemeinsame Hilfsklassen, für alle Versionen gleich
+- `src/main/java/cam72cam/mod`: Universal Mod Core, die Schicht zwischen Mod und Minecraft, für Fabric umgeschrieben. Unterschiede zwischen den Versionen stehen als [Stonecutter](https://stonecutter.kikugie.dev/)-Bedingungen (`//? if >=1.20.5 {`) im Code
 - `src/main/java/trackapi`: Track API
 - `src/gametest`: Tests, nicht Teil der JAR
+- `versions.json`: Stand jeder Version, von Hand gepflegt
+- `stonecutter.properties.toml`: Versionen der Abhängigkeiten
+- `version-matrix.json`: von `tools/versions.py update` aus den offiziellen Daten erzeugt
+
+Der Quellcode liegt immer im Stand für 1.21.1 im Repository. Die Abläufe auf GitHub beschreibt [`../CI_CD.md`](../CI_CD.md).
 
 ## Einschränkungen
 

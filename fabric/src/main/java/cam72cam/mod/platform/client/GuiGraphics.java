@@ -6,9 +6,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -37,8 +37,8 @@ public class GuiGraphics {
         GuiComponent.fill(pose, x1, y1, x2, y2, color);
     }
 
-    /^* Fills in front of everything that has been drawn, there is only {@link RenderType#guiOverlay()} ^/
-    public void fill(RenderType type, int x1, int y1, int x2, int y2, int color) {
+    /^* Fills in front of everything that has been drawn, like the layer RenderType.guiOverlay() ^/
+    public void fillOverlay(int x1, int y1, int x2, int y2, int color) {
         RenderSystem.disableDepthTest();
         fill(x1, y1, x2, y2, color);
         RenderSystem.enableDepthTest();
@@ -81,7 +81,8 @@ public class GuiGraphics {
     }
 
     public void renderTooltip(Font font, ItemStack stack, int x, int y) {
-        Minecraft.getInstance().screen.renderTooltip(pose, stack, x, y);
+        Screen screen = Minecraft.getInstance().screen;
+        screen.renderTooltip(pose, screen.getTooltipFromItem(stack), stack.getTooltipImage(), x, y);
     }
 
     public void renderTooltip(Font font, List<Component> lines, Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> image, int x, int y) {
