@@ -1,5 +1,6 @@
 package cam72cam.immersiverailroading.gametest;
 
+//? if computercraft {
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.ObjectArguments;
 import dan200.computercraft.api.peripheral.IDynamicPeripheral;
@@ -29,3 +30,4 @@ class ComputerCraftCalls {
         }
     }
 }
+//?}

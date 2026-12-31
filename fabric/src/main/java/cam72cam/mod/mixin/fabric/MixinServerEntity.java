@@ -24,7 +24,7 @@ public class MixinServerEntity {
     /** Directly after the add entity packet, which is the first one */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Inject(method = "sendPairingData", at = @At(value = "INVOKE", target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V", ordinal = 0, shift = At.Shift.AFTER, remap = false))
-    private void sendSpawnData(ServerPlayer player, Consumer<Packet<ClientGamePacketListener>> consumer, CallbackInfo ci) {
+    private void sendSpawnData(/*? if >=1.20 {*/ServerPlayer player, /*?}*/Consumer<Packet<ClientGamePacketListener>> consumer, CallbackInfo ci) {
         if (entity instanceof SpawnDataEntity spawned) {
             consumer.accept((Packet) new SpawnDataPayload(entity.getId(), spawned.writeSpawnData()).toPacket());
         }

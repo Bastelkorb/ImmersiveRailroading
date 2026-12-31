@@ -26,7 +26,10 @@ public class MixinLevelRenderer {
     //? if >=1.21 {
     public void renderDeferred(DeltaTracker delta, boolean outline, Camera camera, GameRenderer gameRenderer,
                                LightTexture lightTexture, Matrix4f matrix4f1, Matrix4f matrix, CallbackInfo ci) {
-    //?} else {
+    //?} else if >=1.20.5 {
+    /*public void renderDeferred(float partialTicks, long finish, boolean outline, Camera camera, GameRenderer gameRenderer,
+                               LightTexture lightTexture, Matrix4f matrix4f1, Matrix4f matrix, CallbackInfo ci) {
+    *///?} else {
     /*public void renderDeferred(com.mojang.blaze3d.vertex.PoseStack pose, float partialTicks, long finish, boolean outline, Camera camera, GameRenderer gameRenderer,
                                LightTexture lightTexture, Matrix4f matrix, CallbackInfo ci) {
     *///?}

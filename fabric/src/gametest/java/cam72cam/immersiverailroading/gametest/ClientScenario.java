@@ -371,6 +371,7 @@ public class ClientScenario implements ClientModInitializer {
         step("items", () -> {
             Field selected = field(CreativeModeInventoryScreen.class, CreativeModeTab.class.getName());
             int count = 0;
+            prepareTabs();
             for (CreativeModeTab tab : modTabs()) {
                 selected.set(null, tab);
                 showPage(tab);
@@ -684,6 +685,7 @@ public class ClientScenario implements ClientModInitializer {
             LOGGER.info("SCENARIO {} tabs", tabs.size());
             check(!tabs.isEmpty(), "No tabs");
             Field selected = field(CreativeModeInventoryScreen.class, CreativeModeTab.class.getName());
+            prepareTabs();
             for (int i = 0; i < tabs.size(); i++) {
                 selected.set(null, tabs.get(i));
                 showPage(tabs.get(i));
@@ -843,6 +845,16 @@ public class ClientScenario implements ClientModInitializer {
             }
             sleep(100);
         }
+    }
+
+    /** Fabric API only spreads the tabs over pages when the menu is opened for the first time */
+    private void prepareTabs() throws Exception {
+        client(() -> {
+            mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), false));
+            return null;
+        });
+        sleep(500);
+        closeScreen();
     }
 
     private static List<CreativeModeTab> modTabs() {

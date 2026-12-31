@@ -68,7 +68,7 @@ public class GuiRegistry {
     private static final MenuType<ServerContainerBuilder> TYPE = new ExtendedScreenHandlerType<>(
             //? if >=1.20.5 {
             (id, inv, data) -> registry.get(data.gui()).apply(new CreateEvent(id, inv, data.entityIDorX(), data.y(), data.z())),
-            OpenData.CODEC
+            OpenData.CODEC.<net.minecraft.network.RegistryFriendlyByteBuf>cast()
             //?} else {
             /*(id, inv, buffer) -> {
                 OpenData data = new OpenData(buffer);

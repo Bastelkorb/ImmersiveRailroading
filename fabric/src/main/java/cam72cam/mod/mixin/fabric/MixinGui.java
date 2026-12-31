@@ -20,7 +20,11 @@ public class MixinGui {
     @Inject(method = "renderHotbarAndDecorations", at = @At("HEAD"))
     private void renderOverlay(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci) {
         ClientEvents.Hooks.overlay(graphics, delta.getGameTimeDeltaPartialTick(true));
-    //?} else if >=1.20 {
+    //?} else if >=1.20.5 {
+    /*@Inject(method = "renderHotbarAndDecorations", at = @At("HEAD"))
+    private void renderOverlay(GuiGraphics graphics, float partialTicks, CallbackInfo ci) {
+        ClientEvents.Hooks.overlay(graphics, partialTicks);
+    *///?} else if >=1.20 {
     /*@Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;getPlayerMode()Lnet/minecraft/world/level/GameType;", ordinal = 0))
     private void renderOverlay(GuiGraphics graphics, float partialTicks, CallbackInfo ci) {
         ClientEvents.Hooks.overlay(graphics, partialTicks);

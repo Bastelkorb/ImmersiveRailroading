@@ -57,7 +57,9 @@ public class Recipes {
                 //? if >=1.20.3 {
                 ShapedRecipe recipe = new ShapedRecipe("", CraftingBookCategory.MISC, new ShapedRecipePattern(width, height, input, Optional.empty()), item.internal());
                 event.registerCraftingRecipe(new RecipeHolder<>(itemName, recipe), ingredients);
-                //?} else {
+                //?} else if >=1.20.2 {
+                /*event.registerCraftingRecipe(new RecipeHolder<>(itemName, new ShapedRecipe("", CraftingBookCategory.MISC, width, height, input, item.internal())), ingredients);
+                *///?} else {
                 /*event.registerCraftingRecipe(new ShapedRecipe(itemName, "", CraftingBookCategory.MISC, width, height, input, item.internal()), ingredients);
                 *///?}
             });

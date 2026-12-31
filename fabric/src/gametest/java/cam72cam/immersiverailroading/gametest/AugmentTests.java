@@ -141,12 +141,14 @@ public class AugmentTests implements FabricGameTest {
         BlockPos detectorPos = site.ground.offset(X, 1, 0);
         BlockPos controlPos = site.ground.offset(X + 2, 1, 0);
         helper.runAfterDelay(40, () -> {
+            //? if computercraft {
             helper.assertTrue("ir_augment_detector".equals(ComputerCraftCalls.type(site.level, detectorPos)), "Type " + ComputerCraftCalls.type(site.level, detectorPos));
             helper.assertTrue(ComputerCraftCalls.type(site.level, site.ground.offset(X - 4, 1, 0)) == null, "Plain track is a peripheral");
             Map<?, ?> info = (Map<?, ?>) ComputerCraftCalls.call(site.level, detectorPos, "info");
             helper.assertTrue(info != null && loco.getDefinitionID().equals(info.get("id")), "Info " + info);
             ComputerCraftCalls.call(site.level, controlPos, "setThrottle", 0.5);
             helper.assertTrue(Math.abs(loco.getThrottle() - 0.5) < 0.05, "Throttle " + loco.getThrottle());
+            //?}
             helper.succeed();
         });
     }

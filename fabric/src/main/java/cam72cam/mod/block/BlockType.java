@@ -191,7 +191,7 @@ public abstract class BlockType {
         *///?}
 
         @Override
-        //? if >=1.20.2 {
+        //? if >=1.20.3 {
         public net.minecraft.world.item.ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         //?} else {
         /*public net.minecraft.world.item.ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {

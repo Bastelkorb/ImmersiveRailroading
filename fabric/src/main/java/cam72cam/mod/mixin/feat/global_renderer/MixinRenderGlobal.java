@@ -28,7 +28,11 @@ public class MixinRenderGlobal {
     public void injectRenderGlobal(DeltaTracker delta, boolean outline, Camera camera, GameRenderer gameRenderer,
                                    LightTexture lightTexture, Matrix4f matrix4f1, Matrix4f matrix, CallbackInfo ci,
                                    @Local PoseStack pose) {
-    //?} else {
+    //?} else if >=1.20.5 {
+    /*public void injectRenderGlobal(float partialTicks, long finish, boolean outline, Camera camera, GameRenderer gameRenderer,
+                                   LightTexture lightTexture, Matrix4f matrix4f1, Matrix4f matrix, CallbackInfo ci,
+                                   @Local PoseStack pose) {
+    *///?} else {
     /*public void injectRenderGlobal(PoseStack pose, float partialTicks, long finish, boolean outline, Camera camera, GameRenderer gameRenderer,
                                    LightTexture lightTexture, Matrix4f matrix, CallbackInfo ci) {
     *///?}

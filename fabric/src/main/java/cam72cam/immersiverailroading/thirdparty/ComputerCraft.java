@@ -1,5 +1,6 @@
 package cam72cam.immersiverailroading.thirdparty;
 
+//? if computercraft {
 import cam72cam.immersiverailroading.IRBlocks;
 import cam72cam.immersiverailroading.ImmersiveRailroading;
 import cam72cam.immersiverailroading.entity.EntityRollingStock;
@@ -242,3 +243,4 @@ public class ComputerCraft {
         }
     }
 }
+//?}

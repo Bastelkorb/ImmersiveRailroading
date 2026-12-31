@@ -75,8 +75,30 @@ class Site {
                 return true;
             }
         };
+        giveProfileCache(level.getServer());
         level.getServer().getPlayerList().placeNewPlayer(new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND), player);
         return player;
+    }
+
+    /^* The test server has no profile cache, but players cannot join without one in these versions ^/
+    private static void giveProfileCache(net.minecraft.server.MinecraftServer server) {
+        if (server.getProfileCache() != null) {
+            return;
+        }
+        try {
+            for (java.lang.reflect.Field field : net.minecraft.server.MinecraftServer.class.getDeclaredFields()) {
+                if (field.getType() == net.minecraft.server.Services.class) {
+                    field.setAccessible(true);
+                    net.minecraft.server.Services old = (net.minecraft.server.Services) field.get(server);
+                    java.io.File file = java.io.File.createTempFile("profiles", ".json");
+                    file.deleteOnExit();
+                    field.set(server, new net.minecraft.server.Services(old.sessionService(), old.serviceSignatureValidator(), old.profileRepository(),
+                            new net.minecraft.server.players.GameProfileCache(old.profileRepository(), file)));
+                }
+            }
+        } catch (ReflectiveOperationException | java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
     }
     *///?}
 
