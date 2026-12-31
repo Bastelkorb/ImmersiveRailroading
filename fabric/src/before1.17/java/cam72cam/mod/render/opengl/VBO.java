@@ -3,7 +3,6 @@ package cam72cam.mod.render.opengl;
 import cam72cam.mod.event.ClientEvents;
 import cam72cam.mod.model.util.VertexBuffer;
 import cam72cam.mod.util.With;
-import com.mojang.blaze3d.systems.RenderSystem;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL15;
@@ -156,7 +155,7 @@ public class VBO {
             }
 
             if (state.stage == RenderContext.Stage.GUI) {
-                RenderSystem.enableDepthTest();
+                Vertices.depthTest(true);
             }
 
             this.restore = RenderContext.apply(state).and(() -> {
@@ -164,7 +163,7 @@ public class VBO {
                 GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, oldVbo);
 
                 if (state.stage == RenderContext.Stage.GUI) {
-                    RenderSystem.disableDepthTest();
+                    Vertices.depthTest(false);
                 }
             });
         }

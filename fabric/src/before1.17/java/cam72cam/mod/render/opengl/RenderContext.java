@@ -4,9 +4,6 @@ import cam72cam.mod.ModCore;
 import cam72cam.mod.gui.helpers.GUIHelpers;
 import cam72cam.mod.render.ShaderHelper;
 import cam72cam.mod.util.With;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
@@ -23,7 +20,6 @@ import static cam72cam.mod.render.opengl.Texture.NO_TEXTURE;
 public class RenderContext {
     //Lightmap UV coordinate for full bright
     public static final int FULL_BRIGHT = 240;
-    public static final MultiBufferSource.BufferSource IMMEDIATE = MultiBufferSource.immediate(new BufferBuilder(16*1024));
 
     private static FloatBuffer fourFloatBuffer;
     private static IntBuffer fourIntBuffer;
@@ -73,8 +69,8 @@ public class RenderContext {
 
         boolean shaderActive = ShaderHelper.isShaderPackEnabled();
         int standardTextureID = GL13.GL_TEXTURE0;
-        int lightmapTextureID = GL13.GL_TEXTURE2;
-        int normalTextureID = GL13.GL_TEXTURE1;
+        int lightmapTextureID = Vertices.LIGHTMAP;
+        int normalTextureID = Vertices.NORMALS;
         int specularTextureID = GL13.GL_TEXTURE3;
 
         if (state.lightmap != null) {
@@ -239,7 +235,7 @@ public class RenderContext {
             boolean oldValue = GL11.glGetBoolean(GL11.GL_SCISSOR_TEST);
             applyBool(GL11.GL_SCISSOR_TEST, state.scissor_test);
             if (state.scissor_test && state.scissor_range != null) {
-                int scaleFactor = (int) Minecraft.getInstance().getWindow().getGuiScale();
+                int scaleFactor = GUIHelpers.getScaleFactor();
                 int screenHeight = GUIHelpers.getScreenHeight() * scaleFactor;
 
                 int x = (int) (state.scissor_range.getMinX() * scaleFactor);

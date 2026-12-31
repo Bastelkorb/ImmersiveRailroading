@@ -6,6 +6,7 @@ import cam72cam.mod.render.opengl.BlendMode;
 import cam72cam.mod.render.opengl.RenderContext;
 import cam72cam.mod.render.opengl.RenderState;
 import cam72cam.mod.world.World;
+//? if >=1.15
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -83,7 +84,7 @@ public abstract class Particle {
                 }
 
                 @Override
-                public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
+                public void render(/*? if >=1.15 {*/VertexConsumer buffer, Camera renderInfo, float partialTicks/*?} else {*//*com.mojang.blaze3d.vertex.BufferBuilder buffer, Camera renderInfo, float partialTicks, float rotationX, float rotationZ, float rotationYZ, float rotationXY, float rotationXZ*//*?}*/) {
                     RenderState base = new RenderState();
                     base.blend(new BlendMode(BlendMode.GL_SRC_ALPHA, BlendMode.GL_ONE_MINUS_SRC_ALPHA));
                     base.alpha_test(true);
@@ -94,7 +95,7 @@ public abstract class Particle {
                     com.mojang.blaze3d.systems.RenderSystem.alphaFunc(516, 0.003921569F);
                     *///?}
                     base.stage(RenderContext.Stage.ENTITY);
-                    Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
+                    Minecraft.getInstance().gameRenderer./*? if >=1.15 {*/lightTexture()./*?}*/turnOffLightLayer();
 
                     Vec3 vec3d = renderInfo.getPosition();
                     ip.ticks = age;
@@ -118,9 +119,9 @@ public abstract class Particle {
                     }
 
 
-                    Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
+                    Minecraft.getInstance().gameRenderer./*? if >=1.15 {*/lightTexture()./*?}*/turnOnLightLayer();
                     //? if <1.17 {
-                    /*com.mojang.blaze3d.systems.RenderSystem.defaultAlphaFunc();
+                    /*com.mojang.blaze3d.systems.RenderSystem./^? if >=1.15 {^/defaultAlphaFunc()/^?} else {^//^alphaFunc(516, 0.1F)^//^?}^/;
                     *///?}
                 }
 

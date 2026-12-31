@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -24,10 +23,6 @@ public class GuiGraphics {
     private final PoseStack pose = new PoseStack();
 
     private GuiGraphics() {
-    }
-
-    public GuiGraphics(Minecraft minecraft, MultiBufferSource.BufferSource buffers) {
-        this();
     }
 
     public static GuiGraphics current() {

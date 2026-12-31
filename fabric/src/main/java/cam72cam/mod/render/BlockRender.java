@@ -2,8 +2,12 @@ package cam72cam.mod.render;
 
 import cam72cam.mod.event.CommonEvents;
 import cam72cam.mod.resource.BuiltinPack;
+//? if >=1.15 {
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+//?} else {
+/*import net.fabricmc.fabric.api.client.render.ColorProviderRegistry;
+*///?}
 import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
 import net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
@@ -63,8 +67,16 @@ public class BlockRender {
     private static final Map<Identifier, Function<BlockEntity, StandardModel>> renderers = new HashMap<>();
     /** Internal, do not use.  Is fired by UMC directly once all blocks are registered */
     public static void registerClientEvents() {
+        //? if >=1.15 {
         renderers.forEach((type, render) -> {
             /*? if >=1.19.4 {*/BlockEntityRenderers/*?} else if >=1.17 {*//*net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry*//*?} else {*//*net.fabricmc.fabric.api.client.rendereregistry.v1.BlockEntityRendererRegistry.INSTANCE*//*?}*/.register(TileEntity.getType(type), (ted) -> new BlockEntityRenderer<TileEntity>(/*? if <1.17 {*//*ted*//*?}*/) {
+        //?} else {
+        /*{
+            // There is one renderer for each class before 1.15, and all blocks have the same one
+            Map<net.minecraft.world.level.block.entity.BlockEntityType<?>, Function<BlockEntity, StandardModel>> byType = new HashMap<>();
+            renderers.forEach((type, render) -> byType.put(TileEntity.getType(type), render));
+            net.fabricmc.fabric.api.client.render.BlockEntityRendererRegistry.INSTANCE.register(TileEntity.class, new BlockEntityRenderer<TileEntity>() {
+        *///?}
                 //? if >=1.17 {
                 @Override
                 public boolean shouldRender(TileEntity p_173568_, Vec3 p_173569_) {
@@ -73,7 +85,17 @@ public class BlockRender {
                 //?}
 
                 @Override
+                //? if >=1.15 {
                 public void render(TileEntity te, float partialTicks, PoseStack var3, MultiBufferSource var4, int combinedLightIn, int var6) {
+                //?} else {
+                /*public void render(TileEntity te, double x, double y, double z, float partialTicks, int destroyStage) {
+                    Function<BlockEntity, StandardModel> render = byType.get(te.getType());
+                    if (render == null) {
+                        return;
+                    }
+                    PoseStack var3 = new PoseStack(x, y, z);
+                    int combinedLightIn = te.getLevel().getLightColor(te.getBlockPos(), 0);
+                *///?}
                     if (ModCore.isInReload()) {
                         return;
                     }
@@ -105,7 +127,7 @@ public class BlockRender {
                     return true;
                 }
             });
-        });
+        }/*? if >=1.15 {*/)/*?}*/;
     }
 
     // TODO version for non TE blocks
@@ -115,6 +137,7 @@ public class BlockRender {
 
         CommonEvents.Block.REGISTER.post(() -> {
             ColorProviderRegistry.BLOCK.register((state, worldIn, pos, tintIndex) -> worldIn != null && pos != null ? BiomeColors.getAverageGrassColor(worldIn, pos) : GrassColor.get(0.5D, 1.0D), block.internal);
+            //? if >=1.15
             BlockRenderLayerMap.INSTANCE.putBlock(block.internal, RenderType.cutoutMipped());
         });
         // The real model is put in place below, this keeps minecraft from complaining
@@ -168,10 +191,12 @@ public class BlockRender {
                     return true;
                 }
 
+                //? if >=1.15 {
                 @Override
                 public boolean usesBlockLight() {
                     return false;
                 }
+                //?}
 
                 @Override
                 public boolean isCustomRenderer() {

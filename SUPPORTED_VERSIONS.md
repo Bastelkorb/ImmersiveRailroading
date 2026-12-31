@@ -11,3 +11,5 @@ Hier stehen nur Versionen, deren JAR gebaut und im Spiel getestet ist. Den Forts
 | 1.19.4 | Fabric ab 0.16.10 | 17 | ab 0.87.0 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
 | 1.18.2 | Fabric ab 0.16.10 | 17 | ab 0.77.0 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
 | 1.17.1 | Fabric ab 0.16.10 | 16 | ab 0.46.1 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
+| 1.16.5 | Fabric ab 0.16.10 | 8 | ab 0.42.0 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
+| 1.15.2 | Fabric ab 0.16.10 | 8 | ab 0.28.5 | bestanden | Spieltests bestanden, fertige JAR bestanden, Client bestanden | Tanks anderer Mods werden nicht erkannt, da Fabric vor 1.16 keine gemeinsame Schnittstelle für Flüssigkeiten hat. Eimer und die Tanks dieser Mod funktionieren.; Rechte lassen sich nicht über Rechte-Mods vergeben, es zählt der Operator-Status. |

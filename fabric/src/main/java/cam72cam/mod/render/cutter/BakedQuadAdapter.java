@@ -170,7 +170,8 @@ public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplat
 
         int light = data[base + 6];
 
-        int packedNormal = data[base + 7];
+        // There are no normals before 1.15
+        int packedNormal = STRIDE > 7 ? data[base + 7] : 0;
         byte nx = (byte) packedNormal;
         byte ny = (byte) (packedNormal >> 8);
         byte nz = (byte) (packedNormal >> 16);
@@ -193,6 +194,8 @@ public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplat
 
         data[base + 6] = v.light;
 
-        data[base + 7] = (v.nx & 0xff) | ((v.ny & 0xff) << 8) | ((v.nz & 0xff) << 16);
+        if (STRIDE > 7) {
+            data[base + 7] = (v.nx & 0xff) | ((v.ny & 0xff) << 8) | ((v.nz & 0xff) << 16);
+        }
     }
 }

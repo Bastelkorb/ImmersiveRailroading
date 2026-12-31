@@ -122,6 +122,14 @@ public class ClientScenario implements ClientModInitializer {
         mc.execute(mc::stop);
     }
 
+    private void leaveWorld() {
+        client(() -> {
+            mc.level.disconnect();
+            mc./*? if >=1.20.2 {*/disconnect/*?} else {*//*clearLevel*//*?}*/(new TitleScreen());
+            return null;
+        });
+    }
+
     private void prepare() throws Exception {
         client(() -> {
             mc.options.pauseOnLostFocus = false;
@@ -283,11 +291,7 @@ public class ClientScenario implements ClientModInitializer {
 
         step("sees new track", () -> waitFor("track", 30, () -> client(() -> World.get(mc.level).getBlockEntity(new Vec3i(45, Site.GRASS + 1, 12), TileRailBase.class) != null)));
         sleep(3000);
-        client(() -> {
-            mc.level.disconnect();
-            mc./*? if >=1.20.2 {*/disconnect/*?} else {*//*clearLevel*//*?}*/(new TitleScreen());
-            return null;
-        });
+        leaveWorld();
     }
 
     /** Second player on a dedicated server, watches the first one */
@@ -303,11 +307,7 @@ public class ClientScenario implements ClientModInitializer {
             check(loco.isTurnedOn() && loco.getThrottle() > 0, "Client does not know: on " + loco.isTurnedOn() + ", throttle " + loco.getThrottle());
         });
         step("driver leaves", () -> waitFor("empty seat", 90, () -> client(() -> loco.getPassengerCount() == 0)));
-        client(() -> {
-            mc.level.disconnect();
-            mc./*? if >=1.20.2 {*/disconnect/*?} else {*//*clearLevel*//*?}*/(new TitleScreen());
-            return null;
-        });
+        leaveWorld();
     }
 
     private List<LocomotiveDiesel> guestLocos() {

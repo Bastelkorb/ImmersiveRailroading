@@ -14,8 +14,10 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 //? if >=1.17 {
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-//?} else {
+//?} else if >=1.15 {
 /*import net.fabricmc.fabric.api.client.rendereregistry.v1.EntityRendererRegistry;
+*///?} else {
+/*import net.fabricmc.fabric.api.client.render.EntityRendererRegistry;
 *///?}
 import net.minecraft.resources.ResourceLocation;
 
@@ -49,19 +51,22 @@ public class EntityRenderer<T extends ModdedEntity> extends net.minecraft.client
     public static void registerClientEvents() {
         // Hook in our entity renderer which will dispatch to the IEntityRenderers
         ClientEvents.REGISTER_ENTITY.subscribe(() -> {
+            //? if >=1.15 {
             renderers.forEach((cls, renderer) -> {
                 EntityRendererRegistry./*? if >=1.17 {*/register(EntityRegistry.type(cls), EntityRenderer::new)/*?} else {*//*INSTANCE.register(EntityRegistry.type(cls), (manager, context) -> new EntityRenderer<>(manager))*//*?}*/;
             });
+            //?} else
+            /*EntityRendererRegistry.INSTANCE.register(ModdedEntity.class, (manager, context) -> new EntityRenderer<>(manager));*/
         });
 
         // Don't render seat entities
-        ClientEvents.REGISTER_ENTITY.subscribe(() -> registerInvisible(SeatEntity.TYPE));
+        ClientEvents.REGISTER_ENTITY.subscribe(() -> registerInvisible(SeatEntity.TYPE, SeatEntity.class));
         //? if <1.17
         /*ClientEvents.REGISTER_ENTITY.subscribe(Light::registerRenderers);*/
     }
 
-    static <E extends net.minecraft.world.entity.Entity> void registerInvisible(net.minecraft.world.entity.EntityType<E> type) {
-        EntityRendererRegistry./*? if >=1.17 {*/register(type, manager/*?} else {*//*INSTANCE.register(type, (manager, context)*//*?}*/ -> new net.minecraft.client.renderer.entity.EntityRenderer<E>(manager) {
+    static <E extends net.minecraft.world.entity.Entity> void registerInvisible(net.minecraft.world.entity.EntityType<E> type, Class<E> cls) {
+        EntityRendererRegistry./*? if >=1.17 {*/register(type, manager/*?} else {*//*INSTANCE.register(/^? if >=1.15 {^/type/^?} else {^//^cls^//^?}^/, (manager, context)*//*?}*/ -> new net.minecraft.client.renderer.entity.EntityRenderer<E>(manager) {
             @Nullable
             @Override
             public ResourceLocation getTextureLocation(E entity) {
@@ -138,7 +143,13 @@ public class EntityRenderer<T extends ModdedEntity> extends net.minecraft.client
     }*/
 
     @Override
+    //? if >=1.15 {
     public void render(T stock, float entityYaw, float partialTicks, PoseStack p_225623_4_, MultiBufferSource p_225623_5_, int i) {
+    //?} else {
+    /*public void render(T stock, double x, double y, double z, float entityYaw, float partialTicks) {
+        PoseStack p_225623_4_ = new PoseStack(x, y, z);
+        int i = stock.getLightColor();
+    *///?}
         Entity self = stock.getSelf();
 
         RenderType.cutout().setupRenderState();
@@ -169,9 +180,9 @@ public class EntityRenderer<T extends ModdedEntity> extends net.minecraft.client
         RenderType.translucent().clearRenderState();
     }
 
-    /** The shaders take care of this since 1.17 */
+    /** The shaders take care of this since 1.17, and it is always on for entities before 1.15 */
     private static void setupLight(boolean on) {
-        //? if <1.17 {
+        //? if <1.17 && >=1.15 {
         /*if (on) {
             com.mojang.blaze3d.platform.Lighting.turnBackOn();
             net.minecraft.client.Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();

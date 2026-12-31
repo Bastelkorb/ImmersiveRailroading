@@ -2,7 +2,6 @@ package cam72cam.mod.render.opengl;
 
 import cam72cam.mod.resource.Identifier;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
@@ -27,7 +26,7 @@ public class MinecraftTexture implements Texture {
     public int getId() {
         TextureManager texManager = Minecraft.getInstance().getTextureManager();
 
-        AbstractTexture tex = texManager.getTexture(id.internal);
+        var tex = texManager.getTexture(id.internal);
         //noinspection ConstantConditions
         if (tex == null) {
             try {
@@ -78,6 +77,13 @@ public class MinecraftTexture implements Texture {
 
                             @Override
                             public Collection<ResourceLocation> listResources(String path, Predicate<String> filter) {
+                                throw new RuntimeException("INVALID");
+                            }
+                            *///?}
+
+                            //? if <1.15 {
+                            /*@Override
+                            public void add(PackResources pack) {
                                 throw new RuntimeException("INVALID");
                             }
                             *///?}

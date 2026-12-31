@@ -25,6 +25,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LevelRenderer.class)
 public class MixinRenderGlobal {
+    //? if <1.15 {
+    /*@Inject(method = "renderEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;setupDestroyState()V"))
+    public void injectRenderGlobal(Camera camera, net.minecraft.client.renderer.culling.Culler culler, float partialTicks, CallbackInfo ci) {
+        com.mojang.blaze3d.platform.Lighting.turnOff();
+        RenderType.cutoutMipped().setupRenderState();
+        Vec3d pos = GlobalRender.getCameraPos(partialTicks);
+        GlobalRender.renderGlobalFuncs(new RenderState().translate(-pos.x, -pos.y, -pos.z), partialTicks);
+        RenderType.cutoutMipped().clearRenderState();
+        com.mojang.blaze3d.platform.Lighting.turnOn();
+    }
+    *///?} else {
     //For GlobalRender
     @Inject(method = "renderLevel",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;checkPoseStack(Lcom/mojang/blaze3d/vertex/PoseStack;)V", ordinal = 1))
@@ -48,4 +59,5 @@ public class MixinRenderGlobal {
         GlobalRender.renderGlobalFuncs(state.clone(), partialTicks);
         RenderType.cutoutMipped().clearRenderState();
     }
+    //?}
 }

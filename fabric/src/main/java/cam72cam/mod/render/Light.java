@@ -97,7 +97,7 @@ public class Light {
     /*/^* The game refuses to start without a renderer for everything, even though these are never part of the world ^/
     static void registerRenderers() {
         for (int i = 1; i <= 15; i++) {
-            EntityRenderer.registerInvisible(types[i]);
+            EntityRenderer.registerInvisible(types[i], LightEntity.class);
         }
     }
     *///?}

@@ -21,6 +21,7 @@ public enum ClickResult {
     public static ClickResult from(InteractionResult ear) {
         switch (ear) {
             case SUCCESS:
+            //? if >=1.15
             case CONSUME:
                 return ACCEPTED;
             case PASS:

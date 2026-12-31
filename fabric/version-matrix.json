@@ -44,9 +44,17 @@
         "energy": "0.1.1"
       },
       "status": "in-development",
-      "build": "not-started",
-      "tests": {},
-      "known_issues": []
+      "build": "passed",
+      "tests": {
+        "game_tests": "passed",
+        "finished_jar": "passed",
+        "client": "passed"
+      },
+      "known_issues": [
+        "Tanks anderer Mods werden nicht erkannt, da Fabric vor 1.16 keine gemeinsame Schnittstelle für Flüssigkeiten hat. Eimer und die Tanks dieser Mod funktionieren.",
+        "Rechte lassen sich nicht über Rechte-Mods vergeben, es zählt der Operator-Status.",
+        "Unter Windows endet das Spiel nach dem Schließen mit dem Fehlercode 0xC0000409. Das passiert auch ohne diese Mod, die Welt ist dann schon gespeichert."
+      ]
     },
     {
       "minecraft": "1.15.2",
@@ -62,7 +70,7 @@
       "dependencies": {
         "energy": "0.1.1"
       },
-      "status": "in-development",
+      "status": "supported",
       "build": "passed",
       "tests": {
         "game_tests": "passed",
@@ -91,7 +99,7 @@
         "iris": "1.4.5+1.16.5",
         "sodium": "mc1.16.5-0.2.0"
       },
-      "status": "in-development",
+      "status": "supported",
       "build": "passed",
       "tests": {
         "game_tests": "passed",

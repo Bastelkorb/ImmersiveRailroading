@@ -9,7 +9,7 @@ import cam72cam.mod.ModCore;
 import cam72cam.mod.fluid.Fluid;
 import cam72cam.mod.item.ItemStack;
 import cam72cam.mod.render.opengl.BlendMode;
-import cam72cam.mod.platform.client.Matrices;
+import cam72cam.mod.platform.client.Batches;
 import cam72cam.mod.render.opengl.RenderContext;
 import cam72cam.mod.render.opengl.RenderState;
 import cam72cam.mod.render.opengl.Vertices;
@@ -59,7 +59,7 @@ public class GUIHelpers {
 
     //Initial value
     public static GuiGraphics graphics
-            = new GuiGraphics(Minecraft.getInstance(), Minecraft.getInstance().gameRenderer.renderBuffers.bufferSource());
+            = /*? if >=1.16 {*/new GuiGraphics(Minecraft.getInstance(), Minecraft.getInstance().gameRenderer.renderBuffers.bufferSource())/*?} else {*//*GuiGraphics.current()*//*?}*/;
 
     /** Draw a solid color block */
     public static void drawRect(int x, int y, int width, int height, int color) {
@@ -178,11 +178,7 @@ public class GUIHelpers {
         state.depth_test(false);
         try (With with = RenderContext.apply(state)) {
             Font font = Minecraft.getInstance().font;
-            font.drawInBatch(
-                    text, x, y, color, false, Matrices.identity(),
-                    RenderContext.IMMEDIATE, Font.DisplayMode.SEE_THROUGH, 0, 15728880
-            );
-            RenderContext.IMMEDIATE.endBatch();
+            Batches.drawText(font, text, x, y, color, Font.DisplayMode.SEE_THROUGH);
         }
     }
 
@@ -198,17 +194,18 @@ public class GUIHelpers {
         state.depth_test(false);
         try (With with = RenderContext.apply(state)) {
             Font font = Minecraft.getInstance().font;
-            font.drawInBatch(
-                    text, x - font.width(text) / 2f, y, color, false, Matrices.identity(),
-                    RenderContext.IMMEDIATE, Font.DisplayMode.SEE_THROUGH, 0, 15728880
-            );
-            RenderContext.IMMEDIATE.endBatch();
+            Batches.drawText(font, text, x - font.width(text) / 2f, y, color, Font.DisplayMode.SEE_THROUGH);
         }
     }
 
     /** Gat a string's internal width for further use */
     public static int getTextWidth(String text) {
         return Minecraft.getInstance().font.width(text);
+    }
+
+    /** Internal, how many real pixels one of the screen has */
+    public static int getScaleFactor() {
+        return (int) Minecraft.getInstance().getWindow().getGuiScale();
     }
 
     /** Screen Width in pixels (std coords) */

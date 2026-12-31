@@ -60,7 +60,8 @@ public abstract class BlockTypeEntity extends BlockType {
     public final BlockEntity createBlockEntity(World world, Vec3i pos) {
         TileEntity te = ((TileEntity) ((BlockTypeInternal)internal).newBlockEntity(/*? if >=1.17 {*/pos.internal(), Blocks.AIR.defaultBlockState()/*?} else {*//*world.internal*//*?}*/));
         te.hasTileData = true;
-        te./*? if >=1.17 {*/setLevel(world.internal)/*?} else {*//*setLevelAndPosition(world.internal, pos.internal())*//*?}*/;
+        te./*? if >=1.17 {*/setLevel(world.internal)/*?} else if >=1.15 {*//*setLevelAndPosition(world.internal, pos.internal())*//*?} else {*//*setLevel(world.internal);
+        te.setPosition(pos.internal())*//*?}*/;
         return te.instance();
     }
 

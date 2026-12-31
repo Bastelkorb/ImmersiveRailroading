@@ -94,10 +94,12 @@ public class ItemStack {
     }
 
     private static class DetachedTag extends HashMap<String, Tag> {
-        private final CompoundTag tag = new CompoundTag(this);
+        private final CompoundTag tag = new CompoundTag(/*? if >=1.15 {*/this/*?}*/);
         private transient net.minecraft.world.item.ItemStack stack;
 
         private DetachedTag(net.minecraft.world.item.ItemStack stack) {
+            //? if <1.15
+            /*tag.tags = this;*/
             this.stack = stack;
         }
 

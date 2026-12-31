@@ -3,6 +3,7 @@ package cam72cam.mod.render;
 import cam72cam.mod.item.Fuzzy;
 import cam72cam.mod.item.ItemStack;
 import cam72cam.mod.math.Plane;
+import cam72cam.mod.platform.client.Batches;
 import cam72cam.mod.render.opengl.RenderContext;
 import cam72cam.mod.render.opengl.RenderState;
 import cam72cam.mod.render.opengl.Texture;
@@ -12,13 +13,13 @@ import cam72cam.mod.util.With;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BakedQuad;
+//? if >=1.15
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.WeightedBakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -121,9 +122,7 @@ public class StandardModel {
             matrix.model_view().multiply(transform);
 
             try (With ctx = RenderContext.apply(matrix)) {
-                Minecraft.getInstance().getItemRenderer().renderStatic(stack.internal(), ItemDisplayContext.NONE, 15728880, OverlayTexture.NO_OVERLAY,
-                                                                       new PoseStack(), RenderContext.IMMEDIATE/*? if >=1.19.4 {*/, null, 0/*?} else if >=1.17 {*//*, 0*//*?}*/);
-                RenderContext.IMMEDIATE.endBatch();
+                Batches.drawItem(stack.internal());
             }
         });
         return this;
@@ -163,7 +162,8 @@ public class StandardModel {
             return;
         }
 
-        try (With ctx = RenderContext.apply(state.clone().texture(Texture.wrap(new Identifier(TextureAtlas.LOCATION_BLOCKS))))) {
+        // The shades are part of the vertices before 1.15, there are no normals
+        try (With ctx = RenderContext.apply(state.clone()/*? if <1.15 {*//*.lighting(false)*//*?}*/.texture(Texture.wrap(new Identifier(TextureAtlas.LOCATION_BLOCKS))))) {
             BufferBuilder worldRenderer = Vertices.begin(Tesselator.getInstance(), VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
 
             for (Pair<BlockState, BakedModel> model : models) {
@@ -188,7 +188,17 @@ public class StandardModel {
                     quads.addAll(model.getRight().getQuads(null, facing, Minecraft.getInstance().font.random));
                 }
 
+                //? if >=1.15 {
                 quads.forEach(quad -> worldRenderer.putBulkData(new PoseStack().last(), quad, f, f1, f2,/*? if >=1.20.5 {*/ 1.0F,/*?}*/ 12 << 4, OverlayTexture.NO_OVERLAY));
+                //?} else {
+                /*quads.forEach(quad -> {
+                    worldRenderer.putBulkData(quad.getVertices());
+                    worldRenderer.faceTex2(12 << 4, 12 << 4, 12 << 4, 12 << 4);
+                    for (int vertex = 1; vertex <= 4; vertex++) {
+                        worldRenderer.faceTint(f, f1, f2, vertex);
+                    }
+                });
+                *///?}
             }
             Vertices.draw(worldRenderer);
         }
@@ -211,12 +221,6 @@ public class StandardModel {
                     inGuiBlock.forEach((k, v) -> v.render(state.clone(), partialTicks, light));
             }
         }
-
-        if (!RenderContext.IMMEDIATE./*? if >=1.21 {*/startedBuilders/*?} else {*//*startedBuffers*//*?}*/.isEmpty()) {
-            try (With ctx = RenderContext.apply(state.clone().texture(Texture.wrap(new Identifier(TextureAtlas.LOCATION_BLOCKS))))) {
-                RenderContext.IMMEDIATE.endBatch();
-            }
-        }
     }
 
     /** Is there anything that's not MC standard in this model? */
@@ -234,10 +238,7 @@ public class StandardModel {
                 matrix.model_view().rotate(Math.toRadians(90), 1, 0, 0);
             }
             try (With ctx = RenderContext.apply(matrix)) {
-                Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.NONE,
-                                                                       light, OverlayTexture.NO_OVERLAY,
-                                                                       new PoseStack(), RenderContext.IMMEDIATE/*? if >=1.19.4 {*/, null, 0/*?} else if >=1.17 {*//*, 0*//*?}*/);
-                RenderContext.IMMEDIATE.endBatch();
+                Batches.drawItem(stack, light);
             }
         };
     }

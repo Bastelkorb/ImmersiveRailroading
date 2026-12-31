@@ -72,16 +72,20 @@ val absent = listOfNotNull(
     "MixinItemRenderer".takeIf { mc >= "1.16" },
     "MixinLevelRenderer".takeIf { mc >= "1.16" },
     "MixinLivingEntity".takeIf { mc >= "1.16" },
+    "MixinEntityBlockRenderer".takeIf { mc >= "1.15" },
     "MixinMouseHandlerScreens".takeIf { mc >= "1.16" },
 )
 /** Classes which are entirely different in older versions, by the first version that does not need them. The later ones win. */
-val older = listOf("1.17", "1.16").filter { mc < it }
+val older = listOf("1.17", "1.16", "1.15").filter { mc < it }
 /** Connect our storages to Fabric's transfer API, which does not exist before 1.16. */
 val transfer = listOf("FluidHandlerStorage", "ItemHandlerStorage", "StorageFluidHandler").map { "cam72cam/mod/platform/transfer/$it.java" }
 sourceSets.main {
     java.srcDir(common.resolve("java"))
     resources.srcDir(common.resolve("resources"))
-    java.exclude { file -> file.path.startsWith("cam72cam/mod/mixin/") && absent.any { file.path.endsWith("/${it.replace('.', '/')}.java") } }
+    java.exclude { file -> file.path.startsWith("cam72cam/mod/mixin/") && absent.any {
+        // Without a package it is one of the list for Fabric, others have the same name
+        file.path.endsWith("/${(if ('.' in it) it else "fabric.$it").replace('.', '/')}.java")
+    } }
     if (mc < "1.16") java.exclude { it.path in transfer }
     // Graphics without shaders and the like. They take the place of the classes with the same name.
     val folders = older.map { rootProject.file("src/before$it/java") }
@@ -306,7 +310,32 @@ val gameLauncher = javaToolchains.launcherFor {
     languageVersion = JavaLanguageVersion.of(gameJava)
     vendor = JvmVendorSpec.ADOPTIUM
 }
-tasks.register<ClientProductionRunTask>("runFinishedJar") {
+
+/**
+ * 1.14.4 crashes on Windows after it has been closed, even without this mod: 0xC0000409 while the native libraries are
+ * unloaded. Then the result of the tests in the log decides, everything else is still an error.
+ */
+abstract class TestedClient : ClientProductionRunTask() {
+    @get:Input
+    abstract val crashesAtExit: Property<Boolean>
+
+    override fun run() {
+        val log = runDir.file("logs/latest.log").get().asFile
+        log.delete()
+        try {
+            super.run()
+        } catch (e: org.gradle.process.ProcessExecutionException) {
+            val known = crashesAtExit.get() && e.message.orEmpty().contains("" + 0xC0000409.toInt())
+            if (!known || !log.exists() || !log.readText().contains("SCENARIO finished with 0 failures")) {
+                throw e
+            }
+            logger.lifecycle("The tests passed, the game crashed when it was closed as Minecraft 1.14.4 does on Windows")
+        }
+    }
+}
+tasks.withType<TestedClient>().configureEach { crashesAtExit = mc < "1.15" }
+
+tasks.register<TestedClient>("runFinishedJar") {
     mods.from(finishedTests)
     javaLauncher = gameLauncher
     runDir = rootProject.file("run/$minecraft/finished")
@@ -325,7 +354,7 @@ tasks.register<ServerProductionRunTask>("runFinishedServer") {
 
 // They need a world of the client before 1.17, as there is no server for tests. The libraries of these versions
 // are unstable on the Java version that the sources need, so it has to be the finished JAR.
-if (mc < "1.17") tasks.register<ClientProductionRunTask>("runGametest") {
+if (mc < "1.17") tasks.register<TestedClient>("runGametest") {
     mods.from(finishedTests)
     javaLauncher = gameLauncher
     runDir = rootProject.file("run/$minecraft/gametest")

@@ -19,7 +19,7 @@ public class MixinModelBakery {
     private Map</*? if >=1.21 {*/ModelResourceLocation/*?} else {*//*net.minecraft.resources.ResourceLocation*//*?}*/, BakedModel> bakedTopLevelModels;
 
     @Inject(method = /*? if >=1.19.3 {*/"bakeModels"/*?} else {*//*"uploadTextures"*//*?}*/, at = @At("TAIL"))
-    private void onBaked(/*? if >=1.19.3 {*/CallbackInfo ci/*?} else {*//*org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.client.renderer.texture.AtlasSet> cir*//*?}*/) {
+    private void onBaked(/*? if >=1.19.3 || <1.15 {*/CallbackInfo ci/*?} else {*//*org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.client.renderer.texture.AtlasSet> cir*//*?}*/) {
         ClientEvents.Hooks.modelsBaked(bakedTopLevelModels);
     }
 }

@@ -220,9 +220,12 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
 
         // TODO 1.20.1 decorations?
         graphics.renderItem(stack.internal(), x, y);
+        //? if >=1.16 {
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 200);
+        //?}
         graphics.fill(RenderType.guiOverlay(), x, y, x + 16, y + 16, 0x80FFFFFF);
+        //? if >=1.16
         graphics.pose().popPose();
 
 //        try (With ctx = RenderContext.apply(
@@ -253,7 +256,7 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
             spriteId = "minecraft:block/fire_1";
         }
 
-        TextureAtlasSprite sprite = minecraft.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(ResourceLocation.tryParse(spriteId));
+        TextureAtlasSprite sprite = minecraft./*? if >=1.15 {*/getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply/*?} else {*//*getTextureAtlas().getSprite*//*?}*/(ResourceLocation.tryParse(spriteId));
         //? if >=1.17
         RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
         graphics.blit(x, y, 0, 16, 16, sprite);

@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(Minecraft.class)
 public class MixinMinecraft {
-    @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/packs/repository/PackRepository;reload()V"))
+    @WrapOperation(method = /*? if >=1.15 {*/"<init>"/*?} else {*//*"init"*//*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/packs/repository/PackRepository;reload()V"))
     private void beforeFirstReload(PackRepository repository, Operation<Void> original) {
         UMCFabricClient.setupResources((Minecraft) (Object) this);
         original.call(repository);

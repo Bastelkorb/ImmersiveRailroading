@@ -21,6 +21,7 @@
     "MixinClientLevelEntities",
     "MixinClientPacketListener",
     "MixinDebugScreenOverlay",
+    "MixinEntityBlockRenderer",
     "MixinGameRenderer",
     "MixinGui",
     "MixinItemRenderer",

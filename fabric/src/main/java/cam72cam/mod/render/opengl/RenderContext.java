@@ -31,11 +31,6 @@ import static cam72cam.mod.render.opengl.Texture.NO_TEXTURE;
 public class RenderContext {
     //Lightmap UV coordinate for full bright
     public static final int FULL_BRIGHT = 240;
-    //? if >=1.21 {
-    public static final MultiBufferSource.BufferSource IMMEDIATE = MultiBufferSource.immediate(new ByteBufferBuilder(16*1024));
-    //?} else {
-    /*public static final MultiBufferSource.BufferSource IMMEDIATE = MultiBufferSource.immediate(new com.mojang.blaze3d.vertex.BufferBuilder(16*1024));
-    *///?}
 
     //Modified from rendertype_entity_cutout, fix model normal
     public static ShaderInstance UMC_CORE;

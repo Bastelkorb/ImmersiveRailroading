@@ -273,7 +273,7 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
     /** @see IClickable */
     @Override
     public final /*? if >=1.16 {*/InteractionResult/*?} else {*//*boolean*//*?}*/ interact(net.minecraft.world.entity.player.Player player, InteractionHand hand) {
-        return iClickable.onClick(new Player(player), Player.Hand.from(hand)).internal/*? if <1.16 {*//*.consumesAction()*//*?}*/;
+        return iClickable.onClick(new Player(player), Player.Hand.from(hand)).internal/*? if <1.15 {*//* == InteractionResult.SUCCESS*//*?} else if <1.16 {*//*.consumesAction()*//*?}*/;
     }
 
     /* Death */

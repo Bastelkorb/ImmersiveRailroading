@@ -35,12 +35,14 @@ public final class Matrices {
     //?} else {
     /*private static final java.nio.FloatBuffer BUFFER = org.lwjgl.BufferUtils.createFloatBuffer(16);
 
+    //? if >=1.15 {
     /^* What the drawing methods of Minecraft take ^/
     public static com.mojang.math.Matrix4f identity() {
         com.mojang.math.Matrix4f matrix = new com.mojang.math.Matrix4f();
         matrix.setIdentity();
         return matrix;
     }
+    //?}
 
     public static Matrix4f copy(com.mojang.math.Matrix4f matrix) {
         matrix.store(BUFFER);
@@ -97,6 +99,6 @@ public final class Matrices {
     //?}
 
     public static Matrix4f pose(PoseStack stack) {
-        return copy(stack.last().pose());
+        return /*? if >=1.15 {*/copy(stack.last().pose())/*?} else {*//*stack.pose()*//*?}*/;
     }
 }

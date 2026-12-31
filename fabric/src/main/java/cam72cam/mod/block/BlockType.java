@@ -161,6 +161,7 @@ public abstract class BlockType {
             super(Block.Properties./*? if >=1.20 {*/of().mapColor(getMaterial().internal)/*?} else {*//*of(BlockType.this.getMaterial().internal)*//*?}*/
                     .sound(BlockType.this.getMaterial().soundType)
                     .strength(BlockType.this.getHardness(), BlockType.this.getExplosionResistance())
+                    //? if >=1.15
                     .noOcclusion()
                     .dynamicShape());
         }
@@ -185,8 +186,8 @@ public abstract class BlockType {
         }
         //?} else {
         /*@Override
-        public InteractionResult use(BlockState state, Level world, BlockPos pos, net.minecraft.world.entity.player.Player player, InteractionHand hand, BlockHitResult hit) {
-            return BlockType.this.onClick(World.get(world), new Vec3i(pos), new Player(player), Player.Hand.from(hand), Facing.from(hit.getDirection()), new Vec3d(hit.getLocation()).subtract(new Vec3i(pos))) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        public /^? if >=1.15 {^/InteractionResult/^?} else {^//^boolean^//^?}^/ use(BlockState state, Level world, BlockPos pos, net.minecraft.world.entity.player.Player player, InteractionHand hand, BlockHitResult hit) {
+            return BlockType.this.onClick(World.get(world), new Vec3i(pos), new Player(player), Player.Hand.from(hand), Facing.from(hit.getDirection()), new Vec3d(hit.getLocation()).subtract(new Vec3i(pos)))/^? if >=1.15 {^/ ? InteractionResult.SUCCESS : InteractionResult.PASS/^?}^/;
         }
         *///?}
 
@@ -217,6 +218,13 @@ public abstract class BlockType {
             // TESR Renderer TODO OPTIONAL!@!!!!
             return RenderShape.MODEL;
         }
+
+        //? if <1.15 {
+        /*@Override
+        public net.minecraft.world.level.BlockLayer getRenderLayer() {
+            return net.minecraft.world.level.BlockLayer.CUTOUT_MIPPED;
+        }
+        *///?}
 
         protected World getWorldOrNull(BlockGetter source, BlockPos pos) {
             return source instanceof Level ? World.get((Level) source) : null;

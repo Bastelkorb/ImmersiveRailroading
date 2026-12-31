@@ -118,9 +118,11 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
         setPosition(pos);
     }
 
+    /^? if >=1.15 {^/
     public void setLevel(net.minecraft.world.level.Level level) {
         setLevelAndPosition(level, worldPosition);
     }
+    /^?}^/
 
     @Override
     public double getViewDistance() {

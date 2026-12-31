@@ -106,6 +106,16 @@ abstract class GeneratedPack extends AbstractPackResources {
         return contains(BuiltinPack.locationToName(type, location));
     }
 
+    //? if <1.15 {
+    /^@Override
+    public Collection<ResourceLocation> getResources(PackType type, String folder, int maxDepth, Predicate<String> filter) {
+        List<ResourceLocation> found = new ArrayList<>();
+        getNamespaces(type).forEach(namespace -> found.addAll(getResources(type, namespace, folder, maxDepth, filter)));
+        return found;
+    }
+    ^///?}
+
+    //? if >=1.15
     @Override
     public Collection<ResourceLocation> getResources(PackType type, String namespace, String folder, int maxDepth, Predicate<String> filter) {
         List<ResourceLocation> found = new ArrayList<>();

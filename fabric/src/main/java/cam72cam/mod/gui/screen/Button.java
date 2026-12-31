@@ -181,10 +181,10 @@ public class Button implements IWidget{
 
     }
 
-    /** Override the text color */
+    /** Override the text color, 0 is the usual one as in 1.12 */
     public void setTextColor(int i) {
         if (button instanceof InternalButton internal) {
-            internal.textColor = i;
+            internal.textColor = i == 0 ? null : i;
         } else {
             //? if >=1.20.3 {
             button.setMessage(button.getMessage().copy().withColor(i));

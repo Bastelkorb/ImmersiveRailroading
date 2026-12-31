@@ -73,6 +73,33 @@ stonecutter parameters {
             replace("internal.blockPosition()", "new net.minecraft.core.BlockPos(internal)")
             replace("Language.getInstance().getOrDefault(", "Language.getInstance().getElement(")
         }
+        if (current.parsed < "1.15") string(true) {
+            // Everything is drawn with the matrices and states of OpenGL
+            replace("com.mojang.blaze3d.vertex.PoseStack", "cam72cam.mod.platform.client.PoseStack")
+            replace("import net.minecraft.client.renderer.RenderType;", "import cam72cam.mod.platform.client.RenderType;")
+            replace("import net.minecraft.client.renderer.MultiBufferSource;", "")
+            replace("com.mojang.blaze3d.systems.RenderSystem", "com.mojang.blaze3d.platform.GlStateManager")
+            replace(" RenderSystem.", " GlStateManager.")
+            replace("InventoryMenu.BLOCK_ATLAS", "net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS")
+            replace("multiplayer.ClientLevel", "multiplayer.MultiPlayerLevel")
+            replace("multiplayer/ClientLevel", "multiplayer/MultiPlayerLevel")
+            replace(" ClientLevel ", " MultiPlayerLevel ")
+            replace("instanceof ClientLevel\n", "instanceof MultiPlayerLevel\n")
+            replace("(ClientLevel)", "(MultiPlayerLevel)")
+            replace("BlockAndTintGetter", "BlockAndBiomeGetter")
+            replace(".getWindow().", ".window.")
+            replace("internal.getX()", "internal.x")
+            replace("internal.getY()", "internal.y")
+            replace("internal.getZ()", "internal.z")
+            replace("setPos(getX(), getY(), getZ())", "setPos(x, y, z)")
+            replace("setPos(moddedEntity.getX(), moddedEntity.getY(), moddedEntity.getZ())", "setPos(moddedEntity.x, moddedEntity.y, moddedEntity.z)")
+            replace(".isCrouching()", ".isSneaking()")
+            // Automated tests
+            replace("result.consumesAction()", "result == net.minecraft.world.InteractionResult.SUCCESS")
+            replace("getEntity(id).getX()", "getEntity(id).x")
+            replace("internal.getId()).getX()", "internal.getId()).x")
+            replace(".toShortString()", ".toString()")
+        }
         if (current.parsed < "1.18.2") string(true) {
             // Tags are only known by their own class before 1.16
             val name = if (current.parsed < "1.16") "getId()" else "getName()"
@@ -106,6 +133,7 @@ stonecutter parameters {
             replace("ItemDisplayContext cameraTransformType", "TransformType cameraTransformType")
             replace("Font.DisplayMode.SEE_THROUGH", "true")
             replace("Font.DisplayMode.NORMAL", "false")
+            replace("Font.DisplayMode mode", "boolean mode")
             replace("search.setFocused(", "search.setFocus(")
             replace("internal.setFocused(", "internal.setFocus(")
         }

@@ -4,6 +4,21 @@ import com.mojang.blaze3d.vertex.*;
 
 /** Hides how the versions of Minecraft fill and draw vertex buffers */
 public final class Vertices {
+    //? if <1.17 {
+    /*/^* Texture units that the fixed pipeline of Minecraft and shader mods use ^/
+    static final int LIGHTMAP = org.lwjgl.opengl.GL13./^? if >=1.15 {^/GL_TEXTURE2/^?} else {^//^GL_TEXTURE1^//^?}^/;
+    static final int NORMALS = org.lwjgl.opengl.GL13./^? if >=1.15 {^/GL_TEXTURE1/^?} else {^//^GL_TEXTURE2^//^?}^/;
+
+    /^* Minecraft has to know about it, as it leaves out what it thinks is already set ^/
+    static void depthTest(boolean enabled) {
+        if (enabled) {
+            com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
+        } else {
+            com.mojang.blaze3d.systems.RenderSystem.disableDepthTest();
+        }
+    }
+    *///?}
+
     private Vertices() {
     }
 
@@ -31,7 +46,7 @@ public final class Vertices {
         BufferUploader._endInternal(builder);
         *///?} else {
         /*builder.end();
-        BufferUploader.end(builder);
+        /^? if >=1.15 {^/BufferUploader/^?} else {^//^new BufferUploader()^//^?}^/.end(builder);
         *///?}
     }
 
@@ -45,19 +60,21 @@ public final class Vertices {
         //?} else {
         /*//? if >=1.19 {
         BufferUploader.drawWithShader(builder.end());
-        //?} else {
+        //?} else if >=1.15 {
         /^builder.end();
         BufferUploader.end(builder);
+        ^///?} else {
+        /^draw(builder);
         ^///?}
         *///?}
     }
 
     /** @param color RGB, always opaque */
-    public static void positionTexColor(VertexConsumer buffer, double x, double y, double z, float u, float v, int color) {
+    public static void positionTexColor(/*? if >=1.15 {*/VertexConsumer/*?} else {*//*BufferBuilder*//*?}*/ buffer, double x, double y, double z, float u, float v, int color) {
         positionTexColor(buffer, x, y, z, u, v, (color >> 16 & 255) / 255.0f, (color >> 8 & 255) / 255.0f, (color & 255) / 255.0f, 1);
     }
 
-    public static void positionTexColor(VertexConsumer buffer, double x, double y, double z, float u, float v, float r, float g, float b, float a) {
+    public static void positionTexColor(/*? if >=1.15 {*/VertexConsumer/*?} else {*//*BufferBuilder*//*?}*/ buffer, double x, double y, double z, float u, float v, float r, float g, float b, float a) {
         //? if >=1.21 {
         buffer.addVertex((float) x, (float) y, (float) z).setUv(u, v).setColor(r, g, b, a);
         //?} else {
@@ -65,7 +82,7 @@ public final class Vertices {
         *///?}
     }
 
-    public static void positionColor(VertexConsumer buffer, double x, double y, double z, int r, int g, int b, int a) {
+    public static void positionColor(/*? if >=1.15 {*/VertexConsumer/*?} else {*//*BufferBuilder*//*?}*/ buffer, double x, double y, double z, int r, int g, int b, int a) {
         //? if >=1.21 {
         buffer.addVertex((float) x, (float) y, (float) z).setColor(r, g, b, a);
         //?} else {

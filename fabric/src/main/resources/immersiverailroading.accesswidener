@@ -59,7 +59,12 @@ accessible method net/minecraft/server/packs/FilePackResources <init> (Lnet/mine
 #?}
 accessible field net/minecraft/server/packs/repository/PackRepository sources Ljava/util/Set;
 mutable field net/minecraft/server/packs/repository/PackRepository sources Ljava/util/Set;
+#? if >=1.15 {
 accessible method net/minecraft/nbt/CompoundTag <init> (Ljava/util/Map;)V
+#?} else {
+#accessible field net/minecraft/nbt/CompoundTag tags Ljava/util/Map;
+#mutable field net/minecraft/nbt/CompoundTag tags Ljava/util/Map;
+#?}
 #? if >=1.20.5 {
 accessible method net/minecraft/world/item/component/CustomData <init> (Lnet/minecraft/nbt/CompoundTag;)V
 #?}

@@ -1,5 +1,6 @@
 package cam72cam.mod.render;
 
+//? if >=1.15
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import cam72cam.mod.Config;
 import cam72cam.mod.MinecraftClient;
@@ -77,7 +78,7 @@ public class ItemRender {
     /** Register a complex model for an item */
     public static void register(CustomItem item, IItemModel model) {
         CommonEvents.Item.REGISTER.post(() -> {
-            BuiltinItemRendererRegistry.INSTANCE.register(item.internal, new CustomModelRenderer(model));
+            /*? if >=1.15 {*/BuiltinItemRendererRegistry.INSTANCE.register/*?} else {*//*customRenderers.put*//*?}*/(item.internal, new CustomModelRenderer(model));
             // The real model is put in place below, this keeps minecraft from complaining
             Identifier id = item.getRegistryName();
             BuiltinPack.addNamespace(id.getDomain());
@@ -261,17 +262,35 @@ public class ItemRender {
 
     //? if <1.16 {
     /*/^* What the item is drawn for at the moment, set by MixinItemRenderer ^/
-    public static ItemTransforms.TransformType renderedMode = ItemTransforms.TransformType.NONE;
+    public static ItemTransforms.TransformType renderedMode = ItemTransforms.TransformType./^? if >=1.15 {^/NONE/^?} else {^//^GROUND^//^?}^/;
+    *///?}
+
+    //? if <1.15 {
+    /*private static final Map<net.minecraft.world.item.Item, CustomModelRenderer> customRenderers = new HashMap<>();
+
+    /^* @return if it is one of ours, see MixinEntityBlockRenderer ^/
+    public static boolean renderCustom(net.minecraft.world.item.ItemStack stack) {
+        CustomModelRenderer renderer = customRenderers.get(stack.getItem());
+        if (renderer != null) {
+            renderer.render(stack);
+        }
+        return renderer != null;
+    }
     *///?}
 
     /** Draws the custom model instead of baked quads */
-    private record CustomModelRenderer(IItemModel model) implements /*? if >=1.16 {*/BuiltinItemRendererRegistry.DynamicItemRenderer/*?} else {*//*net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRenderer*//*?}*/ {
+    private record CustomModelRenderer(IItemModel model) /*? if >=1.16 {*/implements BuiltinItemRendererRegistry.DynamicItemRenderer/*?} else if >=1.15 {*//*implements net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRenderer*//*?}*/ {
+        //? if >=1.15
         @Override
         //? if >=1.16 {
         public void render(net.minecraft.world.item.ItemStack internal, ItemDisplayContext mode, PoseStack matrices, MultiBufferSource buffers, int light, int overlay) {
-        //?} else {
+        //?} else if >=1.15 {
         /*public void render(net.minecraft.world.item.ItemStack internal, PoseStack matrices, MultiBufferSource buffers, int light, int overlay) {
             ItemDisplayContext mode = renderedMode;
+        *///?} else {
+        /*private void render(net.minecraft.world.item.ItemStack internal) {
+            ItemDisplayContext mode = renderedMode;
+            PoseStack matrices = new PoseStack();
         *///?}
             if (ModCore.isInReload() || !MinecraftClient.isReady()) {
                 return;
@@ -280,7 +299,7 @@ public class ItemRender {
             ItemRenderType type = ItemRenderType.from(mode);
 
             if (type == ItemRenderType.GUI && model instanceof ISpriteItemModel sprite) {
-                iconSheet.renderSprite(sprite.getSpriteKey(stack), new RenderState(matrices));
+                iconSheet.renderSprite(sprite.getSpriteKey(stack), new RenderState(matrices)/*? if <1.15 {*//*.lighting(false)*//*?}*/);
                 return;
             }
 
@@ -294,16 +313,17 @@ public class ItemRender {
              * This subverts the entire baked model system and injects our own OpenGL payload.
              */
             RenderType.cutoutMipped().setupRenderState();
-            matrices.pushPose();
             RenderState state = new RenderState(matrices);
             model.applyTransform(stack, type, state);
+            // OpenGL already has the light before
+            //? if >=1.15 {
             int j = light % 65536;
             int k = light / 65536;
             state.lightmap(j/240f, k/240f);
             RenderContext.lastLightX = j;
             RenderContext.lastLightY = k;
+            //?}
             std.render(state);
-            matrices.popPose();
             RenderType.cutoutMipped().clearRenderState();
         }
     }
@@ -325,10 +345,12 @@ public class ItemRender {
             return true;
         }
 
+        //? if >=1.15 {
         @Override
         public boolean usesBlockLight() {
             return false;
         }
+        //?}
 
         @Override
         public boolean isCustomRenderer() {

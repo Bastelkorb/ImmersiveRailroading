@@ -10,9 +10,9 @@ Geplant sind 14 ausgewählte Versionen, jede mit eigener JAR. Zwischenversionen 
 | Minecraft | Loader | Java | Stand | Build | Tests | Bekannte Probleme |
 |---|---|---:|---|---|---|---|
 | 1.12.2 | Legacy Fabric | 8 | in Arbeit | noch nicht begonnen | noch keine |  |
-| 1.14.4 | Fabric | 8 | in Arbeit | noch nicht begonnen | noch keine |  |
-| 1.15.2 | Fabric | 8 | in Arbeit | baut | Spieltests bestanden, fertige JAR bestanden, Client bestanden | Tanks anderer Mods werden nicht erkannt, da Fabric vor 1.16 keine gemeinsame Schnittstelle für Flüssigkeiten hat. Eimer und die Tanks dieser Mod funktionieren.; Rechte lassen sich nicht über Rechte-Mods vergeben, es zählt der Operator-Status. |
-| 1.16.5 | Fabric | 8 | in Arbeit | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
+| 1.14.4 | Fabric | 8 | in Arbeit | baut | Spieltests bestanden, fertige JAR bestanden, Client bestanden | Tanks anderer Mods werden nicht erkannt, da Fabric vor 1.16 keine gemeinsame Schnittstelle für Flüssigkeiten hat. Eimer und die Tanks dieser Mod funktionieren.; Rechte lassen sich nicht über Rechte-Mods vergeben, es zählt der Operator-Status.; Unter Windows endet das Spiel nach dem Schließen mit dem Fehlercode 0xC0000409. Das passiert auch ohne diese Mod, die Welt ist dann schon gespeichert. |
+| 1.15.2 | Fabric | 8 | unterstützt | baut | Spieltests bestanden, fertige JAR bestanden, Client bestanden | Tanks anderer Mods werden nicht erkannt, da Fabric vor 1.16 keine gemeinsame Schnittstelle für Flüssigkeiten hat. Eimer und die Tanks dieser Mod funktionieren.; Rechte lassen sich nicht über Rechte-Mods vergeben, es zählt der Operator-Status. |
+| 1.16.5 | Fabric | 8 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
 | 1.17.1 | Fabric | 16 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
 | 1.18.2 | Fabric | 17 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
 | 1.19.4 | Fabric | 17 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |

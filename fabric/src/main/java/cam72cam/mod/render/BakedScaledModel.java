@@ -104,7 +104,8 @@ class BakedScaledModel implements BakedModel {
                 vertices[offset + 1] = Float.floatToRawIntBits(pos.y);
                 vertices[offset + 2] = Float.floatToRawIntBits(pos.z);
 
-                int packed = vertices[offset + NORMAL];
+                // There are none before 1.15
+                int packed = stride > NORMAL ? vertices[offset + NORMAL] : 0;
                 if ((packed & 0xFFFFFF) != 0) {
                     Vector3f normal = normalMat.transform(new Vector3f((byte) packed, (byte) (packed >> 8), (byte) (packed >> 16)));
                     normal.normalize(127);
@@ -129,10 +130,12 @@ class BakedScaledModel implements BakedModel {
         return source.isGui3d();
     }
 
+    //? if >=1.15 {
     @Override
     public boolean usesBlockLight() {
         return false;
     }
+    //?}
 
     @Override
     public boolean isCustomRenderer() {

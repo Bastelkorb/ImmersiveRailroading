@@ -16,7 +16,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import cam72cam.mod.platform.client.Matrices;
+import cam72cam.mod.platform.client.Batches;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -116,8 +116,7 @@ public class GlobalRender {
                      .stage(RenderContext.Stage.OVERLAY_TEXT);
 
         try (With ctx = RenderContext.apply(state)) {
-            fontRendererIn.drawInBatch(str, -fontRendererIn.width(str) / 2, 0, -1, false, Matrices.identity(), RenderContext.IMMEDIATE, Font.DisplayMode.SEE_THROUGH, 0, 15728880);
-            RenderContext.IMMEDIATE.endBatch();
+            Batches.drawText(fontRendererIn, str, -fontRendererIn.width(str) / 2, 0, -1, Font.DisplayMode.SEE_THROUGH);
         }
     }
 
@@ -129,9 +128,7 @@ public class GlobalRender {
         state.color(1,1,1,1).alpha_test(true).stage(RenderContext.Stage.OVERLAY_TEXT);
 
         try (With ignored = RenderContext.apply(state)) {
-            fontRendererIn.drawInBatch(str, -fontRendererIn.width(str) / 2f, 0, color, false, Matrices.identity(),
-                                       RenderContext.IMMEDIATE, Font.DisplayMode.NORMAL, 0, 15728880);
-            RenderContext.IMMEDIATE.endBatch();
+            Batches.drawText(fontRendererIn, str, -fontRendererIn.width(str) / 2f, 0, color, Font.DisplayMode.NORMAL);
         }
     }
 
@@ -144,9 +141,7 @@ public class GlobalRender {
         state.stage(RenderContext.Stage.OVERLAY_TEXT);
 
         try (With ignored = RenderContext.apply(state)) {
-            fontRendererIn.drawInBatch(str, 0, 0, color, false, Matrices.identity(),
-                                       RenderContext.IMMEDIATE, Font.DisplayMode.NORMAL, 0, 15728880);
-            RenderContext.IMMEDIATE.endBatch();
+            Batches.drawText(fontRendererIn, str, 0, 0, color, Font.DisplayMode.NORMAL);
         }
     }
 
@@ -158,9 +153,7 @@ public class GlobalRender {
         state.color(1,1,1,1).alpha_test(true).stage(RenderContext.Stage.OVERLAY_TEXT);
 
         try (With ignored = RenderContext.apply(state)) {
-            fontRendererIn.drawInBatch(str, -fontRendererIn.width(str), 0, color, false, Matrices.identity(),
-                                       RenderContext.IMMEDIATE, Font.DisplayMode.NORMAL, 0, 15728880);
-            RenderContext.IMMEDIATE.endBatch();
+            Batches.drawText(fontRendererIn, str, -fontRendererIn.width(str), 0, color, Font.DisplayMode.NORMAL);
         }
     }
 

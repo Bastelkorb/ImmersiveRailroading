@@ -152,7 +152,7 @@ public abstract class CustomItem {
             Player.Hand umcHand = Player.Hand.from(hand);
             onClickAir(umcPlayer, World.get(world), umcHand);
             ItemStack stack = umcPlayer.getHeldItem(umcHand).copy();
-            return InteractionResultHolder.consume(stack.internal());
+            return /*? if >=1.15 {*/InteractionResultHolder.consume(stack.internal())/*?} else {*//*new InteractionResultHolder<>(InteractionResult.PASS, stack.internal())*//*?}*/;
         }
     }
 
