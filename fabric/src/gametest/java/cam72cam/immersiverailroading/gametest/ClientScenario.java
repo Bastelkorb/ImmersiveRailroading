@@ -392,7 +392,7 @@ public class ClientScenario implements ClientModInitializer {
             waitFor("world", 60, () -> mc.player != null && mc.screen == null && mc.level != null);
             String experimental = server(site -> site.level.getServer().registryAccess().registries()
                     .filter(entry -> entry.value().registryLifecycle() != com.mojang.serialization.Lifecycle.stable()).map(entry -> entry.key().location().toString()).toList().toString());
-            LOGGER.info("SCENARIO experimental registries: {}", experimental);
+            check(experimental.equals("[]"), "Experimental registries: " + experimental);
             sleep(4000);
             shot("reloaded");
             EntityRollingStock after = server(site -> site.world.getEntity(id, EntityRollingStock.class));

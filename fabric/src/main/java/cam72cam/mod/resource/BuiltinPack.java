@@ -14,6 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.*;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+import net.minecraft.server.packs.repository.KnownPack;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.server.packs.repository.PackSource;
@@ -386,7 +387,9 @@ public class BuiltinPack {
             super(new PackLocationInfo("UMC Generated Resources",
                                        Component.literal("UMC Generated Resources"),
                                        PackSource.BUILT_IN,
-                                       Optional.empty()));
+                                       // Entries of unknown packs mark their registry, and with it every world, as experimental.
+                                       // Clients do not list this pack as known, so its entries are still sent to them.
+                                       Optional.of(new KnownPack(ModCore.MODID, "generated", "1"))));
         }
 
         @Override
