@@ -3,15 +3,12 @@ package cam72cam.mod.platform.client;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.event.ClientEvents;
 import cam72cam.mod.event.CommonEvents;
-import cam72cam.mod.platform.SpawnDataEntity;
-import cam72cam.mod.platform.SpawnDataPayload;
 import cam72cam.mod.resource.BuiltinPack;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
@@ -54,12 +51,6 @@ public class UMCFabricClient implements ClientModInitializer {
                     ClientEvents.Hooks.guiMouse(ClientEvents.MouseAction.RELEASE, x, y, button, 0));
             ScreenMouseEvents.allowMouseScroll(screen).register((current, x, y, horizontal, vertical) ->
                     ClientEvents.Hooks.guiMouse(ClientEvents.MouseAction.SCROLL, x, y, -1, vertical));
-        });
-
-        ClientPlayNetworking.registerGlobalReceiver(SpawnDataPayload.TYPE, (payload, context) -> {
-            if (context.player().level().getEntity(payload.entityId()) instanceof SpawnDataEntity entity) {
-                entity.readSpawnData(payload.data());
-            }
         });
     }
 

@@ -10,7 +10,8 @@
       "cam72cam.immersiverailroading.gametest.RegistryTests",
       "cam72cam.immersiverailroading.gametest.TrackTests",
       "cam72cam.immersiverailroading.gametest.StockTests"
-    ]
+    ],
+    "client": [ "cam72cam.immersiverailroading.gametest.ClientScenario" ]
   },
   "depends": { "immersiverailroading": "*" }
 }

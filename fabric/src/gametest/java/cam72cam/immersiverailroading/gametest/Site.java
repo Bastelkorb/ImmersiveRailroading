@@ -19,6 +19,7 @@ import cam72cam.mod.serialization.TagCompound;
 import cam72cam.mod.world.World;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,7 +39,6 @@ class Site {
     private static final AtomicInteger COUNT = new AtomicInteger();
     static final float EAST = -90;
 
-    final GameTestHelper helper;
     final ServerLevel level;
     final World world;
     final ServerPlayer player;
@@ -46,10 +46,7 @@ class Site {
     final BlockPos ground;
 
     Site(GameTestHelper helper, int length, int width) {
-        this.helper = helper;
-        this.level = helper.getLevel();
-        this.world = World.get(level);
-        this.ground = new BlockPos(0, 100, 2000 + 500 * COUNT.getAndIncrement());
+        this(helper.getLevel(), new BlockPos(0, 100, 2000 + 500 * COUNT.getAndIncrement()), helper.makeMockServerPlayerInLevel());
         // Nothing is ticked otherwise, as there is no real player
         for (int x = (ground.getX() - 10) >> 4; x <= (ground.getX() + length) >> 4; x++) {
             for (int z = (ground.getZ() - width) >> 4; z <= (ground.getZ() + width) >> 4; z++) {
@@ -61,8 +58,20 @@ class Site {
                 level.setBlock(ground.offset(x, 0, z), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
         }
-        this.player = helper.makeMockServerPlayerInLevel();
         move(0, 0);
+    }
+
+    Site(ServerLevel level, BlockPos ground, ServerPlayer player) {
+        this.level = level;
+        this.world = World.get(level);
+        this.ground = ground;
+        this.player = player;
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new GameTestAssertException(message);
+        }
     }
 
     void move(int x, int z) {
@@ -83,14 +92,14 @@ class Site {
         RailSettings.from(blueprint).with(settings).write(blueprint);
         move(x, z);
         InteractionResult result = use(blueprint, ground.offset(x, 0, z));
-        helper.assertTrue(result.consumesAction(), "Blueprint: " + result);
+        check(result.consumesAction(), "Blueprint: " + result);
         if (rail(x, 1, z) == null) {
             // Tell why
             PlacementInfo placement = new PlacementInfo(new Vec3d(0.5, 0, 0.5), TrackDirection.NONE, EAST, null);
             BuilderBase builder = new RailInfo(blueprint, placement, null).getBuilder(world, new Vec3i(ground.offset(x, 1, z)));
             for (TrackBase track : builder.getTracksForRender()) {
                 if (!track.canPlaceTrack()) {
-                    helper.fail("Can not place track at " + track.getPos() + ", solid ground: " + track.isDownSolid(true)
+                    throw new GameTestAssertException("Can not place track at " + track.getPos() + ", solid ground: " + track.isDownSolid(true)
                             + ", there is " + level.getBlockState(track.getPos().internal()) + " above " + level.getBlockState(track.getPos().down().internal()) + ", bed: " + track.getBedFillPos());
                 }
             }
@@ -135,13 +144,12 @@ class Site {
         move(x, z);
         BlockPos pos = ground.offset(x, 1, z);
         InteractionResult result = use(stack, pos);
-        helper.assertTrue(result.consumesAction(), "Stock item: " + result);
+        check(result.consumesAction(), "Stock item: " + result);
         for (T stock : world.getEntities(type)) {
             if (!before.contains(stock)) {
                 return stock;
             }
         }
-        helper.fail("No new " + id);
-        return null;
+        throw new GameTestAssertException("No new " + id);
     }
 }

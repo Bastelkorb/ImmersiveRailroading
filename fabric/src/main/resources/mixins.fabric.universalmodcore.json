@@ -15,6 +15,7 @@
     "MixinServerEntity"
   ],
   "client": [
+    "MixinClientPacketListener",
     "MixinDebugScreenOverlay",
     "MixinGui",
     "MixinLivingEntityRenderer",
