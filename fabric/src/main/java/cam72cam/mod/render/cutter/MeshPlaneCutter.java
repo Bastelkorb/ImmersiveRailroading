@@ -88,7 +88,8 @@ public final class MeshPlaneCutter {
     private static List<List<ClipVertex>> extractRings(List<Pair<ClipVertex, ClipVertex>> pairs) {
         if (pairs.isEmpty()) return Collections.emptyList();
 
-        Map<Vec3d, ClipVertex> coordMap = new HashMap<>();
+        // Vertices are compared by identity, hash maps would lead to different rings each time
+        Map<Vec3d, ClipVertex> coordMap = new LinkedHashMap<>();
         java.util.function.Function<ClipVertex, ClipVertex> getMerged = (v) -> {
             for (Vec3d key : coordMap.keySet()) {
                 if (key.distanceTo(v.pos) < 1e-4) {
@@ -99,8 +100,8 @@ public final class MeshPlaneCutter {
             return v;
         };
 
-        Map<ClipVertex, List<ClipVertex>> graph = new HashMap<>();
-        Set<Pair<ClipVertex, ClipVertex>> edges = new HashSet<>();
+        Map<ClipVertex, List<ClipVertex>> graph = new LinkedHashMap<>();
+        Set<Pair<ClipVertex, ClipVertex>> edges = new LinkedHashSet<>();
         for (Pair<ClipVertex, ClipVertex> p : pairs) {
             ClipVertex a = getMerged.apply(p.getLeft());
             ClipVertex b = getMerged.apply(p.getRight());
@@ -114,12 +115,12 @@ public final class MeshPlaneCutter {
         }
 
         List<List<ClipVertex>> allRings = new ArrayList<>();
-        Set<ClipVertex> globalVisited = new HashSet<>();
+        Set<ClipVertex> globalVisited = new LinkedHashSet<>();
 
         for (ClipVertex start : graph.keySet()) {
             if (globalVisited.contains(start)) continue;
 
-            Set<ClipVertex> component = new HashSet<>();
+            Set<ClipVertex> component = new LinkedHashSet<>();
             Deque<ClipVertex> stack = new ArrayDeque<>();
             stack.push(start);
             component.add(start);
@@ -145,7 +146,7 @@ public final class MeshPlaneCutter {
                 continue;
             }
 
-            Map<ClipVertex, List<ClipVertex>> graphCopy = new HashMap<>();
+            Map<ClipVertex, List<ClipVertex>> graphCopy = new LinkedHashMap<>();
             for (ClipVertex v : component) {
                 graphCopy.put(v, new ArrayList<>(graph.get(v)));
             }
@@ -203,7 +204,7 @@ public final class MeshPlaneCutter {
             return result;
         }
 
-        Map<Vec3d, List<Integer>> posIndices = new HashMap<>();
+        Map<Vec3d, List<Integer>> posIndices = new LinkedHashMap<>();
         for (int i = 0; i < ring.size(); i++) {
             Vec3d pos = ring.get(i).pos;
             posIndices.computeIfAbsent(pos, k -> new ArrayList<>()).add(i);

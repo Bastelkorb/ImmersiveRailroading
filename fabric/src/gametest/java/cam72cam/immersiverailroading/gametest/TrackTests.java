@@ -24,7 +24,7 @@ public class TrackTests implements FabricGameTest {
             }
         });
         int count = site.countRails(-10, 45, -45, 45);
-        helper.assertTrue(count >= minimum, type.name() + ": only " + count + " rail blocks");
+        Site.check(count >= minimum, type.name() + ": only " + count + " rail blocks");
         helper.succeed();
     }
 
@@ -82,11 +82,11 @@ public class TrackTests implements FabricGameTest {
     public void breaksCompletely(GameTestHelper helper) {
         Site site = new Site(helper, 30, 5);
         site.track(0, 0, s -> s.length = 15);
-        helper.assertTrue(site.rail(7, 1, 0) != null, "No rail");
-        helper.assertTrue(site.player.gameMode.destroyBlock(site.ground.offset(7, 1, 0)), "Not broken");
+        Site.check(site.rail(7, 1, 0) != null, "No rail");
+        Site.check(site.player.gameMode.destroyBlock(site.ground.offset(7, 1, 0)), "Not broken");
         helper.succeedWhen(() -> {
             int count = site.countRails(-10, 30, -5, 5);
-            helper.assertTrue(count == 0, count + " rail blocks are left");
+            Site.check(count == 0, count + " rail blocks are left");
         });
     }
 
@@ -95,18 +95,18 @@ public class TrackTests implements FabricGameTest {
         Site site = new Site(helper, 30, 5);
         site.track(0, 0, s -> s.length = 15);
         TileRailBase any = site.rail(7, 1, 0);
-        helper.assertTrue(any != null, "No rail");
+        Site.check(any != null, "No rail");
         TileRail parent = any instanceof TileRail rail ? rail : any.getParentTile();
 
         BlockEntity internal = parent.internal;
         CompoundTag data = internal.saveWithFullMetadata(/*? if >=1.20.5 {*/site.level.registryAccess()/*?}*/);
         BlockEntity loaded = BlockEntity.loadStatic(internal.getBlockPos(), internal.getBlockState(), data/*? if >=1.20.5 {*/, site.level.registryAccess()/*?}*/);
-        helper.assertTrue(loaded != null, "Not loaded");
+        Site.check(loaded != null, "Not loaded");
         site.level.setBlockEntity(loaded);
 
         TileRail again = site.world.getBlockEntity(new Vec3i(internal.getBlockPos()), TileRail.class);
-        helper.assertTrue(again != null && again != parent, "Has not been replaced");
-        helper.assertTrue(again.info.settings.length == 15 && again.info.uniqueID.equals(parent.info.uniqueID), "Differs: " + again.info.uniqueID);
+        Site.check(again != null && again != parent, "Has not been replaced");
+        Site.check(again.info.settings.length == 15 && again.info.uniqueID.equals(parent.info.uniqueID), "Differs: " + again.info.uniqueID);
         helper.succeed();
     }
 }

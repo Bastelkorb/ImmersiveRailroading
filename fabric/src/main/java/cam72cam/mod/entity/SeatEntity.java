@@ -51,6 +51,12 @@ public class SeatEntity extends Entity implements SpawnDataEntity {
         }
     }
 
+    //? if <1.19.3 {
+    /*@Override
+    public net.minecraft.network.protocol.Packet<?> getAddEntityPacket() {
+        return new net.minecraft.network.protocol.game.ClientboundAddEntityPacket(this);
+    }
+    *///?}
     private static void ticker(World world) {
         for (cam72cam.mod.entity.Entity entity : world.getEntities(e -> e.internal instanceof SeatEntity, cam72cam.mod.entity.Entity.class)) {
             List<Entity> passengers = entity.internal.getPassengers();

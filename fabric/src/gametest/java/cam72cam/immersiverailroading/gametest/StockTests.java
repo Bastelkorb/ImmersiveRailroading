@@ -30,7 +30,7 @@ public class StockTests implements FabricGameTest {
         site.track(0, 0, s -> s.length = 90);
         for (EntityRollingStockDefinition definition : DefinitionManager.getDefinitions()) {
             EntityRollingStock stock = site.stock(IRItems.ITEM_ROLLING_STOCK, definition.defID, EntityRollingStock.class, 45, 0);
-            helper.assertTrue(stock.getDefinition() == definition, "Wrong definition of " + definition.defID);
+            Site.check(stock.getDefinition() == definition, "Wrong definition of " + definition.defID);
             stock.internal.discard();
         }
         helper.succeed();
@@ -45,8 +45,8 @@ public class StockTests implements FabricGameTest {
         drive(helper, loco, 1);
         helper.succeedWhen(() -> {
             double distance = loco.getPosition().x - start.x;
-            helper.assertTrue(Math.abs(distance) > 5, "Moved " + distance + " m, " + loco.getCurrentSpeed().metric() + " km/h, running " + loco.isRunning());
-            helper.assertTrue(Math.abs(loco.getPosition().z - start.z) < 0.1, "Left the track");
+            Site.check(Math.abs(distance) > 5, "Moved " + distance + " m, " + loco.getCurrentSpeed().metric() + " km/h, running " + loco.isRunning());
+            Site.check(Math.abs(loco.getPosition().z - start.z) < 0.1, "Left the track");
         });
     }
 
@@ -67,7 +67,7 @@ public class StockTests implements FabricGameTest {
         helper.runAfterDelay(100, () -> {
             for (int i = 0; i < cars.size(); i++) {
                 double distance = cars.get(i).getPosition().distanceTo(positions.get(i));
-                helper.assertTrue(distance < 0.01, "Car " + i + " moved by " + distance + ", " + couplers(cars.get(i)));
+                Site.check(distance < 0.01, "Car " + i + " moved by " + distance + ", " + couplers(cars.get(i)));
             }
             helper.succeed();
         });
@@ -93,9 +93,9 @@ public class StockTests implements FabricGameTest {
             for (int i = 0; i < locos.size(); i++) {
                 LocomotiveDiesel loco = locos.get(i);
                 EntityCoupleableRollingStock car = cars.get(i);
-                helper.assertTrue(loco.isCoupled(CouplerType.FRONT) && car.isCoupled(CouplerType.BACK), "Not coupled #" + i + ", loco " + couplers(loco) + ", car " + couplers(car));
-                helper.assertTrue(loco.getTrain().size() == 2, "Train of " + loco.getTrain().size());
-                helper.assertTrue(car.getPosition().x - starts.get(i).x > 3, "Car is not pushed");
+                Site.check(loco.isCoupled(CouplerType.FRONT) && car.isCoupled(CouplerType.BACK), "Not coupled #" + i + ", loco " + couplers(loco) + ", car " + couplers(car));
+                Site.check(loco.getTrain().size() == 2, "Train of " + loco.getTrain().size());
+                Site.check(car.getPosition().x - starts.get(i).x > 3, "Car is not pushed");
             }
             helper.succeed();
         });
@@ -123,20 +123,20 @@ public class StockTests implements FabricGameTest {
         loco.setReverser(-1);
 
         LocomotiveDiesel again = reload(helper, site, loco, LocomotiveDiesel.class);
-        helper.assertTrue(again != loco && again.isTurnedOn() && again.getReverser() == -1, "State is lost, on: " + again.isTurnedOn() + ", reverser: " + again.getReverser());
-        helper.assertTrue(again.getDefinition() == loco.getDefinition(), "Definition is lost");
+        Site.check(again != loco && again.isTurnedOn() && again.getReverser() == -1, "State is lost, on: " + again.isTurnedOn() + ", reverser: " + again.getReverser());
+        Site.check(again.getDefinition() == loco.getDefinition(), "Definition is lost");
         helper.succeed();
     }
 
     /** Like unloading and loading its chunk */
     static <T extends EntityRollingStock> T reload(GameTestHelper helper, Site site, T stock, Class<T> type) {
         CompoundTag data = new CompoundTag();
-        helper.assertTrue(stock.internal.saveAsPassenger(data), "Not saved");
+        Site.check(stock.internal.saveAsPassenger(data), "Not saved");
         stock.internal.discard();
         Entity loaded = EntityType.loadEntityRecursive(data, site.level, e -> e);
-        helper.assertTrue(loaded != null && site.level.addFreshEntity(loaded), "Not loaded");
+        Site.check(loaded != null && site.level.addFreshEntity(loaded), "Not loaded");
         T again = site.world.getEntity(loaded.getUUID(), type);
-        helper.assertTrue(again != null && again != stock, "Not known to the world");
+        Site.check(again != null && again != stock, "Not known to the world");
         return again;
     }
 

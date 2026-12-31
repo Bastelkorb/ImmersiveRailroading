@@ -5,8 +5,9 @@ import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
+//? if >=1.19.3
 import net.minecraft.world.flag.FeatureFlagSet;
-//? if >=1.20.2 {
+//? if >=1.20.2 || <1.19.3 {
 import net.minecraft.server.packs.repository.PackCompatibility;
 //?} else {
 /*import net.minecraft.SharedConstants;
@@ -22,15 +23,16 @@ import net.minecraft.server.packs.repository.RepositorySource;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.function.Consumer;
 
 public final class PackSources {
     private PackSources() {
     }
 
     /** Has to happen before the repository is reloaded the next time */
-    public static void add(PackRepository repository, RepositorySource source) {
+    public static void add(PackRepository repository, Consumer<Consumer<Pack>> source) {
         Set<RepositorySource> sources = new LinkedHashSet<>(repository.sources);
-        sources.add(source);
+        sources.add(/*? if >=1.19.3 {*/source::accept/*?} else {*//*(consumer, constructor) -> source.accept(consumer)*//*?}*/);
         repository.sources = sources;
     }
 
@@ -69,10 +71,13 @@ public final class PackSources {
                 },
                 new Pack.Info(Component.literal(""), PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), List.of()),
                 Pack.Position.TOP, true, PackSource.BUILT_IN);
-        *///?} else {
+        *///?} else if >=1.19.3 {
         /*return Pack.create(pack.packId(), Component.literal(""), true, id -> pack,
                 new Pack.Info(Component.literal(""), SharedConstants.getCurrentVersion().getPackVersion(type), FeatureFlagSet.of()),
                 type, Pack.Position.TOP, true, PackSource.BUILT_IN);
+        *///?} else {
+        /*return new Pack(pack.getName(), true, () -> pack, Component.literal(""), Component.literal(""),
+                PackCompatibility.COMPATIBLE, Pack.Position.TOP, true, PackSource.BUILT_IN);
         *///?}
     }
 }

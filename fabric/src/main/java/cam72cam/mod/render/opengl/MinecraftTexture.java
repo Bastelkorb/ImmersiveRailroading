@@ -7,7 +7,6 @@ import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
-import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -32,8 +31,7 @@ public class MinecraftTexture implements Texture {
         //noinspection ConstantConditions
         if (tex == null) {
             try {
-                Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(id.internal);
-                if (resource.isPresent()) {
+                if (/*? if >=1.19 {*/Minecraft.getInstance().getResourceManager().getResource(id.internal).isPresent()/*?} else {*//*Minecraft.getInstance().getResourceManager().hasResource(id.internal)*//*?}*/) {
                     texManager.register(id.internal, new SimpleTexture(id.internal));
                     tex = texManager.getTexture(id.internal);
                 }
@@ -52,6 +50,7 @@ public class MinecraftTexture implements Texture {
                                 throw new RuntimeException("INVALID");
                             }
 
+                            //? if >=1.19 {
                             @Override
                             public List<Resource> getResourceStack(ResourceLocation p_10730_) {
                                 throw new RuntimeException("INVALID");
@@ -66,16 +65,39 @@ public class MinecraftTexture implements Texture {
                             public Map<ResourceLocation, List<Resource>> listResourceStacks(String p_215565_, Predicate<ResourceLocation> p_215566_) {
                                 throw new RuntimeException("INVALID");
                             }
+                            //?} else {
+                            /*@Override
+                            public boolean hasResource(ResourceLocation location) {
+                                throw new RuntimeException("INVALID");
+                            }
+
+                            @Override
+                            public List<Resource> getResources(ResourceLocation location) {
+                                throw new RuntimeException("INVALID");
+                            }
+
+                            @Override
+                            public Collection<ResourceLocation> listResources(String path, Predicate<String> filter) {
+                                throw new RuntimeException("INVALID");
+                            }
+                            *///?}
 
                             @Override
                             public Stream<PackResources> listPacks() {
                                 throw new RuntimeException("INVALID");
                             }
 
+                            //? if >=1.19 {
                             @Override
                             public Optional<Resource> getResource(ResourceLocation resourceLocationIn) {
                                 return Optional.of(new Resource(null, MinecraftTexture.this.id::getResourceStream));
                             }
+                            //?} else {
+                            /*@Override
+                            public Resource getResource(ResourceLocation location) throws IOException {
+                                return new net.minecraft.server.packs.resources.SimpleResource("internal", MinecraftTexture.this.id.internal, MinecraftTexture.this.id.getResourceStream(), null);
+                            }
+                            *///?}
                         }, this.location);
                     }
                 });

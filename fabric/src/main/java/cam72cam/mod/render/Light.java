@@ -109,6 +109,13 @@ public class Light {
             super.noPhysics = true;
         }
 
+        //? if <1.19.3 {
+        /*@Override
+        public net.minecraft.network.protocol.Packet<?> getAddEntityPacket() {
+            return new net.minecraft.network.protocol.game.ClientboundAddEntityPacket(this);
+        }
+        *///?}
+
         @Override
         //? if >=1.20.5 {
         protected void defineSynchedData(SynchedEntityData.Builder builder) {

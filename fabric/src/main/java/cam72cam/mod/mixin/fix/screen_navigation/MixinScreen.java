@@ -12,7 +12,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(Screen.class)
 public class MixinScreen {
+    //? if >=1.19.4 {
     @Inject(method = "keyPressed", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/events/AbstractContainerEventHandler;nextFocusPath(Lnet/minecraft/client/gui/navigation/FocusNavigationEvent;)Lnet/minecraft/client/gui/ComponentPath;", ordinal = 0), cancellable = true)
+    //?} else {
+    /*@Inject(method = "keyPressed", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;changeFocus(Z)Z", ordinal = 0), cancellable = true)
+    *///?}
     public void check(int p_96552_, int p_96553_, int p_96554_, CallbackInfoReturnable<Boolean> cir) {
         //If the event is created, cancel it
         //We don't want widget focusing controlled by keys, especially when using textfield

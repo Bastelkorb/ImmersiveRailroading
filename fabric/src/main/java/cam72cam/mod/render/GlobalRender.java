@@ -15,7 +15,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import org.joml.Matrix4f;
+import cam72cam.mod.platform.client.Matrices;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -90,7 +90,7 @@ public class GlobalRender {
 
     /** Return the render distance in meters */
     public static int getRenderDistance() {
-        return Minecraft.getInstance().options.renderDistance().get() * 16;
+        return Minecraft.getInstance().options./*? if >=1.19 {*/renderDistance().get()/*?} else {*//*renderDistance*//*?}*/ * 16;
     }
 
     /** Similar to drawNameplate */
@@ -115,7 +115,7 @@ public class GlobalRender {
                      .stage(RenderContext.Stage.OVERLAY_TEXT);
 
         try (With ctx = RenderContext.apply(state)) {
-            fontRendererIn.drawInBatch(str, -fontRendererIn.width(str) / 2, 0, -1, false, new Matrix4f(), RenderContext.IMMEDIATE, Font.DisplayMode.SEE_THROUGH, 0, 15728880, fontRendererIn.isBidirectional());
+            fontRendererIn.drawInBatch(str, -fontRendererIn.width(str) / 2, 0, -1, false, Matrices.identity(), RenderContext.IMMEDIATE, Font.DisplayMode.SEE_THROUGH, 0, 15728880, fontRendererIn.isBidirectional());
             RenderContext.IMMEDIATE.endBatch();
         }
     }
@@ -128,7 +128,7 @@ public class GlobalRender {
         state.color(1,1,1,1).alpha_test(true).stage(RenderContext.Stage.OVERLAY_TEXT);
 
         try (With ignored = RenderContext.apply(state)) {
-            fontRendererIn.drawInBatch(str, -fontRendererIn.width(str) / 2f, 0, color, false, new Matrix4f(),
+            fontRendererIn.drawInBatch(str, -fontRendererIn.width(str) / 2f, 0, color, false, Matrices.identity(),
                                        RenderContext.IMMEDIATE, Font.DisplayMode.NORMAL, 0, 15728880,
                                        fontRendererIn.isBidirectional());
             RenderContext.IMMEDIATE.endBatch();
@@ -144,7 +144,7 @@ public class GlobalRender {
         state.stage(RenderContext.Stage.OVERLAY_TEXT);
 
         try (With ignored = RenderContext.apply(state)) {
-            fontRendererIn.drawInBatch(str, 0, 0, color, false, new Matrix4f(),
+            fontRendererIn.drawInBatch(str, 0, 0, color, false, Matrices.identity(),
                                        RenderContext.IMMEDIATE, Font.DisplayMode.NORMAL, 0, 15728880,
                                        fontRendererIn.isBidirectional());
             RenderContext.IMMEDIATE.endBatch();
@@ -159,7 +159,7 @@ public class GlobalRender {
         state.color(1,1,1,1).alpha_test(true).stage(RenderContext.Stage.OVERLAY_TEXT);
 
         try (With ignored = RenderContext.apply(state)) {
-            fontRendererIn.drawInBatch(str, -fontRendererIn.width(str), 0, color, false, new Matrix4f(),
+            fontRendererIn.drawInBatch(str, -fontRendererIn.width(str), 0, color, false, Matrices.identity(),
                                        RenderContext.IMMEDIATE, Font.DisplayMode.NORMAL, 0, 15728880,
                                        fontRendererIn.isBidirectional());
             RenderContext.IMMEDIATE.endBatch();

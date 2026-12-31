@@ -37,9 +37,15 @@ public class MixinChunkStorage {
         }
     }
 
+    //? if >=1.19.4 {
     @Redirect(method = "upgradeChunkTag", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/datafix/DataFixTypes;updateToCurrentVersion(Lcom/mojang/datafixers/DataFixer;Lnet/minecraft/nbt/CompoundTag;I)Lnet/minecraft/nbt/CompoundTag;"))
     public CompoundTag reInject(DataFixTypes instance, DataFixer p_265583_, CompoundTag p_265401_, int p_265111_, @Share("tag") LocalRef<ListTag> tag) {
         CompoundTag compoundTag = instance.updateToCurrentVersion(p_265583_, p_265401_, p_265111_);
+    //?} else {
+    /*@Redirect(method = "upgradeChunkTag", at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/NbtUtils;update(Lcom/mojang/datafixers/DataFixer;Lnet/minecraft/util/datafix/DataFixTypes;Lnet/minecraft/nbt/CompoundTag;I)Lnet/minecraft/nbt/CompoundTag;"))
+    public CompoundTag reInject(DataFixer fixer, DataFixTypes type, CompoundTag chunk, int version, @Share("tag") LocalRef<ListTag> tag) {
+        CompoundTag compoundTag = net.minecraft.nbt.NbtUtils.update(fixer, type, chunk, version);
+    *///?}
         if (tag.get() != null) {
             compoundTag.put("entities", tag.get());
         }

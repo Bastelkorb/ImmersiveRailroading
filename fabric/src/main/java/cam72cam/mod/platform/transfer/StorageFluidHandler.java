@@ -29,10 +29,19 @@ public class StorageFluidHandler implements IFluidHandler {
     }
 
     private List<StorageView<FluidVariant>> views() {
-        List<StorageView<FluidVariant>> views = new ArrayList<>();
-        Storage<FluidVariant> storage = storage();
+        return views(storage());
+    }
+
+    static <T> List<StorageView<T>> views(Storage<T> storage) {
+        List<StorageView<T>> views = new ArrayList<>();
         if (storage != null) {
+            //? if >=1.19 {
             storage.forEach(views::add);
+            //?} else {
+            /*try (Transaction transaction = Transaction.openNested(Transaction.getCurrentUnsafe())) {
+                storage.iterable(transaction).forEach(views::add);
+            }
+            *///?}
         }
         return views;
     }

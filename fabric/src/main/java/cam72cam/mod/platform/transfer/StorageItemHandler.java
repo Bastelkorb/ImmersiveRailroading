@@ -2,13 +2,19 @@ package cam72cam.mod.platform.transfer;
 
 import cam72cam.mod.platform.item.IItemHandlerModifiable;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+//? if >=1.19.4 {
 import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
+//?} else {
+/*import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedStorage;
+*///?}
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import cam72cam.mod.platform.item.Stacks;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /** Inventory of a foreign block (chests, machines...) */
@@ -19,30 +25,40 @@ public final class StorageItemHandler implements IItemHandlerModifiable {
         this.storage = storage;
     }
 
-    private StorageView<ItemVariant> view(int slot) {
-        if (storage instanceof SlottedStorage<ItemVariant> slotted) {
-            return slot < slotted.getSlotCount() ? slotted.getSlot(slot) : null;
+    /** The slots, or null if the storage does not have any which can be used one by one */
+    @SuppressWarnings("unchecked")
+    private List<SingleSlotStorage<ItemVariant>> slots() {
+        //? if >=1.19.4 {
+        return storage instanceof SlottedStorage<ItemVariant> slotted ? slotted.getSlots() : null;
+        //?} else {
+        /*if (storage instanceof InventoryStorage inventory) {
+            return inventory.getSlots();
         }
-        List<StorageView<ItemVariant>> views = new ArrayList<>();
-        storage.forEach(views::add);
+        if (storage instanceof CombinedStorage<?, ?> combined && combined.parts.stream().allMatch(part -> part instanceof SingleSlotStorage)) {
+            return (List<SingleSlotStorage<ItemVariant>>) combined.parts;
+        }
+        return null;
+        *///?}
+    }
+
+    private StorageView<ItemVariant> view(int slot) {
+        List<? extends StorageView<ItemVariant>> views = slots();
+        if (views == null) {
+            views = StorageFluidHandler.views(storage);
+        }
         return slot < views.size() ? views.get(slot) : null;
     }
 
     private Storage<ItemVariant> target(int slot) {
-        return storage instanceof SlottedStorage<ItemVariant> slotted ? slotted.getSlot(slot) : storage;
+        List<SingleSlotStorage<ItemVariant>> slots = slots();
+        return slots != null ? slots.get(slot) : storage;
     }
 
     @Override
     public int getSlots() {
-        if (storage instanceof SlottedStorage<ItemVariant> slotted) {
-            return slotted.getSlotCount();
-        }
-        int count = 0;
-        for (StorageView<ItemVariant> ignored : storage) {
-            count++;
-        }
+        List<SingleSlotStorage<ItemVariant>> slots = slots();
         // One slot is always needed to be able to insert something
-        return Math.max(1, count);
+        return slots != null ? slots.size() : Math.max(1, StorageFluidHandler.views(storage).size());
     }
 
     @Override
@@ -80,7 +96,7 @@ public final class StorageItemHandler implements IItemHandlerModifiable {
             if (!simulate) {
                 transaction.commit();
             }
-            return inserted == stack.getCount() ? ItemStack.EMPTY : stack.copyWithCount(stack.getCount() - inserted);
+            return inserted == stack.getCount() ? ItemStack.EMPTY : Stacks.withCount(stack, stack.getCount() - inserted);
         }
     }
 
@@ -108,6 +124,6 @@ public final class StorageItemHandler implements IItemHandlerModifiable {
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
-        return insertItem(slot, stack.copyWithCount(1), true).isEmpty();
+        return insertItem(slot, Stacks.withCount(stack, 1), true).isEmpty();
     }
 }

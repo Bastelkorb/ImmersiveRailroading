@@ -120,7 +120,7 @@ public class StandardModel {
 
             try (With ctx = RenderContext.apply(matrix)) {
                 Minecraft.getInstance().getItemRenderer().renderStatic(stack.internal(), ItemDisplayContext.NONE, 15728880, OverlayTexture.NO_OVERLAY,
-                                                                       new PoseStack(), RenderContext.IMMEDIATE, null, 0);
+                                                                       new PoseStack(), RenderContext.IMMEDIATE, /*? if >=1.19.4 {*/null, /*?}*/0);
                 RenderContext.IMMEDIATE.endBatch();
             }
         });
@@ -234,7 +234,7 @@ public class StandardModel {
             try (With ctx = RenderContext.apply(matrix)) {
                 Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.NONE,
                                                                        light, OverlayTexture.NO_OVERLAY,
-                                                                       new PoseStack(), RenderContext.IMMEDIATE, null, 0);
+                                                                       new PoseStack(), RenderContext.IMMEDIATE, /*? if >=1.19.4 {*/null, /*?}*/0);
                 RenderContext.IMMEDIATE.endBatch();
             }
         };

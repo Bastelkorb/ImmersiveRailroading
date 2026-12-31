@@ -1,6 +1,11 @@
 package cam72cam.mod.item;
 
+//? if >=1.19.4 {
 import net.minecraft.tags.ItemTags;
+//?} else {
+/*import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+*///?}
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
@@ -9,9 +14,9 @@ import net.minecraft.world.item.ShovelItem;
 
 /** What class a tool fits into */
 public enum ToolType {
-    PICKAXE("pickaxe_dig", PickaxeItem.class, ItemTags.PICKAXES),
-    AXE("axe_dig", AxeItem.class, ItemTags.AXES),
-    SHOVEL("shovel_dig", ShovelItem.class, ItemTags.SHOVELS),
+    PICKAXE("pickaxe_dig", PickaxeItem.class, /*? if >=1.19.4 {*/ItemTags.PICKAXES/*?} else {*//*TagKey.create(Registries.ITEM, new ResourceLocation("c", "pickaxes"))*//*?}*/),
+    AXE("axe_dig", AxeItem.class, /*? if >=1.19.4 {*/ItemTags.AXES/*?} else {*//*TagKey.create(Registries.ITEM, new ResourceLocation("c", "axes"))*//*?}*/),
+    SHOVEL("shovel_dig", ShovelItem.class, /*? if >=1.19.4 {*/ItemTags.SHOVELS/*?} else {*//*TagKey.create(Registries.ITEM, new ResourceLocation("c", "shovels"))*//*?}*/),
     ;
 
     private final String name;

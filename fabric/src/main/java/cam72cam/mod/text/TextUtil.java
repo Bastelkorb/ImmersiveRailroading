@@ -19,7 +19,7 @@ public class TextUtil {
 
     public static Locale getClientLocal(){
         // Language codes look like en_us
-        String[] code = Minecraft.getInstance().getLanguageManager().getSelected().split("_", 2);
+        String[] code = Minecraft.getInstance().getLanguageManager().getSelected()/*? if <1.19.4 {*//*.getCode()*//*?}*/.split("_", 2);
         return code.length == 1 ? Locale.of(code[0]) : Locale.of(code[0], code[1].toUpperCase(Locale.ROOT));
     }
 }

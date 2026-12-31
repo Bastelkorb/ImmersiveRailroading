@@ -20,7 +20,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+//? if >=1.19.4 {
 import net.minecraft.world.damagesource.DamageTypes;
+//?}
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
@@ -276,11 +278,18 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
 
     /* Death */
 
+    //? if <1.19.3 {
+    /*@Override
+    public net.minecraft.network.protocol.Packet<?> getAddEntityPacket() {
+        return new net.minecraft.network.protocol.game.ClientboundAddEntityPacket(this);
+    }
+    *///?}
     /** @see IKillable */
     @Override
     public final boolean hurt(DamageSource damagesource, float amount) {
         cam72cam.mod.entity.Entity wrapEnt = damagesource.getDirectEntity() != null ? self.getWorld().getEntity(damagesource.getDirectEntity()) : null;
         DamageType type;
+        //? if >=1.19.4 {
         if (damagesource.is(DamageTypes.EXPLOSION)) {
             type = DamageType.EXPLOSION;
         } else if (damagesource.is(DamageTypes.MOB_PROJECTILE)) {
@@ -293,6 +302,20 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
             type = DamageType.OTHER;
         }
         iKillable.onDamage(type, wrapEnt, amount, damagesource.is(DamageTypes./*? if >=1.20 {*/FELL_OUT_OF_WORLD/*?} else {*//*OUT_OF_WORLD*//*?}*/));
+        //?} else {
+        /*if (damagesource.isExplosion()) {
+            type = DamageType.EXPLOSION;
+        } else if (damagesource.isProjectile()) {
+            type = DamageType.PROJECTILE;
+        } else if (damagesource.isFire()) {
+            type = DamageType.FIRE;
+        } else if (damagesource.isMagic()) {
+            type = DamageType.MAGIC;
+        } else {
+            type = DamageType.OTHER;
+        }
+        iKillable.onDamage(type, wrapEnt, amount, damagesource.isBypassInvul());
+        *///?}
 
         return false;
     }

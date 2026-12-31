@@ -1,0 +1,96 @@
+package cam72cam.mod.platform.client;
+
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+/** Access to the matrices of Minecraft, which had its own classes for them before 1.19.3 */
+public final class Matrices {
+    private Matrices() {
+    }
+
+    //? if >=1.19.3 {
+    /** What the drawing methods of Minecraft take */
+    public static Matrix4f identity() {
+        return new Matrix4f();
+    }
+
+    public static Matrix4f copy(Matrix4f matrix) {
+        return new Matrix4f(matrix);
+    }
+
+    private static void set(Matrix4f target, Matrix4f source) {
+        target.set(source);
+    }
+
+    private static Vector3f copy(Vector3f vector) {
+        return new Vector3f(vector);
+    }
+
+    private static Vector3f toMinecraft(Vector3f vector) {
+        return vector;
+    }
+    //?} else {
+    /*private static final java.nio.FloatBuffer BUFFER = org.lwjgl.BufferUtils.createFloatBuffer(16);
+
+    /^* What the drawing methods of Minecraft take ^/
+    public static com.mojang.math.Matrix4f identity() {
+        com.mojang.math.Matrix4f matrix = new com.mojang.math.Matrix4f();
+        matrix.setIdentity();
+        return matrix;
+    }
+
+    public static Matrix4f copy(com.mojang.math.Matrix4f matrix) {
+        matrix.store(BUFFER);
+        return new Matrix4f(BUFFER);
+    }
+
+    private static void set(com.mojang.math.Matrix4f target, Matrix4f source) {
+        source.get(BUFFER);
+        target.load(BUFFER);
+    }
+
+    private static Vector3f copy(com.mojang.math.Vector3f vector) {
+        return new Vector3f(vector.x(), vector.y(), vector.z());
+    }
+
+    public static com.mojang.math.Matrix3f toMinecraft(org.joml.Matrix3f matrix) {
+        matrix.get(BUFFER);
+        com.mojang.math.Matrix3f converted = new com.mojang.math.Matrix3f();
+        converted.load(BUFFER);
+        return converted;
+    }
+
+    private static com.mojang.math.Vector3f toMinecraft(Vector3f vector) {
+        return new com.mojang.math.Vector3f(vector.x, vector.y, vector.z);
+    }
+    *///?}
+
+    public static Matrix4f modelView() {
+        return copy(RenderSystem.getModelViewMatrix());
+    }
+
+    public static void setModelView(Matrix4f matrix) {
+        set(RenderSystem.getModelViewMatrix(), matrix);
+    }
+
+    public static Matrix4f projection() {
+        return copy(RenderSystem.getProjectionMatrix());
+    }
+
+    public static void setProjection(Matrix4f matrix) {
+        set(RenderSystem.getProjectionMatrix(), matrix);
+    }
+
+    public static Matrix4f pose(PoseStack stack) {
+        return copy(stack.last().pose());
+    }
+
+    /** Turns the light of the world */
+    public static void setShaderLights(Matrix4f rotation) {
+        RenderSystem.setShaderLights(toMinecraft(rotation.transformPosition(copy(Lighting.DIFFUSE_LIGHT_0))),
+                                     toMinecraft(rotation.transformPosition(copy(Lighting.DIFFUSE_LIGHT_1))));
+    }
+}

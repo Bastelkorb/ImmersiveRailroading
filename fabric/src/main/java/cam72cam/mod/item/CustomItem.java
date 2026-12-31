@@ -109,13 +109,15 @@ public abstract class CustomItem {
             return super.getName(stack);
         }
 
+        //? if <1.19.3 {
         /*@Override
-        public void fillItemCategory(CreativeModeTab tab, NonNullList<net.minecraft.world.item.ItemStack> items) {
-            CreativeTab myTab = tab != CreativeModeTab.TAB_SEARCH ? new CreativeTab(tab) : null;
-            if (ModCore.hasResources) {
-                items.addAll(getItemVariants(myTab).stream().map((ItemStack stack) -> stack.internal()).collect(Collectors.toList()));
+        public void fillItemCategory(net.minecraft.world.item.CreativeModeTab tab, net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> items) {
+            // The tabs ask for their content themselves
+            if (tab == net.minecraft.world.item.CreativeModeTab.TAB_SEARCH) {
+                getItemVariants(null).forEach(stack -> items.add(stack.internal()));
             }
-        }*/
+        }
+        *///?}
 
         @Override
         public String getDescriptionId(net.minecraft.world.item.ItemStack stack) {

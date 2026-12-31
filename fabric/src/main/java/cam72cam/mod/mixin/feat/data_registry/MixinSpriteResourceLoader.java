@@ -3,8 +3,10 @@ package cam72cam.mod.mixin.feat.data_registry;
 import cam72cam.mod.event.ClientEvents;
 import cam72cam.mod.event.platform.RegisterTextureSpriteEvent;
 import com.llamalad7.mixinextras.sugar.Local;
+//? if >=1.19.3 {
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
+//?}
 //? if >=1.20.2
 import net.minecraft.client.renderer.texture.atlas.SpriteSourceList;
 import net.minecraft.resources.ResourceLocation;
@@ -16,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
+//? if >=1.19.3 {
 /**
  * Trigger our own sprite loader
  */
@@ -30,3 +33,4 @@ public class MixinSpriteResourceLoader {
         }
     }
 }
+//?}

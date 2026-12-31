@@ -6,7 +6,11 @@ import cam72cam.mod.event.CommonEvents;
 import cam72cam.mod.platform.client.UMCFabricClient;
 import cam72cam.mod.text.Command;
 import net.fabricmc.api.ModInitializer;
+//? if >=1.19 {
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+//?} else {
+/*import net.fabricmc.fabric.api.command.v1.CommandRegistrationCallback;
+*///?}
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -43,6 +47,6 @@ public class UMCFabric implements ModInitializer {
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk) -> CommonEvents.Hooks.chunkLoad(chunk));
 
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> CommonEvents.Hooks.blockBreak(level, pos, player));
-        CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> Command.registration(dispatcher));
+        CommandRegistrationCallback.EVENT.register((dispatcher, /*? if >=1.19 {*/context, /*?}*/selection) -> Command.registration(dispatcher));
     }
 }

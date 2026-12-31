@@ -10,7 +10,6 @@ import net.minecraft.client.gui.GuiGraphics;
 *///?}
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Vec3i;
@@ -87,7 +86,12 @@ public class ItemPickerGUI {
             for (GuiEventListener button : this.children()) {
                 if (button instanceof ItemButton) {
                     if (scrollBar != null) {
-                        ((AbstractWidget) button).setY(buttonCoordList.get(button).getY() - (int) Math.floor(scrollBar.getValue() * 32));
+                        int top = buttonCoordList.get(button).getY() - (int) Math.floor(scrollBar.getValue() * 32);
+                        //? if >=1.19.3 {
+                        ((AbstractWidget) button).setY(top);
+                        //?} else {
+                        /*((AbstractWidget) button).y = top;
+                        *///?}
                     }
                     if (((ItemButton) button).isMouseOver(mouseX, mouseY)) {
                         graphics.renderTooltip(font, ((ItemButton) button).stack.internal(), mouseX, mouseY);
@@ -118,7 +122,11 @@ public class ItemPickerGUI {
             if (search == null) {
                 this.search = new EditBox(Minecraft.getInstance().font, width / 2 - 100, 20, 200, 20, Component.literal(""));
             } else {
+                //? if >=1.19.3 {
                 this.search.setX(width / 2 - 100);
+                //?} else {
+                /*this.search.x = width / 2 - 100;
+                *///?}
                 //? if >=1.20.3 {
                 this.search.setHeight(20);
                 //?}

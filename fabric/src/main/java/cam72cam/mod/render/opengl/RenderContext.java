@@ -13,10 +13,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
+import cam72cam.mod.platform.client.Matrices;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL32;
@@ -61,17 +60,17 @@ public class RenderContext {
 
         ShaderInstance shader = RenderSystem.getShader();
         if (state.model_view != null) {
-            Matrix4f oldModelView = new Matrix4f(RenderSystem.getModelViewMatrix());
-            restore.add(() -> RenderSystem.getModelViewMatrix().set(oldModelView));
+            Matrix4f oldModelView = Matrices.modelView();
+            restore.add(() -> Matrices.setModelView(oldModelView));
             Matrix4f target = state.model_view.copy().transpose().convertToMoj();
-            RenderSystem.getModelViewMatrix().set(target);
+            Matrices.setModelView(target);
         }
 
         if (state.projection != null) {
-            Matrix4f oldProjection = new Matrix4f(RenderSystem.getProjectionMatrix());
-            restore.add(() -> RenderSystem.getProjectionMatrix().set(oldProjection));
+            Matrix4f oldProjection = Matrices.projection();
+            restore.add(() -> Matrices.setProjection(oldProjection));
             Matrix4f target = state.projection.copy().transpose().convertToMoj();
-            RenderSystem.getProjectionMatrix().set(target);
+            Matrices.setProjection(target);
         }
 
         if (state.texture != NO_TEXTURE && state.texture != null) {
@@ -209,10 +208,7 @@ public class RenderContext {
         if (state.stage == Stage.ITEM_SPRITE_TEX) {
             Matrix4f matrix4 = new Matrix4().rotate(Math.toRadians(90), 0, 1, 0).convertToMoj();
 //            Lighting.setupLevel(matrix4.convertToMoj());
-            Vector4f transformed0 = matrix4.transform(new Vector4f(Lighting.DIFFUSE_LIGHT_0, 1));
-            Vector4f transformed1 = matrix4.transform(new Vector4f(Lighting.DIFFUSE_LIGHT_1, 1));
-            RenderSystem.setShaderLights(new Vector3f(transformed0.x(), transformed0.y(), transformed0.z()),
-                                         new Vector3f(transformed1.x(), transformed1.y(), transformed1.z()));
+            Matrices.setShaderLights(matrix4);
         }
 
         applyShaderFields(shader);
@@ -237,12 +233,12 @@ public class RenderContext {
                     .normal();
             //?} else {
             /*// The lights are relative to the camera in these versions, whose rotation is already part of the matrix
-            MODEL_NORMAL.set(MODEL_VIEW_LINEAR.set(RenderSystem.getModelViewMatrix())).normal();
+            MODEL_NORMAL.set(MODEL_VIEW_LINEAR.set(Matrices.modelView())).normal();
             *///?}
             if (!MODEL_NORMAL.isFinite()) {
                 MODEL_NORMAL.identity();
             }
-            shader.safeGetUniform("ModelNormalMat").set(MODEL_NORMAL);
+            shader.safeGetUniform("ModelNormalMat").set(/*? if >=1.19.3 {*/MODEL_NORMAL/*?} else {*//*Matrices.toMinecraft(MODEL_NORMAL)*//*?}*/);
         }
 
         if (shader.PROJECTION_MATRIX != null) {

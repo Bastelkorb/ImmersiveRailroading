@@ -121,7 +121,7 @@
         "sodium": "mc1.18.2-0.4.1"
       },
       "status": "in-development",
-      "build": "failing",
+      "build": "passed",
       "tests": {},
       "known_issues": []
     },

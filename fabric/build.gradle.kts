@@ -122,6 +122,8 @@ dependencies {
     implementation("javax.vecmath:vecmath:1.5.2")?.let { "include"(it) }
     // Part of the game since 1.20.5
     if (mc < "1.20.5") implementation("org.lz4:lz4-java:1.8.0")?.let { "include"(it) }
+    // Minecraft had its own matrices before
+    if (mc < "1.19.3") implementation("org.joml:joml:1.10.5")?.let { "include"(it) }
     dependency("energy")?.let { "include"(modImplementation("teamreborn:energy:$it").ownFabricApi()) }
     dependency("permissions")?.let { "include"(modImplementation("me.lucko:fabric-permissions-api:$it").ownFabricApi()) }
 
@@ -175,12 +177,27 @@ tasks.named<ProcessResources>("processResources") {
         "fabric_api_id" to if (mc >= "1.19.2") "fabric-api" else "fabric",
     )
     inputs.properties(values)
+    val dynamicLights = dependency("lambdynlights") != null
+    inputs.property("dynamicLights", dynamicLights)
     filesMatching("fabric.mod.json") {
+        // LambDynamicLights has no API for others in the other versions
+        if (!dynamicLights) filter { line -> if ("lambdynlights" in line) "" else line.replace("UMCFabricServer\"],", "UMCFabricServer\"]").replace("\"iris\": \"*\",", "\"iris\": \"*\"") }
         filter { line -> values.entries.fold(line) { text, (key, value) -> text.replace("\${$key}", value) } }
     }
     val level = "JAVA_$gameJava"
     inputs.property("mixinLevel", level)
-    filesMatching("mixins.*.json") { filter { it.replace("JAVA_21", level) } }
+    // Mixins for parts of the game that do not exist in this version
+    val absent = listOfNotNull(
+        "always_shown_tab.MixinCreativeModeTab".takeIf { mc < "1.19.3" },
+        "data_registry.MixinSpriteResourceLoader".takeIf { mc < "1.19.3" },
+        "block_replacement.MixinBlockStatePredictionHandler".takeIf { mc < "1.19" },
+    )
+    inputs.property("absentMixins", absent)
+    // None of them may be the last one of its list
+    filesMatching("mixins.*.json") {
+        filter { it.replace("JAVA_21", level) }
+        filter { line -> if (absent.any { "\"$it\"" in line }) "" else line }
+    }
 }
 
 tasks.named<Jar>("jar") {

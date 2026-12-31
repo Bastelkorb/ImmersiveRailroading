@@ -1,7 +1,9 @@
 package cam72cam.mod.resource;
 
 import net.minecraft.resources.ResourceLocation;
+//? if >=1.19.3 {
 import net.minecraft.server.packs.resources.IoSupplier;
+//?}
 import org.apache.commons.io.FilenameUtils;
 
 import java.io.FilterInputStream;
@@ -27,7 +29,7 @@ public class Identifier {
 
     /** Standard constructor */
     public Identifier(String domain, String path) {
-        this(ResourceLocation.tryBuild(domain.toLowerCase(Locale.ROOT), path.toLowerCase(Locale.ROOT)));
+        this(ResourceLocation.tryParse(domain.toLowerCase(Locale.ROOT) + ":" + path.toLowerCase(Locale.ROOT)));
     }
 
     @Override
@@ -99,6 +101,7 @@ public class Identifier {
         return Data.proxy.getLastResourceStream(this);
     }
 
+    //? if >=1.19.3 {
     public static class IoInputStreamMod implements IoSupplier<InputStream> {
         public final long time;
         private final IoSupplier<InputStream> stream;
@@ -113,6 +116,7 @@ public class Identifier {
             return stream.get();
         }
     }
+    //?}
 
     public static class InputStreamMod extends FilterInputStream {
         public final long time;

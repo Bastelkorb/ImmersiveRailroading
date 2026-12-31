@@ -7,6 +7,7 @@ import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.render.OptiFine;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import cam72cam.mod.platform.client.Matrices;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
@@ -50,7 +51,7 @@ public class RenderState {
 
     //Avoid potential server-side load
     private static final Supplier<Consumer<RenderState>> clientInitializer = Suppliers.memoize(() -> (state) -> {
-        if(!RenderSystem.isOnRenderThread()) return;RenderSystem.getModelViewMatrix().get(mbuf);
+        if(!RenderSystem.isOnRenderThread()) return;Matrices.modelView().get(mbuf);
         state.model_view = new Matrix4(
                 mbuf[0],
                 mbuf[1],
@@ -70,7 +71,7 @@ public class RenderState {
                 mbuf[15]
         ).transpose();
 
-        RenderSystem.getProjectionMatrix().get(mbuf);
+        Matrices.projection().get(mbuf);
         state.projection = new Matrix4(
                 mbuf[0],
                 mbuf[1],
@@ -98,8 +99,8 @@ public class RenderState {
     }
 
     public RenderState(PoseStack stack) {
-        Matrix4f tmp = new Matrix4f(RenderSystem.getModelViewMatrix());
-        tmp.mul(stack.last().pose());
+        Matrix4f tmp = Matrices.modelView();
+        tmp.mul(Matrices.pose(stack));
         tmp.get(mbuf);
         this.model_view = new Matrix4(
                 mbuf[0],
@@ -120,7 +121,7 @@ public class RenderState {
                 mbuf[15]
         ).transpose();
 
-        RenderSystem.getProjectionMatrix().get(mbuf);
+        Matrices.projection().get(mbuf);
         this.projection = new Matrix4(
                 mbuf[0],
                 mbuf[1],

@@ -15,7 +15,11 @@ import net.minecraft.core.particles.*;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+//? if >=1.19.3 {
 import org.joml.Vector3f;
+//?} else {
+/*import com.mojang.math.Vector3f;
+*///?}
 import util.Matrix4;
 
 import java.util.ArrayList;

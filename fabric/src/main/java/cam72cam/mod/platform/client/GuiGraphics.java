@@ -55,7 +55,7 @@ public class GuiGraphics {
     }
 
     public void blit(int x, int y, int z, int width, int height, TextureAtlasSprite sprite) {
-        bind(sprite.atlasLocation());
+        bind(sprite./^? if >=1.19.3 {^/atlasLocation()/^?} else {^//^atlas().location()^//^?}^/);
         GuiComponent.blit(pose, x, y, z, width, height, sprite);
     }
 
@@ -77,7 +77,7 @@ public class GuiGraphics {
     }
 
     public void renderItem(ItemStack stack, int x, int y) {
-        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(pose, stack, x, y);
+        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(/^? if >=1.19.4 {^/pose, /^?}^/stack, x, y);
     }
 
     public void renderTooltip(Font font, ItemStack stack, int x, int y) {

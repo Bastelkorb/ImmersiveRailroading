@@ -76,7 +76,7 @@ public class MinecraftClient {
         }
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
-            player.connection.sendCommand(command.substring(1));
+            player./*? if >=1.19 {*/connection.sendCommand(command.substring(1))/*?} else {*//*chat(command)*//*?}*/;
         }
     }
 

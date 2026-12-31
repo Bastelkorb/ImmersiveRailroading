@@ -7,6 +7,37 @@ stonecutter parameters {
         if (current.parsed < "1.21") string(true) {
             replace("ResourceLocation.fromNamespaceAndPath(", "new ResourceLocation(")
         }
+        if (current.parsed < "1.19") string(true) {
+            replace("Component.literal(", "new net.minecraft.network.chat.TextComponent(")
+            replace("Component::literal", "net.minecraft.network.chat.TextComponent::new")
+            replace("Component.empty()", "new net.minecraft.network.chat.TextComponent(\"\")")
+            replace("Component.translatable(", "new net.minecraft.network.chat.TranslatableComponent(")
+            replace("import net.minecraft.util.RandomSource;", "import java.util.Random;")
+            replace("RandomSource.create()", "new Random()")
+            replace("RandomSource rand", "Random rand")
+            replace("RandomSource quadRand", "Random quadRand")
+            replace("<RandomSource>", "<Random>")
+        }
+        if (current.parsed < "1.19.3") string(true) {
+            replace("import net.minecraft.core.registries.BuiltInRegistries;", "import net.minecraft.core.Registry;")
+            replace("import net.minecraft.core.registries.Registries;", "import net.minecraft.core.Registry;")
+            replace("BuiltInRegistries.", "Registry.")
+            replace("(Registries.ITEM", "(Registry.ITEM_REGISTRY")
+            replace("import net.minecraft.core.HolderLookup;", "import net.minecraft.core.RegistryAccess;")
+            replace("HolderLookup.Provider", "RegistryAccess")
+            replace("updateWidgetNarration(", "updateNarration(")
+        }
+        if (current.parsed < "1.19.4") string(true) {
+            replace("import net.minecraft.world.item.ItemDisplayContext;", "import net.minecraft.client.renderer.block.model.ItemTransforms.TransformType;")
+            replace("ItemDisplayContext.", "TransformType.")
+            replace("ItemDisplayContext type", "TransformType type")
+            replace("ItemDisplayContext mode", "TransformType mode")
+            replace("ItemDisplayContext cameraTransformType", "TransformType cameraTransformType")
+            replace("Font.DisplayMode.SEE_THROUGH", "true")
+            replace("Font.DisplayMode.NORMAL", "false")
+            replace("search.setFocused(", "search.setFocus(")
+            replace("internal.setFocused(", "internal.setFocus(")
+        }
         if (current.parsed < "1.20") string(true) {
             replace("level()", "level")
             replace("ContextAwarePredicate.ANY", "EntityPredicate.Composite.ANY")

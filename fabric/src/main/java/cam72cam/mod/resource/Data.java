@@ -130,8 +130,8 @@ class Data {
         public List<InputStream> getResourceStreamAll(Identifier identifier) throws IOException {
             List<InputStream> res = new ArrayList<>();
             try {
-                for (Resource resource : Minecraft.getInstance().getResourceManager().getResourceStack(identifier.internal)) {
-                    res.add(resource.open());
+                for (Resource resource : Minecraft.getInstance().getResourceManager()./*? if >=1.19 {*/getResourceStack/*?} else {*//*getResources*//*?}*/(identifier.internal)) {
+                    res.add(resource./*? if >=1.19 {*/open()/*?} else {*//*getInputStream()*//*?}*/);
                 }
             } catch (java.io.FileNotFoundException ex) {
                 // Ignore

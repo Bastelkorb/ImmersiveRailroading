@@ -14,9 +14,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.*;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
-//? if >=1.20.5
-import net.minecraft.server.packs.repository.KnownPack;
 import net.minecraft.server.packs.repository.PackSource;
+//? if >=1.19.3
 import net.minecraft.server.packs.resources.IoSupplier;
 
 import org.jetbrains.annotations.Nullable;
@@ -28,6 +27,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.io.*;
 import java.util.*;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -198,37 +198,13 @@ public class BuiltinPack {
     /**
      * Internal, Client side assets loading
      */
-    private static class InternalResourcePack extends AbstractPackResources {
+    private static class InternalResourcePack extends GeneratedPack {
         public InternalResourcePack() {
-            //? if >=1.20.5 {
-            super(new PackLocationInfo("UMC Generated Resources",
-                                       Component.literal("UMC Generated Resources"),
-                                       PackSource.BUILT_IN,
-                                       Optional.empty()));
-            //?} else {
-            /*super("UMC Generated Resources", true);
-            *///?}
+            super(null);
         }
 
         @Override
-        public @org.jetbrains.annotations.Nullable IoSupplier<InputStream> getRootResource(String... strs) {
-            String path = String.join("/", strs);
-            if (hasResource(path)) {
-                return () -> getResource(path);
-            }
-            return null;
-        }
-
-        @Override
-        public IoSupplier<InputStream> getResource(PackType type, ResourceLocation loc) {
-            String path = locationToName(type, loc);
-            if (hasResource(path)) {
-                return () -> getResource(path);
-            }
-            return null;
-        }
-
-        private InputStream getResource(String resourcePath) {
+        protected InputStream open(String resourcePath) {
             Identifier ident = nameToLocation(resourcePath);
 
             try {
@@ -252,7 +228,8 @@ public class BuiltinPack {
             return null;
         }
 
-        private boolean hasResource(String resourcePath) {
+        @Override
+        protected boolean contains(String resourcePath) {
             if (resourcePath.endsWith("mcmeta") && !"pack.mcmeta".equals(resourcePath)) {
                 //We don't handle resource metadata
                 return false;
@@ -290,22 +267,15 @@ public class BuiltinPack {
         }
 
         @Override
-        public void listResources(PackType type, String namespace, String pathIn, PackResources.ResourceOutput output) {
+        protected void list(PackType type, String namespace, String folder, BiConsumer<ResourceLocation, byte[]> output) {
             //TODO list all redirect/conditional resources, may need new parameters in API?
-            final String folder = pathIn + "/"; // Ensure folders
-            directResources.forEach((k, v) -> {
-                String path = k.getPath();
-                if(k.getDomain().equals(namespace) && path.startsWith(folder)) {
-                    output.accept(k.internal, () -> new ByteArrayInputStream(v));
-                }
-            });
-
-            generatorMemento.forEach((k, v) -> {
-                String path = k.getPath();
-                if(k.getDomain().equals(namespace) && path.startsWith(folder)) {
-                    output.accept(k.internal, () -> new ByteArrayInputStream(v));
-                }
-            });
+            for (Map<Identifier, byte[]> resources : List.of(directResources, generatorMemento)) {
+                resources.forEach((location, content) -> {
+                    if (location.getDomain().equals(namespace) && location.getPath().startsWith(folder)) {
+                        output.accept(location.internal, content);
+                    }
+                });
+            }
         }
 
         @Override
@@ -318,12 +288,7 @@ public class BuiltinPack {
         @Nullable
         @Override
         public <T> T getMetadataSection(MetadataSectionSerializer<T> p_195760_1_) throws IOException {
-            return getMetadataFromStream(p_195760_1_, new ByteArrayInputStream("{}".getBytes()));
-        }
-
-        @Override
-        public void close() {
-            //Have nothing to do here
+            return AbstractPackResources.getMetadataFromStream(p_195760_1_, new ByteArrayInputStream("{}".getBytes()));
         }
     }
 
@@ -363,41 +328,17 @@ public class BuiltinPack {
     /**
      * Internal, Server side data loading
      */
-    public static class InternalDataPack extends AbstractPackResources {
+    public static class InternalDataPack extends GeneratedPack {
         static Map<ResourceLocation, byte[]> data = new HashMap<>();
 
         public InternalDataPack() {
-            //? if >=1.20.5 {
-            super(new PackLocationInfo("UMC Generated Resources",
-                                       Component.literal("UMC Generated Resources"),
-                                       PackSource.BUILT_IN,
-                                       // Entries of unknown packs mark their registry, and with it every world, as experimental.
-                                       // Clients do not list this pack as known, so its entries are still sent to them.
-                                       Optional.of(new KnownPack(ModCore.MODID, "generated", "1"))));
-            //?} else {
-            /*super("UMC Generated Resources", true);
-            *///?}
+            // Entries of unknown packs mark their registry, and with it every world, as experimental.
+            // Clients do not list this pack as known, so its entries are still sent to them.
+            super(ModCore.MODID);
         }
 
         @Override
-        public @org.jetbrains.annotations.Nullable IoSupplier<InputStream> getRootResource(String... strs) {
-            String path = String.join("/", strs);
-            if (hasResource(path)) {
-                return () -> getResource(path);
-            }
-            return null;
-        }
-
-        @Override
-        public IoSupplier<InputStream> getResource(PackType type, ResourceLocation loc) {
-            String path = locationToName(type, loc);
-            if (hasResource(path)) {
-                return () -> getResource(path);
-            }
-            return null;
-        }
-
-        private InputStream getResource(String resourcePath) throws IOException {
+        protected InputStream open(String resourcePath) throws IOException {
             if("pack.mcmeta".equals(resourcePath)) {
                 return new ByteArrayInputStream("""
                                                 {
@@ -415,18 +356,16 @@ public class BuiltinPack {
             return new ByteArrayInputStream(data.get(nameToLocation(resourcePath).internal));
         }
 
-        private boolean hasResource(String resourcePath) {
+        @Override
+        protected boolean contains(String resourcePath) {
             return "pack.mcmeta".equals(resourcePath) || data.containsKey(nameToLocation(resourcePath).internal);
         }
 
         @Override
-        public void listResources(PackType type, String namespace, String pathIn, PackResources.ResourceOutput output) {
-            List<ResourceLocation> result = new ArrayList<>();
-            final String folder = pathIn + "/"; // Ensure folders
-            data.keySet().forEach((k) -> {
-                String path = k.getPath();
-                if(k.getNamespace().equals(namespace) && path.startsWith(folder)) {
-                    output.accept(k, () -> new ByteArrayInputStream(data.get(k)));
+        protected void list(PackType type, String namespace, String folder, BiConsumer<ResourceLocation, byte[]> output) {
+            data.forEach((location, content) -> {
+                if (location.getNamespace().equals(namespace) && location.getPath().startsWith(folder)) {
+                    output.accept(location, content);
                 }
             });
         }
@@ -437,13 +376,9 @@ public class BuiltinPack {
             collect.addAll(extraNamespaces);
             return collect;
         }
-
-        @Override
-        public void close() {
-
-        }
     }
 
+    //? if >=1.19.3 {
     private static class UMCFolderPack extends PathPackResources {
         private final Path root;
 
@@ -504,6 +439,29 @@ public class BuiltinPack {
             return found != null ? new Identifier.IoInputStreamMod(found, path.lastModified()) : null;
         }
     }
+    //?} else {
+    /*private static class UMCFolderPack extends FolderPackResources {
+        public UMCFolderPack(File folder) {
+            super(folder);
+        }
+
+        @Override
+        protected InputStream getResource(String name) throws IOException {
+            return new Identifier.InputStreamMod(super.getResource(name), new File(this.file, name).lastModified());
+        }
+    }
+
+    private static class UMCFilePack extends FilePackResources {
+        public UMCFilePack(File file) {
+            super(file);
+        }
+
+        @Override
+        protected InputStream getResource(String name) throws IOException {
+            return new Identifier.InputStreamMod(super.getResource(name), this.file.lastModified());
+        }
+    }
+    *///?}
 
     private static Identifier handleRedirect(Identifier src, String requestedPrefix, String actualPrefix) {
         //Replace [requestedPrefix] with [actualPrefix] to redirect the request back
@@ -511,7 +469,7 @@ public class BuiltinPack {
         return new Identifier(actualPrefix + suffix);
     }
 
-    private static String locationToName(PackType type, ResourceLocation path) {
+    static String locationToName(PackType type, ResourceLocation path) {
         String pattern = type == PackType.CLIENT_RESOURCES ? "assets/%s/%s" : "data/%s/%s";
         return String.format(pattern, path.getNamespace(), path.getPath());
     }

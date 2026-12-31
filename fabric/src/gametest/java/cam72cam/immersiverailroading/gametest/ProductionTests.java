@@ -70,11 +70,11 @@ public class ProductionTests implements FabricGameTest {
         Site site = new Site(helper, 45, 45);
         List<TileMultiblock> parts = machine(helper, site, RailRollerMultiblock.NAME);
         site.use(new ItemStack(IRItems.ITEM_CAST_RAIL, 1), parts.getFirst().getPos().internal());
-        helper.assertTrue(!find(parts, IRItems.ITEM_CAST_RAIL).isEmpty(), "Cast rail is not accepted");
+        Site.check(!find(parts, IRItems.ITEM_CAST_RAIL).isEmpty(), "Cast rail is not accepted");
         helper.succeedWhen(() -> {
             ItemStack rails = find(parts, IRItems.ITEM_RAIL);
-            helper.assertTrue(rails.getCount() == 20, "Rails: " + rails.getCount());
-            helper.assertTrue(find(parts, IRItems.ITEM_CAST_RAIL).isEmpty(), "Cast rail is still there");
+            Site.check(rails.getCount() == 20, "Rails: " + rails.getCount());
+            Site.check(find(parts, IRItems.ITEM_CAST_RAIL).isEmpty(), "Cast rail is still there");
         });
     }
 
@@ -88,12 +88,12 @@ public class ProductionTests implements FabricGameTest {
         data.def = Site.definition(K4);
         data.write();
         site.use(plate, parts.getFirst().getPos().internal());
-        helper.assertTrue(!find(parts, IRItems.ITEM_PLATE).isEmpty(), "Plate is not accepted");
+        Site.check(!find(parts, IRItems.ITEM_PLATE).isEmpty(), "Plate is not accepted");
         helper.succeedWhen(() -> {
             ItemStack boiler = find(parts, IRItems.ITEM_ROLLING_STOCK_COMPONENT);
-            helper.assertTrue(!boiler.isEmpty(), "No boiler");
+            Site.check(!boiler.isEmpty(), "No boiler");
             ItemRollingStockComponent.Data made = new ItemRollingStockComponent.Data(boiler);
-            helper.assertTrue(made.componentType == ItemComponentType.BOILER_SEGMENT && made.def == Site.definition(K4), "Made " + made.componentType + " of " + made.def);
+            Site.check(made.componentType == ItemComponentType.BOILER_SEGMENT && made.def == Site.definition(K4), "Made " + made.componentType + " of " + made.def);
         });
     }
 
@@ -109,11 +109,11 @@ public class ProductionTests implements FabricGameTest {
         data.write();
         TileMultiblock center = parts.stream().filter(part -> part.getContainer().getSlotCount() == 2).findFirst().orElseThrow();
         ItemStack rest = center.getContainer().insert(0, cast, TransferContext.EXECUTE);
-        helper.assertTrue(rest.isEmpty(), "Raw part is not accepted");
+        Site.check(rest.isEmpty(), "Raw part is not accepted");
         helper.succeedWhen(() -> {
             ItemStack made = center.getContainer().get(1);
-            helper.assertTrue(!made.isEmpty(), "Nothing made, progress " + center.getCraftProgress());
-            helper.assertTrue(!new ItemRollingStockComponent.Data(made).rawCast, "Still raw");
+            Site.check(!made.isEmpty(), "Nothing made, progress " + center.getCraftProgress());
+            Site.check(!new ItemRollingStockComponent.Data(made).rawCast, "Still raw");
         });
     }
 
@@ -144,7 +144,7 @@ public class ProductionTests implements FabricGameTest {
             }
             StringBuilder progress = new StringBuilder();
             parts.stream().filter(part -> part.getCraftProgress() > 0).forEach(part -> progress.append(part.getPos()).append("=").append(part.getCraftProgress()).append(" "));
-            helper.assertTrue(!find(parts, IRItems.ITEM_CAST_RAIL).isEmpty(), "Nothing cast, molten: " + progress);
+            Site.check(!find(parts, IRItems.ITEM_CAST_RAIL).isEmpty(), "Nothing cast, molten: " + progress);
         });
     }
 
@@ -186,8 +186,8 @@ public class ProductionTests implements FabricGameTest {
         helper.runAfterDelay(10, () -> steamUp(helper, loco));
         helper.runAfterDelay(20, () -> drive(loco, 1));
         helper.succeedWhen(() -> {
-            helper.assertTrue(loco.getChestPressureBar() > 0, "No steam in the cylinders, boiler " + loco.getBoilerPressureBar());
-            helper.assertTrue(loco.getPosition().x - start > 20, "Moved " + (loco.getPosition().x - start) + ", boiler " + loco.getBoilerPressureBar() + " bar, cylinders " + loco.getChestPressureBar());
+            Site.check(loco.getChestPressureBar() > 0, "No steam in the cylinders, boiler " + loco.getBoilerPressureBar());
+            Site.check(loco.getPosition().x - start > 20, "Moved " + (loco.getPosition().x - start) + ", boiler " + loco.getBoilerPressureBar() + " bar, cylinders " + loco.getChestPressureBar());
         });
     }
 
@@ -202,8 +202,8 @@ public class ProductionTests implements FabricGameTest {
         helper.runAfterDelay(10, () -> steamUp(helper, loco));
         helper.runAfterDelay(20, () -> drive(loco, -0.5f));
         helper.succeedWhen(() -> {
-            helper.assertTrue(loco.isCoupled(CouplerType.BACK), "Not coupled, distance " + (loco.getPosition().x - tender.getPosition().x));
-            helper.assertTrue(tender.theTank.getContents().getAmount() < 20000 - 500, "Tender keeps its water: " + tender.theTank.getContents().getAmount());
+            Site.check(loco.isCoupled(CouplerType.BACK), "Not coupled, distance " + (loco.getPosition().x - tender.getPosition().x));
+            Site.check(tender.theTank.getContents().getAmount() < 20000 - 500, "Tender keeps its water: " + tender.theTank.getContents().getAmount());
         });
     }
 }

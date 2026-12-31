@@ -3,7 +3,9 @@ package cam72cam.mod.mixin.fix.block_replacement;
 import cam72cam.mod.block.BlockType;
 import cam72cam.mod.math.Vec3i;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+//? if >=1.19 {
 import net.minecraft.client.multiplayer.prediction.BlockStatePredictionHandler;
+//?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Final;
@@ -22,6 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * <p>
  * This mixin overrides the validation logic for UMC BlockEntity replacement scenarios.
  */
+//? if >=1.19 {
 @Mixin(BlockStatePredictionHandler.class)
 public class MixinBlockStatePredictionHandler {
     @Shadow
@@ -40,3 +43,4 @@ public class MixinBlockStatePredictionHandler {
         }
     }
 }
+//?}

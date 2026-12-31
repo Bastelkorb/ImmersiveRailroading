@@ -277,7 +277,7 @@ public class ItemRender {
     /** Tells minecraft to use the {@link CustomModelRenderer} */
     private static class BakedItemModel implements BakedModel {
         @Override
-        public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random) {
+        public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand) {
             return EMPTY;
         }
 

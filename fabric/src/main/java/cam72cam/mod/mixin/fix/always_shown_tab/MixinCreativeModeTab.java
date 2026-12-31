@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+//? if >=1.19.3 {
 @Mixin(CreativeModeTab.class)
 public class MixinCreativeModeTab implements ACreativeModeTab {
     @Unique
@@ -26,3 +27,4 @@ public class MixinCreativeModeTab implements ACreativeModeTab {
         }
     }
 }
+//?}

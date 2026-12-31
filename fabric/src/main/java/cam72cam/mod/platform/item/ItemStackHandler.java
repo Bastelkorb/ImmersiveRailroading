@@ -74,13 +74,13 @@ public class ItemStackHandler implements IItemHandlerModifiable {
         int moved = Math.min(space, stack.getCount());
         if (!simulate) {
             if (existing.isEmpty()) {
-                stacks.set(slot, stack.copyWithCount(moved));
+                stacks.set(slot, Stacks.withCount(stack, moved));
             } else {
                 existing.grow(moved);
             }
             onContentsChanged(slot);
         }
-        return moved == stack.getCount() ? ItemStack.EMPTY : stack.copyWithCount(stack.getCount() - moved);
+        return moved == stack.getCount() ? ItemStack.EMPTY : Stacks.withCount(stack, stack.getCount() - moved);
     }
 
     @Override
@@ -95,9 +95,9 @@ public class ItemStackHandler implements IItemHandlerModifiable {
         }
 
         int moved = Math.min(Math.min(amount, existing.getMaxStackSize()), existing.getCount());
-        ItemStack result = existing.copyWithCount(moved);
+        ItemStack result = Stacks.withCount(existing, moved);
         if (!simulate) {
-            stacks.set(slot, moved == existing.getCount() ? ItemStack.EMPTY : existing.copyWithCount(existing.getCount() - moved));
+            stacks.set(slot, moved == existing.getCount() ? ItemStack.EMPTY : Stacks.withCount(existing, existing.getCount() - moved));
             onContentsChanged(slot);
         }
         return result;

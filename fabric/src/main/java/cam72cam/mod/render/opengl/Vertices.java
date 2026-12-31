@@ -25,7 +25,12 @@ public final class Vertices {
             BufferUploader.draw(data);
         }
         //?} else {
-        /*BufferUploader.draw(builder.end());
+        /*//? if >=1.19 {
+        BufferUploader.draw(builder.end());
+        //?} else {
+        /^builder.end();
+        BufferUploader._endInternal(builder);
+        ^///?}
         *///?}
     }
 
@@ -37,7 +42,12 @@ public final class Vertices {
             BufferUploader.drawWithShader(data);
         }
         //?} else {
-        /*BufferUploader.drawWithShader(builder.end());
+        /*//? if >=1.19 {
+        BufferUploader.drawWithShader(builder.end());
+        //?} else {
+        /^builder.end();
+        BufferUploader.end(builder);
+        ^///?}
         *///?}
     }
 

@@ -14,6 +14,8 @@ accessible method net/minecraft/client/gui/components/Checkbox <init> (IIILnet/m
 #accessible method net/minecraft/client/gui/components/Checkbox <init> (IILnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/Font;ZLnet/minecraft/client/gui/components/Checkbox$OnValueChange;)V
 #?}
 accessible field net/minecraft/client/gui/components/Checkbox selected Z
+#? if <1.19
+#accessible class net/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier
 #? if >=1.20
 extendable method net/minecraft/client/gui/components/AbstractWidget render (Lnet/minecraft/client/gui/GuiGraphics;IIF)V
 #? if >=1.21 {
@@ -23,16 +25,26 @@ accessible field net/minecraft/client/renderer/MultiBufferSource$BufferSource st
 #?}
 accessible field net/minecraft/client/resources/model/ModelManager atlases Lnet/minecraft/client/resources/model/AtlasSet;
 accessible field net/minecraft/client/resources/model/ModelManager maxMipmapLevels I
+#? if >=1.19 {
 accessible class net/minecraft/client/multiplayer/prediction/BlockStatePredictionHandler$ServerVerifiedState
 accessible method net/minecraft/client/multiplayer/prediction/BlockStatePredictionHandler$ServerVerifiedState setBlockState (Lnet/minecraft/world/level/block/state/BlockState;)V
+#?}
 accessible field net/minecraft/world/entity/item/ItemEntity age I
 accessible field net/minecraft/world/entity/item/ItemEntity thrower Ljava/util/UUID;
+#? if >=1.19.4
 accessible field net/minecraft/world/entity/item/ItemEntity target Ljava/util/UUID;
 accessible field net/minecraft/world/level/entity/EntitySection storage Lnet/minecraft/util/ClassInstanceMultiMap;
 accessible method net/minecraft/world/phys/shapes/VoxelShape <init> (Lnet/minecraft/world/phys/shapes/DiscreteVoxelShape;)V
 accessible field net/minecraft/world/phys/shapes/VoxelShape shape Lnet/minecraft/world/phys/shapes/DiscreteVoxelShape;
+#? if >=1.19.3 {
 accessible field com/mojang/blaze3d/platform/Lighting DIFFUSE_LIGHT_0 Lorg/joml/Vector3f;
 accessible field com/mojang/blaze3d/platform/Lighting DIFFUSE_LIGHT_1 Lorg/joml/Vector3f;
+#?} else {
+#accessible field com/mojang/blaze3d/platform/Lighting DIFFUSE_LIGHT_0 Lcom/mojang/math/Vector3f;
+#accessible field com/mojang/blaze3d/platform/Lighting DIFFUSE_LIGHT_1 Lcom/mojang/math/Vector3f;
+#accessible field net/minecraft/world/item/CreativeModeTab displayName Lnet/minecraft/network/chat/Component;
+#mutable field net/minecraft/world/item/CreativeModeTab displayName Lnet/minecraft/network/chat/Component;
+#?}
 #? if >=1.20.2 {
 accessible class net/minecraft/server/packs/FilePackResources$SharedZipFileAccess
 #?}

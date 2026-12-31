@@ -3,7 +3,11 @@ package cam72cam.mod.platform.transfer;
 import cam72cam.mod.platform.item.IItemHandlerModifiable;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.StoragePreconditions;
+//? if >=1.19.4 {
 import net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedSlottedStorage;
+//?} else {
+/*import net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedStorage;
+*///?}
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
@@ -13,7 +17,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 /** Makes one of our inventories accessible for the pipes, hoppers... of other mods */
-public final class ItemHandlerStorage extends CombinedSlottedStorage<ItemVariant, SingleSlotStorage<ItemVariant>> {
+public final class ItemHandlerStorage extends /*? if >=1.19.4 {*/CombinedSlottedStorage/*?} else {*//*CombinedStorage*//*?}*/<ItemVariant, SingleSlotStorage<ItemVariant>> {
     public ItemHandlerStorage(IItemHandlerModifiable handler) {
         super(slots(handler));
     }

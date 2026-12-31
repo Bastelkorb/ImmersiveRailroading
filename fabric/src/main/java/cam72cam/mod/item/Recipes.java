@@ -60,7 +60,7 @@ public class Recipes {
                 //?} else if >=1.20.2 {
                 /*event.registerCraftingRecipe(new RecipeHolder<>(itemName, new ShapedRecipe("", CraftingBookCategory.MISC, width, height, input, item.internal())), ingredients);
                 *///?} else {
-                /*event.registerCraftingRecipe(new ShapedRecipe(itemName, "", CraftingBookCategory.MISC, width, height, input, item.internal()), ingredients);
+                /*event.registerCraftingRecipe(new ShapedRecipe(itemName, "", /^? if >=1.19.3 {^/CraftingBookCategory.MISC, /^?}^/width, height, input, item.internal()), ingredients);
                 *///?}
             });
         }

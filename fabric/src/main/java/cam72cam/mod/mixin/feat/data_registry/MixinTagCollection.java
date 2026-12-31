@@ -28,8 +28,8 @@ public class MixinTagCollection {
     private String directory;
 
     @WrapMethod(method = "load")
-    public Map<ResourceLocation, List<TagLoader.EntryWithSource>> onRegisterTag(ResourceManager p_144496_, Operation<Map<ResourceLocation, List<TagLoader.EntryWithSource>>> original) {
-        Map<ResourceLocation, List<TagLoader.EntryWithSource>> map = original.call(p_144496_);
+    public Map<ResourceLocation, /*? if >=1.19.3 {*/List<TagLoader.EntryWithSource>/*?} else {*//*net.minecraft.tags.Tag.Builder*//*?}*/> onRegisterTag(ResourceManager p_144496_, Operation<Map<ResourceLocation, /*? if >=1.19.3 {*/List<TagLoader.EntryWithSource>/*?} else {*//*net.minecraft.tags.Tag.Builder*//*?}*/>> original) {
+        Map<ResourceLocation, /*? if >=1.19.3 {*/List<TagLoader.EntryWithSource>/*?} else {*//*net.minecraft.tags.Tag.Builder*//*?}*/> map = original.call(p_144496_);
         switch (this.directory) {
             case RegistryUtil.BLOCK_TAGS:
                 CommonEvents.Hooks.blockTags(new RegisterBlockTagEvent(map));

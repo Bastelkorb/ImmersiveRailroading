@@ -3,7 +3,11 @@ package cam72cam.mod.mixin.feat.large_entity_collision;
 import cam72cam.mod.world.World;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import net.minecraft.core.SectionPos;
+//? if >=1.19.3 {
 import net.minecraft.util.AbortableIterationConsumer;
+//?} else {
+/*import java.util.function.Consumer;
+*///?}
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityAccess;
@@ -47,7 +51,7 @@ public class MixinEntitySectionStorage<T extends EntityAccess> {
 
     /** Minecraft only looks two blocks beyond the requested area, but our entities may be a lot larger than that */
     @Inject(method = "forEachAccessibleNonEmptySection", at = @At("TAIL"))
-    private void addLargeEntities(AABB bounds, AbortableIterationConsumer<EntitySection<T>> consumer, CallbackInfo ci) {
+    private void addLargeEntities(AABB bounds, /*? if >=1.19.3 {*/AbortableIterationConsumer/*?} else {*//*Consumer*//*?}*/<EntitySection<T>> consumer, CallbackInfo ci) {
         Level level = umc$findLevel();
         World world = level == null ? null : World.get(level);
         if (world == null) {
@@ -64,9 +68,14 @@ public class MixinEntitySectionStorage<T extends EntityAccess> {
 
         for (long pos : world.tracker.querySectionsAround(minX, minY, minZ, maxX, maxY, maxZ)) {
             EntitySection<T> section = sections.get(pos);
-            if (section != null && !section.isEmpty() && section.getStatus().isAccessible()
-                    && consumer.accept(section).shouldAbort()) {
-                return;
+            if (section != null && !section.isEmpty() && section.getStatus().isAccessible()) {
+                //? if >=1.19.3 {
+                if (consumer.accept(section).shouldAbort()) {
+                    return;
+                }
+                //?} else {
+                /*consumer.accept(section);
+                *///?}
             }
         }
     }

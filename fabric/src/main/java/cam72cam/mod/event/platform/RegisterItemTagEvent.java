@@ -3,9 +3,13 @@ package cam72cam.mod.event.platform;
 import cam72cam.mod.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+//? if >=1.19.3 {
 import net.minecraft.tags.TagEntry;
+//?}
 import net.minecraft.tags.TagKey;
+//? if >=1.19.3 {
 import net.minecraft.tags.TagLoader;
+//?}
 import net.minecraft.world.item.Item;
 
 import java.util.ArrayList;
@@ -17,6 +21,7 @@ import java.util.Map;
  * Fired when item tag datapacks are reloaded
  */
 public class RegisterItemTagEvent {
+    //? if >=1.19.3 {
     private final Map<ResourceLocation, List<TagLoader.EntryWithSource>> map;
 
     public RegisterItemTagEvent(Map<ResourceLocation, List<TagLoader.EntryWithSource>> map) {
@@ -49,4 +54,31 @@ public class RegisterItemTagEvent {
         builder.add(new TagLoader.EntryWithSource(TagEntry.element(key), "universalmodcore_generated"));
         map.put(ident, builder);
     }
+    //?} else {
+    /*private final Map<ResourceLocation, net.minecraft.tags.Tag.Builder> map;
+
+    public RegisterItemTagEvent(Map<ResourceLocation, net.minecraft.tags.Tag.Builder> map) {
+        this.map = map;
+    }
+
+    public void registerTag(ResourceLocation ident, Collection<Item> includes) {
+        for (Item include : includes) {
+            registerTag(ident, include);
+        }
+    }
+
+    public void registerTag(ResourceLocation ident, Item entry) {
+        map.computeIfAbsent(ident, id -> net.minecraft.tags.Tag.Builder.tag())
+           .addElement(net.minecraft.core.Registry.ITEM.getKey(entry), "universalmodcore_generated");
+    }
+
+    public void registerTag(ResourceLocation ident, TagKey<Item> includes) {
+        map.computeIfAbsent(ident, id -> net.minecraft.tags.Tag.Builder.tag())
+           .addTag(includes.location(), "universalmodcore_generated");
+    }
+
+    public void registerTag(ResourceLocation ident, ItemStack itemStack) {
+        registerTag(ident, itemStack.internal().getItem());
+    }
+    *///?}
 }

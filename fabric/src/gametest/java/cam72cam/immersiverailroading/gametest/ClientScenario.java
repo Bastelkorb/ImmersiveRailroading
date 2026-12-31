@@ -39,7 +39,9 @@ import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=1.19.3 {
 import net.minecraft.core.registries.Registries;
+//?}
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -49,9 +51,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
+//? if >=1.19.3 {
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+//?}
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -117,10 +121,17 @@ public class ClientScenario implements ClientModInitializer {
     private void prepare() throws Exception {
         client(() -> {
             mc.options.pauseOnLostFocus = false;
+            //? if >=1.19.4 {
             mc.options.onboardAccessibility = false;
+            //?}
             mc.options.tutorialStep = net.minecraft.client.tutorial.TutorialSteps.NONE;
+            //? if >=1.19 {
             mc.options.renderDistance().set(8);
             mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0.05);
+            //?} else {
+            /*mc.options.renderDistance = 8;
+            mc.options.setSoundCategoryVolume(net.minecraft.sounds.SoundSource.MASTER, 0.05f);
+            *///?}
             return null;
         });
         waitFor("title screen", 120, () -> mc.getOverlay() == null && mc.screen != null);
@@ -132,10 +143,17 @@ public class ClientScenario implements ClientModInitializer {
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
             rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
             rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+            //? if >=1.19.3 {
             LevelSettings settings = new LevelSettings("scenario", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT);
             mc.createWorldOpenFlows().createFreshLevel(world, settings, new WorldOptions(0, false, false),
                     access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions()
                     /*? if >=1.20.3 {*/, new TitleScreen()/*?}*/);
+            //?} else {
+            /*LevelSettings settings = new LevelSettings("scenario", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules, net.minecraft.world.level.DataPackConfig.DEFAULT);
+            net.minecraft.core.RegistryAccess access = net.minecraft.core.RegistryAccess.builtinCopy().freeze();
+            mc.createLevel(world, settings, access, net.minecraft.world.level.levelgen.WorldGenSettings.create(access,
+                    new net.minecraft.server.dedicated.DedicatedServerProperties.WorldGenProperties("0", new com.google.gson.JsonObject(), false, "flat")));
+            *///?}
             return null;
         });
         waitFor("world", 60, () -> mc.player != null && mc.screen == null && mc.level != null);
@@ -369,17 +387,16 @@ public class ClientScenario implements ClientModInitializer {
             });
         }
         step("items", () -> {
-            Field selected = field(CreativeModeInventoryScreen.class, CreativeModeTab.class.getName());
             int count = 0;
             prepareTabs();
             for (CreativeModeTab tab : modTabs()) {
-                selected.set(null, tab);
+                selectTab(tab);
                 showPage(tab);
                 client(() -> {
-                    mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), false));
+                    mc.setScreen(inventory());
                     return null;
                 });
-                int rows = (tab.getDisplayItems().size() + 8) / 9;
+                int rows = (displayItems(tab) + 8) / 9;
                 int pages = Math.max(1, (rows + 4) / 5);
                 for (int page = 0; page < pages; page++) {
                     float scroll = rows <= 5 ? 0 : Math.min(1, page * 5f / (rows - 5));
@@ -638,7 +655,7 @@ public class ClientScenario implements ClientModInitializer {
                 sleep(1500);
                 shot("machine_" + machine.getName().toLowerCase());
                 look(part.getX(), 2, part.getZ() - 3, 0, 40);
-                client(() -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(part), Direction.UP, part, false)));
+                client(() -> mc.gameMode.useItemOn(mc.player, /*? if <1.19 {*//*mc.level, *//*?}*/InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(part), Direction.UP, part, false)));
                 sleep(1000);
                 LOGGER.info("SCENARIO {} opens {}", machine.getName(), mc.screen);
                 if (mc.screen != null) {
@@ -684,13 +701,12 @@ public class ClientScenario implements ClientModInitializer {
             List<CreativeModeTab> tabs = modTabs();
             LOGGER.info("SCENARIO {} tabs", tabs.size());
             check(!tabs.isEmpty(), "No tabs");
-            Field selected = field(CreativeModeInventoryScreen.class, CreativeModeTab.class.getName());
             prepareTabs();
             for (int i = 0; i < tabs.size(); i++) {
-                selected.set(null, tabs.get(i));
+                selectTab(tabs.get(i));
                 showPage(tabs.get(i));
                 client(() -> {
-                    mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), false));
+                    mc.setScreen(inventory());
                     return null;
                 });
                 sleep(1000);
@@ -710,7 +726,7 @@ public class ClientScenario implements ClientModInitializer {
             });
             sleep(1000);
             client(() -> {
-                mc.createWorldOpenFlows()./*? if >=1.20.5 {*/openWorld(world, () -> { })/*?} else if >=1.20.3 {*//*checkForBackupAndLoad(world, () -> { })*//*?} else {*//*loadLevel(new TitleScreen(), world)*//*?}*/;
+                mc./*? if >=1.20.5 {*/createWorldOpenFlows().openWorld(world, () -> { })/*?} else if >=1.20.3 {*//*createWorldOpenFlows().checkForBackupAndLoad(world, () -> { })*//*?} else if >=1.19 {*//*createWorldOpenFlows().loadLevel(new TitleScreen(), world)*//*?} else {*//*loadLevel(world)*//*?}*/;
                 return null;
             });
             waitFor("world or warning", 60, () -> mc.screen instanceof BackupConfirmScreen || mc.player != null && mc.screen == null);
@@ -723,7 +739,7 @@ public class ClientScenario implements ClientModInitializer {
             }
             waitFor("world", 60, () -> mc.player != null && mc.screen == null && mc.level != null);
             String experimental = server(site -> site.level.getServer().registryAccess().registries()
-                    .filter(entry -> entry.value().registryLifecycle() != com.mojang.serialization.Lifecycle.stable()).map(entry -> entry.key().location().toString()).toList().toString());
+                    .filter(entry -> entry.value()./*? if >=1.19.3 {*/registryLifecycle/*?} else {*//*elementsLifecycle*//*?}*/() != com.mojang.serialization.Lifecycle.stable()).map(entry -> entry.key().location().toString()).toList().toString());
             check(experimental.equals("[]"), "Experimental registries: " + experimental);
             sleep(4000);
             shot("reloaded");
@@ -850,7 +866,7 @@ public class ClientScenario implements ClientModInitializer {
     /** Fabric API only spreads the tabs over pages when the menu is opened for the first time */
     private void prepareTabs() throws Exception {
         client(() -> {
-            mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), false));
+            mc.setScreen(inventory());
             return null;
         });
         sleep(500);
@@ -862,9 +878,41 @@ public class ClientScenario implements ClientModInitializer {
         return BuiltInRegistries.CREATIVE_MODE_TAB.entrySet().stream()
                 .filter(entry -> entry.getKey().location().toString().contains("immersiverailroading"))
                 .map(java.util.Map.Entry::getValue).toList();
-        //?} else {
+        //?} else if >=1.19.3 {
         /*return net.minecraft.world.item.CreativeModeTabs.allTabs().stream()
                 .filter(tab -> tab.getDisplayName().getString().contains("Immersive Railroading")).toList();
+        *///?} else {
+        /*return java.util.Arrays.stream(CreativeModeTab.TABS)
+                .filter(tab -> tab.getDisplayName().getString().contains("Immersive Railroading")).toList();
+        *///?}
+    }
+
+    private CreativeModeInventoryScreen inventory() {
+        return new CreativeModeInventoryScreen(mc.player/*? if >=1.19.3 {*/, mc.player.connection.enabledFeatures(), false/*?}*/);
+    }
+
+    private static int displayItems(CreativeModeTab tab) {
+        //? if >=1.19.3 {
+        return tab.getDisplayItems().size();
+        //?} else {
+        /*net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> items = net.minecraft.core.NonNullList.create();
+        tab.fillItemList(items);
+        return items.size();
+        *///?}
+    }
+
+    private static void selectTab(CreativeModeTab tab) throws ReflectiveOperationException {
+        //? if >=1.19.3 {
+        field(CreativeModeInventoryScreen.class, CreativeModeTab.class.getName()).set(null, tab);
+        //?} else {
+        /*for (Field field : CreativeModeInventoryScreen.class.getDeclaredFields()) {
+            int modifiers = field.getModifiers();
+            if (field.getType() == int.class && java.lang.reflect.Modifier.isStatic(modifiers)
+                    && !java.lang.reflect.Modifier.isFinal(modifiers) && !field.getName().endsWith("currentPage")) {
+                field.setAccessible(true);
+                field.set(null, tab.getId());
+            }
+        }
         *///?}
     }
 
@@ -872,6 +920,11 @@ public class ClientScenario implements ClientModInitializer {
     private static void showPage(CreativeModeTab tab) throws ReflectiveOperationException {
         for (Field field : CreativeModeInventoryScreen.class.getDeclaredFields()) {
             if (field.getName().endsWith("currentPage") && field.getType() == int.class) {
+                //? if <1.19.3 {
+                /*// The first page has 12 tabs, the others keep three of them
+                field.setAccessible(true);
+                field.set(null, tab.getId() < 12 ? 0 : 1 + (tab.getId() - 12) / 9);
+                *///?}
                 for (java.lang.reflect.Method method : tab.getClass().getMethods()) {
                     if (method.getName().endsWith("getPage") && method.getParameterCount() == 0) {
                         field.setAccessible(true);

@@ -60,9 +60,9 @@ public abstract class MixinRecipeManager extends SimpleJsonResourceReloadListene
         if (umc$tagManager != null) {
             // Tags are loaded, but not bound to the items yet
             umc$tagManager.getResult().stream()
-                          .filter(result -> result.key().equals(Registries.ITEM))
+                          .filter(result -> result.key().equals(/*? if >=1.19.3 {*/Registries.ITEM/*?} else {*//*Registry.ITEM_REGISTRY*//*?}*/))
                           .findFirst()
-                          .ifPresent(result -> RegistryUtil.recipeBuildingContext(result.tags()));
+                          .ifPresent(result -> RegistryUtil.recipeBuildingContext(/*? if >=1.19.3 {*/result.tags()/*?} else {*//*RegistryUtil.tagContent(result.tags())*//*?}*/));
         }
         try {
             CommonEvents.Hooks.recipes(new RegisterRecipeEvent(builder, builder1));

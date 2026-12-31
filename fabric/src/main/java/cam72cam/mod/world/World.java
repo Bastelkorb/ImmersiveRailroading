@@ -35,9 +35,13 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+//? if >=1.19.4 {
 import net.minecraft.world.damagesource.DamageScaling;
+//?}
 import net.minecraft.world.damagesource.DamageSource;
+//? if >=1.19.4 {
 import net.minecraft.world.damagesource.DamageType;
+//?}
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
@@ -528,14 +532,24 @@ public class World {
         return internal.isRaining();
     }
 
+    private Biome.Precipitation precipitation(Vec3i position) {
+        Biome biome = internal.getBiome(position.internal()).value();
+        //? if >=1.19.4 {
+        return biome.getPrecipitationAt(position.internal());
+        //?} else {
+        /*return biome.getPrecipitation() == Biome.Precipitation.NONE ? Biome.Precipitation.NONE
+                : biome.coldEnoughToSnow(position.internal()) ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN;
+        *///?}
+    }
+
     /** If it is is raining */
     public boolean isRaining(Vec3i position) {
-        return isPrecipitating() && internal.getBiome(position.internal()).value().getPrecipitationAt(position.internal()) == Biome.Precipitation.RAIN;
+        return isPrecipitating() && precipitation(position) == Biome.Precipitation.RAIN;
     }
 
     /** If it is snowing */
     public boolean isSnowing(Vec3i position) {
-        return isPrecipitating() && internal.getBiome(position.internal()).value().getPrecipitationAt(position.internal()) == Biome.Precipitation.SNOW;
+        return isPrecipitating() && precipitation(position) == Biome.Precipitation.SNOW;
     }
 
     /** Temp in celsius */
@@ -761,7 +775,7 @@ public class World {
         Block block = internal.getBlockState(bp.internal()).getBlock();
         return ! (block instanceof IConditionalCollision) ||
                 ((IConditionalCollision) block).canCollide(internal, bp.internal(), internal.getBlockState(bp.internal()),
-                                                           new DamageSource(Holder.direct(new DamageType(damageType, DamageScaling.NEVER, 0f))));
+                                                           new DamageSource(/*? if >=1.19.4 {*/Holder.direct(new DamageType(damageType, DamageScaling.NEVER, 0f))/*?} else {*//*damageType*//*?}*/)/*? if <1.19.4 {*//* {}*//*?}*/);
     }
 
     /** Spawn a particle */

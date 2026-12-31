@@ -87,6 +87,7 @@ class Site {
         }
         try {
             for (java.lang.reflect.Field field : net.minecraft.server.MinecraftServer.class.getDeclaredFields()) {
+                //? if >=1.19 {
                 if (field.getType() == net.minecraft.server.Services.class) {
                     field.setAccessible(true);
                     net.minecraft.server.Services old = (net.minecraft.server.Services) field.get(server);
@@ -95,6 +96,14 @@ class Site {
                     field.set(server, new net.minecraft.server.Services(old.sessionService(), old.serviceSignatureValidator(), old.profileRepository(),
                             new net.minecraft.server.players.GameProfileCache(old.profileRepository(), file)));
                 }
+                //?} else {
+                /^if (field.getType() == net.minecraft.server.players.GameProfileCache.class) {
+                    field.setAccessible(true);
+                    java.io.File file = java.io.File.createTempFile("profiles", ".json");
+                    file.deleteOnExit();
+                    field.set(server, new net.minecraft.server.players.GameProfileCache(server.getProfileRepository(), file));
+                }
+                ^///?}
             }
         } catch (ReflectiveOperationException | java.io.IOException e) {
             throw new IllegalStateException(e);
@@ -109,7 +118,7 @@ class Site {
         this.player = player;
     }
 
-    private static void check(boolean condition, String message) {
+    static void check(boolean condition, String message) {
         if (!condition) {
             throw new GameTestAssertException(message);
         }

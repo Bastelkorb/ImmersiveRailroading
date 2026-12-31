@@ -26,6 +26,10 @@ public class ItemEntity extends Entity {
         internal.setItem(stack.internal());
     }
 
+    private java.util.UUID target() {
+        return internal./*? if >=1.19.4 {*/target/*?} else {*//*getOwner()*//*?}*/;
+    }
+
     /**
      * Retrieves the owner of this item entity. Only the owner can pick it up.
      *
@@ -36,12 +40,12 @@ public class ItemEntity extends Entity {
             return null;
         }
 
-        if (internal.target == null || this.internal.level().getPlayerByUUID(internal.target) == null) {
+        if (target() == null || this.internal.level().getPlayerByUUID(target()) == null) {
             return null;
         }
 
         return World.get(this.internal.level())
-                    .getEntity(this.internal.level().getPlayerByUUID(internal.target))
+                    .getEntity(this.internal.level().getPlayerByUUID(target()))
                     .asPlayer();
     }
 
@@ -52,7 +56,11 @@ public class ItemEntity extends Entity {
      */
     public void setOwner(Player player) {
         if (isValid()) {
+            //? if >=1.19.4 {
             internal.target = player.internal.getUUID();
+            //?} else {
+            /*internal.setOwner(player.internal.getUUID());
+            *///?}
         }
     }
 

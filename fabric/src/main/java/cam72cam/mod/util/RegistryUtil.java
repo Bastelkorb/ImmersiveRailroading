@@ -37,6 +37,14 @@ public class RegistryUtil {
         itemTags = tags;
     }
 
+    //? if <1.19.3 {
+    /*public static <T> Map<ResourceLocation, Collection<Holder<T>>> tagContent(Map<ResourceLocation, net.minecraft.tags.Tag<Holder<T>>> tags) {
+        Map<ResourceLocation, Collection<Holder<T>>> content = new java.util.HashMap<>();
+        tags.forEach((id, tag) -> content.put(id, tag.getValues()));
+        return content;
+    }
+    *///?}
+
     public static List<ItemStack> resolveTagsRecipePhase(@NotNull Fuzzy fuzzy) {
         Map<ResourceLocation, ? extends Collection<? extends Holder<?>>> tags = itemTags;
         Collection<? extends Holder<?>> holders = tags == null ? null : tags.get(fuzzy.getTag().location());

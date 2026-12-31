@@ -69,10 +69,10 @@ public class FeatureTests implements FabricGameTest {
                 break;
             }
         }
-        helper.assertTrue(start != null, multiblock.getName() + " has not been placed");
+        Site.check(start != null, multiblock.getName() + " has not been placed");
         site.use(new ItemStack(IRItems.ITEM_LARGE_WRENCH, 1), start);
         List<BlockPos> parts = machineParts(site);
-        helper.assertTrue(parts.size() == multiblock.blueprint().size(), multiblock.getName() + ": " + parts.size() + " parts instead of " + multiblock.blueprint().size());
+        Site.check(parts.size() == multiblock.blueprint().size(), multiblock.getName() + ": " + parts.size() + " parts instead of " + multiblock.blueprint().size());
         return parts;
     }
 
@@ -81,9 +81,9 @@ public class FeatureTests implements FabricGameTest {
         for (Multiblock multiblock : MultiblockRegistry.registered()) {
             Site site = new Site(helper, 45, 45);
             List<BlockPos> parts = machine(helper, site, multiblock);
-            helper.assertTrue(site.player.gameMode.destroyBlock(parts.getFirst()), "Not broken");
+            Site.check(site.player.gameMode.destroyBlock(parts.getFirst()), "Not broken");
             int left = machineParts(site).size();
-            helper.assertTrue(left == 0, multiblock.getName() + ": " + left + " parts are left");
+            Site.check(left == 0, multiblock.getName() + ": " + left + " parts are left");
         }
         helper.succeed();
     }
@@ -105,7 +105,7 @@ public class FeatureTests implements FabricGameTest {
                 }
             }
         }
-        helper.assertTrue(inserted == 1, "Inserted " + inserted);
+        Site.check(inserted == 1, "Inserted " + inserted);
         helper.onEachTick(() -> {
             for (BlockPos pos : parts) {
                 EnergyStorage energy = EnergyStorage.SIDED.find(site.level, pos, Direction.UP);
@@ -136,7 +136,7 @@ public class FeatureTests implements FabricGameTest {
                             .append(" item ").append(tile.getContainer().getSlotCount() > 0 ? tile.getContainer().get(0).toString() : "-").append("; ");
                 }
             }
-            helper.assertTrue(extracted > 0, "Nothing crafted: " + state);
+            Site.check(extracted > 0, "Nothing crafted: " + state);
         });
     }
 
@@ -150,8 +150,8 @@ public class FeatureTests implements FabricGameTest {
         ItemStack key = new ItemStack(IRItems.ITEM_SWITCH_KEY, 1);
         site.use(key, site.ground.offset(1, 1, 0));
         TileRail parent = site.rail(1, 1, 0).findSwitchParent();
-        helper.assertTrue(parent != null, "Not a switch");
-        helper.assertTrue(parent.info.switchForced != SwitchState.NONE, "Not forced");
+        Site.check(parent != null, "Not a switch");
+        Site.check(parent.info.switchForced != SwitchState.NONE, "Not forced");
         helper.succeed();
     }
 
@@ -178,8 +178,8 @@ public class FeatureTests implements FabricGameTest {
             });
             helper.runAfterDelay(500, () -> {
                 double side = Math.abs(loco.getPosition().z - z);
-                helper.assertTrue(loco.getPosition().x > 55, state + ": only at " + loco.getPosition().x);
-                helper.assertTrue(state == SwitchState.TURN ? side > 1 : side < 0.1, state + ": " + side + " m to the side");
+                Site.check(loco.getPosition().x > 55, state + ": only at " + loco.getPosition().x);
+                Site.check(state == SwitchState.TURN ? side > 1 : side < 0.1, state + ": " + side + " m to the side");
             });
         }
         helper.runAfterDelay(501, helper::succeed);
@@ -207,14 +207,14 @@ public class FeatureTests implements FabricGameTest {
                     far = pos.immutable();
                 }
             }
-            helper.assertTrue(table != null, "No " + type);
-            helper.assertTrue(table.info.tablePos == 0, type + " starts at " + table.info.tablePos);
+            Site.check(table != null, "No " + type);
+            Site.check(table.info.tablePos == 0, type + " starts at " + table.info.tablePos);
             site.use(new ItemStack(IRItems.ITEM_LARGE_WRENCH, 1), far);
             tables.add(table);
         }
         helper.succeedWhen(() -> {
             for (TileRail table : tables) {
-                helper.assertTrue(table.info.tablePos != 0, table.info.settings.type + " does not move");
+                Site.check(table.info.tablePos != 0, table.info.settings.type + " does not move");
             }
         });
     }
@@ -225,7 +225,7 @@ public class FeatureTests implements FabricGameTest {
         site.track(0, 0, s -> s.length = 50);
         LocomotiveSteam loco = site.stock(IRItems.ITEM_ROLLING_STOCK, "rolling_stock/locomotives/cooke_mogul.json", LocomotiveSteam.class, 25, 0);
         int filled = loco.theTank.fill(new FluidStack(Fluid.WATER, 100000), TransferContext.EXECUTE);
-        helper.assertTrue(filled > 0, "No water");
+        Site.check(filled > 0, "No water");
         ItemStack coal = new ItemStack(Items.COAL_BLOCK.getDefaultInstance());
         coal.setCount(64);
         for (int slot = 2; slot < loco.cargoItems.getSlotCount(); slot++) {
@@ -233,8 +233,8 @@ public class FeatureTests implements FabricGameTest {
         }
         float start = loco.getBoilerTemperature();
         helper.succeedWhen(() -> {
-            helper.assertTrue(loco.getBurnTime().values().stream().anyMatch(time -> time > 0), "No fire");
-            helper.assertTrue(loco.getBoilerTemperature() > start + 20, "Boiler at " + loco.getBoilerTemperature() + ", started with " + start);
+            Site.check(loco.getBurnTime().values().stream().anyMatch(time -> time > 0), "No fire");
+            Site.check(loco.getBoilerTemperature() > start + 20, "Boiler at " + loco.getBoilerTemperature() + ", started with " + start);
         });
     }
 
@@ -246,12 +246,12 @@ public class FeatureTests implements FabricGameTest {
         FreightTank tank = site.stock(IRItems.ITEM_ROLLING_STOCK, "rolling_stock/tank/tank_us2.json", FreightTank.class, 35, 0);
         car.cargoItems.set(3, new ItemStack(Items.DIAMOND.getDefaultInstance()));
         int filled = tank.theTank.fill(new FluidStack(Fluid.WATER, 5000), TransferContext.EXECUTE);
-        helper.assertTrue(filled == 5000, "Filled " + filled);
+        Site.check(filled == 5000, "Filled " + filled);
 
         Freight loadedCar = StockTests.reload(helper, site, car, Freight.class);
-        helper.assertTrue(loadedCar.cargoItems.get(3).internal().is(Items.DIAMOND), "Cargo is lost: " + loadedCar.cargoItems.get(3));
+        Site.check(loadedCar.cargoItems.get(3).internal().is(Items.DIAMOND), "Cargo is lost: " + loadedCar.cargoItems.get(3));
         FreightTank loadedTank = StockTests.reload(helper, site, tank, FreightTank.class);
-        helper.assertTrue(loadedTank.theTank.getContents().getAmount() == 5000, "Fluid is lost: " + loadedTank.theTank.getContents().getAmount());
+        Site.check(loadedTank.theTank.getContents().getAmount() == 5000, "Fluid is lost: " + loadedTank.theTank.getContents().getAmount());
         helper.succeed();
     }
 
@@ -259,17 +259,17 @@ public class FeatureTests implements FabricGameTest {
     public void onlyWritingAttachesTags(GameTestHelper helper) {
         net.minecraft.world.item.ItemStack plain = Items.IRON_INGOT.getDefaultInstance();
         ItemStack stack = new ItemStack(plain.copy());
-        helper.assertTrue(!stack.getTagCompound().hasKey("a"), "Unknown value");
-        helper.assertTrue(net.minecraft.world.item.ItemStack.matches(plain, stack.internal()), "Reading changes the stack");
-        helper.assertTrue(net.minecraft.world.item.ItemStack.matches(plain, stack.copy().internal()), "Copying changes the stack");
+        Site.check(!stack.getTagCompound().hasKey("a"), "Unknown value");
+        Site.check(net.minecraft.world.item.ItemStack.matches(plain, stack.internal()), "Reading changes the stack");
+        Site.check(net.minecraft.world.item.ItemStack.matches(plain, stack.copy().internal()), "Copying changes the stack");
         stack.getTagCompound().setInteger("a", 1);
         stack.getTagCompound().setInteger("b", 2);
         ItemStack copy = stack.copy();
         copy.getTagCompound().setInteger("a", 3);
-        helper.assertTrue(stack.getTagCompound().getInteger("a") == 1 && stack.getTagCompound().getInteger("b") == 2, "Written values are lost");
-        helper.assertTrue(copy.getTagCompound().getInteger("a") == 3 && copy.getTagCompound().getInteger("b") == 2, "Copy differs");
+        Site.check(stack.getTagCompound().getInteger("a") == 1 && stack.getTagCompound().getInteger("b") == 2, "Written values are lost");
+        Site.check(copy.getTagCompound().getInteger("a") == 3 && copy.getTagCompound().getInteger("b") == 2, "Copy differs");
         ItemStack loaded = new ItemStack(stack.toTag());
-        helper.assertTrue(loaded.equals(stack), "Differs after loading");
+        Site.check(loaded.equals(stack), "Differs after loading");
         helper.succeed();
     }
 
@@ -286,10 +286,10 @@ public class FeatureTests implements FabricGameTest {
                 sum = 0
                 for i, v in ipairs({1, 2, 3}) do sum = sum + v end
                 """, "test").call();
-        helper.assertTrue(Math.abs(loco.getThrottle() - 0.5) < 0.01, "Throttle " + loco.getThrottle());
+        Site.check(Math.abs(loco.getThrottle() - 0.5) < 0.01, "Throttle " + loco.getThrottle());
         String result = globals.get("result").tojstring();
-        helper.assertTrue(result.equals("0.50 7 test   3.1"), "Result: " + result);
-        helper.assertTrue(globals.get("sum").toint() == 6, "Sum " + globals.get("sum"));
+        Site.check(result.equals("0.50 7 test   3.1"), "Result: " + result);
+        Site.check(globals.get("sum").toint() == 6, "Sum " + globals.get("sum"));
         helper.succeed();
     }
 
@@ -337,16 +337,20 @@ public class FeatureTests implements FabricGameTest {
     /** Rail beds are blocks cut in half. Every closed body needs a new top, also with an overlay on its sides like grass */
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
     public void cutBlocksAreClosed(GameTestHelper helper) {
-        helper.assertTrue(caps(sides(0)) == 1, "Block: " + caps(sides(0)));
+        Site.check(caps(sides(0)) == 1, "Block: " + caps(sides(0)));
         List<Polygon> overlay = new ArrayList<>();
         for (Polygon side : sides(0)) {
             overlay.add(side);
             overlay.add(side.copy());
         }
-        helper.assertTrue(caps(overlay) == 1, "Block with overlay: " + caps(overlay));
-        List<Polygon> neighbours = sides(0);
-        neighbours.addAll(sides(1));
-        helper.assertTrue(caps(neighbours) == 2, "Two blocks side by side: " + caps(neighbours));
+        Site.check(caps(overlay) == 1, "Block with overlay: " + caps(overlay));
+        // The order in memory must not matter
+        for (int i = 0; i < 200; i++) {
+            List<Polygon> neighbours = sides(i % 2);
+            neighbours.addAll(sides(1 - i % 2));
+            int caps = caps(neighbours);
+            Site.check(caps == 2, "Two blocks side by side, try " + i + ": " + caps);
+        }
         helper.succeed();
     }
 

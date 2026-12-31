@@ -75,9 +75,15 @@ public class Mouse {
                 //ServerGamePacketListenerImpl#L1558
                 //? if >=1.20.5 {
                 if (!MinecraftClient.getPlayer().internal.canInteractWithEntity(entity.internal.getBoundingBox(), 1.0)) {
-                //?} else {
+                //?} else if >=1.19.4 {
                 /*// The same limit as in ServerGamePacketListenerImpl.handleInteract
                 if (entity.internal.getBoundingBox().distanceToSqr(MinecraftClient.getPlayer().internal.getEyePosition()) >= net.minecraft.server.network.ServerGamePacketListenerImpl.MAX_INTERACTION_DISTANCE) {
+                *///?} else if >=1.19 {
+                /*// The same limit as in ServerGamePacketListenerImpl.handleInteract
+                if (entity.internal.distanceToSqr(MinecraftClient.getPlayer().internal.getEyePosition()) >= net.minecraft.server.network.ServerGamePacketListenerImpl.MAX_INTERACTION_DISTANCE) {
+                *///?} else {
+                /*// The same limit as in ServerGamePacketListenerImpl.handleInteract
+                if (MinecraftClient.getPlayer().internal.distanceToSqr(entity.internal) >= 36) {
                 *///?}
                     if (((IClickable)entity).onClick(MinecraftClient.getPlayer(), button) == ClickResult.ACCEPTED) {
                         new MousePressPacket(button, entity).sendToServer();

@@ -34,6 +34,10 @@ public class UMCFabricClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientTickEvents.START_CLIENT_TICK.register(client -> ClientEvents.Hooks.tick());
         ClientTickEvents.END_CLIENT_TICK.register(client -> ClientEvents.Hooks.tickPost());
+        //? if <1.19.3 {
+        /*net.fabricmc.fabric.api.event.client.ClientSpriteRegistryCallback.event(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS)
+                .register((atlas, registry) -> ClientEvents.Hooks.sprites(new cam72cam.mod.event.platform.RegisterTextureSpriteEvent(registry::register)));
+        *///?}
         ClientChunkEvents.CHUNK_LOAD.register((level, chunk) -> CommonEvents.Hooks.chunkLoad(chunk));
 
         WorldRenderEvents.BLOCK_OUTLINE.register((context, outline) -> {
@@ -89,7 +93,7 @@ public class UMCFabricClient implements ClientModInitializer {
                 phase.run();
             } catch (Throwable e) {
                 ModCore.catching(e);
-                Minecraft.getInstance().delayCrash(CrashReport.forThrowable(e, "Loading Immersive Railroading"));
+                Minecraft.getInstance().delayCrash(/*? if <1.19 {*//*() -> *//*?}*/CrashReport.forThrowable(e, "Loading Immersive Railroading"));
                 throw e;
             }
         }

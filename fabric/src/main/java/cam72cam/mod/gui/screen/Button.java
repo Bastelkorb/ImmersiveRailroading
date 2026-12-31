@@ -62,10 +62,17 @@ public class Button implements IWidget{
             }
         }
 
+        //? if >=1.19.4 {
         @Override
         public void renderString(/*? if >=1.20 {*/GuiGraphics/*?} else {*//*com.mojang.blaze3d.vertex.PoseStack*//*?}*/ graphics, Font font, int color) {
             super.renderString(graphics, font, textColor == null ? color : (textColor & 0xFFFFFF) | (color & 0xFF000000));
         }
+        //?} else {
+        /*@Override
+        public Component getMessage() {
+            return textColor == null ? super.getMessage() : super.getMessage().copy().withStyle(style -> style.withColor(textColor & 0xFFFFFF));
+        }
+        *///?}
 
         @Override
         public void onPress() {
@@ -73,7 +80,7 @@ public class Button implements IWidget{
         }
 
         @Override
-        protected void updateWidgetNarration(NarrationElementOutput p_259858_) {
+        public void updateWidgetNarration(NarrationElementOutput p_259858_) {
             this.defaultButtonNarrationText(p_259858_);
         }
     }
@@ -181,7 +188,14 @@ public class Button implements IWidget{
         Minecraft mc = Minecraft.getInstance();
         double mouseX = mc.mouseHandler.xpos() * mc.getWindow().getGuiScaledWidth() / mc.getWindow().getWidth();
         double mouseY = mc.mouseHandler.ypos() * mc.getWindow().getGuiScaledHeight() / mc.getWindow().getHeight();
-        return isVisible() && mouseX >= button.getX() && mouseX <= button.getX() + button.getWidth()
-                           && mouseY >= button.getY() && mouseY <= button.getY() + button.getHeight();
+        //? if >=1.19.3 {
+        int x = button.getX();
+        int y = button.getY();
+        //?} else {
+        /*int x = button.x;
+        int y = button.y;
+        *///?}
+        return isVisible() && mouseX >= x && mouseX <= x + button.getWidth()
+                           && mouseY >= y && mouseY <= y + button.getHeight();
     }
 }

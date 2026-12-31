@@ -48,7 +48,7 @@ public class AugmentTests implements FabricGameTest {
         site.move(x, 0);
         site.use(stack, site.ground.offset(x, 1, 0));
         TileRailBase rail = site.rail(x, 1, 0);
-        helper.assertTrue(rail != null && rail.getAugment() == augment, "No augment " + augment);
+        Site.check(rail != null && rail.getAugment() == augment, "No augment " + augment);
         return rail;
     }
 
@@ -62,8 +62,8 @@ public class AugmentTests implements FabricGameTest {
         helper.runAfterDelay(40, () -> {
             BlockPos below = site.ground.offset(X, 0, 0);
             BlockPos away = site.ground.offset(80, 0, 0);
-            helper.assertTrue(site.level.getBestNeighborSignal(below) == 15, "Signal below stock " + site.level.getBestNeighborSignal(below));
-            helper.assertTrue(site.level.getBestNeighborSignal(away) == 0, "Signal without stock " + site.level.getBestNeighborSignal(away));
+            Site.check(site.level.getBestNeighborSignal(below) == 15, "Signal below stock " + site.level.getBestNeighborSignal(below));
+            Site.check(site.level.getBestNeighborSignal(away) == 0, "Signal without stock " + site.level.getBestNeighborSignal(away));
             helper.succeed();
         });
     }
@@ -76,7 +76,7 @@ public class AugmentTests implements FabricGameTest {
         LocomotiveDiesel loco = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, X, 0);
         site.level.setBlockAndUpdate(site.ground.offset(X, 0, 0), Blocks.REDSTONE_BLOCK.defaultBlockState());
         helper.runAfterDelay(40, () -> {
-            helper.assertTrue(loco.getThrottle() > 0.9, "Throttle " + loco.getThrottle());
+            Site.check(loco.getThrottle() > 0.9, "Throttle " + loco.getThrottle());
             helper.succeed();
         });
     }
@@ -87,16 +87,16 @@ public class AugmentTests implements FabricGameTest {
         site.track(0, 0, s -> s.length = 50);
         BlockPos chestPos = site.ground.offset(X, 0, 0);
         site.level.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState());
-        ((ChestBlockEntity) site.level.getBlockEntity(chestPos)).setItem(4, Items.COAL.getDefaultInstance().copyWithCount(40));
+        ((ChestBlockEntity) site.level.getBlockEntity(chestPos)).setItem(4, new net.minecraft.world.item.ItemStack(Items.COAL, 40));
         TileRailBase rail = augment(helper, site, X, Augment.ITEM_LOADER);
         Freight car = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.BOXCAR, Freight.class, X, 0);
         helper.runAfterDelay(60, () -> {
-            helper.assertTrue(count(car) == 40 && ((ChestBlockEntity) site.level.getBlockEntity(chestPos)).isEmpty(), "Loaded " + count(car));
+            Site.check(count(car) == 40 && ((ChestBlockEntity) site.level.getBlockEntity(chestPos)).isEmpty(), "Loaded " + count(car));
             rail.setAugment(Augment.ITEM_UNLOADER);
         });
         helper.runAfterDelay(120, () -> {
-            helper.assertTrue(count(car) == 0, "Not unloaded: " + count(car));
-            helper.assertTrue(((ChestBlockEntity) site.level.getBlockEntity(chestPos)).countItem(Items.COAL) == 40, "Coal is lost");
+            Site.check(count(car) == 0, "Not unloaded: " + count(car));
+            Site.check(((ChestBlockEntity) site.level.getBlockEntity(chestPos)).countItem(Items.COAL) == 40, "Coal is lost");
             helper.succeed();
         });
     }
@@ -119,7 +119,7 @@ public class AugmentTests implements FabricGameTest {
         BlockPos cauldron = site.ground.offset(X, 0, 0);
         site.level.setBlockAndUpdate(cauldron, Blocks.CAULDRON.defaultBlockState());
         helper.runAfterDelay(60, () -> {
-            helper.assertTrue(tank.theTank.getContents().getAmount() < 5000, "Tank is still full, track " + rail.getAugment());
+            Site.check(tank.theTank.getContents().getAmount() < 5000, "Tank is still full, track " + rail.getAugment());
             helper.succeed();
         });
     }
@@ -142,12 +142,12 @@ public class AugmentTests implements FabricGameTest {
         BlockPos controlPos = site.ground.offset(X + 2, 1, 0);
         helper.runAfterDelay(40, () -> {
             //? if computercraft {
-            helper.assertTrue("ir_augment_detector".equals(ComputerCraftCalls.type(site.level, detectorPos)), "Type " + ComputerCraftCalls.type(site.level, detectorPos));
-            helper.assertTrue(ComputerCraftCalls.type(site.level, site.ground.offset(X - 4, 1, 0)) == null, "Plain track is a peripheral");
+            Site.check("ir_augment_detector".equals(ComputerCraftCalls.type(site.level, detectorPos)), "Type " + ComputerCraftCalls.type(site.level, detectorPos));
+            Site.check(ComputerCraftCalls.type(site.level, site.ground.offset(X - 4, 1, 0)) == null, "Plain track is a peripheral");
             Map<?, ?> info = (Map<?, ?>) ComputerCraftCalls.call(site.level, detectorPos, "info");
-            helper.assertTrue(info != null && loco.getDefinitionID().equals(info.get("id")), "Info " + info);
+            Site.check(info != null && loco.getDefinitionID().equals(info.get("id")), "Info " + info);
             ComputerCraftCalls.call(site.level, controlPos, "setThrottle", 0.5);
-            helper.assertTrue(Math.abs(loco.getThrottle() - 0.5) < 0.05, "Throttle " + loco.getThrottle());
+            Site.check(Math.abs(loco.getThrottle() - 0.5) < 0.05, "Throttle " + loco.getThrottle());
             //?}
             helper.succeed();
         });
@@ -168,13 +168,13 @@ public class AugmentTests implements FabricGameTest {
         Freight car = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.BOXCAR, Freight.class, X, 0);
         helper.runAfterDelay(40, () -> {
             for (CouplerType coupler : CouplerType.values()) {
-                helper.assertTrue(!car.isCouplerEngaged(coupler), coupler + " is still engaged");
+                Site.check(!car.isCouplerEngaged(coupler), coupler + " is still engaged");
             }
             rail.setAugmentProperties(properties(p -> p.couplerAugmentMode = CouplerAugmentMode.ENGAGED));
         });
         helper.runAfterDelay(80, () -> {
             for (CouplerType coupler : CouplerType.values()) {
-                helper.assertTrue(car.isCouplerEngaged(coupler), coupler + " is not engaged again");
+                Site.check(car.isCouplerEngaged(coupler), coupler + " is not engaged again");
             }
             helper.succeed();
         });
@@ -187,18 +187,18 @@ public class AugmentTests implements FabricGameTest {
         augment(helper, site, X, Augment.ACTUATOR);
         CarPassenger car = site.stock(IRItems.ITEM_ROLLING_STOCK, "rolling_stock/passenger/p70coach1.json", CarPassenger.class, X, 0);
         List<? extends Door<?>> doors = car.getDefinition().getModel().getDoors().stream().filter(door -> door.type == Door.Types.EXTERNAL).toList();
-        helper.assertTrue(!doors.isEmpty(), "Car has no doors");
+        Site.check(!doors.isEmpty(), "Car has no doors");
         BlockPos below = site.ground.offset(X, 0, 0);
         helper.runAfterDelay(20, () -> {
-            helper.assertTrue(doors.stream().noneMatch(door -> door.isOpen(car)), "Open without a signal");
+            Site.check(doors.stream().noneMatch(door -> door.isOpen(car)), "Open without a signal");
             site.level.setBlockAndUpdate(below, Blocks.REDSTONE_BLOCK.defaultBlockState());
         });
         helper.runAfterDelay(60, () -> {
-            helper.assertTrue(doors.stream().allMatch(door -> door.isOpen(car)), "Doors are closed");
+            Site.check(doors.stream().allMatch(door -> door.isOpen(car)), "Doors are closed");
             site.level.setBlockAndUpdate(below, Blocks.STONE.defaultBlockState());
         });
         helper.runAfterDelay(100, () -> {
-            helper.assertTrue(doors.stream().noneMatch(door -> door.isOpen(car)), "Doors are still open");
+            Site.check(doors.stream().noneMatch(door -> door.isOpen(car)), "Doors are still open");
             helper.succeed();
         });
     }
@@ -214,8 +214,8 @@ public class AugmentTests implements FabricGameTest {
         double off = car.getDirectFrictionNewtons(track);
         site.level.setBlockAndUpdate(site.ground.offset(X, 0, 0), Blocks.REDSTONE_BLOCK.defaultBlockState());
         double on = car.getDirectFrictionNewtons(track);
-        helper.assertTrue(off == before, "Brakes without a signal: " + off + " instead of " + before);
-        helper.assertTrue(Math.abs(on - before - car.getWeight() * 9.8) < 1, "Brakes with " + on + ", before " + before);
+        Site.check(off == before, "Brakes without a signal: " + off + " instead of " + before);
+        Site.check(Math.abs(on - before - car.getWeight() * 9.8) < 1, "Brakes with " + on + ", before " + before);
         helper.succeed();
     }
 
@@ -232,8 +232,8 @@ public class AugmentTests implements FabricGameTest {
         rail.internal./*? if >=1.20.5 {*/loadWithComponents(saved, site.level.registryAccess())/*?} else {*//*load(saved)*//*?}*/;
         LocomotiveDiesel loco = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, X, 0);
         helper.succeedWhen(() -> {
-            helper.assertTrue(Math.abs(loco.getThrottle() - 0.25) < 0.01, "Throttle " + loco.getThrottle());
-            helper.assertTrue(site.level.getBestNeighborSignal(pos.below()) == 7, "Signal " + site.level.getBestNeighborSignal(pos.below()));
+            Site.check(Math.abs(loco.getThrottle() - 0.25) < 0.01, "Throttle " + loco.getThrottle());
+            Site.check(site.level.getBestNeighborSignal(pos.below()) == 7, "Signal " + site.level.getBestNeighborSignal(pos.below()));
         });
     }
 }

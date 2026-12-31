@@ -48,6 +48,16 @@ public abstract class ItemButton extends AbstractButton {
         // TODO 1.17.1 RenderHelper.turnOff();
     }
 
+    //? if <1.19.3 {
+    /*public int getX() {
+        return x;
+    }
+
+    public int getY() {
+        return y;
+    }
+    *///?}
+
     public boolean isMouseOver(int mouseX, int mouseY) {
         return mouseX >= this.getX() && mouseX < this.getX()+ 32 && mouseY >= this.getY() && mouseY < this.getY() + 32;
     }

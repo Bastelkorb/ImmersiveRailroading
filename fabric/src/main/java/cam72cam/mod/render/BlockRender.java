@@ -63,7 +63,7 @@ public class BlockRender {
     /** Internal, do not use.  Is fired by UMC directly once all blocks are registered */
     public static void registerClientEvents() {
         renderers.forEach((type, render) -> {
-            BlockEntityRenderers.register(TileEntity.getType(type), (ted) -> new BlockEntityRenderer<TileEntity>() {
+            /*? if >=1.19.4 {*/BlockEntityRenderers/*?} else {*//*net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry*//*?}*/.register(TileEntity.getType(type), (ted) -> new BlockEntityRenderer<TileEntity>() {
                 @Override
                 public boolean shouldRender(TileEntity p_173568_, Vec3 p_173569_) {
                     return p_173568_.instance() == null || Vec3.atCenterOf(p_173568_.getBlockPos()).closerThan(p_173569_, p_173568_.instance().getRenderDistance());
@@ -119,7 +119,7 @@ public class BlockRender {
         BuiltinPack.put(new Identifier(block.id.getDomain(), "blockstates/" + block.id.getPath() + ".json"),
                         "{\"variants\": {\"\": {\"model\": \"minecraft:block/air\"}}}".getBytes(StandardCharsets.UTF_8));
         ClientEvents.MODEL_BAKE.subscribe(models -> {
-            models.put(new ModelResourceLocation(block.id.internal, ""), new BakedModel() {
+            models.put(new ModelResourceLocation(block.id.internal, ""), new EmittedModel() {
                 @Override
                 public boolean isVanillaAdapter() {
                     return false;
@@ -147,7 +147,7 @@ public class BlockRender {
                 }
 
                 @Override
-                public List<BakedQuad> getQuads(@org.jetbrains.annotations.Nullable BlockState p_235039_, @org.jetbrains.annotations.Nullable Direction p_235040_, RandomSource p_235041_) {
+                public List<BakedQuad> getQuads(@org.jetbrains.annotations.Nullable BlockState p_235039_, @org.jetbrains.annotations.Nullable Direction p_235040_, RandomSource rand) {
                     return EMPTY;
                 }
 

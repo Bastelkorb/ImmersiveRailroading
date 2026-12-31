@@ -3,11 +3,15 @@ package cam72cam.mod.entity;
 import cam72cam.mod.resource.BuiltinPack;
 import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.util.RegistryUtil;
+//? if >=1.19.4 {
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+//?}
 import net.minecraft.world.damagesource.DamageSource;
+//? if >=1.19.4 {
 import net.minecraft.world.damagesource.DamageTypes;
+//?}
 import net.minecraft.world.level.Level;
 
 import java.nio.charset.StandardCharsets;
@@ -20,14 +24,23 @@ import java.util.Objects;
  * Note that in order to make this work on 1.21.1 and upper, <code>DamageType</code>s should be treated as constants and created as soon as possible (like CONSTRUCT phase)
  */
 public final class DamageType {
+    //? if >=1.19.4 {
     //DamageType become a datapack registry since 1.19
     public static final DamageType FIRE = new DamageType(DamageTypes.IN_FIRE);
     public static final DamageType PROJECTILE = new DamageType(DamageTypes.ARROW);
     public static final DamageType EXPLOSION = new DamageType(DamageTypes.EXPLOSION);
     public static final DamageType MAGIC = new DamageType(DamageTypes.MAGIC);
     public static final DamageType OTHER = new DamageType(DamageTypes.BAD_RESPAWN_POINT); //i.e. Intentional game design
+    //?} else {
+    /*public static final DamageType FIRE = new DamageType(DamageSource.IN_FIRE);
+    public static final DamageType PROJECTILE = new DamageType("arrow");
+    public static final DamageType EXPLOSION = new DamageType("explosion");
+    public static final DamageType MAGIC = new DamageType(DamageSource.MAGIC);
+    public static final DamageType OTHER = new DamageType("other");
+    *///?}
 
     private static final HashMap<Identifier, DamageType> registered = new HashMap<>();
+    //? if >=1.19.4 {
     private static final String templateDatapack = """
                                                    {
                                                        "message_id": "%s.%s",
@@ -37,9 +50,14 @@ public final class DamageType {
                                                        "death_message_type": "default"
                                                    }
                                                    """;
+    //?}
 
     public final Identifier id;
+    //? if >=1.19.4 {
     public final ResourceKey<net.minecraft.world.damagesource.DamageType> internal;
+    //?} else {
+    /*public final DamageSource internal;
+    *///?}
 
     public static DamageType getOrCreate(String cause) {
         return getOrCreate(new Identifier(cause));
@@ -55,13 +73,18 @@ public final class DamageType {
 
     private DamageType(Identifier cause) {
         this.id = cause;
+        //? if >=1.19.4 {
         this.internal = ResourceKey.create(Registries.DAMAGE_TYPE, cause.internal);
         Identifier data = new Identifier(cause.getDomain(), "damage_type/" + cause.getPath() + ".json");
         BuiltinPack.putData(data, String.format(templateDatapack, cause.getDomain(), cause.getPath())
                                         .getBytes(StandardCharsets.UTF_8)
         );
+        //?} else {
+        /*this.internal = new DamageSource(cause.toString()) {};
+        *///?}
     }
 
+    //? if >=1.19.4 {
     private DamageType(ResourceKey<net.minecraft.world.damagesource.DamageType> key) {
         this.id = new Identifier(key.location());
         this.internal = key;
@@ -72,6 +95,16 @@ public final class DamageType {
                 RegistryUtil.getRegistry().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(internal);
         return new DamageSource(type);
     }
+    //?} else {
+    /*private DamageType(DamageSource source) {
+        this.id = new Identifier(source.msgId);
+        this.internal = source;
+    }
+
+    public DamageSource getDamageSource(Level level) {
+        return internal;
+    }
+    *///?}
 
     @Override
     public boolean equals(Object o) {

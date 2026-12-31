@@ -7,6 +7,7 @@ import cam72cam.mod.ModCore;
 import cam72cam.mod.fluid.Fluid;
 import cam72cam.mod.item.ItemStack;
 import cam72cam.mod.render.opengl.BlendMode;
+import cam72cam.mod.platform.client.Matrices;
 import cam72cam.mod.render.opengl.RenderContext;
 import cam72cam.mod.render.opengl.RenderState;
 import cam72cam.mod.render.opengl.Vertices;
@@ -35,7 +36,6 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.inventory.InventoryMenu;
-import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL32;
 import util.Matrix4;
 
@@ -95,8 +95,8 @@ public class GUIHelpers {
         ShaderInstance oldShader = RenderSystem.getShader();
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
-        int iW = sprite.contents().width();
-        int iH = sprite.contents().height();
+        int iW = sprite./*? if >=1.19.3 {*/contents().width()/*?} else {*//*getWidth()*//*?}*/;
+        int iH = sprite./*? if >=1.19.3 {*/contents().height()/*?} else {*//*getHeight()*//*?}*/;
 
         float minU = sprite.getU0();
         float minV = sprite.getV0();
@@ -159,7 +159,7 @@ public class GUIHelpers {
         try (With with = RenderContext.apply(state)) {
             Font font = Minecraft.getInstance().font;
             font.drawInBatch(
-                    text, x, y, color, false, new Matrix4f(),
+                    text, x, y, color, false, Matrices.identity(),
                     RenderContext.IMMEDIATE, Font.DisplayMode.SEE_THROUGH, 0, 15728880
             );
             RenderContext.IMMEDIATE.endBatch();
@@ -179,7 +179,7 @@ public class GUIHelpers {
         try (With with = RenderContext.apply(state)) {
             Font font = Minecraft.getInstance().font;
             font.drawInBatch(
-                    text, x - font.width(text) / 2f, y, color, false, new Matrix4f(),
+                    text, x - font.width(text) / 2f, y, color, false, Matrices.identity(),
                     RenderContext.IMMEDIATE, Font.DisplayMode.SEE_THROUGH, 0, 15728880
             );
             RenderContext.IMMEDIATE.endBatch();

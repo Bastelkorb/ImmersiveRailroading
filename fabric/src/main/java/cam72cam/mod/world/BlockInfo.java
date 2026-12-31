@@ -4,7 +4,9 @@ import cam72cam.mod.serialization.TagCompound;
 import cam72cam.mod.serialization.TagField;
 import cam72cam.mod.serialization.TagMapped;
 import net.minecraft.core.Holder;
+//? if >=1.19.3 {
 import net.minecraft.core.HolderGetter;
+//?}
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtUtils;
@@ -35,7 +37,8 @@ public class BlockInfo {
                         }
                         d.set(fieldName, new TagCompound(NbtUtils.writeBlockState(o.internal)));
                     },
-                    info -> new BlockInfo(NbtUtils.readBlockState(new HolderGetter<Block>() {
+                    info -> new BlockInfo(NbtUtils.readBlockState(//? if >=1.19.3 {
+                            new HolderGetter<Block>() {
                         @Override
                         public Optional<Holder.Reference<Block>> get(ResourceKey<Block> p_255645_) {
                             // This is some of the worst OOP spaghetti I've ever encountered...
@@ -46,7 +49,9 @@ public class BlockInfo {
                         public Optional<HolderSet.Named<Block>> get(TagKey<Block> p_256283_) {
                             return Optional.empty();
                         }
-                    }, info.get(fieldName).internal))
+                    },
+                            //?}
+                            info.get(fieldName).internal))
             );
         }
     }
