@@ -8,8 +8,8 @@ base { archivesName = project.archives_base_name }
 
 repositories {
     maven { name = 'TechReborn'; url = 'https://maven.modmuss50.me/'; content { includeGroup 'teamreborn' } }
-    maven { name = 'SquidDev'; url = 'https://maven.squiddev.cc'; content { includeGroup 'cc.tweaked' } }
-    maven { name = 'Gegy'; url = 'https://maven.gegy.dev/releases'; content { includeGroupByRegex 'dev\\.lambdaurora.*'; includeGroupByRegex 'dev\\.yumi.*' } }
+    maven { name = 'SquidDev'; url = 'https://maven.squiddev.cc'; content { includeGroup 'cc.tweaked'; includeGroup 'org.squiddev' } }
+    maven { name = 'Gegy'; url = 'https://maven.gegy.dev/releases'; content { includeGroupByRegex 'dev\\.lambdaurora.*'; includeGroupByRegex 'dev\\.yumi.*'; includeGroup 'io.github.queerbric' } }
     exclusiveContent {
         forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
@@ -69,6 +69,14 @@ dependencies {
     modCompileOnly "cc.tweaked:cc-tweaked-1.21.1-fabric-api:${project.cc_tweaked_version}"
     modCompileOnly "maven.modrinth:iris:${project.iris_version}"
     modCompileOnly "dev.lambdaurora.lambdynamiclights:lambdynamiclights-api:${project.lambdynlights_version}"
+
+    // Start the game together with these mods: gradlew runClientTest -Pintegrations
+    if (project.hasProperty('integrations')) {
+        modLocalRuntime "cc.tweaked:cc-tweaked-1.21.1-fabric:${project.cc_tweaked_version}"
+        modLocalRuntime "maven.modrinth:iris:${project.iris_version}"
+        modLocalRuntime "maven.modrinth:sodium:${project.sodium_version}"
+        modLocalRuntime "dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:${project.lambdynlights_version}"
+    }
 }
 
 // Trains of the previous run would still be there otherwise
@@ -82,7 +90,7 @@ afterEvaluate {
 processResources {
     def version = project.version
     inputs.property 'version', version
-    filesMatching('fabric.mod.json') { expand 'version': version }
+    filesMatching('fabric.mod.json') { filter { line -> line.replace('${version}', version) } }
 }
 
 tasks.withType(JavaCompile).configureEach {

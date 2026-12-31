@@ -91,7 +91,7 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 - **Status:** Im Spiel getestet (Grundfunktionen)
 - **Original:** `entity/physics/`, `physics/`, `entity/EntityCoupleableRollingStock.java`
 - **Fabric:** Berechnung unverändert, ausschließlich auf dem Server.
-- **Tests:** S: Diesellok fährt, stehende Fahrzeuge bleiben stehen, Lok kuppelt an Wagen und zieht ihn. C: Lok fährt gut 20 m, Client und Server zeigen dieselbe Position (Abweichung unter 0,5 m während der Fahrt).
+- **Tests:** S: Diesellok fährt, stehende Fahrzeuge bleiben stehen, Lok kuppelt an einen Wagen und schiebt ihn. C: Lok fährt gut 20 m, Client und Server zeigen dieselbe Position (Abweichung unter 0,5 m während der Fahrt).
 - **Offen:** Steigungen, lange Züge, Bremswege, Zusammenstöße.
 
 ### Dampflokomotiven

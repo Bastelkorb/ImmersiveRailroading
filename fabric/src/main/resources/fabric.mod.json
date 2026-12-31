@@ -16,7 +16,8 @@
   "entrypoints": {
     "main": ["cam72cam.mod.platform.UMCFabric"],
     "client": ["cam72cam.mod.platform.client.UMCFabricClient"],
-    "server": ["cam72cam.mod.platform.UMCFabricServer"]
+    "server": ["cam72cam.mod.platform.UMCFabricServer"],
+    "lambdynlights:initializer": ["cam72cam.mod.render.Light$UMCDynLightInitializer"]
   },
   "accessWidener": "immersiverailroading.accesswidener",
   "mixins": [
@@ -31,6 +32,8 @@
     "fabric-api": ">=0.116.0"
   },
   "suggests": {
-    "computercraft": "*"
+    "computercraft": "*",
+    "iris": "*",
+    "lambdynlights": "*"
   }
 }

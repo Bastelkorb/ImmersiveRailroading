@@ -38,6 +38,7 @@ public class Light {
 
     public void remove() {
         internal.remove(Entity.RemovalReason.KILLED);
+        lights.remove(internal);
         internal = null;
     }
 
@@ -56,6 +57,7 @@ public class Light {
         }
         if (internal != null) {
             internal.remove(Entity.RemovalReason.KILLED);
+            lights.remove(internal);
         }
         int ll = (int) Math.ceil((lightLevel * 15));
         ll = Math.min(ll, 15);
