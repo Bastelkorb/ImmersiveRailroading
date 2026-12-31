@@ -21,6 +21,15 @@ import java.util.List;
 import java.util.Map;
 
 public class RegistryUtil {
+    /** Folders of the tags within a data pack */
+    //? if >=1.21 {
+    public static final String BLOCK_TAGS = "tags/block";
+    public static final String ITEM_TAGS = "tags/item";
+    //?} else {
+    /*public static final String BLOCK_TAGS = "tags/blocks";
+    public static final String ITEM_TAGS = "tags/items";
+    *///?}
+
     /** Content of the item tags while recipes are loaded, as they are not bound to the items at that point */
     private static volatile Map<ResourceLocation, ? extends Collection<? extends Holder<?>>> itemTags = null;
 

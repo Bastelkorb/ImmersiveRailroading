@@ -292,16 +292,22 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
         } else {
             type = DamageType.OTHER;
         }
-        iKillable.onDamage(type, wrapEnt, amount, damagesource.is(DamageTypes.FELL_OUT_OF_WORLD));
+        iKillable.onDamage(type, wrapEnt, amount, damagesource.is(DamageTypes./*? if >=1.20 {*/FELL_OUT_OF_WORLD/*?} else {*//*OUT_OF_WORLD*//*?}*/));
 
         return false;
     }
 
     /** @see IKillable */
     @Override
+    //? if >=1.20.5 {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(PREV_ROLL, 0F);
         builder.define(ROLL, 0F);
+    //?} else {
+    /*protected void defineSynchedData() {
+        getEntityData().define(PREV_ROLL, 0F);
+        getEntityData().define(ROLL, 0F);
+    *///?}
     }
 
     @Override
@@ -556,9 +562,15 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
     }
 
     @Override
+    //? if >=1.20.2 {
     public void lerpTo(double x, double y, double z, float yaw, float pitch, int posRotationIncrements) {
         if (self.allowsDefaultMovement()) {
             super.lerpTo(x, y, z, yaw, pitch, posRotationIncrements);
+    //?} else {
+    /*public void lerpTo(double x, double y, double z, float yaw, float pitch, int posRotationIncrements, boolean teleport) {
+        if (self.allowsDefaultMovement()) {
+            super.lerpTo(x, y, z, yaw, pitch, posRotationIncrements, teleport);
+    *///?}
         }
     }
 

@@ -1,6 +1,7 @@
 package cam72cam.mod.net;
 
 import cam72cam.mod.platform.Platform;
+//? if >=1.20.5
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -16,8 +17,11 @@ import cam72cam.mod.serialization.TagSerializer;
 import cam72cam.mod.world.World;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
+//? if >=1.20.5
 import net.minecraft.network.codec.ByteBufCodecs;
+//? if >=1.20.5
 import net.minecraft.network.codec.StreamCodec;
+//? if >=1.20.5
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -58,7 +62,8 @@ public abstract class Packet {
             return;
         }
         definitions.put(packet.id, new PacketDefinition(packet.id, sup, dir));
-        ResourceLocation name = ResourceLocation.tryBuild(ModCore.MODID, sup.get().getClass().getName().toLowerCase(Locale.ROOT).replace("$", "."));
+        ResourceLocation name = ResourceLocation.fromNamespaceAndPath(ModCore.MODID, sup.get().getClass().getName().toLowerCase(Locale.ROOT).replace("$", "."));
+        //? if >=1.20.5 {
         CustomPacketPayload.Type<Message> type = new CustomPacketPayload.Type<>(name);
         if (dir.canSendToClient()) {
             PayloadTypeRegistry.playS2C().register(type, Message.codec);
@@ -70,6 +75,17 @@ public abstract class Packet {
             PayloadTypeRegistry.playC2S().register(type, Message.codec);
             ServerPlayNetworking.registerGlobalReceiver(type, (msg, context) -> receive(msg, context.player()));
         }
+        //?} else {
+        /*if (dir.canSendToClient() && Platform.isClient()) {
+            ClientPackets.registerReceiver(name);
+        }
+        if (dir.canSendToServer()) {
+            ServerPlayNetworking.registerGlobalReceiver(name, (server, player, handler, buffer, responseSender) -> {
+                Message message = new Message(buffer);
+                server.execute(() -> receive(message, player));
+            });
+        }
+        *///?}
     }
 
     /** Called on the main thread of the receiving side */
@@ -126,7 +142,7 @@ public abstract class Packet {
         }
         Message message = new Message(this);
         for (ServerPlayer player : PlayerLookup.around((ServerLevel) world.internal, pos.internal(), distance)) {
-            ServerPlayNetworking.send(player, message);
+            message.send(player);
         }
     }
 
@@ -158,7 +174,7 @@ public abstract class Packet {
         }
         Message message = new Message(this);
         for (ServerPlayer player : PlayerLookup.all(server)) {
-            ServerPlayNetworking.send(player, message);
+            message.send(player);
         }
     }
 
@@ -167,7 +183,7 @@ public abstract class Packet {
         if(!definitions.get(this.id).direction.canSendToClient()) {
             throw new IllegalStateException(String.format("Can't send C2S only packet %s to client side!", this.id));
         }
-        ServerPlayNetworking.send((ServerPlayer) player.internal, new Message(this));
+        new Message(this).send((ServerPlayer) player.internal);
     }
 
     private static class PacketDefinition {
@@ -183,9 +199,10 @@ public abstract class Packet {
     }
 
     /** Payload construct.  Do not use directly */
-    public static class Message implements CustomPacketPayload {
+    public static class Message /*? if >=1.20.5 {*/implements CustomPacketPayload/*?}*/ {
         Packet packet;
         ResourceLocation location;
+        //? if >=1.20.5 {
         CustomPacketPayload.Type<Message> type;
 
         public static StreamCodec<FriendlyByteBuf, Message> codec = StreamCodec.composite(
@@ -193,6 +210,18 @@ public abstract class Packet {
                 ByteBufCodecs.BYTE_ARRAY, Message::unpackRawBytes,
                 Message::new
         );
+        //?} else {
+        /*Message(FriendlyByteBuf buffer) {
+            this(buffer.readNbt(), buffer.readByteArray());
+        }
+
+        FriendlyByteBuf encode() {
+            FriendlyByteBuf buffer = new FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+            buffer.writeNbt(write(this));
+            buffer.writeByteArray(unpackRawBytes(this));
+            return buffer;
+        }
+        *///?}
 
         public Message(Packet pkt) {
             this.packet = pkt;
@@ -213,9 +242,15 @@ public abstract class Packet {
             initLocation();
         }
 
+        void send(ServerPlayer player) {
+            ServerPlayNetworking.send(player, /*? if >=1.20.5 {*/this/*?} else {*//*location, encode()*//*?}*/);
+        }
+
         private void initLocation() {
             this.location = ResourceLocation.fromNamespaceAndPath(ModCore.MODID, packet.getClass().getName().toLowerCase(Locale.ROOT).replace("$", "."));
+            //? if >=1.20.5 {
             this.type = new Type<>(location);
+            //?}
         }
 
         public void fromTag(CompoundTag buf) {
@@ -236,9 +271,11 @@ public abstract class Packet {
             return new byte[0];
         }
 
+        //? if >=1.20.5 {
         @Override
         public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
             return type;
         }
+        //?}
     }
 }

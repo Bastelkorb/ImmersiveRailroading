@@ -3,7 +3,11 @@ package cam72cam.mod.gui.helpers;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import cam72cam.mod.item.ItemStack;
 import net.minecraft.client.Minecraft;
+//? if >=1.20 {
 import net.minecraft.client.gui.GuiGraphics;
+//?} else {
+/*import cam72cam.mod.platform.client.GuiGraphics;
+*///?}
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
@@ -65,8 +69,17 @@ public class ItemPickerGUI {
         }
 
         @Override
+        //? if >=1.20 {
         public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+        //?} else {
+        /*public void render(com.mojang.blaze3d.vertex.PoseStack pose, int mouseX, int mouseY, float partialTicks) {
+            GuiGraphics graphics = new GuiGraphics(pose);
+        *///?}
+            //? if >=1.20.2 {
             this.renderBackground(graphics, mouseX, mouseY, partialTicks);
+            //?} else {
+            /*this.renderBackground(graphics);
+            *///?}
             super.render(graphics, mouseX, mouseY, partialTicks);
 
             search.render(graphics, mouseX, mouseY, partialTicks);
@@ -106,7 +119,9 @@ public class ItemPickerGUI {
                 this.search = new EditBox(Minecraft.getInstance().font, width / 2 - 100, 20, 200, 20, Component.literal(""));
             } else {
                 this.search.setX(width / 2 - 100);
+                //? if >=1.20.3 {
                 this.search.setHeight(20);
+                //?}
             }
 
             this.search.setFocused(true);
@@ -116,7 +131,7 @@ public class ItemPickerGUI {
             List<ItemStack> filteredItems = ItemPickerGUI.this.items.stream()
                     .filter(stack -> Arrays.stream(searchParts).allMatch(searchText ->
                             stack.getDisplayName().toLowerCase(Locale.ROOT).contains(searchText) ||
-                            stack.internal().getTooltipLines(Item.TooltipContext.of(Minecraft.getInstance().level), null, TooltipFlag.Default.NORMAL).stream()
+                            stack.internal().getTooltipLines(/*? if >=1.20.5 {*/Item.TooltipContext.of(Minecraft.getInstance().level), /*?}*/null, TooltipFlag.Default.NORMAL).stream()
                                  .anyMatch(tip -> tip.getString().toLowerCase(Locale.ROOT).contains(searchText))
                     )).toList();
             startX += Math.max(0, (stacksX - filteredItems.size()) / 2) * 32;

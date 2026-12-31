@@ -8,7 +8,11 @@ import cam72cam.mod.input.Keyboard;
 import cam72cam.mod.render.opengl.RenderContext;
 import cam72cam.mod.render.opengl.RenderState;
 import cam72cam.mod.resource.Identifier;
+//? if >=1.20 {
 import net.minecraft.client.gui.GuiGraphics;
+//?} else {
+/*import cam72cam.mod.platform.client.GuiGraphics;
+*///?}
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -108,7 +112,12 @@ public class ScreenBuilder extends Screen implements IScreenBuilder {
     }
 
     @Override
+    //? if >=1.20 {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    //?} else {
+    /*public void render(com.mojang.blaze3d.vertex.PoseStack pose, int mouseX, int mouseY, float partialTicks) {
+        GuiGraphics graphics = new GuiGraphics(pose);
+    *///?}
         this.graphics = graphics;
         GUIHelpers.graphics = graphics;// This is horrifying and needs to change
         GUIHelpers.initDelayed();
@@ -129,11 +138,13 @@ public class ScreenBuilder extends Screen implements IScreenBuilder {
         GUIHelpers.runDelayed(mouseX, mouseY);
     }
 
+    //? if >=1.20.5 {
     @Override
     protected void renderBlurredBackground(float p_330683_) {
         //Do nothing here, this doesn't exist below 1.20.5
         //TODO backport?
     }
+    //?}
 
     @Override
     public boolean keyPressed(int typedChar, int keyCode, int mods) {

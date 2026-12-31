@@ -8,7 +8,11 @@ import cam72cam.mod.render.opengl.RenderContext;
 import cam72cam.mod.render.opengl.RenderState;
 import cam72cam.mod.util.With;
 import com.mojang.blaze3d.systems.RenderSystem;
+//? if >=1.20 {
 import net.minecraft.client.gui.GuiGraphics;
+//?} else {
+/*import cam72cam.mod.platform.client.GuiGraphics;
+*///?}
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -51,7 +55,12 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
     }
 
     @Override
+    //? if >=1.20 {
     protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
+    //?} else {
+    /*protected void renderBg(com.mojang.blaze3d.vertex.PoseStack pose, float partialTicks, int mouseX, int mouseY) {
+        GuiGraphics graphics = new GuiGraphics(pose);
+    *///?}
         try (With ctx = RenderContext.apply(
                 new RenderState(graphics.pose()).color(1, 1, 1, 1).stage(RenderContext.Stage.GUI)
         )) {
@@ -248,18 +257,30 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
 
     //Handle here to avoid wrong label offset
     @Override
-    protected void renderLabels(GuiGraphics p_281635_, int p_282681_, int p_283686_) {
-        p_281635_.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 4210752, false);
+    //? if >=1.20 {
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+    //?} else {
+    /*protected void renderLabels(com.mojang.blaze3d.vertex.PoseStack pose, int mouseX, int mouseY) {
+        GuiGraphics graphics = new GuiGraphics(pose);
+    *///?}
+        graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 4210752, false);
      }
     private void drawPlayerInventoryLabel(int x, int y){
         graphics.drawString(this.font, this.playerInventoryTitle, centerX + x, centerY + y, 4210752, false);
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks)
-    {
+    //? if >=1.20 {
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    //?} else {
+    /*public void render(com.mojang.blaze3d.vertex.PoseStack pose, int mouseX, int mouseY, float partialTicks) {
+        GuiGraphics graphics = new GuiGraphics(pose);
+    *///?}
         this.graphics = graphics;
         GUIHelpers.graphics = graphics;// This is horrifying and needs to change
+        //? if <1.20.2 {
+        /*this.renderBackground(graphics);
+        *///?}
         super.render(graphics, mouseX, mouseY, partialTicks);
         this.renderTooltip(graphics, mouseX, mouseY);
     }

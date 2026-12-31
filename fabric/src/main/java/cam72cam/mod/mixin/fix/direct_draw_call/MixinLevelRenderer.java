@@ -4,6 +4,7 @@ import cam72cam.mod.render.ShaderHelper;
 import cam72cam.mod.render.opengl.RenderContext;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Camera;
+//? if >=1.21
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
@@ -22,8 +23,13 @@ public class MixinLevelRenderer {
     //For DirectDraw call
     //Render our ones delayed for better occlusion
     @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;renderDebug(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/Camera;)V"))
+    //? if >=1.21 {
     public void renderDeferred(DeltaTracker delta, boolean outline, Camera camera, GameRenderer gameRenderer,
                                LightTexture lightTexture, Matrix4f matrix4f1, Matrix4f matrix, CallbackInfo ci) {
+    //?} else {
+    /*public void renderDeferred(com.mojang.blaze3d.vertex.PoseStack pose, float partialTicks, long finish, boolean outline, Camera camera, GameRenderer gameRenderer,
+                               LightTexture lightTexture, Matrix4f matrix, CallbackInfo ci) {
+    *///?}
         Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(true);

@@ -62,7 +62,7 @@ public class ItemStackHandler implements IItemHandlerModifiable {
         ItemStack existing = stacks.get(slot);
         int space = Math.min(getSlotLimit(slot), stack.getMaxStackSize());
         if (!existing.isEmpty()) {
-            if (!ItemStack.isSameItemSameComponents(stack, existing)) {
+            if (!ItemStack./*? if >=1.20.5 {*/isSameItemSameComponents/*?} else {*//*isSameItemSameTags*//*?}*/(stack, existing)) {
                 return stack;
             }
             space -= existing.getCount();
@@ -119,7 +119,11 @@ public class ItemStackHandler implements IItemHandlerModifiable {
             if (!stacks.get(i).isEmpty()) {
                 CompoundTag item = new CompoundTag();
                 item.putInt("Slot", i);
+                //? if >=1.20.5 {
                 items.add(stacks.get(i).save(provider, item));
+                //?} else {
+                /*items.add(stacks.get(i).save(item));
+                *///?}
             }
         }
         CompoundTag nbt = new CompoundTag();
@@ -135,7 +139,11 @@ public class ItemStackHandler implements IItemHandlerModifiable {
             CompoundTag item = items.getCompound(i);
             int slot = item.getInt("Slot");
             if (slot >= 0 && slot < stacks.size()) {
+                //? if >=1.20.5 {
                 ItemStack.parse(provider, item).ifPresent(stack -> stacks.set(slot, stack));
+                //?} else {
+                /*stacks.set(slot, ItemStack.of(item));
+                *///?}
             }
         }
     }

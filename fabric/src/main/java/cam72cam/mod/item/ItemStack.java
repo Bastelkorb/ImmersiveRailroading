@@ -6,12 +6,14 @@ import net.fabricmc.fabric.api.registry.FuelRegistry;
 import cam72cam.mod.entity.Player;
 import cam72cam.mod.serialization.TagCompound;
 import cam72cam.mod.util.RegistryUtil;
+//? if >=1.20.5
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+//? if >=1.20.5
 import net.minecraft.world.item.component.CustomData;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -33,12 +35,16 @@ public class ItemStack {
 
     /** Deserialize from tag */
     public ItemStack(TagCompound nbt) {
+        //? if >=1.20.5 {
         this(net.minecraft.world.item.ItemStack.parseOptional(RegistryUtil.getRegistry(),
                                                               (nbt.hasKey("id") && nbt.getString("id").equals("minecraft:air")) ? new CompoundTag() : nbt.internal));
         if (nbt.hasKey("tag")) {
             CompoundTag merged = getTagCompound().internal.merge(nbt.get("tag").internal);
             internal().set(DataComponents.CUSTOM_DATA, CustomData.of(merged));
         }
+        //?} else {
+        /*this(net.minecraft.world.item.ItemStack.of(nbt.internal));
+        *///?}
     }
 
     /** Construct from customItem */
@@ -65,17 +71,26 @@ public class ItemStack {
      * A missing one is only attached with the first value, as stacks with an empty tag do not stack with those without.
      */
     public TagCompound getTagCompound() {
+        //? if >=1.20.5 {
         CustomData customData = internal().get(DataComponents.CUSTOM_DATA);
         return new TagCompound(customData == null ? new DetachedTag(internal()).tag : customData.getUnsafe());
+        //?} else {
+        /*CompoundTag tag = internal().getTag();
+        return new TagCompound(tag == null ? new DetachedTag(internal()).tag : tag);
+        *///?}
     }
 
     /** Tag attached to this stack */
     public void setTagCompound(TagCompound data) {
+        //? if >=1.20.5 {
         if (data.internal.isEmpty()) {
             internal().remove(DataComponents.CUSTOM_DATA);
         } else {
             internal().set(DataComponents.CUSTOM_DATA, CustomData.of(data.internal));
         }
+        //?} else {
+        /*internal().setTag(data.internal.isEmpty() ? null : data.internal.copy());
+        *///?}
     }
 
     private static class DetachedTag extends HashMap<String, Tag> {
@@ -89,7 +104,11 @@ public class ItemStack {
         @Override
         public Tag put(String key, Tag value) {
             if (stack != null) {
+                //? if >=1.20.5 {
                 stack.set(DataComponents.CUSTOM_DATA, new CustomData(tag));
+                //?} else {
+                /*stack.setTag(tag);
+                *///?}
                 stack = null;
             }
             return super.put(key, value);
@@ -98,11 +117,13 @@ public class ItemStack {
 
     public ItemStack copy() {
         ItemStack stack = new ItemStack(internal().copy());
+        //? if >=1.20.5 {
         CustomData customData = internal().get(DataComponents.CUSTOM_DATA);
         if (customData != null) {
             //We want a deep copy here
             stack.setTagCompound(new TagCompound(customData.getUnsafe()));
         }
+        //?}
         return stack;
     }
 
@@ -111,7 +132,11 @@ public class ItemStack {
         if (internal().isEmpty()) {
             return new TagCompound();
         }
+        //? if >=1.20.5 {
         return new TagCompound((CompoundTag) internal().save(RegistryUtil.getRegistry()));
+        //?} else {
+        /*return new TagCompound(internal().save(new CompoundTag()));
+        *///?}
     }
 
     /** Items in this stack */
@@ -192,7 +217,13 @@ public class ItemStack {
     /** Increase the damage counter on the item by the player */
     public void damageItem(int i, Player player) {
         if (player.internal instanceof ServerPlayer serverPlayer) {
+            //? if >=1.21 {
             internal().hurtAndBreak(i, serverPlayer.serverLevel(), serverPlayer, (s) -> {});
+            //?} else if >=1.20.5 {
+            /*internal().hurtAndBreak(i, serverPlayer.getRandom(), serverPlayer, () -> {});
+            *///?} else {
+            /*internal().hurtAndBreak(i, serverPlayer, (s) -> {});
+            *///?}
         }
     }
 
@@ -209,6 +240,10 @@ public class ItemStack {
     /** Completely null out the tag compound */
     @ApiStatus.Internal
     public void clearTagCompound() {
+        //? if >=1.20.5 {
         internal().set(DataComponents.CUSTOM_DATA, null);
+        //?} else {
+        /*internal().setTag(null);
+        *///?}
     }
 }

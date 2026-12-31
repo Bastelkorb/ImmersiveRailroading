@@ -29,6 +29,10 @@ public class Living extends Entity {
     }
 
     public boolean canBeLeashedTo(Player player) {
+        //? if >=1.21 {
         return living instanceof Mob && ((Mob)living).canBeLeashed();
+        //?} else {
+        /*return living instanceof Mob mob && mob.canBeLeashed(player.internal);
+        *///?}
     }
 }

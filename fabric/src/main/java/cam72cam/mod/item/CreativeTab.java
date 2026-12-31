@@ -23,7 +23,8 @@ public class CreativeTab {
 
     /** */
     public CreativeTab(String label, Supplier<ItemStack> stack) {
-        internal = FabricItemGroup.builder()
+        ResourceLocation id = label.contains(":") ? ResourceLocation.tryParse(label) : ResourceLocation.fromNamespaceAndPath(ModCore.MODID, label);
+        internal = FabricItemGroup.builder(/*? if <1.20 {*//*id*//*?}*/)
                                   .title(Component.translatable("itemGroup." + label))
                                   .icon(() -> stack.get().internal())
                                   .displayItems((params, output) -> {
@@ -38,7 +39,7 @@ public class CreativeTab {
                                   })
                                   .build();
         ACreativeModeTab.from(internal).setUMCTab();
-        ResourceLocation id = label.contains(":") ? ResourceLocation.parse(label) : ResourceLocation.fromNamespaceAndPath(ModCore.MODID, label);
+        //? if >=1.20
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id, internal);
     }
 

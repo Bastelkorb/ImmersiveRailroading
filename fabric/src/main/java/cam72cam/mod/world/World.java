@@ -45,7 +45,11 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
+//? if >=1.20.5 {
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+//?} else {
+/*import net.minecraft.world.level.chunk.ChunkStatus;
+*///?}
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -415,7 +419,7 @@ public class World {
         TagCompound data = TileEntity.legacyConverter(datain);
         //We don't know the actual block state, pass in a default one here to avoid NPE for mixins
         BlockPos blockpos = new BlockPos(data.internal.getInt("x"), data.internal.getInt("y"), data.internal.getInt("z"));
-        TileEntity te = (TileEntity) TileEntity.loadStatic(blockpos, Blocks.AIR.defaultBlockState(), data.internal, internal.registryAccess());
+        TileEntity te = (TileEntity) TileEntity.loadStatic(blockpos, Blocks.AIR.defaultBlockState(), data.internal/*? if >=1.20.5 {*/, internal.registryAccess()/*?}*/);
         if (te == null) {
             ModCore.warn("BAD TE DATA " + data);
             return null;
@@ -455,7 +459,11 @@ public class World {
             return 20;
         }
 
+        //? if >=1.20.3 {
         long[] ttl = internal.getServer().getTickTimesNanos();
+        //?} else {
+        /*long[] ttl = internal.getServer().tickTimes;
+        *///?}
 
         sampleSize = Math.min(sampleSize, ttl.length);
         double ttus = 0;
@@ -563,7 +571,7 @@ public class World {
     /** Check if the block is currently in a loaded chunk */
     public boolean isBlockLoaded(Vec3i parent) {
         ChunkAccess chunk = internal.getChunkSource().getChunk(parent.x >> 4, parent.z >> 4, ChunkStatus.EMPTY, false);
-        return (chunk != null && chunk.getPersistedStatus() == ChunkStatus.FULL)
+        return (chunk != null && chunk./*? if >=1.21 {*/getPersistedStatus/*?} else {*//*getStatus*//*?}*/() == ChunkStatus.FULL)
                 && internal.isLoaded(parent.internal());
     }
 
@@ -643,7 +651,7 @@ public class World {
 
         Block block = internal.getBlockState(pos.internal()).getBlock();
 
-        if (internal.getBlockState(pos.internal()).canBeReplaced()) {
+        if (internal.getBlockState(pos.internal())./*? if >=1.20 {*/canBeReplaced()/*?} else {*//*getMaterial().isReplaceable()*//*?}*/) {
             return true;
         }
         if (block instanceof BushBlock) {

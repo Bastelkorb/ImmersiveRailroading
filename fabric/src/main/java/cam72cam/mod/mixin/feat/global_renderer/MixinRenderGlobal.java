@@ -7,6 +7,7 @@ import cam72cam.mod.render.opengl.RenderState;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
+//? if >=1.21
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -23,13 +24,20 @@ public class MixinRenderGlobal {
     //For GlobalRender
     @Inject(method = "renderLevel",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;checkPoseStack(Lcom/mojang/blaze3d/vertex/PoseStack;)V", ordinal = 1))
+    //? if >=1.21 {
     public void injectRenderGlobal(DeltaTracker delta, boolean outline, Camera camera, GameRenderer gameRenderer,
                                    LightTexture lightTexture, Matrix4f matrix4f1, Matrix4f matrix, CallbackInfo ci,
                                    @Local PoseStack pose) {
+    //?} else {
+    /*public void injectRenderGlobal(PoseStack pose, float partialTicks, long finish, boolean outline, Camera camera, GameRenderer gameRenderer,
+                                   LightTexture lightTexture, Matrix4f matrix, CallbackInfo ci) {
+    *///?}
+        //? if >=1.21
+        float partialTicks = delta.getGameTimeDeltaPartialTick(false);
         RenderType.cutoutMipped().setupRenderState();
-        Vec3d pos = GlobalRender.getCameraPos(delta.getGameTimeDeltaPartialTick(false));
+        Vec3d pos = GlobalRender.getCameraPos(partialTicks);
         RenderState state = new RenderState(pose).translate(-pos.x, -pos.y, -pos.z);
-        GlobalRender.renderGlobalFuncs(state.clone(), delta.getGameTimeDeltaPartialTick(false));
+        GlobalRender.renderGlobalFuncs(state.clone(), partialTicks);
         RenderType.cutoutMipped().clearRenderState();
     }
 }

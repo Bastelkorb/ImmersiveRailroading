@@ -23,13 +23,15 @@ import java.util.UUID;
 
 /** Seat construct to make multiple riders actually work */
 public class SeatEntity extends Entity implements SpawnDataEntity {
-    static final ResourceLocation ID = ResourceLocation.tryBuild(ModCore.MODID, "seat");
+    static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(ModCore.MODID, "seat");
     public static final EntityType<SeatEntity> TYPE = makeType();
 
     private static EntityType<SeatEntity> makeType() {
         EntityType.EntityFactory<SeatEntity> ctr = SeatEntity::new;
         EntityType<SeatEntity> et = EntityType.Builder.of(ctr, MobCategory.MISC)
+                //? if >=1.20.5 {
                 .alwaysUpdateVelocity(false)
+                //?}
                 .clientTrackingRange(512)
                 .updateInterval(20)
                 .fireImmune()
@@ -90,7 +92,11 @@ public class SeatEntity extends Entity implements SpawnDataEntity {
     }
 
     @Override
+    //? if >=1.20.5 {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    //?} else {
+    /*protected void defineSynchedData() {
+    *///?}
 
     }
 
@@ -156,8 +162,13 @@ public class SeatEntity extends Entity implements SpawnDataEntity {
     }
 
     @Override
+    //? if >=1.20.2 {
     public Vec3 getPassengerRidingPosition(Entity entity) {
         return super.getPassengerRidingPosition(entity);
+    //?} else {
+    /*public double getPassengersRidingOffset() {
+        return 0;
+    *///?}
     }
 
     int lastUpdateTick = -1;

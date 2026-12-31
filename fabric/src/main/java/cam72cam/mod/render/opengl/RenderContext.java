@@ -6,6 +6,7 @@ import cam72cam.mod.util.With;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
+//? if >=1.21
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import net.minecraft.client.Minecraft;
@@ -31,7 +32,11 @@ import static cam72cam.mod.render.opengl.Texture.NO_TEXTURE;
 public class RenderContext {
     //Lightmap UV coordinate for full bright
     public static final int FULL_BRIGHT = 240;
+    //? if >=1.21 {
     public static final MultiBufferSource.BufferSource IMMEDIATE = MultiBufferSource.immediate(new ByteBufferBuilder(16*1024));
+    //?} else {
+    /*public static final MultiBufferSource.BufferSource IMMEDIATE = MultiBufferSource.immediate(new com.mojang.blaze3d.vertex.BufferBuilder(16*1024));
+    *///?}
 
     //Modified from rendertype_entity_cutout, fix model normal
     public static ShaderInstance UMC_CORE;
@@ -225,10 +230,15 @@ public class RenderContext {
 
         if (shader == UMC_CORE) {
             // Otherwise the light cast on models would always be the same regardless of actual directions
+            //? if >=1.20.5 {
             MODEL_NORMAL.set(RenderSystem.getModelViewStack())
                     .transpose()
                     .mul(MODEL_VIEW_LINEAR.set(RenderSystem.getModelViewMatrix()))
                     .normal();
+            //?} else {
+            /*// The lights are relative to the camera in these versions, whose rotation is already part of the matrix
+            MODEL_NORMAL.set(MODEL_VIEW_LINEAR.set(RenderSystem.getModelViewMatrix())).normal();
+            *///?}
             if (!MODEL_NORMAL.isFinite()) {
                 MODEL_NORMAL.identity();
             }
@@ -239,9 +249,11 @@ public class RenderContext {
             shader.PROJECTION_MATRIX.set(RenderSystem.getProjectionMatrix());
         }
 
-//        if (shader.INVERSE_VIEW_ROTATION_MATRIX != null) {
-//            shader.INVERSE_VIEW_ROTATION_MATRIX.set(RenderSystem.getInverseViewRotationMatrix());
-//        }
+        //? if <1.20.5 {
+        /*if (shader.INVERSE_VIEW_ROTATION_MATRIX != null) {
+            shader.INVERSE_VIEW_ROTATION_MATRIX.set(RenderSystem.getInverseViewRotationMatrix());
+        }
+        *///?}
 
         if (shader.COLOR_MODULATOR != null) {
             shader.COLOR_MODULATOR.set(RenderSystem.getShaderColor());
@@ -290,8 +302,8 @@ public class RenderContext {
         List<VertexFormatElement> elements1 = shader.getVertexFormat().getElements();
         for (int i = 0; i < elements1.size(); i++) {
             VertexFormatElement element = elements1.get(i);
-            if (element.usage() == VertexFormatElement.Usage.UV) {
-                if (shader.getVertexFormat().getElementName(element).equals("UV2")) {
+            if (element./*? if >=1.21 {*/usage/*?} else {*//*getUsage*//*?}*/() == VertexFormatElement.Usage.UV) {
+                if (shader.getVertexFormat()./*? if >=1.21 {*/getElementName(element)/*?} else {*//*getElementAttributeNames().get(i)*//*?}*/.equals("UV2")) {
                     //240 means full bright
                     int x = (int) (oldX * RenderContext.FULL_BRIGHT);
                     int y = (int) (oldY * RenderContext.FULL_BRIGHT);

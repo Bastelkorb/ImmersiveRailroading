@@ -12,7 +12,8 @@
   "mixins": [
     "MixinPersistentEntities",
     "MixinPersistentEntitiesCallback",
-    "MixinServerEntity"
+    "MixinServerEntity",
+    "MixinServerLevel"
   ],
   "client": [
     "MixinClientPacketListener",

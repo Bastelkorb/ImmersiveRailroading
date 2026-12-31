@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+//? if >=1.20.5
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -157,7 +158,7 @@ public abstract class BlockType {
     public class BlockInternal extends net.minecraft.world.level.block.Block
                                implements LiquidBlockContainer {
         public BlockInternal() {
-            super(Block.Properties.of().mapColor(getMaterial().internal)
+            super(Block.Properties./*? if >=1.20 {*/of().mapColor(getMaterial().internal)/*?} else {*//*of(BlockType.this.getMaterial().internal)*//*?}*/
                     .sound(BlockType.this.getMaterial().soundType)
                     .strength(BlockType.this.getHardness(), BlockType.this.getExplosionResistance())
                     .noOcclusion()
@@ -172,6 +173,7 @@ public abstract class BlockType {
         }
 
         /** Called both client and server side when a player right clicks on a block.  Can cancel the event by returning true (handled) */
+        //? if >=1.20.5 {
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, net.minecraft.world.entity.player.Player player, BlockHitResult hit) {
             return BlockType.this.onClick(World.get(world), new Vec3i(pos), new Player(player), Player.Hand.PRIMARY, Facing.from(hit.getDirection()), new Vec3d(hit.getLocation()).subtract(new Vec3i(pos))) ? InteractionResult.SUCCESS : InteractionResult.PASS;
@@ -181,9 +183,19 @@ public abstract class BlockType {
         protected ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level world, BlockPos pos, net.minecraft.world.entity.player.Player player, InteractionHand hand, BlockHitResult hit) {
             return BlockType.this.onClick(World.get(world), new Vec3i(pos), new Player(player), Player.Hand.from(hand), Facing.from(hit.getDirection()), new Vec3d(hit.getLocation()).subtract(new Vec3i(pos))) ? ItemInteractionResult.SUCCESS : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+        //?} else {
+        /*@Override
+        public InteractionResult use(BlockState state, Level world, BlockPos pos, net.minecraft.world.entity.player.Player player, InteractionHand hand, BlockHitResult hit) {
+            return BlockType.this.onClick(World.get(world), new Vec3i(pos), new Player(player), Player.Hand.from(hand), Facing.from(hit.getDirection()), new Vec3d(hit.getLocation()).subtract(new Vec3i(pos))) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        }
+        *///?}
 
         @Override
+        //? if >=1.20.2 {
         public net.minecraft.world.item.ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+        //?} else {
+        /*public net.minecraft.world.item.ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+        *///?}
             World world = getWorldOrNull(level, pos);
             if (world != null) {
                 return BlockType.this.onPick(world, new Vec3i(pos)).internal();
@@ -280,7 +292,11 @@ public abstract class BlockType {
         }
 
         //Blocks liquid movement for now
+        //? if >=1.20.2 {
         public boolean canPlaceLiquid(@Nullable net.minecraft.world.entity.player.Player p_295256_, BlockGetter p_54766_, BlockPos p_54767_, BlockState p_54768_, Fluid p_54769_) {
+        //?} else {
+        /*public boolean canPlaceLiquid(BlockGetter p_54766_, BlockPos p_54767_, BlockState p_54768_, Fluid p_54769_) {
+        *///?}
             return false;
         }
 

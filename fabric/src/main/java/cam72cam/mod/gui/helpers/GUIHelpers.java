@@ -9,6 +9,7 @@ import cam72cam.mod.item.ItemStack;
 import cam72cam.mod.render.opengl.BlendMode;
 import cam72cam.mod.render.opengl.RenderContext;
 import cam72cam.mod.render.opengl.RenderState;
+import cam72cam.mod.render.opengl.Vertices;
 import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.text.PlayerMessage;
 import cam72cam.mod.util.With;
@@ -22,7 +23,11 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+//? if >=1.20 {
 import net.minecraft.client.gui.GuiGraphics;
+//?} else {
+/*import cam72cam.mod.platform.client.GuiGraphics;
+*///?}
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -97,24 +102,28 @@ public class GUIHelpers {
         float minV = sprite.getV0();
 
         Tesselator tessellator = Tesselator.getInstance();
-        BufferBuilder buffer = tessellator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        BufferBuilder buffer = Vertices.begin(tessellator, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         for (int offY = 0; offY < height; offY += iH) {
             double curHeight = Math.min(iH, height - offY);
+            //? if >=1.20.2 {
             float maxVScaled = sprite.getV((float) (curHeight / iH));
+            //?} else {
+            /*float maxVScaled = sprite.getV(16.0 * curHeight / iH);
+            *///?}
             for (int offX = 0; offX < width; offX += iW) {
                 double curWidth = Math.min(iW, width - offX);
+                //? if >=1.20.2 {
                 float maxUScaled = sprite.getU((float) (curWidth / iW));
-                buffer.addVertex((float) (x + offX), (float) (y + offY), (float) zLevel).setUv(minU, minV).setColor((col >> 16 & 255) / 255.0f, (col >> 8 & 255) / 255.0f, (col & 255) / 255.0f, 1);
-                buffer.addVertex((float) (x + offX), (float) (y + offY + curHeight), (float) zLevel).setUv(minU, maxVScaled).setColor((col >> 16 & 255) / 255.0f, (col >> 8 & 255) / 255.0f, (col & 255) / 255.0f, 1);
-                buffer.addVertex((float) (x + offX + curWidth), (float) (y + offY + curHeight), (float) zLevel).setUv(maxUScaled, maxVScaled).setColor((col >> 16 & 255) / 255.0f, (col >> 8 & 255) / 255.0f, (col & 255) / 255.0f, 1);
-                buffer.addVertex((float) (x + offX + curWidth), (float) (y + offY), (float) zLevel).setUv(maxUScaled, minV).setColor((col >> 16 & 255) / 255.0f, (col >> 8 & 255) / 255.0f, (col & 255) / 255.0f, 1);
+                //?} else {
+                /*float maxUScaled = sprite.getU(16.0 * curWidth / iW);
+                *///?}
+                Vertices.positionTexColor(buffer, x + offX, y + offY, zLevel, minU, minV, col);
+                Vertices.positionTexColor(buffer, x + offX, y + offY + curHeight, zLevel, minU, maxVScaled, col);
+                Vertices.positionTexColor(buffer, x + offX + curWidth, y + offY + curHeight, zLevel, maxUScaled, maxVScaled, col);
+                Vertices.positionTexColor(buffer, x + offX + curWidth, y + offY, zLevel, maxUScaled, minV, col);
             }
         }
-        //TODO 1.21.1 Am I right?
-        MeshData data = buffer.build();
-        if (data != null) {
-            BufferUploader.drawWithShader(data);
-        }
+        Vertices.drawWithShader(buffer);
 
         RenderSystem.setShader(() -> oldShader);
     }

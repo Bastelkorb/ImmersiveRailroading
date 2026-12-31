@@ -2,6 +2,7 @@ package cam72cam.mod.platform.fluid;
 
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.minecraft.core.HolderLookup;
+//? if >=1.20.5
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -60,10 +61,16 @@ public final class FluidStack {
         }
         tag.putString("id", BuiltInRegistries.FLUID.getKey(variant.getFluid()).toString());
         tag.putInt("amount", amount);
+        //? if >=1.20.5 {
         if (!variant.getComponents().isEmpty()) {
             RegistryOps<Tag> ops = provider.createSerializationContext(NbtOps.INSTANCE);
             tag.put("components", DataComponentPatch.CODEC.encodeStart(ops, variant.getComponents()).getOrThrow());
         }
+        //?} else {
+        /*if (variant.hasNbt()) {
+            tag.put("tag", variant.copyNbt());
+        }
+        *///?}
         return tag;
     }
 
@@ -79,12 +86,17 @@ public final class FluidStack {
         if (fluid == Fluids.EMPTY) {
             return EMPTY;
         }
+        //? if >=1.20.5 {
         DataComponentPatch components = DataComponentPatch.EMPTY;
         if (tag.contains("components", Tag.TAG_COMPOUND)) {
             RegistryOps<Tag> ops = provider.createSerializationContext(NbtOps.INSTANCE);
             components = DataComponentPatch.CODEC.parse(ops, tag.get("components")).result().orElse(DataComponentPatch.EMPTY);
         }
         return new FluidStack(FluidVariant.of(fluid, components), amount);
+        //?} else {
+        /*String key = legacy ? "Tag" : "tag";
+        return new FluidStack(FluidVariant.of(fluid, tag.contains(key, Tag.TAG_COMPOUND) ? tag.getCompound(key) : null), amount);
+        *///?}
     }
 
     @Override

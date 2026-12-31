@@ -36,7 +36,6 @@ public class UMCFabric implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTING.register(Platform::setCurrentServer);
         ServerLifecycleEvents.SERVER_STARTED.register(server -> ModCore.serverStarted());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> Platform.setCurrentServer(null));
-        ServerLifecycleEvents.BEFORE_SAVE.register((server, flush, force) -> server.getAllLevels().forEach(CommonEvents.Hooks::worldSave));
 
         ServerWorldEvents.LOAD.register((server, level) -> CommonEvents.Hooks.worldLoad(level));
         ServerWorldEvents.UNLOAD.register((server, level) -> CommonEvents.Hooks.worldUnload(level));

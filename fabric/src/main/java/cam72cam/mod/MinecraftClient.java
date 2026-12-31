@@ -89,7 +89,7 @@ public class MinecraftClient {
             return false;
         }
         for (int i = 1; i < command.length(); i++) {
-            if (!StringUtil.isAllowedChatCharacter(command.charAt(i))) {
+            if (!/*? if >=1.20.5 {*/StringUtil/*?} else {*//*net.minecraft.SharedConstants*//*?}*/.isAllowedChatCharacter(command.charAt(i))) {
                 return false;
             }
         }

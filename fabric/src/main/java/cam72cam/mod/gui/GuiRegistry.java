@@ -7,7 +7,9 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.client.gui.screens.MenuScreens;
+//? if >=1.20.5
 import net.minecraft.network.codec.ByteBufCodecs;
+//? if >=1.20.5
 import net.minecraft.network.codec.StreamCodec;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.block.BlockEntity;
@@ -44,6 +46,7 @@ public class GuiRegistry {
 
     /** Tells the client which container to open */
     private record OpenData(int gui, int entityIDorX, int y, int z) {
+        //? if >=1.20.5 {
         private static final StreamCodec<ByteBuf, OpenData> CODEC = StreamCodec.composite(
                 ByteBufCodecs.INT, OpenData::gui,
                 ByteBufCodecs.INT, OpenData::entityIDorX,
@@ -51,16 +54,32 @@ public class GuiRegistry {
                 ByteBufCodecs.INT, OpenData::z,
                 OpenData::new
         );
+        //?} else {
+        /*private OpenData(net.minecraft.network.FriendlyByteBuf buffer) {
+            this(buffer.readInt(), buffer.readInt(), buffer.readInt(), buffer.readInt());
+        }
+
+        private void write(net.minecraft.network.FriendlyByteBuf buffer) {
+            buffer.writeInt(gui).writeInt(entityIDorX).writeInt(y).writeInt(z);
+        }
+        *///?}
     }
 
     private static final MenuType<ServerContainerBuilder> TYPE = new ExtendedScreenHandlerType<>(
+            //? if >=1.20.5 {
             (id, inv, data) -> registry.get(data.gui()).apply(new CreateEvent(id, inv, data.entityIDorX(), data.y(), data.z())),
             OpenData.CODEC
+            //?} else {
+            /*(id, inv, buffer) -> {
+                OpenData data = new OpenData(buffer);
+                return registry.get(data.gui()).apply(new CreateEvent(id, inv, data.entityIDorX(), data.y(), data.z()));
+            }
+            *///?}
     );
 
     public static void registerEvents() {
         CommonEvents.CONTAINER_REGISTRY.subscribe(helper ->
-                     helper.register(Objects.requireNonNull(ResourceLocation.tryBuild(ModCore.MODID, "alltheguis")), TYPE));
+                     helper.register(Objects.requireNonNull(ResourceLocation.fromNamespaceAndPath(ModCore.MODID, "alltheguis")), TYPE));
     }
 
 
@@ -195,11 +214,19 @@ public class GuiRegistry {
     }
 
     private static void open(ServerPlayer player, OpenData data) {
+        //? if >=1.20.5 {
         player.openMenu(new ExtendedScreenHandlerFactory<OpenData>() {
             @Override
             public OpenData getScreenOpeningData(ServerPlayer player) {
                 return data;
             }
+        //?} else {
+        /*player.openMenu(new ExtendedScreenHandlerFactory() {
+            @Override
+            public void writeScreenOpeningData(ServerPlayer player, net.minecraft.network.FriendlyByteBuf buffer) {
+                data.write(buffer);
+            }
+        *///?}
 
             @Override
             public Component getDisplayName() {

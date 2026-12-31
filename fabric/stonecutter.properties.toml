@@ -14,3 +14,51 @@ deps.cc_tweaked = "1.116.2"
 deps.iris = "1.8.8+1.21.1-fabric"
 deps.sodium = "mc1.21.1-0.6.13-fabric"
 deps.lambdynlights = "4.8.7+1.21.1"
+
+["1.20.1"]
+mod.min_fabric_api = "0.92.0"
+deps.fabric_api = "0.92.13+1.20.1"
+deps.energy = "3.0.0"
+deps.permissions = "0.3.1"
+deps.cc_tweaked = "1.116.2"
+deps.iris = "1.7.6+1.20.1"
+deps.sodium = "mc1.20.1-0.5.13-fabric"
+deps.lambdynlights = "4.4.0+1.20.1"
+
+["1.20.4"]
+mod.min_fabric_api = "0.97.0"
+deps.fabric_api = "0.97.3+1.20.4"
+deps.energy = "3.0.0"
+deps.permissions = "0.3.1"
+deps.cc_tweaked = "1.110.2"
+deps.iris = "1.7.2+1.20.4"
+deps.sodium = "mc1.20.4-0.5.8"
+deps.lambdynlights = "2.3.4+1.20.4"
+
+["1.20.6"]
+mod.min_fabric_api = "0.100.0"
+deps.fabric_api = "0.100.8+1.20.6"
+deps.energy = "4.0.0"
+deps.permissions = "0.3.1"
+deps.cc_tweaked = "1.111.0"
+deps.iris = "1.7.2+1.20.6"
+deps.sodium = "mc1.20.6-0.5.11"
+
+["1.21"]
+mod.min_fabric_api = "0.102.0"
+deps.fabric_api = "0.102.0+1.21"
+deps.energy = "4.1.0"
+deps.permissions = "0.3.1"
+deps.cc_tweaked = "1.112.0"
+deps.iris = "1.8.8+1.21.1-fabric"
+deps.sodium = "mc1.21.1-0.6.13-fabric"
+deps.lambdynlights = "4.8.7+1.21.1"
+
+["1.19.4"]
+mod.min_fabric_api = "0.87.0"
+deps.fabric_api = "0.87.2+1.19.4"
+deps.energy = "2.3.0"
+deps.permissions = "0.3.1"
+deps.cc_tweaked = "1.108.0"
+deps.iris = "1.6.11+1.19.4"
+deps.sodium = "mc1.19.4-0.4.10"

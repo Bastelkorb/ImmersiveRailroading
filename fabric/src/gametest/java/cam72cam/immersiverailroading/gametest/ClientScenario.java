@@ -133,8 +133,8 @@ public class ClientScenario implements ClientModInitializer {
             rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
             LevelSettings settings = new LevelSettings("scenario", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT);
             mc.createWorldOpenFlows().createFreshLevel(world, settings, new WorldOptions(0, false, false),
-                    access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
-                    new TitleScreen());
+                    access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions()
+                    /*? if >=1.20.3 {*/, new TitleScreen()/*?}*/);
             return null;
         });
         waitFor("world", 60, () -> mc.player != null && mc.screen == null && mc.level != null);
@@ -208,7 +208,7 @@ public class ClientScenario implements ClientModInitializer {
     private void join() throws Exception {
         client(() -> {
             String address = "127.0.0.1:" + PORT;
-            ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(address), new ServerData("host", address, ServerData.Type.OTHER), false, null);
+            ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(address), new ServerData("host", address, /*? if >=1.20.2 {*/ServerData.Type.OTHER/*?} else {*//*false*//*?}*/), false/*? if >=1.20.5 {*/, null/*?}*/);
             return null;
         });
         waitFor("world", 60, () -> mc.player != null && mc.screen == null && mc.level != null);
@@ -243,7 +243,7 @@ public class ClientScenario implements ClientModInitializer {
         sleep(3000);
         client(() -> {
             mc.level.disconnect();
-            mc.disconnect(new TitleScreen());
+            mc./*? if >=1.20.2 {*/disconnect/*?} else {*//*clearLevel*//*?}*/(new TitleScreen());
             return null;
         });
     }
@@ -263,7 +263,7 @@ public class ClientScenario implements ClientModInitializer {
         step("driver leaves", () -> waitFor("empty seat", 90, () -> client(() -> loco.getPassengerCount() == 0)));
         client(() -> {
             mc.level.disconnect();
-            mc.disconnect(new TitleScreen());
+            mc./*? if >=1.20.2 {*/disconnect/*?} else {*//*clearLevel*//*?}*/(new TitleScreen());
             return null;
         });
     }
@@ -556,6 +556,7 @@ public class ClientScenario implements ClientModInitializer {
             Field selected = field(CreativeModeInventoryScreen.class, CreativeModeTab.class.getName());
             for (int i = 0; i < tabs.size(); i++) {
                 selected.set(null, tabs.get(i));
+                showPage(tabs.get(i));
                 client(() -> {
                     mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), false));
                     return null;
@@ -572,12 +573,12 @@ public class ClientScenario implements ClientModInitializer {
             look((int) before.x - 8, 5, -45, -25, 10);
             client(() -> {
                 mc.level.disconnect();
-                mc.disconnect(new TitleScreen());
+                mc./*? if >=1.20.2 {*/disconnect/*?} else {*//*clearLevel*//*?}*/(new TitleScreen());
                 return null;
             });
             sleep(1000);
             client(() -> {
-                mc.createWorldOpenFlows().openWorld(world, () -> { });
+                mc.createWorldOpenFlows()./*? if >=1.20.5 {*/openWorld(world, () -> { })/*?} else if >=1.20.3 {*//*checkForBackupAndLoad(world, () -> { })*//*?} else {*//*loadLevel(new TitleScreen(), world)*//*?}*/;
                 return null;
             });
             waitFor("world or warning", 60, () -> mc.screen instanceof BackupConfirmScreen || mc.player != null && mc.screen == null);
@@ -711,6 +712,21 @@ public class ClientScenario implements ClientModInitializer {
                 throw new IllegalStateException("Timeout: " + what + ", screen: " + mc.screen);
             }
             sleep(100);
+        }
+    }
+
+    /** Older versions of Fabric API do not turn to the page of the selected tab on their own */
+    private static void showPage(CreativeModeTab tab) throws ReflectiveOperationException {
+        for (Field field : CreativeModeInventoryScreen.class.getDeclaredFields()) {
+            if (field.getName().endsWith("currentPage") && field.getType() == int.class) {
+                for (java.lang.reflect.Method method : tab.getClass().getMethods()) {
+                    if (method.getName().endsWith("getPage") && method.getParameterCount() == 0) {
+                        field.setAccessible(true);
+                        field.set(null, method.invoke(tab));
+                        return;
+                    }
+                }
+            }
         }
     }
 }

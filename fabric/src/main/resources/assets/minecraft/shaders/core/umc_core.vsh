@@ -30,7 +30,11 @@ out vec2 texCoord0;
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
+    //? if >=1.20.5 {
     vertexDistance = fog_distance(gl_Position.xyz, FogShape);
+    //?} else {
+    /*vertexDistance = fog_distance(ModelViewMat, Position, FogShape);
+    *///?}
 
     if (UV2.x == 240 && UV2.y == 240) {
         //Vanilla emissive

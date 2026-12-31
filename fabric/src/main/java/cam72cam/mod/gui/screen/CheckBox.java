@@ -17,7 +17,13 @@ public class CheckBox extends Button {
         private Consumer<Player.Hand> clicker = hand -> {};
 
         public InternalCB(int xIn, int yIn, int widthIn, int heightIn, String msg, boolean enabled) {
+            //? if >=1.21 {
             super(xIn, yIn, widthIn, Component.literal(msg), Minecraft.getInstance().font, enabled, (checkbox, b) -> {});
+            //?} else if >=1.20.3 {
+            /*super(xIn, yIn, Component.literal(msg), Minecraft.getInstance().font, enabled, (checkbox, b) -> {});
+            *///?} else {
+            /*super(xIn, yIn, widthIn, heightIn, Component.literal(msg), enabled);
+            *///?}
         }
 
         @Override

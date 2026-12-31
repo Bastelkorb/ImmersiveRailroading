@@ -100,6 +100,12 @@ loom {
     }
 }
 
+/** Other mods must not replace the version of Fabric API that belongs to this Minecraft version. */
+fun Dependency?.ownFabricApi(): Dependency {
+    (this as ModuleDependency).exclude(group = "net.fabricmc.fabric-api").exclude(group = "net.fabricmc", module = "fabric-loader")
+    return this
+}
+
 dependencies {
     "minecraft"("com.mojang:minecraft:$minecraft")
     loomx.applyMojangMappings()
@@ -109,32 +115,36 @@ dependencies {
     // Bundled libraries (jar-in-jar)
     implementation("org.luaj:luaj-jse:3.0.1")?.let { "include"(it) }
     implementation("javax.vecmath:vecmath:1.5.2")?.let { "include"(it) }
-    propOrNull("deps.energy")?.let { "include"(modImplementation("teamreborn:energy:$it")!!) }
-    propOrNull("deps.permissions")?.let { "include"(modImplementation("me.lucko:fabric-permissions-api:$it")!!) }
+    // Part of the game since 1.20.5
+    if (mc < "1.20.5") implementation("org.lz4:lz4-java:1.8.0")?.let { "include"(it) }
+    propOrNull("deps.energy")?.let { "include"(modImplementation("teamreborn:energy:$it").ownFabricApi()) }
+    propOrNull("deps.permissions")?.let { "include"(modImplementation("me.lucko:fabric-permissions-api:$it").ownFabricApi()) }
 
     "productionRuntimeMods"("net.fabricmc.fabric-api:fabric-api:${prop("deps.fabric_api")}")
 
     // Optional integrations, never required at runtime
     propOrNull("deps.cc_tweaked")?.let {
-        modCompileOnly("cc.tweaked:cc-tweaked-$minecraft-fabric-api:$it")
-        if (integrations) "modLocalRuntime"("cc.tweaked:cc-tweaked-$minecraft-fabric:$it")
+        modCompileOnly("cc.tweaked:cc-tweaked-$minecraft-fabric-api:$it").ownFabricApi()
+        if (integrations) "modLocalRuntime"("cc.tweaked:cc-tweaked-$minecraft-fabric:$it").ownFabricApi()
     }
     propOrNull("deps.iris")?.let {
-        modCompileOnly("maven.modrinth:iris:$it")
-        if (integrations) "modLocalRuntime"("maven.modrinth:iris:$it")
+        modCompileOnly("maven.modrinth:iris:$it").ownFabricApi()
+        if (integrations) "modLocalRuntime"("maven.modrinth:iris:$it").ownFabricApi()
     }
     propOrNull("deps.sodium")?.let {
-        if (integrations) "modLocalRuntime"("maven.modrinth:sodium:$it")
+        if (integrations) "modLocalRuntime"("maven.modrinth:sodium:$it").ownFabricApi()
     }
     propOrNull("deps.lambdynlights")?.let {
-        modCompileOnly("dev.lambdaurora.lambdynamiclights:lambdynamiclights-api:$it")
-        if (integrations) "modLocalRuntime"("dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:$it")
+        // The API has not been published on its own for versions before 1.20.1
+        modCompileOnly(if (it.startsWith("2.")) "maven.modrinth:lambdynamiclights:$it" else "dev.lambdaurora.lambdynamiclights:lambdynamiclights-api:$it").ownFabricApi()
+        if (integrations) "modLocalRuntime"(if (it.startsWith("2.")) "maven.modrinth:lambdynamiclights:$it" else "dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:$it").ownFabricApi()
     }
 }
 
 sc.constants["computercraft"] = propOrNull("deps.cc_tweaked") != null
 sc.constants["iris"] = propOrNull("deps.iris") != null
 sc.constants["lambdynlights"] = propOrNull("deps.lambdynlights") != null
+sc.constants["lambdynlights_old"] = propOrNull("deps.lambdynlights")?.startsWith("2.") == true
 
 java {
     withSourcesJar()

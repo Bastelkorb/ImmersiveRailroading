@@ -16,6 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
+//? if >=1.20.2
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -40,10 +41,22 @@ public abstract class MixinRecipeManager extends SimpleJsonResourceReloadListene
     }
 
     @Inject(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
+            //? if >=1.20.5 {
             at = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/core/HolderLookup$Provider;createSerializationContext(Lcom/mojang/serialization/DynamicOps;)Lnet/minecraft/resources/RegistryOps;"))
+            //?} else {
+            /*at = @At(value = "INVOKE_ASSIGN", target = "Lcom/google/common/collect/ImmutableMap;builder()Lcom/google/common/collect/ImmutableMap$Builder;", ordinal = 0, remap = false))
+            *///?}
     public void captureBuilder(Map<ResourceLocation, JsonElement> p_44037_, ResourceManager p_44038_, ProfilerFiller p_44039_, CallbackInfo ci,
+                               //? if >=1.20.5 {
                                @Local ImmutableMultimap.Builder<RecipeType<?>, RecipeHolder<?>> builder,
                                @Local ImmutableMap.Builder<ResourceLocation, RecipeHolder<?>> builder1) {
+                               //?} else if >=1.20.2 {
+                               /*@Local(ordinal = 1) Map<RecipeType<?>, ImmutableMap.Builder<ResourceLocation, RecipeHolder<?>>> builder,
+                               @Local ImmutableMap.Builder<ResourceLocation, RecipeHolder<?>> builder1) {
+                               *///?} else {
+                               /*@Local(ordinal = 1) Map<RecipeType<?>, ImmutableMap.Builder<ResourceLocation, net.minecraft.world.item.crafting.Recipe<?>>> builder,
+                               @Local ImmutableMap.Builder<ResourceLocation, net.minecraft.world.item.crafting.Recipe<?>> builder1) {
+                               *///?}
         if (umc$tagManager != null) {
             // Tags are loaded, but not bound to the items yet
             umc$tagManager.getResult().stream()

@@ -38,7 +38,7 @@ public class UMCFabricClient implements ClientModInitializer {
 
         WorldRenderEvents.BLOCK_OUTLINE.register((context, outline) -> {
             if (context.matrixStack() != null) {
-                ClientEvents.Hooks.mouseover(context.matrixStack(), context.tickCounter());
+                ClientEvents.Hooks.mouseover(context.matrixStack(), context./*? if >=1.21 {*/tickCounter().getGameTimeDeltaPartialTick(true)/*?} else {*//*tickDelta()*//*?}*/);
             }
             return true;
         });

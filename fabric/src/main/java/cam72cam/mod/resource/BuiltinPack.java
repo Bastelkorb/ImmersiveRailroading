@@ -14,12 +14,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.*;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+//? if >=1.20.5
 import net.minecraft.server.packs.repository.KnownPack;
-import net.minecraft.server.packs.repository.Pack;
-import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.IoSupplier;
-import net.minecraft.world.flag.FeatureFlagSet;
 
 import org.jetbrains.annotations.Nullable;
 import java.io.ByteArrayInputStream;
@@ -126,26 +124,7 @@ public class BuiltinPack {
 
         PackSources.add(Minecraft.getInstance().getResourcePackRepository(), (consumer) -> {
             for (PackResources pack1 : packs) {
-                PackLocationInfo info = new PackLocationInfo(pack1.packId(),
-                                                             Component.literal(""),
-                                                             PackSource.BUILT_IN,
-                                                             Optional.empty());
-                consumer.accept(new Pack(
-                        info,
-                        new Pack.ResourcesSupplier() {
-                            @Override
-                            public PackResources openPrimary(PackLocationInfo p_326301_) {
-                                return pack1;
-                            }
-
-                            @Override
-                            public PackResources openFull(PackLocationInfo p_326241_, Pack.Metadata p_325959_) {
-                                return pack1;
-                            }
-                        },
-                        new Pack.Metadata(Component.literal(""), PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), List.of()),
-                        new PackSelectionConfig(true, Pack.Position.TOP, true)
-                ));
+                consumer.accept(PackSources.alwaysOn(pack1, PackType.CLIENT_RESOURCES));
             }
         });
     }
@@ -221,10 +200,14 @@ public class BuiltinPack {
      */
     private static class InternalResourcePack extends AbstractPackResources {
         public InternalResourcePack() {
+            //? if >=1.20.5 {
             super(new PackLocationInfo("UMC Generated Resources",
                                        Component.literal("UMC Generated Resources"),
                                        PackSource.BUILT_IN,
                                        Optional.empty()));
+            //?} else {
+            /*super("UMC Generated Resources", true);
+            *///?}
         }
 
         @Override
@@ -384,12 +367,16 @@ public class BuiltinPack {
         static Map<ResourceLocation, byte[]> data = new HashMap<>();
 
         public InternalDataPack() {
+            //? if >=1.20.5 {
             super(new PackLocationInfo("UMC Generated Resources",
                                        Component.literal("UMC Generated Resources"),
                                        PackSource.BUILT_IN,
                                        // Entries of unknown packs mark their registry, and with it every world, as experimental.
                                        // Clients do not list this pack as known, so its entries are still sent to them.
                                        Optional.of(new KnownPack(ModCore.MODID, "generated", "1"))));
+            //?} else {
+            /*super("UMC Generated Resources", true);
+            *///?}
         }
 
         @Override
@@ -461,11 +448,15 @@ public class BuiltinPack {
         private final Path root;
 
         public UMCFolderPack(File folder) {
+            //? if >=1.20.5 {
             super(new PackLocationInfo(folder.getName(),
                                        Component.literal(folder.getName()),
                                        PackSource.BUILT_IN,
                                        Optional.empty()),
                   folder.toPath());
+            //?} else {
+            /*super(folder.getName(), folder.toPath(), true);
+            *///?}
             this.root = folder.toPath();
         }
 
@@ -477,7 +468,7 @@ public class BuiltinPack {
 
         public static IoSupplier<InputStream> getResource(ResourceLocation p_250145_, Path p_251046_) {
             try {
-                List<String> list = FileUtil.decomposePath(p_250145_.getPath()).getPartialOrThrow();
+                List<String> list = FileUtil.decomposePath(p_250145_.getPath())./*? if >=1.20.5 {*/getPartialOrThrow()/*?} else {*//*getOrThrow(false, error -> {})*//*?}*/;
                 Path path = FileUtil.resolvePath(p_251046_, list);
                 return Files.exists(path)
                        ? new Identifier.IoInputStreamMod(IoSupplier.create(path), path.toFile().lastModified())
@@ -493,11 +484,17 @@ public class BuiltinPack {
         private final File path;
 
         public UMCFilePack(File fileIn) {
+            //? if >=1.20.5 {
             super(new PackLocationInfo(fileIn.getName(),
                                        Component.literal(fileIn.getName()),
                                        PackSource.BUILT_IN,
                                        Optional.empty()),
                   new SharedZipFileAccess(fileIn), "");
+            //?} else if >=1.20.2 {
+            /*super(fileIn.getName(), new SharedZipFileAccess(fileIn), true, "");
+            *///?} else {
+            /*super(fileIn.getName(), fileIn, true);
+            *///?}
             this.path = fileIn;
         }
 

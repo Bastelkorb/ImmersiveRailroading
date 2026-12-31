@@ -1,6 +1,21 @@
 {
   "base": "1.21.1",
   "versions": {
+    "1.19.4": {
+      "status": "In development"
+    },
+    "1.20.1": {
+      "status": "In development"
+    },
+    "1.20.4": {
+      "status": "In development"
+    },
+    "1.20.6": {
+      "status": "In development"
+    },
+    "1.21": {
+      "status": "In development"
+    },
     "1.21.1": {
       "status": "Tests passed",
       "tests": "Spieltests, Client, zwei Clients, eigener Server"

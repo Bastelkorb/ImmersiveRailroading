@@ -29,7 +29,7 @@ public class GlobalRender {
     public static void registerClientEvents() {
         // Nice to have GPU info in F3
         ClientEvents.RENDER_DEBUG.subscribe(right -> {
-            if (Minecraft.getInstance().getDebugOverlay().showDebugScreen() && GPUInfo.hasGPUInfo()) {
+            if (Minecraft.getInstance()./*? if >=1.20.2 {*/getDebugOverlay().showDebugScreen()/*?} else {*//*options.renderDebug*//*?}*/ && GPUInfo.hasGPUInfo()) {
                 int i;
                 for (i = 0; i < right.size(); i++) {
                     if (right.get(i).startsWith("Display: ")) {
@@ -49,21 +49,21 @@ public class GlobalRender {
 
     /** Register a function that is called (with partial ticks) during the UI render phase */
     public static void registerOverlay(RenderFunction func) {
-        ClientEvents.RENDER_OVERLAY.subscribe((graphics, delta) -> {
+        ClientEvents.RENDER_OVERLAY.subscribe((graphics, partialTicks) -> {
             if (!Minecraft.getInstance().options.hideGui) {
-                func.render(new RenderState(graphics.pose()).stage(RenderContext.Stage.GUI), delta.getGameTimeDeltaPartialTick(true));
+                func.render(new RenderState(graphics.pose()).stage(RenderContext.Stage.GUI), partialTicks);
             }
         });
     }
 
     /** Register a function that is called to render during the mouse over phase (only if a block is moused over) */
     public static void registerItemMouseover(CustomItem item, MouseoverEvent fn) {
-        ClientEvents.RENDER_MOUSEOVER.subscribe((pose, delta) -> {
+        ClientEvents.RENDER_MOUSEOVER.subscribe((pose, partialTicks) -> {
             if (MinecraftClient.getBlockMouseOver() != null) {
                 Player player = MinecraftClient.getPlayer();
                 if (item.internal == player.getHeldItem(Player.Hand.PRIMARY).internal().getItem()) {
                     fn.render(player, player.getHeldItem(Player.Hand.PRIMARY), MinecraftClient.getBlockMouseOver().down(),
-                              MinecraftClient.getPosMouseOver(), new RenderState(pose).stage(RenderContext.Stage.OVERLAY), delta.getGameTimeDeltaPartialTick(true));
+                              MinecraftClient.getPosMouseOver(), new RenderState(pose).stage(RenderContext.Stage.OVERLAY), partialTicks);
                 }
             }
         });

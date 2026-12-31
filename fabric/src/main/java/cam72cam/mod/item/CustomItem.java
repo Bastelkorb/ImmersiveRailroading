@@ -31,7 +31,7 @@ public abstract class CustomItem {
     private final ResourceLocation identifier;
 
     public CustomItem(String modID, String name) {
-        identifier = ResourceLocation.tryBuild(modID, name);
+        identifier = ResourceLocation.fromNamespaceAndPath(modID, name);
 
         Item.Properties props = new Item.Properties().stacksTo(getStackSize());
         if (!getCreativeTabs().isEmpty()) {
@@ -127,7 +127,7 @@ public abstract class CustomItem {
         }
 
         @Override
-        public void appendHoverText(net.minecraft.world.item.ItemStack stack, Item.TooltipContext context, List<Component> components, TooltipFlag flagIn) {
+        public void appendHoverText(net.minecraft.world.item.ItemStack stack, /*? if >=1.20.5 {*/Item.TooltipContext/*?} else {*//*@org.jetbrains.annotations.Nullable net.minecraft.world.level.Level*//*?}*/ context, List<Component> components, TooltipFlag flagIn) {
             super.appendHoverText(stack, context, components, flagIn);
             if (ModCore.hasResources) {
                 components.addAll(CustomItem.this.getTooltip(new ItemStack(stack)).stream().map(Component::literal).toList());

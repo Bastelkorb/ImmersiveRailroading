@@ -1,7 +1,11 @@
 package cam72cam.mod.gui.screen;
 
 import net.minecraft.client.gui.Font;
+//? if >=1.20 {
 import net.minecraft.client.gui.GuiGraphics;
+//?} else {
+/*import cam72cam.mod.platform.client.GuiGraphics;
+*///?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -59,7 +63,7 @@ public class Button implements IWidget{
         }
 
         @Override
-        public void renderString(GuiGraphics graphics, Font font, int color) {
+        public void renderString(/*? if >=1.20 {*/GuiGraphics/*?} else {*//*com.mojang.blaze3d.vertex.PoseStack*//*?}*/ graphics, Font font, int color) {
             super.renderString(graphics, font, textColor == null ? color : (textColor & 0xFFFFFF) | (color & 0xFF000000));
         }
 
@@ -167,7 +171,7 @@ public class Button implements IWidget{
         if (button instanceof InternalButton internal) {
             internal.textColor = i;
         } else {
-            button.setMessage(button.getMessage().copy().withColor(i));
+            button.setMessage(button.getMessage().copy()./*? if >=1.20.3 {*/withColor(i)/*?} else {*//*withStyle(style -> style.withColor(i))*//*?}*/);
         }
     }
 

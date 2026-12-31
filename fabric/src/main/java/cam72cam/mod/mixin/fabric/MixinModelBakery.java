@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MixinModelBakery {
     @Shadow
     @Final
-    private Map<ModelResourceLocation, BakedModel> bakedTopLevelModels;
+    private Map</*? if >=1.21 {*/ModelResourceLocation/*?} else {*//*net.minecraft.resources.ResourceLocation*//*?}*/, BakedModel> bakedTopLevelModels;
 
     @Inject(method = "bakeModels", at = @At("TAIL"))
     private void onBaked(CallbackInfo ci) {

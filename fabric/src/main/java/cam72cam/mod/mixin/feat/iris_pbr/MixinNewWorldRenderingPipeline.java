@@ -3,7 +3,11 @@ package cam72cam.mod.mixin.feat.iris_pbr;
 import cam72cam.mod.render.opengl.RenderContext;
 import cam72cam.mod.render.opengl.RenderState;
 import cam72cam.mod.render.opengl.Texture;
+//? if >=1.21 {
 import net.irisshaders.iris.pbr.texture.PBRTextureManager;
+//?} else {
+/*import net.irisshaders.iris.texture.pbr.PBRTextureManager;
+*///?}
 import net.irisshaders.iris.pipeline.IrisRenderingPipeline;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;

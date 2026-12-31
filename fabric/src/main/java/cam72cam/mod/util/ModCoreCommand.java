@@ -12,7 +12,11 @@ import cam72cam.mod.world.World;
 import net.minecraft.server.level.*;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
+//? if >=1.20.5 {
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+//?} else {
+/*import net.minecraft.world.level.chunk.ChunkStatus;
+*///?}
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -175,7 +179,7 @@ public class ModCoreCommand extends Command {
 
 		ServerChunkCache provider = (ServerChunkCache) world.internal.getChunkSource();
 		List<LevelChunk> chunks = StreamSupport.stream(provider.chunkMap.getChunks().spliterator(), false)
-											   .filter(holder -> holder.getLatestStatus() == ChunkStatus.FULL)
+											   .filter(holder -> holder./*? if >=1.21 {*/getLatestStatus/*?} else {*//*getLastAvailableStatus*//*?}*/() == ChunkStatus.FULL)
 											   .map(ChunkHolder::getTickingChunk)
 											   .filter(Objects::nonNull)
 											   .sorted(Comparator.comparingInt((LevelChunk a) -> a.getPos().x * 1000000 + a.getPos().z))

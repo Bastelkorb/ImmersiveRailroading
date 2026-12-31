@@ -4,6 +4,7 @@ import cam72cam.mod.platform.SpawnDataEntity;
 import cam72cam.mod.platform.SpawnDataPayload;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+//? if >=1.20.2
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,6 +21,7 @@ public class MixinClientPacketListener {
      * The receivers of the Fabric API run after all packets that are already waiting.
      * Those may tick or remove the entity, which has to be complete by then.
      */
+    //? if >=1.20.2 {
     @Inject(method = "handleCustomPayload(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V", at = @At("HEAD"), cancellable = true)
     private void readSpawnData(CustomPacketPayload payload, CallbackInfo ci) {
         if (payload instanceof SpawnDataPayload spawnData) {
@@ -29,4 +31,16 @@ public class MixinClientPacketListener {
             ci.cancel();
         }
     }
+    //?} else {
+    /*@Inject(method = "handleCustomPayload", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/util/thread/BlockableEventLoop;)V", shift = At.Shift.AFTER), cancellable = true)
+    private void readSpawnData(net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket packet, CallbackInfo ci) {
+        if (packet.getIdentifier().equals(SpawnDataPayload.ID)) {
+            SpawnDataPayload spawnData = new SpawnDataPayload(packet.getData());
+            if (level.getEntity(spawnData.entityId()) instanceof SpawnDataEntity entity) {
+                entity.readSpawnData(spawnData.data());
+            }
+            ci.cancel();
+        }
+    }
+    *///?}
 }

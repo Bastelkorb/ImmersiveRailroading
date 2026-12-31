@@ -27,6 +27,7 @@ import cam72cam.mod.world.World;
 import com.google.common.collect.HashBiMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+//? if >=1.20.5
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -96,11 +97,13 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
         instance.internal = this;
     }
 
+    //? if >=1.21.1 {
     /** Not known while this is being constructed, see above */
     @Override
     public boolean isValidBlockState(BlockState state) {
         return true;
     }
+    //?}
 
     public void setPos(BlockPos pos) {
         ((BlockPos.MutableBlockPos)worldPosition).set(pos);
@@ -210,8 +213,13 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
      * @see TagSerializer
      */
     @Override
+    //? if >=1.20.5 {
     public final void loadAdditional(CompoundTag compound, HolderLookup.Provider provider) {
         super.loadAdditional(compound, provider);
+    //?} else {
+    /*public final void load(CompoundTag compound) {
+        super.load(compound);
+    *///?}
         if (level != null && level.isClientSide) {
             // Vanilla uses this method for everything the server sends (chunk data and getUpdatePacket)
             handleServerUpdate(compound);
@@ -266,8 +274,13 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
      * @see TagSerializer
      */
     @Override
+    //? if >=1.20.5 {
     public void saveAdditional(CompoundTag compound, HolderLookup.Provider provider) {
         super.saveAdditional(compound, provider);
+    //?} else {
+    /*public void saveAdditional(CompoundTag compound) {
+        super.saveAdditional(compound);
+    *///?}
 
         TagCompound data = new TagCompound(compound);
 
@@ -287,18 +300,34 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
     /** Active Synchronization from markDirty */
     @Override
     public final ClientboundBlockEntityDataPacket getUpdatePacket() {
+        //? if >=1.20.5 {
         return ClientboundBlockEntityDataPacket.create(this, (e, access) -> getUpdateTag(true, access));
+        //?} else {
+        /*return ClientboundBlockEntityDataPacket.create(this, e -> getUpdateTag(true));
+        *///?}
     }
 
     /** Active Synchronization from markDirty */
     @Override
+    //? if >=1.20.5 {
     public final CompoundTag getUpdateTag(HolderLookup.Provider provider) {
         return getUpdateTag(false, provider);
     }
     public final CompoundTag getUpdateTag(boolean writeUpdate, HolderLookup.Provider provider) {
         CompoundTag tag = super.getUpdateTag(provider);
+    //?} else {
+    /*public final CompoundTag getUpdateTag() {
+        return getUpdateTag(false);
+    }
+    public final CompoundTag getUpdateTag(boolean writeUpdate) {
+        CompoundTag tag = super.getUpdateTag();
+    *///?}
         if (this.isLoaded()) {
+            //? if >=1.20.5 {
             this.saveAdditional(tag, provider);
+            //?} else {
+            /*this.saveAdditional(tag);
+            *///?}
             TagCompound umcUpdate = new TagCompound();
             if (writeUpdate) {
                 try {

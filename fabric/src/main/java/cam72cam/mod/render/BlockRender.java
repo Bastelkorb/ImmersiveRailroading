@@ -40,7 +40,11 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.GrassColor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+//? if >=1.20 {
 import net.minecraft.world.level.material.MapColor;
+//?} else {
+/*import net.minecraft.world.level.material.MaterialColor;
+*///?}
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
@@ -169,7 +173,7 @@ public class BlockRender {
 
                 @Override
                 public TextureAtlasSprite getParticleIcon() {
-                    if (block.internal.defaultMapColor() == MapColor.METAL) {
+                    if (block.internal./*? if >=1.20 {*/defaultMapColor() == MapColor.METAL/*?} else {*//*defaultMaterialColor() == MaterialColor.METAL*//*?}*/) {
                         return Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(Blocks.IRON_BLOCK.defaultBlockState()).getParticleIcon();
                     }
                     return Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(Blocks.STONE.defaultBlockState()).getParticleIcon();

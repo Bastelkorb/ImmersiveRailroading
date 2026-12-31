@@ -100,7 +100,11 @@ public abstract class BlockEntity {
 
     /** @return the data that would be written to disk on world save */
     public TagCompound getData() {
+        //? if >=1.20.5 {
         TagCompound data = new TagCompound(internal.saveWithFullMetadata(getWorld().internal.registryAccess()));
+        //?} else {
+        /*TagCompound data = new TagCompound(internal.saveWithFullMetadata());
+        *///?}
         return data;
     }
 

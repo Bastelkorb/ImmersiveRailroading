@@ -1,6 +1,7 @@
 package cam72cam.mod.mixin.feat.data_registry;
 
 import cam72cam.mod.event.CommonEvents;
+import cam72cam.mod.util.RegistryUtil;
 import cam72cam.mod.event.platform.RegisterBlockTagEvent;
 import cam72cam.mod.event.platform.RegisterItemTagEvent;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -30,11 +31,10 @@ public class MixinTagCollection {
     public Map<ResourceLocation, List<TagLoader.EntryWithSource>> onRegisterTag(ResourceManager p_144496_, Operation<Map<ResourceLocation, List<TagLoader.EntryWithSource>>> original) {
         Map<ResourceLocation, List<TagLoader.EntryWithSource>> map = original.call(p_144496_);
         switch (this.directory) {
-            //Change me when minecraft version changes
-            case "tags/block":
+            case RegistryUtil.BLOCK_TAGS:
                 CommonEvents.Hooks.blockTags(new RegisterBlockTagEvent(map));
                 break;
-            case "tags/item":
+            case RegistryUtil.ITEM_TAGS:
                 CommonEvents.Hooks.itemTags(new RegisterItemTagEvent(map));
                 break;
             default:

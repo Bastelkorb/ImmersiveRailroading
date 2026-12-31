@@ -6,7 +6,11 @@ import cam72cam.mod.render.opengl.RenderContext;
 import cam72cam.mod.render.opengl.RenderState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+//? if >=1.20 {
 import net.minecraft.client.gui.GuiGraphics;
+//?} else {
+/*import cam72cam.mod.platform.client.GuiGraphics;
+*///?}
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
@@ -21,7 +25,12 @@ public abstract class ItemButton extends AbstractButton {
     }
 
     @Override
+    //? if >=1.20 {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    //?} else {
+    /*public void render(com.mojang.blaze3d.vertex.PoseStack pose, int mouseX, int mouseY, float partialTicks) {
+        GuiGraphics graphics = new GuiGraphics(pose);
+    *///?}
         graphics.fill(getX(), getY(), getX() + 32, getY() + 32, 0xFFFFFFFF);
         // Pollutes global state...
         // TODO 1.17.1 RenderHelper.turnBackOn();

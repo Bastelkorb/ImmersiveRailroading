@@ -39,7 +39,7 @@ public class VBO {
             }
         });
         CoreShaderRegistrationCallback.EVENT.register(context -> context.register(
-                ResourceLocation.withDefaultNamespace("umc_core"),
+                ResourceLocation.fromNamespaceAndPath("minecraft", "umc_core"),
                 DefaultVertexFormat.NEW_ENTITY,
                 instance -> RenderContext.UMC_CORE = instance
         ));
@@ -207,7 +207,7 @@ public class VBO {
             List<VertexFormatElement> elements = shader.getVertexFormat().getElements();
             for (int i = 0; i < elements.size(); i++) {
                 VertexFormatElement element = elements.get(i);
-                switch (element.usage()) {
+                switch (element./*? if >=1.21 {*/usage/*?} else {*//*getUsage*//*?}*/()) {
                     case POSITION -> {
                         //element.setupBufferState(i, (long) vbInfo.vertexOffset * Float.BYTES, stride);
                         GL32.glEnableVertexAttribArray(i);
@@ -223,7 +223,7 @@ public class VBO {
                         GL32.glVertexAttribPointer(i, 4, GL32.GL_FLOAT, true, stride, (long) vbInfo.colorOffset * Float.BYTES);
                     }
                     case UV -> {
-                        switch (shader.getVertexFormat().getElementName(element)) {
+                        switch (shader.getVertexFormat()./*? if >=1.21 {*/getElementName(element)/*?} else {*//*getElementAttributeNames().get(i)*//*?}*/) {
                             case "UV0" -> {
                                 GL32.glEnableVertexAttribArray(i);
                                 GL32.glVertexAttribPointer(i, 2, GL32.GL_FLOAT, false, stride, (long) vbInfo.textureOffset * Float.BYTES);
@@ -247,7 +247,7 @@ public class VBO {
                     }
                     case GENERIC -> {
                         // Iris fields for proper normal rendering
-                        if ("at_tangent".equals(shader.getVertexFormat().getElementName(element))) {
+                        if ("at_tangent".equals(shader.getVertexFormat()./*? if >=1.21 {*/getElementName(element)/*?} else {*//*getElementAttributeNames().get(i)*//*?}*/)) {
                             GL32.glDisableVertexAttribArray(i);
                             GL32.glVertexAttrib4f(i, 1.0F, 0.0F, 0.0F, 1.0F);
                         }

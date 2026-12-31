@@ -5,9 +5,13 @@ import cam72cam.mod.event.ClientEvents;
 import cam72cam.mod.event.CommonEvents;
 import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.world.World;
-import dev.lambdaurora.lambdynlights.api.DynamicLightsContext;
+//? if lambdynlights {
 import dev.lambdaurora.lambdynlights.api.DynamicLightsInitializer;
+//?}
+//? if lambdynlights && !lambdynlights_old {
+import dev.lambdaurora.lambdynlights.api.DynamicLightsContext;
 import dev.lambdaurora.lambdynlights.api.item.ItemLightSourceManager;
+//?}
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -106,7 +110,11 @@ public class Light {
         }
 
         @Override
+        //? if >=1.20.5 {
         protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        //?} else {
+        /*protected void defineSynchedData() {
+        *///?}
 
         }
 
@@ -154,7 +162,9 @@ public class Light {
         }
     }
 
+    //? if lambdynlights {
     public static class UMCDynLightInitializer implements DynamicLightsInitializer {
+        //? if !lambdynlights_old {
         @Override
         public void onInitializeDynamicLights(DynamicLightsContext lightCtx) {
             lightCtx.entityLightSourceManager().onRegisterEvent().register(context -> {
@@ -164,11 +174,26 @@ public class Light {
                 }
             });
         }
+        //?}
 
+        //? if >=1.21 {
         @Deprecated(forRemoval = true)
         @Override
         public void onInitializeDynamicLights(ItemLightSourceManager itemLightSourceManager) {
             //Deprecated
         }
+        //?} else {
+        /*@Override
+        public void onInitializeDynamicLights() {
+            //? if lambdynlights_old {
+            for (int i = 1; i <= 15; i++) {
+                int level = i;
+                dev.lambdaurora.lambdynlights.api.DynamicLightHandler<LightEntity> handler = entity -> level;
+                dev.lambdaurora.lambdynlights.api.DynamicLightHandlers.registerDynamicLightHandler(types[i], handler);
+            }
+            //?}
+        }
+        *///?}
     }
+    //?}
 }

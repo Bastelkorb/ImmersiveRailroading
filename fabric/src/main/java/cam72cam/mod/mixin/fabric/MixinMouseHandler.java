@@ -53,16 +53,20 @@ public class MixinMouseHandler {
         }
     }
 
-    @Inject(method = "handleAccumulatedMovement", at = @At("HEAD"))
+    @Inject(method = /*? if >=1.20.5 {*/"handleAccumulatedMovement"/*?} else {*//*"turnPlayer"*//*?}*/, at = @At("HEAD"))
     private void onMove(CallbackInfo ci) {
         ClientEvents.Hooks.mouseMoved(accumulatedDX, accumulatedDY);
     }
 
     @WrapWithCondition(
-            method = "handleAccumulatedMovement",
+            method = /*? if >=1.20.5 {*/"handleAccumulatedMovement"/*?} else {*//*"onMove"*//*?}*/,
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;wrapScreenError(Ljava/lang/Runnable;Ljava/lang/String;Ljava/lang/String;)V", ordinal = 1)
     )
+    //? if >=1.20.5 {
     private boolean onDragScreen(Runnable handler, String description, String screen) {
+    //?} else {
+    /*private boolean onDragScreen(Runnable handler, String description, String screen, long window, double xpos, double ypos) {
+    *///?}
         double x = xpos * minecraft.getWindow().getGuiScaledWidth() / minecraft.getWindow().getScreenWidth();
         double y = ypos * minecraft.getWindow().getGuiScaledHeight() / minecraft.getWindow().getScreenHeight();
         return ClientEvents.Hooks.guiMouse(ClientEvents.MouseAction.MOVE, x, y, activeButton, 0);

@@ -3,9 +3,12 @@ package cam72cam.mod.event;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
+//? if >=1.20 {
 import net.minecraft.client.gui.GuiGraphics;
+//?} else {
+/*import cam72cam.mod.platform.client.GuiGraphics;
+*///?}
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import java.util.List;
@@ -95,14 +98,14 @@ public class ClientEvents {
     public static final Event<Function<Player.Hand, Boolean>> CLICK = new Event<>();
     public static final Event<Function<MouseGuiEvent, Boolean>> MOUSE_GUI = new Event<>();
     /** All of the baked models, may be modified */
-    public static final Event<Consumer<Map<ModelResourceLocation, BakedModel>>> MODEL_BAKE = new Event<>();
+    public static final Event<Consumer<Map</*? if >=1.21 {*/ModelResourceLocation/*?} else {*//*net.minecraft.resources.ResourceLocation*//*?}*/, BakedModel>>> MODEL_BAKE = new Event<>();
     public static final Event<Consumer<RegisterTextureSpriteEvent>> TEXTURE_STITCH = new Event<>();
     public static final Event<Runnable> HACKS = new Event<>();
     public static final Event<Runnable> REGISTER_ENTITY = new Event<>();
     /** Lines at the right side of the debug screen, may be modified */
     public static final Event<Consumer<List<String>>> RENDER_DEBUG = new Event<>();
-    public static final Event<BiConsumer<GuiGraphics, DeltaTracker>> RENDER_OVERLAY = new Event<>();
-    public static final Event<BiConsumer<PoseStack, DeltaTracker>> RENDER_MOUSEOVER = new Event<>();
+    public static final Event<BiConsumer<GuiGraphics, Float>> RENDER_OVERLAY = new Event<>();
+    public static final Event<BiConsumer<PoseStack, Float>> RENDER_MOUSEOVER = new Event<>();
     public static final Event<Runnable> RELOAD = new Event<>();
 
     /** Entry points for the platform code and mixins, which translate what the game does into the events above */
@@ -180,17 +183,17 @@ public class ClientEvents {
             RENDER_DEBUG.execute(x -> x.accept(right));
         }
 
-        public static void overlay(GuiGraphics graphics, DeltaTracker delta) {
-            RENDER_OVERLAY.execute(x -> x.accept(graphics, delta));
+        public static void overlay(GuiGraphics graphics, float partialTicks) {
+            RENDER_OVERLAY.execute(x -> x.accept(graphics, partialTicks));
         }
 
-        public static void mouseover(PoseStack pose, DeltaTracker delta) {
+        public static void mouseover(PoseStack pose, float partialTicks) {
             RenderType.cutout().setupRenderState();
-            RENDER_MOUSEOVER.execute(x -> x.accept(pose, delta));
+            RENDER_MOUSEOVER.execute(x -> x.accept(pose, partialTicks));
             RenderType.cutout().clearRenderState();
         }
 
-        public static void modelsBaked(Map<ModelResourceLocation, BakedModel> models) {
+        public static void modelsBaked(Map</*? if >=1.21 {*/ModelResourceLocation/*?} else {*//*net.minecraft.resources.ResourceLocation*//*?}*/, BakedModel> models) {
             MODEL_BAKE.execute(x -> x.accept(models));
         }
 

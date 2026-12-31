@@ -73,7 +73,12 @@ public class Mouse {
             if (entity != null && entity.internal instanceof ModdedEntity && entity instanceof IClickable) {
                 // Invert MC's built in logic for entity distance (assumes small entities)
                 //ServerGamePacketListenerImpl#L1558
+                //? if >=1.20.5 {
                 if (!MinecraftClient.getPlayer().internal.canInteractWithEntity(entity.internal.getBoundingBox(), 1.0)) {
+                //?} else {
+                /*// The same limit as in ServerGamePacketListenerImpl.handleInteract
+                if (entity.internal.getBoundingBox().distanceToSqr(MinecraftClient.getPlayer().internal.getEyePosition()) >= net.minecraft.server.network.ServerGamePacketListenerImpl.MAX_INTERACTION_DISTANCE) {
+                *///?}
                     if (((IClickable)entity).onClick(MinecraftClient.getPlayer(), button) == ClickResult.ACCEPTED) {
                         new MousePressPacket(button, entity).sendToServer();
                     }

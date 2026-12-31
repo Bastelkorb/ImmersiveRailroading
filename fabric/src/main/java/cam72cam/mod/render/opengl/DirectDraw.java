@@ -15,8 +15,7 @@ public class DirectDraw {
 
     public void draw(RenderState state) {
         Runnable render = () -> {
-            BufferBuilder builder = Tesselator.getInstance()
-                                              .begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            BufferBuilder builder = Vertices.begin(Tesselator.getInstance(), VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             ShaderInstance shader = RenderSystem.getShader();
             //As IR doesn't use normal() at all I think we could change here to meet 1.19 need
             RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
@@ -27,10 +26,7 @@ public class DirectDraw {
                     vert.draw(builder, state);
                 }
 
-                MeshData data = builder.build();
-                if (data != null) {
-                    BufferUploader.draw(data);
-                }
+                Vertices.draw(builder);
             }
             RenderSystem.setShader(() -> shader);
         };
@@ -93,26 +89,16 @@ public class DirectDraw {
         }
 
         private void draw(BufferBuilder builder, RenderState state) {
-            VertexConsumer part = builder.addVertex(x, y, z);
-            if (u != null) {
-                part = part.setUv(u, v);
-            } else {
-                part.setUv(0, 0);
-            }
+            // The format has neither normals nor light
+            float u = this.u != null ? this.u : 0;
+            float v = this.v != null ? this.v : 0;
             if (r != null) {
-                part = part.setColor(r, g, b, a);
+                Vertices.positionTexColor(builder, x, y, z, u, v, r, g, b, a);
             } else if (state.color != null) {
-                part = part.setColor(state.color[0], state.color[1], state.color[2], state.color[3]);
+                Vertices.positionTexColor(builder, x, y, z, u, v, state.color[0], state.color[1], state.color[2], state.color[3]);
             } else {
-                part = part.setColor(1, 1, 1, 1);
+                Vertices.positionTexColor(builder, x, y, z, u, v, 1, 1, 1, 1);
             }
-            if (j != null) {
-                part = part.setNormal(j, k, l);
-            } else {
-                part = part.setNormal(1, 1, 1);
-            }
-            part.setLight(15 << 16 | 15);
-//            part.endVertex();
         }
     }
 }

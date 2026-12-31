@@ -47,7 +47,9 @@ public class EntityRegistry {
         CommonEvents.Entity.REGISTER.subscribe(helper -> {
             EntityType.EntityFactory<ModdedEntity> factory = (et, world) -> new ModdedEntity(et, world, ctr);
             EntityType.Builder<ModdedEntity> builder = EntityType.Builder.of(factory, MobCategory.MISC)
+                    //? if >=1.20.5 {
                     .alwaysUpdateVelocity(false)
+                    //?}
                     .clientTrackingRange(distance)
                     .updateInterval(20);
 //                    .setCustomClientFactory((se, world) -> new ModdedEntity(registered.get(type), world, ctr));
@@ -109,7 +111,11 @@ public class EntityRegistry {
                 if (missingResources != null && !Minecraft.getInstance().hasSingleplayerServer() && Minecraft.getInstance().getConnection() != null) {
                     ModCore.error(missingResources);
                     Minecraft.getInstance().getConnection().getConnection().disconnect(PlayerMessage.direct(missingResources).internal);
+                    //? if >=1.20.2 {
                     Minecraft.getInstance().clearClientLevel(new ProgressScreen(true));
+                    //?} else {
+                    /*Minecraft.getInstance().clearLevel();
+                    *///?}
                     Minecraft.getInstance().setScreen(new DisconnectedScreen(new JoinMultiplayerScreen(new TitleScreen()), Component.translatable("disconnect.lost"), PlayerMessage.direct(missingResources).internal));
                     missingResources = null;
                 }

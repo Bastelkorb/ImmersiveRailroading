@@ -6,16 +6,10 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.*;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
-import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.data.recipes.RecipeProvider;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
 import java.util.Optional;
 
 /** Recipe registration */
@@ -60,8 +54,12 @@ public class Recipes {
                     }
                 }
 
+                //? if >=1.20.3 {
                 ShapedRecipe recipe = new ShapedRecipe("", CraftingBookCategory.MISC, new ShapedRecipePattern(width, height, input, Optional.empty()), item.internal());
                 event.registerCraftingRecipe(new RecipeHolder<>(itemName, recipe), ingredients);
+                //?} else {
+                /*event.registerCraftingRecipe(new ShapedRecipe(itemName, "", CraftingBookCategory.MISC, width, height, input, item.internal()), ingredients);
+                *///?}
             });
         }
 

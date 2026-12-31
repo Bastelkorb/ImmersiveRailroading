@@ -38,7 +38,7 @@ class ClientSound extends AbstractSoundInstance implements TickableSoundInstance
         this.attenuationDistance = attenuationDistance;
         this.scale = scale;
 
-        this.sound = new Sound(getLocation(), r -> 1, r -> 1,  1, Sound.Type.FILE, false, false, (int) attenuationDistance) {
+        this.sound = new Sound(getLocation()/*? if <1.21 {*//*.toString()*//*?}*/, r -> 1, r -> 1,  1, Sound.Type.FILE, false, false, (int) attenuationDistance) {
             @Override
             public ResourceLocation getPath() {
                 return soundId;

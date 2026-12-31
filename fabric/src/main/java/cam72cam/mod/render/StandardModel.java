@@ -6,6 +6,7 @@ import cam72cam.mod.math.Plane;
 import cam72cam.mod.render.opengl.RenderContext;
 import cam72cam.mod.render.opengl.RenderState;
 import cam72cam.mod.render.opengl.Texture;
+import cam72cam.mod.render.opengl.Vertices;
 import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.util.With;
 import com.mojang.blaze3d.vertex.*;
@@ -56,7 +57,7 @@ public class StandardModel {
         BlockState state = Fuzzy.CONCRETE.enumerate()
                 .stream()
                 .map(x -> Block.byItem(x.internal().getItem()))
-                .filter(x -> x.defaultMapColor() == color.internal.getMapColor())
+                .filter(x -> x./*? if >=1.20 {*/defaultMapColor() == color.internal.getMapColor()/*?} else {*//*defaultMaterialColor() == color.internal.getMaterialColor()*//*?}*/)
                 .map(Block::defaultBlockState)
                 .findFirst().get();
 
@@ -161,7 +162,7 @@ public class StandardModel {
         }
 
         try (With ctx = RenderContext.apply(state.clone().texture(Texture.wrap(new Identifier(TextureAtlas.LOCATION_BLOCKS))))) {
-            BufferBuilder worldRenderer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
+            BufferBuilder worldRenderer = Vertices.begin(Tesselator.getInstance(), VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
 
             for (Pair<BlockState, BakedModel> model : models) {
                 if ((state.getStage() == RenderContext.Stage.GUI
@@ -185,12 +186,9 @@ public class StandardModel {
                     quads.addAll(model.getRight().getQuads(null, facing, Minecraft.getInstance().font.random));
                 }
 
-                quads.forEach(quad -> worldRenderer.putBulkData(new PoseStack().last(), quad, f, f1, f2, 1.0F, 12 << 4, OverlayTexture.NO_OVERLAY));
+                quads.forEach(quad -> worldRenderer.putBulkData(new PoseStack().last(), quad, f, f1, f2,/*? if >=1.20.5 {*/ 1.0F,/*?}*/ 12 << 4, OverlayTexture.NO_OVERLAY));
             }
-            MeshData data = worldRenderer.build();
-            if (data != null) {
-                BufferUploader.draw(data);
-            }
+            Vertices.draw(worldRenderer);
         }
     }
 
@@ -212,7 +210,7 @@ public class StandardModel {
             }
         }
 
-        if (!RenderContext.IMMEDIATE.startedBuilders.isEmpty()) {
+        if (!RenderContext.IMMEDIATE./*? if >=1.21 {*/startedBuilders/*?} else {*//*startedBuffers*//*?}*/.isEmpty()) {
             try (With ctx = RenderContext.apply(state.clone().texture(Texture.wrap(new Identifier(TextureAtlas.LOCATION_BLOCKS))))) {
                 RenderContext.IMMEDIATE.endBatch();
             }

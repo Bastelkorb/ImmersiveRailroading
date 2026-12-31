@@ -81,7 +81,7 @@ public class ItemRender {
         });
 
         // Link Item Registry Name to Custom Model
-        ClientEvents.MODEL_BAKE.subscribe(models -> models.put(ModelResourceLocation.inventory(item.getRegistryName().internal), new BakedItemModel()));
+        ClientEvents.MODEL_BAKE.subscribe(models -> models.put(/*? if >=1.21 {*/ModelResourceLocation.inventory(item.getRegistryName().internal)/*?} else {*//*new ModelResourceLocation(item.getRegistryName().internal, "inventory")*//*?}*/, new BakedItemModel()));
 
         // Hook up Sprite Support (and generation)
         if (model instanceof ISpriteItemModel) {
