@@ -1,15 +1,23 @@
 package cam72cam.immersiverailroading.thirdparty.event;
 
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.EventFactory;
+import java.util.function.Consumer;
 import java.util.UUID;
 
-import net.neoforged.bus.api.Event;
 
-public abstract class TagEvent extends Event {
+/** Allows other mods to change or store the tag of a stock */
+public abstract class TagEvent {
+	public static final Event<Consumer<TagEvent>> EVENT = EventFactory.createArrayBacked(Consumer.class, listeners -> event -> {
+		for (Consumer<TagEvent> listener : listeners) {
+			listener.accept(event);
+		}
+	});
+
 	public final UUID stockID;
 	public String tag;
 	public TagEvent(UUID stockID)
 	{
-		super();
 		this.stockID = stockID;
 	}
 	

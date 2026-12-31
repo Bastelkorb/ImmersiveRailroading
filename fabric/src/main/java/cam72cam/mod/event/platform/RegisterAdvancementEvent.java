@@ -5,8 +5,6 @@ import com.google.common.collect.ImmutableMap;
 import net.minecraft.advancements.*;
 import net.minecraft.advancements.critereon.*;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.bus.api.Event;
-import net.neoforged.fml.event.IModBusEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +13,7 @@ import java.util.Optional;
 /**
  * Fired when advancement datapacks are reloaded
  */
-public class RegisterAdvancementEvent extends Event implements IModBusEvent {
+public class RegisterAdvancementEvent {
     private static final ResourceLocation RECIPE_ROOT = ResourceLocation.tryParse("minecraft:recipes/root");
     private final ImmutableMap.Builder<ResourceLocation, AdvancementHolder> map;
 

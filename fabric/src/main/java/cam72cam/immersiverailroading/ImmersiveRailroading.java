@@ -235,7 +235,7 @@ public class ImmersiveRailroading extends ModCore.Mod {
 				GlobalRender.registerItemMouseover(IRItems.ITEM_TRACK_BLUEPRINT, TrackBlueprintItemModel::renderMouseover);
 				GlobalRender.registerItemMouseover(IRItems.ITEM_MANUAL, MBBlueprintRender::renderMouseover);
 
-				GlobalRender.registerOverlay((state, _) -> {
+				GlobalRender.registerOverlay((state, partialTicks) -> {
 					Entity riding = MinecraftClient.getPlayer().getRiding();
 					if (!(riding instanceof EntityRollingStock)) {
 						return;
@@ -248,7 +248,7 @@ public class ImmersiveRailroading extends ModCore.Mod {
 				
 				// Remote Overlay
 				WirelessRemoteControlClient.init();
-		        GlobalRender.registerOverlay((state, _) -> {
+		        GlobalRender.registerOverlay((state, partialTicks) -> {
 		            UUID activeLoco = WirelessRemoteControlClient.getLoco();
 		            if (activeLoco == null || WirelessRemoteControlClient.remoteGui == null) {
 		                return;

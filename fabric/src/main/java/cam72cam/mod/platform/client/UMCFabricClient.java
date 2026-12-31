@@ -1,0 +1,111 @@
+package cam72cam.mod.platform.client;
+
+import cam72cam.mod.ModCore;
+import cam72cam.mod.event.ClientEvents;
+import cam72cam.mod.event.CommonEvents;
+import cam72cam.mod.platform.SpawnDataEntity;
+import cam72cam.mod.platform.SpawnDataPayload;
+import cam72cam.mod.resource.BuiltinPack;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
+import net.minecraft.CrashReport;
+import net.minecraft.client.Minecraft;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
+import net.minecraft.server.packs.resources.ReloadableResourceManager;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.profiling.ProfilerFiller;
+
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+
+/** Client entrypoint, connects Fabric's client events to UMC */
+@Environment(EnvType.CLIENT)
+public class UMCFabricClient implements ClientModInitializer {
+    /** Called before anything is registered, unlike the entrypoint itself */
+    public static void subscribeInternal() {
+        ClientEvents.Hooks.subscribeInternal();
+    }
+
+    @Override
+    public void onInitializeClient() {
+        ClientTickEvents.START_CLIENT_TICK.register(client -> ClientEvents.Hooks.tick());
+        ClientTickEvents.END_CLIENT_TICK.register(client -> ClientEvents.Hooks.tickPost());
+        ClientChunkEvents.CHUNK_LOAD.register((level, chunk) -> CommonEvents.Hooks.chunkLoad(chunk));
+
+        WorldRenderEvents.BLOCK_OUTLINE.register((context, outline) -> {
+            if (context.matrixStack() != null) {
+                ClientEvents.Hooks.mouseover(context.matrixStack(), context.tickCounter());
+            }
+            return true;
+        });
+
+        // Dragging is missing here, see MixinMouseHandler
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            ScreenMouseEvents.allowMouseClick(screen).register((current, x, y, button) ->
+                    ClientEvents.Hooks.guiMouse(ClientEvents.MouseAction.CLICK, x, y, button, 0));
+            ScreenMouseEvents.allowMouseRelease(screen).register((current, x, y, button) ->
+                    ClientEvents.Hooks.guiMouse(ClientEvents.MouseAction.RELEASE, x, y, button, 0));
+            ScreenMouseEvents.allowMouseScroll(screen).register((current, x, y, horizontal, vertical) ->
+                    ClientEvents.Hooks.guiMouse(ClientEvents.MouseAction.SCROLL, x, y, -1, vertical));
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(SpawnDataPayload.TYPE, (payload, context) -> {
+            if (context.player().level().getEntity(payload.entityId()) instanceof SpawnDataEntity entity) {
+                entity.readSpawnData(payload.data());
+            }
+        });
+    }
+
+    /** Called right before the resource packs are discovered for the first time, OpenGL is available */
+    public static void setupResources(Minecraft minecraft) {
+        ModCore.setupResources();
+        // Has to be the first one, as others may depend on what is loaded here
+        ((ReloadableResourceManager) minecraft.getResourceManager()).registerReloadListener(new Loader());
+    }
+
+    /** Loads the mods while the loading screen is displayed */
+    private static class Loader implements PreparableReloadListener {
+        private boolean initialized = false;
+
+        @Override
+        public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager manager, ProfilerFiller prepareProfiler,
+                                              ProfilerFiller applyProfiler, Executor background, Executor game) {
+            boolean first = !initialized;
+            initialized = true;
+            return CompletableFuture.runAsync(() -> {
+                if (first) {
+                    crashOnFailure(ModCore::initialize);
+                }
+            }, background).thenCompose(barrier::wait).thenRunAsync(() -> {
+                if (first) {
+                    crashOnFailure(ModCore::finish);
+                }
+                ClientEvents.fireReload();
+                BuiltinPack.reload();
+            }, game);
+        }
+
+        /** Minecraft would silently retry without any resource pack otherwise */
+        private static void crashOnFailure(Runnable phase) {
+            try {
+                phase.run();
+            } catch (Throwable e) {
+                ModCore.catching(e);
+                Minecraft.getInstance().delayCrash(CrashReport.forThrowable(e, "Loading Immersive Railroading"));
+                throw e;
+            }
+        }
+
+        @Override
+        public String getName() {
+            return ModCore.NAME;
+        }
+    }
+}

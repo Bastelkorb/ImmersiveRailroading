@@ -1,7 +1,7 @@
 package cam72cam.mod.energy;
 
 import cam72cam.mod.resource.TransferContext;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import cam72cam.mod.platform.energy.IEnergyStorage;
 import org.jetbrains.annotations.ApiStatus;
 
 public interface IEnergy {

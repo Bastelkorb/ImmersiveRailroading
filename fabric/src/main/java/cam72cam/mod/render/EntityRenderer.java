@@ -11,10 +11,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.resources.ResourceLocation;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -45,12 +45,12 @@ public class EntityRenderer<T extends ModdedEntity> extends net.minecraft.client
         // Hook in our entity renderer which will dispatch to the IEntityRenderers
         ClientEvents.REGISTER_ENTITY.subscribe(() -> {
             renderers.forEach((cls, renderer) -> {
-                EntityRenderers.register(EntityRegistry.type(cls), EntityRenderer::new);
+                EntityRendererRegistry.register(EntityRegistry.type(cls), EntityRenderer::new);
             });
         });
 
         // Don't render seat entities
-        ClientEvents.REGISTER_ENTITY.subscribe(() -> EntityRenderers.register(SeatEntity.TYPE, manager -> new net.minecraft.client.renderer.entity.EntityRenderer<>(manager) {
+        ClientEvents.REGISTER_ENTITY.subscribe(() -> EntityRendererRegistry.register(SeatEntity.TYPE, manager -> new net.minecraft.client.renderer.entity.EntityRenderer<>(manager) {
             @Nullable
             @Override
             public ResourceLocation getTextureLocation(SeatEntity entity) {

@@ -1,5 +1,7 @@
 package cam72cam.mod.gui.screen;
 
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -27,6 +29,7 @@ public class Button implements IWidget{
     /** Internal MC obj */
     private static class InternalButton extends AbstractButton {
         private Consumer<Player.Hand> clicker = hand -> {};
+        private Integer textColor = null;
 
         public InternalButton(int xIn, int yIn, int widthIn, int heightIn, String msg) {
             super(xIn, yIn, widthIn, heightIn, Component.literal(msg));
@@ -53,6 +56,11 @@ public class Button implements IWidget{
             } else {
                 return false;
             }
+        }
+
+        @Override
+        public void renderString(GuiGraphics graphics, Font font, int color) {
+            super.renderString(graphics, font, textColor == null ? color : (textColor & 0xFFFFFF) | (color & 0xFF000000));
         }
 
         @Override
@@ -156,7 +164,11 @@ public class Button implements IWidget{
 
     /** Override the text color */
     public void setTextColor(int i) {
-        button.setFGColor(i);
+        if (button instanceof InternalButton internal) {
+            internal.textColor = i;
+        } else {
+            button.setMessage(button.getMessage().copy().withColor(i));
+        }
     }
 
     public boolean isHovering() {

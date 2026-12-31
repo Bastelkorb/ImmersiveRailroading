@@ -1,28 +1,27 @@
 package cam72cam.mod.net;
 
-import cam72cam.mod.MinecraftClient;
+import cam72cam.mod.platform.Platform;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.MinecraftServer;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.ModEvent;
 import cam72cam.mod.entity.Entity;
 import cam72cam.mod.entity.Player;
-import cam72cam.mod.event.CommonEvents;
 import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.serialization.SerializationException;
 import cam72cam.mod.serialization.TagCompound;
-import cam72cam.mod.serialization.TagField;
 import cam72cam.mod.serialization.TagSerializer;
 import cam72cam.mod.world.World;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
@@ -47,15 +46,8 @@ public abstract class Packet {
 
     protected final String id = this.getClass().getName();
 
-    /**
-     * So either forge or minecraft has a bug where it mixes up the player in the context handler...
-     * <p>
-     * We now track player and world ourselves
-     */
-    @TagField("umcPlayer")
+    /** Who received this packet (client) or sent it (server) */
     private Player player;
-
-    @TagField("umcWorld")
     private World world;
 
     /** Entrypoint of registering a packet (Do in {@link ModEvent#CONSTRUCT} phase) */
@@ -68,36 +60,35 @@ public abstract class Packet {
         definitions.put(packet.id, new PacketDefinition(packet.id, sup, dir));
         ResourceLocation name = ResourceLocation.tryBuild(ModCore.MODID, sup.get().getClass().getName().toLowerCase(Locale.ROOT).replace("$", "."));
         CustomPacketPayload.Type<Message> type = new CustomPacketPayload.Type<>(name);
-        CommonEvents.Networking.REGISTER_PACKET.subscribe(reg -> {
-            reg.commonBidirectional(type, Message.codec, (msg, context) -> {
-                context.enqueueWork(() -> {
-                    msg.packet.ctx = context;
-                    Packet newPacket = copyFreshPacket(msg);
-                    World world = (context.protocol().isPlay() && context.flow() == PacketFlow.CLIENTBOUND)
-                                  ? MinecraftClient.getPlayer().getWorld() : World.get(context.player().level());
-                    try {
-                        TagSerializer.deserialize(msg.packet.data, newPacket, world);
-                    } catch (SerializationException e) {
-                        ModCore.catching(e);
-                        return;
-                    }
-                    newPacket.ctx = context;
-                    if (newPacket.getPlayer() == null) {
-                        try {
-                            throw new Exception(
-                                    String.format("Invalid Packet %s: missing player", newPacket.getClass()));
-                        } catch (Exception e) {
-                            ModCore.catching(e);
-                            return;
-                        }
-                    }
-                    newPacket.handle();
-                });
-            });
-        });
+        if (dir.canSendToClient()) {
+            PayloadTypeRegistry.playS2C().register(type, Message.codec);
+            if (Platform.isClient()) {
+                ClientPackets.registerReceiver(type);
+            }
+        }
+        if (dir.canSendToServer()) {
+            PayloadTypeRegistry.playC2S().register(type, Message.codec);
+            ServerPlayNetworking.registerGlobalReceiver(type, (msg, context) -> receive(msg, context.player()));
+        }
     }
 
-    //Since 1.20.4 NeoForge will use the identical packet object for networking in singleplayer
+    /** Called on the main thread of the receiving side */
+    static void receive(Message msg, net.minecraft.world.entity.player.Player receiver) {
+        Packet newPacket = copyFreshPacket(msg);
+        World world = World.get(receiver.level());
+        try {
+            TagSerializer.deserialize(msg.packet.data, newPacket, world);
+        } catch (SerializationException e) {
+            ModCore.catching(e);
+            return;
+        }
+        // Never trust a client which tells who it is
+        newPacket.world = world;
+        newPacket.player = world.getEntity(receiver) instanceof Player known ? known : new Player(receiver);
+        newPacket.handle();
+    }
+
+    //The identical packet object is used for networking in singleplayer
     //Good optimization but bad for UMC
     //Create a new copy to avoid modifying original packet object
     private static Packet copyFreshPacket(Message msg) {
@@ -107,6 +98,7 @@ public abstract class Packet {
                     msg.packet.getClass().getDeclaredConstructor();
             constructor.setAccessible(true);
             newPacket = constructor.newInstance();
+            newPacket.raw = msg.packet.raw;
         } catch (InstantiationException | IllegalAccessException |
                  InvocationTargetException | NoSuchMethodException e) {
             throw new RuntimeException(e);
@@ -114,24 +106,17 @@ public abstract class Packet {
         return newPacket;
     }
 
-    IPayloadContext ctx;
-
     /** Called after deserialization */
     protected abstract void handle();
 
     /** Only valid during handle */
     protected final World getWorld() {
-        if (ctx.protocol().isPlay() && ctx.flow() == PacketFlow.CLIENTBOUND) {
-            return getPlayer().getWorld();
-        }
         return world;
     }
 
     /** Only valid during handle */
     protected final Player getPlayer() {
-        return (ctx.protocol().isPlay() && ctx.flow() == PacketFlow.CLIENTBOUND)
-               ? MinecraftClient.getPlayer()
-               : player;
+        return player;
     }
 
     /** Send from server to all players around this pos */
@@ -139,7 +124,10 @@ public abstract class Packet {
         if(!definitions.get(this.id).direction.canSendToClient()) {
             throw new IllegalStateException(String.format("Can't send C2S only packet %s to client side!", this.id));
         }
-        PacketDistributor.sendToPlayersNear((ServerLevel) world.internal, null, pos.x, pos.y, pos.z, distance, new Message(this));
+        Message message = new Message(this);
+        for (ServerPlayer player : PlayerLookup.around((ServerLevel) world.internal, pos.internal(), distance)) {
+            ServerPlayNetworking.send(player, message);
+        }
     }
 
     /** Send from server to any player who is within viewing (entity tracker update) distance of the entity */
@@ -156,9 +144,7 @@ public abstract class Packet {
         if(!definitions.get(this.id).direction.canSendToServer()) {
             throw new IllegalStateException(String.format("Can't send S2C only packet %s to server side!", this.id));
         }
-        this.player = MinecraftClient.getPlayer();
-        this.world = MinecraftClient.getPlayer().getWorld();
-        PacketDistributor.sendToServer(new Message(this));
+        ClientPackets.send(new Message(this));
     }
 
     /** Broadcast to all players from server */
@@ -166,7 +152,14 @@ public abstract class Packet {
         if(!definitions.get(this.id).direction.canSendToClient()) {
             throw new IllegalStateException(String.format("Can't send C2S only packet %s to client side!", this.id));
         }
-        PacketDistributor.sendToAllPlayers(new Message(this));
+        MinecraftServer server = Platform.currentServer();
+        if (server == null) {
+            return;
+        }
+        Message message = new Message(this);
+        for (ServerPlayer player : PlayerLookup.all(server)) {
+            ServerPlayNetworking.send(player, message);
+        }
     }
 
     /** Send from server to player */
@@ -174,7 +167,7 @@ public abstract class Packet {
         if(!definitions.get(this.id).direction.canSendToClient()) {
             throw new IllegalStateException(String.format("Can't send C2S only packet %s to client side!", this.id));
         }
-        PacketDistributor.sendToPlayer((ServerPlayer) player.internal, new Message(this));
+        ServerPlayNetworking.send((ServerPlayer) player.internal, new Message(this));
     }
 
     private static class PacketDefinition {
@@ -189,7 +182,7 @@ public abstract class Packet {
         }
     }
 
-    /** Forge message construct.  Do not use directly */
+    /** Payload construct.  Do not use directly */
     public static class Message implements CustomPacketPayload {
         Packet packet;
         ResourceLocation location;

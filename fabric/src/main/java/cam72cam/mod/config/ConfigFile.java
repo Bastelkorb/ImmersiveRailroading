@@ -1,7 +1,7 @@
 package cam72cam.mod.config;
 
+import cam72cam.mod.platform.Platform;
 import cam72cam.mod.ModCore;
-import net.neoforged.fml.loading.FMLPaths;
 import org.apache.commons.lang3.StringUtils;
 
 import java.lang.annotation.Annotation;
@@ -47,7 +47,7 @@ public class ConfigFile {
         public ConfigInstance(Class<?> cls) {
             this.pc = new PropertyClass(cls);
             File file = pc.getAnnotation(File.class);
-            this.path = Paths.get(FMLPaths.CONFIGDIR.get().toString(), file.value());
+            this.path = Platform.configDir().resolve(file.value());
         }
 
         public void read() {

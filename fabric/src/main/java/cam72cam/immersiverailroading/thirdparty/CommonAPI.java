@@ -1,5 +1,7 @@
 package cam72cam.immersiverailroading.thirdparty;
 
+import cam72cam.mod.platform.fluid.FluidStack;
+import net.minecraft.core.registries.BuiltInRegistries;
 import cam72cam.immersiverailroading.entity.*;
 import cam72cam.immersiverailroading.registry.EntityRollingStockDefinition;
 import cam72cam.immersiverailroading.registry.LocomotiveDefinition;
@@ -10,8 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.*;
 import java.util.function.Supplier;
@@ -88,8 +88,8 @@ public class CommonAPI {
                 info.put("horsepower", locoDef.getHorsePower(loco.gauge));
                 info.put("traction", locoDef.getStartingTractionNewtons(loco.gauge));
                 info.put("max_speed", locoDef.getMaxSpeed(loco.gauge).metric());
-                info.put("brake", loco.getTrainBrake());
-                info.put("train_brake", loco.getTrainBrake());
+                info.put("brake", loco.getTrainBrakePos());
+                info.put("train_brake", loco.getTrainBrakePos());
                 info.put("throttle", loco.getThrottle());
                 info.put("reverser", loco.getReverser());
 
@@ -106,7 +106,7 @@ public class CommonAPI {
 
             FluidStack fluid = getFluid();
             if (fluid != null) {
-                info.put("fluid_type", fluid.getFluid().getFluidType().toString());
+                info.put("fluid_type", BuiltInRegistries.FLUID.getKey(fluid.getFluid()).toString());
                 info.put("fluid_amount", fluid.getAmount());
             } else {
                 info.put("fluid_type", null);
@@ -184,7 +184,7 @@ public class CommonAPI {
     public String getTag() {
         EntityRollingStock stock = this.stock();
     	TagEvent.GetTagEvent tagEvent = new TagEvent.GetTagEvent(stock.getUUID());
-    	NeoForge.EVENT_BUS.post(tagEvent);
+    	TagEvent.EVENT.invoker().accept(tagEvent);
     	
     	if (tagEvent.tag != null)
     	{
@@ -197,7 +197,7 @@ public class CommonAPI {
     public void setTag(String tag) {
         EntityRollingStock stock = this.stock();
     	TagEvent.SetTagEvent tagEvent = new TagEvent.SetTagEvent(stock.getUUID(), tag);
-    	NeoForge.EVENT_BUS.post(tagEvent);
+    	TagEvent.EVENT.invoker().accept(tagEvent);
     	
         stock.tag = tag;
     }

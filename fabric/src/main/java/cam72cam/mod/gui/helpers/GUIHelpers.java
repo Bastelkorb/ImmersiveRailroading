@@ -1,5 +1,7 @@
 package cam72cam.mod.gui.helpers;
 
+import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import cam72cam.mod.MinecraftClient;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.fluid.Fluid;
@@ -28,7 +30,6 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL32;
 import util.Matrix4;
@@ -75,9 +76,11 @@ public class GUIHelpers {
 
     /** Draw fluid block at coords */
     public static void drawFluid(Fluid fluid, int x, int y, int width, int height) {
-        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                                             .apply(IClientFluidTypeExtensions.of(fluid.internal.getFirst()).getStillTexture());
-        drawSprite(sprite, IClientFluidTypeExtensions.of(fluid.internal.getFirst()).getTintColor(), x, y, width, height);
+        FluidVariant variant = FluidVariant.of(fluid.internal.getFirst());
+        TextureAtlasSprite sprite = variant.isBlank() ? null : FluidVariantRendering.getSprite(variant);
+        if (sprite != null) {
+            drawSprite(sprite, FluidVariantRendering.getColor(variant), x, y, width, height);
+        }
     }
 
     /** Draw a texture sprite at coords, tinted with col  */

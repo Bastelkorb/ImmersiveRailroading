@@ -1,6 +1,5 @@
 package trackapi.compat;
 
-import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.phys.Vec3;
@@ -58,7 +57,7 @@ public class MinecraftRail implements ITrackV2 {
 		this.pos = pos;
 		BlockState state = world.getBlockState(pos);
         BaseRailBlock blockrailbase = (BaseRailBlock)state.getBlock();
-        this.direction = blockrailbase.getRailDirection(state, world, pos, new Minecart(world, pos.getX(), pos.getY(), pos.getZ()));
+        this.direction = state.getValue(blockrailbase.getShapeProperty());
 	}
 
 	@Override

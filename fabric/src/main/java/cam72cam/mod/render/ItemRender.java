@@ -1,5 +1,6 @@
 package cam72cam.mod.render;
 
+import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import cam72cam.mod.Config;
 import cam72cam.mod.MinecraftClient;
 import cam72cam.mod.ModCore;
@@ -17,8 +18,6 @@ import cam72cam.mod.world.World;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -28,22 +27,19 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.*;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.*;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.io.File;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.*;
-import java.util.function.BiConsumer;
 
 /** Item Render Registry (Here be dragons...) */
 public class ItemRender {
@@ -75,11 +71,17 @@ public class ItemRender {
 
     /** Register a complex model for an item */
     public static void register(CustomItem item, IItemModel model) {
-        // Link Item to Item Registry Name
-        ClientEvents.MODEL_CREATE.subscribe(() -> Minecraft.getInstance().getItemRenderer().getItemModelShaper().register(item.internal, new ModelResourceLocation(item.getRegistryName().internal, "")));
+        CommonEvents.Item.REGISTER.post(() -> {
+            BuiltinItemRendererRegistry.INSTANCE.register(item.internal, new CustomModelRenderer(model));
+            // The real model is put in place below, this keeps minecraft from complaining
+            Identifier id = item.getRegistryName();
+            BuiltinPack.addNamespace(id.getDomain());
+            BuiltinPack.put(new Identifier(id.getDomain(), String.format(modelTemplate, id.getPath())),
+                            "{\"parent\": \"minecraft:builtin/entity\"}".getBytes(StandardCharsets.UTF_8));
+        });
 
         // Link Item Registry Name to Custom Model
-        ClientEvents.MODEL_BAKE.subscribe(event -> event.getModels().put(new ModelResourceLocation(item.getRegistryName().internal, ""), new BakedItemModel(model)));
+        ClientEvents.MODEL_BAKE.subscribe(models -> models.put(ModelResourceLocation.inventory(item.getRegistryName().internal), new BakedItemModel()));
 
         // Hook up Sprite Support (and generation)
         if (model instanceof ISpriteItemModel) {
@@ -232,31 +234,49 @@ public class ItemRender {
         restore.close();
     }
 
-    static BiConsumer<PoseStack, Integer> doRender = (s, i) -> {};
-    public static BlockEntityWithoutLevelRenderer ISTER() {
-        return new BlockEntityWithoutLevelRenderer(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels()) {
-            @Override
-            public void renderByItem(net.minecraft.world.item.ItemStack stack, ItemDisplayContext p_270899_, PoseStack matrixStack, MultiBufferSource p_108833_, int combinedLight, int combinedOverlay) {
-                doRender.accept(matrixStack, combinedLight);
+    /** Draws the custom model instead of baked quads */
+    private record CustomModelRenderer(IItemModel model) implements BuiltinItemRendererRegistry.DynamicItemRenderer {
+        @Override
+        public void render(net.minecraft.world.item.ItemStack internal, ItemDisplayContext mode, PoseStack matrices, MultiBufferSource buffers, int light, int overlay) {
+            if (ModCore.isInReload() || !MinecraftClient.isReady()) {
+                return;
             }
-        };
+            ItemStack stack = new ItemStack(internal);
+            ItemRenderType type = ItemRenderType.from(mode);
+
+            if (type == ItemRenderType.GUI && model instanceof ISpriteItemModel sprite) {
+                iconSheet.renderSprite(sprite.getSpriteKey(stack), new RenderState(matrices));
+                return;
+            }
+
+            StandardModel std = model.getModel(MinecraftClient.getPlayer().getWorld(), stack);
+            if (std == null) {
+                return;
+            }
+
+            /*
+             * So it turns out that we can stick a draw call in here to render our own stuff.
+             * This subverts the entire baked model system and injects our own OpenGL payload.
+             */
+            RenderType.cutoutMipped().setupRenderState();
+            matrices.pushPose();
+            RenderState state = new RenderState(matrices);
+            model.applyTransform(stack, type, state);
+            int j = light % 65536;
+            int k = light / 65536;
+            state.lightmap(j/240f, k/240f);
+            RenderContext.lastLightX = j;
+            RenderContext.lastLightY = k;
+            std.render(state);
+            matrices.popPose();
+            RenderType.cutoutMipped().clearRenderState();
+        }
     }
 
-    /** Custom Model where we can hack into the MC/Forge render system */
-    static class BakedItemModel implements BakedModel {
-        private ItemStack stack;
-        private final IItemModel model;
-        private ItemRenderType type;
-
-
-        BakedItemModel(IItemModel model) {
-            this.stack = null;
-            this.model = model;
-            this.type = ItemRenderType.NONE;
-        }
-
+    /** Tells minecraft to use the {@link CustomModelRenderer} */
+    private static class BakedItemModel implements BakedModel {
         @Override
-        public List<BakedQuad> getQuads(@org.jetbrains.annotations.Nullable BlockState p_235039_, @org.jetbrains.annotations.Nullable Direction p_235040_, RandomSource p_235041_) {
+        public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random) {
             return EMPTY;
         }
 
@@ -282,88 +302,17 @@ public class ItemRender {
 
         @Override
         public TextureAtlasSprite getParticleIcon() {
-            return null;
+            return Minecraft.getInstance().getModelManager().getMissingModel().getParticleIcon();
         }
 
         @Override
         public ItemTransforms getTransforms() {
-            return BakedModel.super.getTransforms();
+            return ItemTransforms.NO_TRANSFORMS;
         }
 
         @Override
         public ItemOverrides getOverrides() {
-            return new ItemOverrideListHack();
-        }
-
-        @Override
-        public BakedModel applyTransform(ItemDisplayContext cameraTransformType, PoseStack mat, boolean applyLeftHandTransform) {
-            this.type = ItemRenderType.from(cameraTransformType);
-
-            doRender = (matrix, i) -> {
-                if (stack == null) {
-                    return;
-                }
-
-                if (type == ItemRenderType.GUI && model instanceof ISpriteItemModel) {
-                    iconSheet.renderSprite(((ISpriteItemModel) model).getSpriteKey(stack), new RenderState(matrix));
-                    return ;
-                }
-
-                StandardModel std = model.getModel(MinecraftClient.getPlayer().getWorld(), stack);
-                if (std == null) {
-                    return ;
-                }
-                /*
-                 * I am an evil wizard!
-                 *
-                 * So it turns out that I can stick a draw call in here to
-                 * render my own stuff. This subverts forge's entire baked model
-                 * system with a single line of code and injects my own OpenGL
-                 * payload. Fuck you modeling restrictions.
-                 *
-                 * This is probably really fragile if someone calls getQuads
-                 * before actually setting up the correct GL context.
-                 */
-                if (!ModCore.isInReload()) {
-                    RenderType.cutoutMipped().setupRenderState();
-
-                    mat.pushPose();
-                    // Maybe backwards?
-                    //mat.last().pose().mul(matrix.last().pose());
-
-                    RenderState state = new RenderState(mat);
-                    model.applyTransform(stack, type, state);
-
-                    int j = i % 65536;
-                    int k = i / 65536;
-                    state.lightmap(j/240f, k/240f);
-                    RenderContext.lastLightX = j;
-                    RenderContext.lastLightY = k;
-
-                    //std.renderCustom();
-                    std.render(state);
-
-                    mat.popPose();
-
-                    RenderType.cutoutMipped().setupRenderState();
-                }
-                // TODO return std.getQuads(side, rand);
-            };
-
-
-            return this;//ForgeHooksClient.handlePerspective(this, cameraTransformType, mat);
-        }
-
-        class ItemOverrideListHack extends ItemOverrides {
-            ItemOverrideListHack() {
-                super();
-            }
-
-            @Override
-            public BakedModel resolve(BakedModel model, net.minecraft.world.item.ItemStack stack, @Nullable ClientLevel worldIn, @Nullable LivingEntity entityIn, int what) {
-                BakedItemModel.this.stack = new ItemStack(stack);
-                return BakedItemModel.this;
-            }
+            return ItemOverrides.EMPTY;
         }
     }
 }

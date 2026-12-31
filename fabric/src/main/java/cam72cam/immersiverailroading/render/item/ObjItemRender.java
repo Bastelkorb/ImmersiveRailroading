@@ -19,7 +19,7 @@ public class ObjItemRender {
     }
 
     public static ItemRender.IItemModel getModelFor(Identifier id, Vec3d translate, Vec3d rotation, float scale) {
-        return (_, _) -> new StandardModel().addCustom((state, _) -> {
+        return (ignored, ignored2) -> new StandardModel().addCustom((state, partialTicks) -> {
             if (!cache.containsKey(id)) {
                 try {
                     cache.put(id, ModelLoader.load(id));

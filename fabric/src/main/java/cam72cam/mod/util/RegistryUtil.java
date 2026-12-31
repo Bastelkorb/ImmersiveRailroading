@@ -2,45 +2,66 @@ package cam72cam.mod.util;
 
 import cam72cam.mod.item.Fuzzy;
 import cam72cam.mod.item.ItemStack;
+import cam72cam.mod.platform.Platform;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
-import net.neoforged.fml.util.thread.EffectiveSide;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.Item;
 
-import javax.annotation.Nonnull;
-import java.util.ArrayList;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
 
 public class RegistryUtil {
-    private static ICondition.IContext CONTEXT = null;
+    /** Content of the item tags while recipes are loaded, as they are not bound to the items at that point */
+    private static volatile Map<ResourceLocation, ? extends Collection<? extends Holder<?>>> itemTags = null;
 
-    public static void recipeBuildingContext(ICondition.IContext context) {
-        CONTEXT = context;
+    public static void recipeBuildingContext(@Nullable Map<ResourceLocation, ? extends Collection<? extends Holder<?>>> tags) {
+        itemTags = tags;
     }
 
-    public static List<ItemStack> resolveTagsRecipePhase(@Nonnull Fuzzy fuzzy) {
-        if (CONTEXT == null) return new ArrayList<>();
-        return CONTEXT.getTag(fuzzy.getTag()).stream()
-                      .filter(Objects::nonNull)
+    public static List<ItemStack> resolveTagsRecipePhase(@NotNull Fuzzy fuzzy) {
+        Map<ResourceLocation, ? extends Collection<? extends Holder<?>>> tags = itemTags;
+        Collection<? extends Holder<?>> holders = tags == null ? null : tags.get(fuzzy.getTag().location());
+        if (holders == null) {
+            return List.of();
+        }
+        return holders.stream()
                       .filter(Holder::isBound)
-                      .map(holder -> new ItemStack(new net.minecraft.world.item.ItemStack(holder.value())))
+                      .map(holder -> new ItemStack(new net.minecraft.world.item.ItemStack((Item) holder.value())))
                       .toList();
     }
 
     public static RegistryAccess getRegistry() {
-        try {
-            if (EffectiveSide.get().isClient()) {
-                //Logical client
-                return Minecraft.getInstance().getConnection().registryAccess();
-            } else {
-                //Integrated or dedicated server
-                return ServerLifecycleHooks.getCurrentServer().registryAccess();
-            }
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        MinecraftServer server = Platform.currentServer();
+        if (server != null && server.isSameThread()) {
+            return server.registryAccess();
         }
+        if (Platform.isClient()) {
+            RegistryAccess client = clientRegistry();
+            if (client != null) {
+                return client;
+            }
+        }
+        // Not connected to anything yet, items and the like are known anyway
+        return server != null ? server.registryAccess() : Builtin.ACCESS;
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static RegistryAccess clientRegistry() {
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        return connection == null ? null : connection.registryAccess();
+    }
+
+    private static class Builtin {
+        private static final RegistryAccess ACCESS = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
     }
 }

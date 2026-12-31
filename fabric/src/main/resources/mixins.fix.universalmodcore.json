@@ -1,13 +1,13 @@
 {
   "required": true,
   "package": "cam72cam.mod.mixin.fix",
-  "refmap": "mixins.universalmodcore.refmap.json",
-  "target": "@env(DEFAULT)",
-  "minVersion": "0.8.2",
-  "compatibilityLevel": "JAVA_8",
-  "mixinPriority": 1301,
+  "minVersion": "0.8.5",
+  "compatibilityLevel": "JAVA_21",
   "mixinextras": {
-    "minVersion": "0.5.0"
+    "minVersion": "0.4.0"
+  },
+  "injectors": {
+    "defaultRequire": 1
   },
   "mixins": [
     "always_shown_tab.MixinCreativeModeTab",

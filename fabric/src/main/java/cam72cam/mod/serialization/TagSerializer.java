@@ -2,7 +2,7 @@ package cam72cam.mod.serialization;
 
 import cam72cam.mod.world.World;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;

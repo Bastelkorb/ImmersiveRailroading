@@ -1,10 +1,18 @@
 package cam72cam.mod.gui;
 
+import cam72cam.mod.platform.Platform;
+import io.netty.buffer.ByteBuf;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.block.BlockEntity;
 import cam72cam.mod.entity.Entity;
 import cam72cam.mod.entity.Player;
-import cam72cam.mod.event.ClientEvents;
 import cam72cam.mod.event.CommonEvents;
 import cam72cam.mod.gui.container.ClientContainerBuilder;
 import cam72cam.mod.gui.container.IContainer;
@@ -18,17 +26,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.network.IContainerFactory;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -40,9 +42,20 @@ import java.util.zip.CRC32;
 public class GuiRegistry {
     private static final Map<Integer, Function<CreateEvent, ServerContainerBuilder>> registry = new HashMap<>();
 
-    private static final MenuType<ServerContainerBuilder> TYPE = new MenuType<>((IContainerFactory<ServerContainerBuilder>) (
-            (id, inv, data) -> registry.get(data.readInt()).apply(new CreateEvent(id, inv, data.readInt(), data.readInt(), data.readInt()))),
-            FeatureFlagSet.of()
+    /** Tells the client which container to open */
+    private record OpenData(int gui, int entityIDorX, int y, int z) {
+        private static final StreamCodec<ByteBuf, OpenData> CODEC = StreamCodec.composite(
+                ByteBufCodecs.INT, OpenData::gui,
+                ByteBufCodecs.INT, OpenData::entityIDorX,
+                ByteBufCodecs.INT, OpenData::y,
+                ByteBufCodecs.INT, OpenData::z,
+                OpenData::new
+        );
+    }
+
+    private static final MenuType<ServerContainerBuilder> TYPE = new ExtendedScreenHandlerType<>(
+            (id, inv, data) -> registry.get(data.gui()).apply(new CreateEvent(id, inv, data.entityIDorX(), data.y(), data.z())),
+            OpenData.CODEC
     );
 
     public static void registerEvents() {
@@ -52,9 +65,9 @@ public class GuiRegistry {
 
 
     /** Internal event registration, do not use */
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void registerClientEvents() {
-        ClientEvents.MENU_SCREENS_REGISTER.subscribe(e -> e.register(TYPE, ClientContainerBuilder::new));
+        MenuScreens.register(TYPE, ClientContainerBuilder::new);
     }
 
     public GuiRegistry() {
@@ -86,7 +99,7 @@ public class GuiRegistry {
         return (int) hasher.getValue();
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     private static void openScreen(IScreen screen, Supplier<Boolean> valid) {
         Minecraft.getInstance().setScreen(new ScreenBuilder(screen, valid));
     }
@@ -96,7 +109,7 @@ public class GuiRegistry {
         int id = intFromName(name.toString());
         // TODO server packet with ID
         return (player) -> {
-            if (FMLEnvironment.dist.isClient()) {
+            if (Platform.isClient()) {
                 openScreen(ctr.get(), () -> true);
             }
         };
@@ -107,7 +120,7 @@ public class GuiRegistry {
         int id = intFromName(cls.toString());
         // TODO server packet with ID
         return (player, pos) -> {
-            if (FMLEnvironment.dist.isClient()) {
+            if (Platform.isClient()) {
                 T entity = player.getWorld().getBlockEntity(pos, cls);
                 if (entity == null) {
                     return;
@@ -138,23 +151,7 @@ public class GuiRegistry {
                 System.out.println("PROBS SHOULD SEND PKT");
                 return;
             }
-			serverPlayer.openMenu(new MenuProvider() {
-                @Override
-                public Component getDisplayName() {
-                    return Component.literal("");
-                }
-
-                @Nullable
-                @Override
-                public AbstractContainerMenu createMenu(int p_createMenu_1_, Inventory p_createMenu_2_, net.minecraft.world.entity.player.Player p_createMenu_3_) {
-                    return registry.get(id).apply(new CreateEvent(p_createMenu_1_, p_createMenu_2_, pos.x, pos.y, pos.z));
-                }
-            }, (buff) -> {
-                buff.writeInt(id);
-                buff.writeInt(pos.x);
-                buff.writeInt(pos.y);
-                buff.writeInt(pos.z);
-            });
+			open(serverPlayer, new OpenData(id, pos.x, pos.y, pos.z));
         };
     }
 
@@ -163,7 +160,7 @@ public class GuiRegistry {
         int id = intFromName(cls.toString());
 
         return (player, entity) -> {
-            if (FMLEnvironment.dist.isClient()) {
+            if (Platform.isClient()) {
                 if (entity == null) {
                     return;
                 }
@@ -193,24 +190,28 @@ public class GuiRegistry {
                 System.out.println("PROBS SHOULD SEND PKT");
                 return;
             }
-            serverPlayer.openMenu(new MenuProvider() {
-                @Override
-                public Component getDisplayName() {
-                    return Component.literal("");
-                }
-
-                @Nullable
-                @Override
-                public AbstractContainerMenu createMenu(int p_createMenu_1_, Inventory p_createMenu_2_, net.minecraft.world.entity.player.Player p_createMenu_3_) {
-                    return registry.get(id).apply(new CreateEvent(p_createMenu_1_, p_createMenu_2_, ent.getId(), 0, 0));
-                }
-            }, (buff) -> {
-                buff.writeInt(id);
-                buff.writeInt(ent.getId());
-                buff.writeInt(0);
-                buff.writeInt(0);
-            });
+            open(serverPlayer, new OpenData(id, ent.getId(), 0, 0));
         };
+    }
+
+    private static void open(ServerPlayer player, OpenData data) {
+        player.openMenu(new ExtendedScreenHandlerFactory<OpenData>() {
+            @Override
+            public OpenData getScreenOpeningData(ServerPlayer player) {
+                return data;
+            }
+
+            @Override
+            public Component getDisplayName() {
+                return Component.literal("");
+            }
+
+            @Nullable
+            @Override
+            public AbstractContainerMenu createMenu(int id, Inventory inventory, net.minecraft.world.entity.player.Player player) {
+                return registry.get(data.gui()).apply(new CreateEvent(id, inventory, data.entityIDorX(), data.y(), data.z()));
+            }
+        });
     }
 
     /** Used to represent a client or server create event (for passing params) */

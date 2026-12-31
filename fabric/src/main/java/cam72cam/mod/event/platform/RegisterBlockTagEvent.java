@@ -6,8 +6,6 @@ import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.bus.api.Event;
-import net.neoforged.fml.event.IModBusEvent;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -17,7 +15,7 @@ import java.util.Map;
 /**
  * Fired when block tag datapacks are reloaded
  */
-public class RegisterBlockTagEvent extends Event implements IModBusEvent {
+public class RegisterBlockTagEvent {
     private final Map<ResourceLocation, List<TagLoader.EntryWithSource>> map;
 
     public RegisterBlockTagEvent(Map<ResourceLocation, List<TagLoader.EntryWithSource>> map) {

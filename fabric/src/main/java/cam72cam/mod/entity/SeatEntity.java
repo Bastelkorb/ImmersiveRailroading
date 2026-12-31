@@ -1,5 +1,7 @@
 package cam72cam.mod.entity;
 
+import cam72cam.mod.platform.Platform;
+import cam72cam.mod.platform.SpawnDataEntity;
 import cam72cam.mod.MinecraftClient;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.event.ClientEvents;
@@ -7,7 +9,6 @@ import cam72cam.mod.serialization.TagCompound;
 import cam72cam.mod.world.World;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -16,23 +17,21 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 
 import java.util.List;
 import java.util.UUID;
 
 /** Seat construct to make multiple riders actually work */
-public class SeatEntity extends Entity implements IEntityWithComplexSpawn {
+public class SeatEntity extends Entity implements SpawnDataEntity {
     static final ResourceLocation ID = ResourceLocation.tryBuild(ModCore.MODID, "seat");
     public static final EntityType<SeatEntity> TYPE = makeType();
 
     private static EntityType<SeatEntity> makeType() {
         EntityType.EntityFactory<SeatEntity> ctr = SeatEntity::new;
         EntityType<SeatEntity> et = EntityType.Builder.of(ctr, MobCategory.MISC)
-                .setShouldReceiveVelocityUpdates(false)
-                .setTrackingRange(512)
-                .setUpdateInterval(20)
+                .alwaysUpdateVelocity(false)
+                .clientTrackingRange(512)
+                .updateInterval(20)
                 .fireImmune()
 //                .setCustomClientFactory((msg, world) -> new SeatEntity(BuiltInRegistries.ENTITY_TYPE.byId(msg.getTypeId()), world))
                 .build(SeatEntity.ID.toString());
@@ -41,7 +40,7 @@ public class SeatEntity extends Entity implements IEntityWithComplexSpawn {
 
     static {
         World.onTick(SeatEntity::ticker);
-        if (FMLEnvironment.dist.isClient()) {
+        if (Platform.isClient()) {
             ClientEvents.TICK_POST.subscribe(() -> {
                 if (MinecraftClient.isReady()) {
                     ticker(MinecraftClient.getPlayer().getWorld());
@@ -173,7 +172,7 @@ public class SeatEntity extends Entity implements IEntityWithComplexSpawn {
         }
     }
 
-    @Override
+    /** Checked by {@link cam72cam.mod.mixin.fabric.MixinLivingEntityRenderer} */
     public boolean shouldRiderSit() {
         return shouldSit;
     }
@@ -213,16 +212,16 @@ public class SeatEntity extends Entity implements IEntityWithComplexSpawn {
     }
 
     @Override
-    public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
+    public CompoundTag writeSpawnData() {
         TagCompound data = new TagCompound();
         data.setUUID("parent", parent);
         data.setUUID("passenger", passenger);
-        buffer.writeNbt(data.internal);
+        return data.internal;
     }
 
     @Override
-    public void readSpawnData(RegistryFriendlyByteBuf additionalData) {
-        TagCompound data = new TagCompound(additionalData.readNbt());
+    public void readSpawnData(CompoundTag additionalData) {
+        TagCompound data = new TagCompound(additionalData);
         parent = data.getUUID("parent");
         passenger = data.getUUID("passenger");
     }

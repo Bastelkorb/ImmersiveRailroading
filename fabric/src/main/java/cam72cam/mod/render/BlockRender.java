@@ -1,5 +1,17 @@
 package cam72cam.mod.render;
 
+import cam72cam.mod.event.CommonEvents;
+import cam72cam.mod.resource.BuiltinPack;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
+import net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial;
+import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
+import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockAndTintGetter;
+import java.nio.charset.StandardCharsets;
+import java.util.function.Supplier;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.block.BlockEntity;
 import cam72cam.mod.block.BlockType;
@@ -13,7 +25,6 @@ import cam72cam.mod.render.opengl.RenderContext;
 import cam72cam.mod.render.opengl.RenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -30,13 +41,9 @@ import net.minecraft.world.level.GrassColor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
@@ -47,43 +54,10 @@ import java.util.function.Function;
 public class BlockRender {
     // Don't need to return a *new* array list for no result
     private static final List<BakedQuad> EMPTY = Collections.emptyList();
-    // Block coloring (grass) hooks
-    private static final List<Consumer<BlockColors>> colors = new ArrayList<>();
     // BlockEntity type -> BlockEntity Renderer
     private static final Map<Identifier, Function<BlockEntity, StandardModel>> renderers = new HashMap<>();
-    // Internal hack for globally rendered TE's
-    private static List<net.minecraft.world.level.block.entity.BlockEntity> prev = new ArrayList<>();
-
-    static {
-        ClientEvents.TICK.subscribe(() -> {
-            if (Minecraft.getInstance().level == null) {
-                return;
-            }
-            /*
-            Find all UMC TEs
-            Create new array to prevent CME's with poorly behaving mods
-            TODO: Opt out of renderGlobal!
-             */
-            /* TODO 1.17.1
-            List<net.minecraft.tileentity.TileEntity> tes = new ArrayList<>(Minecraft.getInstance().level.getBlockEntity()).stream()
-                    .filter(x -> x instanceof TileEntity && ((TileEntity) x).isLoaded() && x.getViewDistance() > 0)
-                    .collect(Collectors.toList());
-            if (Minecraft.getInstance().level.getGameTime() % 20 == 1) {
-                prev = new ArrayList<>(Minecraft.getInstance().level.blockEntityList).stream()
-                        .filter(x -> x instanceof TileEntity)
-                        .collect(Collectors.toList());
-            }
-            Minecraft.getInstance().levelRenderer.updateGlobalBlockEntities(prev, tes);
-            prev = tes;
-             */
-        });
-    }
-
-    /** Internal, do not use.  Is fired by UMC directly
-     * @param blockColors*/
-    public static void onPostColorSetup(BlockColors blockColors) {
-        colors.forEach(r -> r.accept(blockColors));
-
+    /** Internal, do not use.  Is fired by UMC directly once all blocks are registered */
+    public static void registerClientEvents() {
         renderers.forEach((type, render) -> {
             BlockEntityRenderers.register(TileEntity.getType(type), (ted) -> new BlockEntityRenderer<TileEntity>() {
                 @Override
@@ -123,14 +97,6 @@ public class BlockRender {
                 public boolean shouldRenderOffScreen(TileEntity te) {
                     return true;
                 }
-
-                @Override
-                public AABB getRenderBoundingBox(TileEntity blockEntity) {
-                    if (blockEntity.instance() != null) {
-                        return blockEntity.bbCache.get(blockEntity.instance().getRenderBoundingBox());
-                    }
-                    return TileEntity.INFINITE_EXTENT_AABB;
-                }
             });
         });
     }
@@ -140,28 +106,39 @@ public class BlockRender {
     public static <T extends BlockEntity> void register(BlockType block, Function<T, StandardModel> model, Class<T> cls) {
         renderers.put(((BlockTypeEntity)block).id, (te) -> model.apply(cls.cast(te)));
 
-        colors.add((blockColors) -> {
-            blockColors.register((state, worldIn, pos, tintIndex) -> worldIn != null && pos != null ? BiomeColors.getAverageGrassColor(worldIn, pos) : GrassColor.get(0.5D, 1.0D), block.internal);
+        CommonEvents.Block.REGISTER.post(() -> {
+            ColorProviderRegistry.BLOCK.register((state, worldIn, pos, tintIndex) -> worldIn != null && pos != null ? BiomeColors.getAverageGrassColor(worldIn, pos) : GrassColor.get(0.5D, 1.0D), block.internal);
+            BlockRenderLayerMap.INSTANCE.putBlock(block.internal, RenderType.cutoutMipped());
         });
-
-        ClientEvents.MODEL_BAKE.subscribe(event -> {
-            event.getModels().put(new ModelResourceLocation(block.id.internal, ""), new BakedModel() {
+        // The real model is put in place below, this keeps minecraft from complaining
+        BuiltinPack.addNamespace(block.id.getDomain());
+        BuiltinPack.put(new Identifier(block.id.getDomain(), "blockstates/" + block.id.getPath() + ".json"),
+                        "{\"variants\": {\"\": {\"model\": \"minecraft:block/air\"}}}".getBytes(StandardCharsets.UTF_8));
+        ClientEvents.MODEL_BAKE.subscribe(models -> {
+            models.put(new ModelResourceLocation(block.id.internal, ""), new BakedModel() {
                 @Override
-                public @NotNull List<BakedQuad> getQuads(@org.jetbrains.annotations.Nullable BlockState state, @org.jetbrains.annotations.Nullable Direction side, @NotNull RandomSource rand, @NotNull ModelData properties, @org.jetbrains.annotations.Nullable RenderType renderType) {
-                    if (block instanceof BlockTypeEntity) {
-                        TileEntity data = properties.get(TileEntity.TE_PROPERTY);
-                        if (data == null || !cls.isInstance(data.instance())) {
-                            System.out.println(data);
-                            return EMPTY;
+                public boolean isVanillaAdapter() {
+                    return false;
+                }
+
+                @Override
+                public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, net.fabricmc.fabric.api.renderer.v1.render.RenderContext context) {
+                    if (!(blockView.getBlockEntityRenderData(pos) instanceof TileEntity data) || !cls.isInstance(data.instance())) {
+                        return;
+                    }
+                    StandardModel out = model.apply(cls.cast(data.instance()));
+                    if (out == null) {
+                        return;
+                    }
+                    QuadEmitter emitter = context.getEmitter();
+                    RenderMaterial material = Objects.requireNonNull(RendererAccess.INSTANCE.getRenderer()).materialFinder().find();
+                    for (int i = 0; i <= Direction.values().length; i++) {
+                        // One last pass for the quads that do not belong to a side
+                        Direction side = i < Direction.values().length ? Direction.values()[i] : null;
+                        for (BakedQuad quad : out.getQuads(side, randomSupplier.get())) {
+                            emitter.fromVanilla(quad, material, side);
+                            emitter.emit();
                         }
-                        StandardModel out = model.apply(cls.cast(data.instance()));
-                        if (out == null) {
-                            return EMPTY;
-                        }
-                        return out.getQuads(side, rand);
-                    } else {
-                        // TODO
-                        return EMPTY;
                     }
                 }
 
@@ -199,8 +176,13 @@ public class BlockRender {
                 }
 
                 @Override
+                public ItemTransforms getTransforms() {
+                    return ItemTransforms.NO_TRANSFORMS;
+                }
+
+                @Override
                 public ItemOverrides getOverrides() {
-                    return null;
+                    return ItemOverrides.EMPTY;
                 }
             });
         });

@@ -3,17 +3,14 @@ package cam72cam.mod.item;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.entity.Entity;
 import cam72cam.mod.entity.Player;
-import cam72cam.mod.event.ClientEvents;
 import cam72cam.mod.event.CommonEvents;
 import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.math.Vec3i;
-import cam72cam.mod.render.ItemRender;
 import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.serialization.SerializationException;
 import cam72cam.mod.serialization.TagSerializer;
 import cam72cam.mod.util.Facing;
 import cam72cam.mod.world.World;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -23,9 +20,6 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -103,14 +97,6 @@ public abstract class CustomItem {
 
         public ItemInternal(Properties p_i48487_1_) {
             super(p_i48487_1_);
-            ClientEvents.CLIENT_EXTENSIONS_REGISTER.subscribe(e -> {
-                e.registerItem(new IClientItemExtensions() {
-                    @Override
-                    public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                        return ItemRender.ISTER();
-                    }
-                }, this);
-            });
         }
 
         @Override
@@ -141,7 +127,6 @@ public abstract class CustomItem {
         }
 
         @Override
-        @OnlyIn(Dist.CLIENT)
         public void appendHoverText(net.minecraft.world.item.ItemStack stack, Item.TooltipContext context, List<Component> components, TooltipFlag flagIn) {
             super.appendHoverText(stack, context, components, flagIn);
             if (ModCore.hasResources) {
@@ -162,17 +147,8 @@ public abstract class CustomItem {
             ItemStack stack = umcPlayer.getHeldItem(umcHand).copy();
             return InteractionResultHolder.consume(stack.internal());
         }
-//See constructor
-//        @Override
-//        public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-//            consumer.accept(new IClientItemExtensions() {
-//                @Override
-//                public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-//                    return ItemRender.ISTER();
-//                }
-//            });
-//        }
     }
+
     /**
      * Helper for serializing / deserializing data on a stack
      *

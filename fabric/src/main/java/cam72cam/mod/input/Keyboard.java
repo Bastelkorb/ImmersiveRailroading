@@ -1,19 +1,19 @@
 package cam72cam.mod.input;
 
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import cam72cam.mod.event.ClientEvents;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import org.lwjgl.glfw.GLFW;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class Keyboard {
     private static final Int2ObjectArrayMap<KeyCode> keycodes = new Int2ObjectArrayMap<>();
 
@@ -145,14 +145,29 @@ public class Keyboard {
             System.out.println("Shake hands with danger!");
             return;
         }
-        KeyMapping key = new KeyMapping(name, KeyConflictContext.UNIVERSAL, InputConstants.Type.KEYSYM, keyCode.code, category);
+        KeyMapping key = new KeyMapping(name, InputConstants.Type.KEYSYM, keyCode.code, category);
 
-        ClientEvents.KEY_MAPPING_REGISTER.subscribe(e -> e.register(key));
+        KeyBindingHelper.registerKeyBinding(key);
         ClientEvents.TICK.subscribe(() -> {
-            if (key.isDown()) {
+            if (isMappingDown(key)) {
                 handler.run();
             }
         });
+    }
+
+    /** Vanilla only updates one mapping per key, but several of ours may share a key (ex: all of the brakes) */
+    private static boolean isMappingDown(KeyMapping mapping) {
+        InputConstants.Key key = KeyBindingHelper.getBoundKeyOf(mapping);
+        Minecraft minecraft = Minecraft.getInstance();
+        if (key.getValue() < 0 || minecraft.screen != null || minecraft.player == null) {
+            return false;
+        }
+        long window = minecraft.getWindow().getWindow();
+        return switch (key.getType()) {
+            case KEYSYM -> GLFW.glfwGetKey(window, key.getValue()) == GLFW.GLFW_PRESS;
+            case MOUSE -> GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS;
+            case SCANCODE -> mapping.isDown();
+        };
     }
 
     public static boolean isKeyDown(KeyCode keyCode) {

@@ -5,7 +5,7 @@ import cam72cam.mod.serialization.TagField;
 import cam72cam.mod.serialization.TagMapped;
 import cam72cam.mod.serialization.TagMapper;
 import cam72cam.mod.util.RegistryUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import cam72cam.mod.platform.fluid.IFluidHandler.FluidAction;
 import cam72cam.mod.resource.TransferContext;
 import cam72cam.mod.serialization.*;
 
@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 @TagMapped(FluidTank.Mapper.class)
 public class FluidTank implements ITank {
     // TODO clean up capacity crap.  Probably just want to implement my own fluid handler from scratch TBH
-    public final net.neoforged.neoforge.fluids.capability.templates.FluidTank internal;
+    public final cam72cam.mod.platform.fluid.FluidTank internal;
 
     private Supplier<List<Fluid>> filter;
     private final Set<Runnable> onChange = new HashSet<>();
@@ -28,7 +28,7 @@ public class FluidTank implements ITank {
     }
 
     public FluidTank(FluidStack fluidStack, int capacity) {
-        internal = new net.neoforged.neoforge.fluids.capability.templates.FluidTank(capacity) {
+        internal = new cam72cam.mod.platform.fluid.FluidTank(capacity) {
             public void onContentsChanged() {
                 FluidTank.this.onChange();
             }
@@ -75,7 +75,7 @@ public class FluidTank implements ITank {
     @Override
     public boolean allows(Fluid fluid) {
         return (filter == null || filter.get() == null || filter.get().contains(fluid)) &&
-                fluid.internal.stream().anyMatch(f -> internal.isFluidValid(new net.neoforged.neoforge.fluids.FluidStack(f, 1)));
+                fluid.internal.stream().anyMatch(f -> internal.isFluidValid(0, new cam72cam.mod.platform.fluid.FluidStack(f, 1)));
     }
 
     @Override
@@ -89,7 +89,7 @@ public class FluidTank implements ITank {
     @Override
     public FluidStack drain(FluidStack fluid, TransferContext context) {
         if (!allows(fluid.getFluid())) {
-            return new FluidStack(net.neoforged.neoforge.fluids.FluidStack.EMPTY);
+            return new FluidStack(cam72cam.mod.platform.fluid.FluidStack.EMPTY);
         }
         return new FluidStack(internal.drain(fluid.internal, context.toFluidAction()));
     }

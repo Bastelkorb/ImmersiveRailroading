@@ -291,13 +291,11 @@ public class RenderContext {
         for (int i = 0; i < elements1.size(); i++) {
             VertexFormatElement element = elements1.get(i);
             if (element.usage() == VertexFormatElement.Usage.UV) {
-                for (Map.Entry<String, VertexFormatElement> entry : shader.getVertexFormat().getElementMapping().entrySet()) {
-                    if (entry.getValue() == element && entry.getKey().equals("UV2")) {
-                        //240 means full bright
-                        int x = (int) (oldX * RenderContext.FULL_BRIGHT);
-                        int y = (int) (oldY * RenderContext.FULL_BRIGHT);
-                        GL32.glVertexAttribI2i(i, x, y);
-                    }
+                if (shader.getVertexFormat().getElementName(element).equals("UV2")) {
+                    //240 means full bright
+                    int x = (int) (oldX * RenderContext.FULL_BRIGHT);
+                    int y = (int) (oldY * RenderContext.FULL_BRIGHT);
+                    GL32.glVertexAttribI2i(i, x, y);
                 }
             }
         }

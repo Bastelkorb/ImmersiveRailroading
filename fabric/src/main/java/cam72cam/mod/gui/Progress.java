@@ -1,9 +1,8 @@
 package cam72cam.mod.gui;
 
 import cam72cam.mod.ModCore;
-import net.neoforged.fml.loading.progress.StartupNotificationManager;
 
-/** Wrapper around game loading bar, only functional on certain MC versions / loaders */
+/** Loading progress. Fabric has no API for the loading screen, so this is written to the log */
 public class Progress {
     /** Add a new bar to the stack */
     public static Bar push(String name, int steps) {
@@ -28,12 +27,10 @@ public class Progress {
             this.name = name;
             this.steps = steps;
             this.at = 0;
-            StartupNotificationManager.addModMessage(name + " 0%");
         }
 
         public void step(String name) {
             at += 1;
-            StartupNotificationManager.addModMessage(this.name + " " + (at * 100 / steps) + "% : " + name);
             ModCore.info(this.name + " " + (at * 100 / steps) + "%% : " + name);
         }
     }

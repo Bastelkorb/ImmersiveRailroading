@@ -149,7 +149,7 @@ public class TrackExtraGui implements IScreen {
 
         //Left panel
         //What else are needed to be displayed here?
-        railInfoLabel = new Button(screen, xtop, ytop, 90, height,  GuiText.TRACK_LENGTH.toString(length), (_, _) -> {});
+        railInfoLabel = new Button(screen, xtop, ytop, 90, height,  GuiText.TRACK_LENGTH.toString(length), (ignored, ignored2) -> {});
         railInfoLabel.setEnabled(false);
 
         ytop += height;
@@ -170,7 +170,7 @@ public class TrackExtraGui implements IScreen {
 
         //Right panel
         insertOrDeletePointButton = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 50, height, "",
-                                               (_, _) -> {
+                                               (ignored, ignored2) -> {
                                                    if(rollAndOffsetInfoCache.findPhysicalIndex(format(ArcLenFactorSlider.getValue())) == -1) {//insert
                                                        if(rollAndOffsetInfoCache.tryInsertBySubSplit(format(ArcLenFactorSlider.getValue()))) {//TODO: this is the reason why control point number is limited to 101, should we improve this?
                                                            edited = true;
@@ -184,14 +184,14 @@ public class TrackExtraGui implements IScreen {
                                                });
 
         new Button(screen, GUIHelpers.getScreenWidth() / 2 - width + 50, ytop, 50, height,
-                                    GuiText.TRACK_EXTRA_RESET.toString(), (_, _) -> {
+                                    GuiText.TRACK_EXTRA_RESET.toString(), (ignored, ignored2) -> {
             edited = true;
             rollAndOffsetInfoCache.resetAll();
             updateSliderRelated();
         });
 
         new Button(screen, GUIHelpers.getScreenWidth() / 2 - width + 50 * 2, ytop, 50, height,
-                                    GuiText.TRACK_EXTRA_EDIT_LEFT.toString(), (_, self) -> {
+                                    GuiText.TRACK_EXTRA_EDIT_LEFT.toString(), (ignored, self) -> {
             editLeft = !editLeft;
             if(editLeft) {
                 self.setText(GuiText.TRACK_EXTRA_EDIT_LEFT.toString());
@@ -202,7 +202,7 @@ public class TrackExtraGui implements IScreen {
         });
 
         new Button(screen, GUIHelpers.getScreenWidth() / 2 - width + 50 * 3, ytop, 50, height,
-                                    GuiText.TRACK_EXTRA_TO_MAIN.toString(), (_, _) -> {
+                                    GuiText.TRACK_EXTRA_TO_MAIN.toString(), (ignored, ignored2) -> {
             targetGuiOpenType = 0;
             onClose();
             if (te != null) {
@@ -217,7 +217,7 @@ public class TrackExtraGui implements IScreen {
 
         new CheckBox(screen, GUIHelpers.getScreenWidth() / 2 - width + 30 - 85 - 75, ytop + 1,
                                         GuiText.SELECTOR_ROLL_EFFECT_TILE.toString(), rollAndOffsetInfoCache.rollEffectTile,
-                                        (_, self) -> {
+                                        (ignored, self) -> {
                                             edited = true;
                                             rollAndOffsetInfoCache.rollEffectTile = self.isChecked();
                                             if(!rollAndOffsetInfoCache.rollEffectTile) {
@@ -228,7 +228,7 @@ public class TrackExtraGui implements IScreen {
 
         railBlockNormalCB = new CheckBox(screen, GUIHelpers.getScreenWidth() / 2 - width + 30 - 65, ytop + 1,
                                   GuiText.SELECTOR_TILE_TILT.toString(), rollAndOffsetInfoCache.railBlockNormal,
-                                  (_, self) -> {
+                                  (ignored, self) -> {
                                       if(rollAndOffsetInfoCache.rollEffectTile) {
                                           edited = true;
                                           rollAndOffsetInfoCache.railBlockNormal = self.isChecked();
@@ -243,14 +243,14 @@ public class TrackExtraGui implements IScreen {
 
         new CheckBox(screen, GUIHelpers.getScreenWidth() / 2 - width + 30 + 2, ytop + 1,
                                            GuiText.SELECTOR_DEGREE_MODE.toString(), rollAndOffsetInfoCache.degreeMode,
-                                           (_, self) -> {
+                                           (ignored, self) -> {
                                                edited = true;
                                                rollAndOffsetInfoCache.degreeMode = self.isChecked();
                                            });
 
         new CheckBox(screen, GUIHelpers.getScreenWidth() / 2 - width + 30 - 85 - 75, ytop + 12,
                 GuiText.SELECTOR_OFFSET_VERT_BY_NORMAL_MODE.toString(), rollAndOffsetInfoCache.offsetVertByNormal,
-                (_, self) -> {
+                (ignored, self) -> {
                     edited = true;
                     rollAndOffsetInfoCache.offsetVertByNormal = self.isChecked();
                 });
@@ -298,7 +298,7 @@ public class TrackExtraGui implements IScreen {
             }
             return false;
         });
-        rollValueLabel = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 150, height, "", (_, _) -> {});
+        rollValueLabel = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 150, height, "", (ignored, ignored2) -> {});
         rollValueLabel.setEnabled(false);
 
         ytop += height;
@@ -326,7 +326,7 @@ public class TrackExtraGui implements IScreen {
             }
             return false;
         });
-        rollSlopeLabel = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 150, height, "", (_, _) -> {});
+        rollSlopeLabel = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 150, height, "", (ignored, ignored2) -> {});
         rollSlopeLabel.setEnabled(false);
 
         ytop += height;
@@ -354,7 +354,7 @@ public class TrackExtraGui implements IScreen {
             }
             return false;
         });
-        rollHandleXLenLabel = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 150, height, "", (_, _) -> {});
+        rollHandleXLenLabel = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 150, height, "", (ignored, ignored2) -> {});
         rollHandleXLenLabel.setEnabled(false);
 
         ytop += height;
@@ -383,7 +383,7 @@ public class TrackExtraGui implements IScreen {
             }
             return false;
         });
-        yOffsetValueLabel = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 150, height, "", (_, _) -> {});
+        yOffsetValueLabel = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 150, height, "", (ignored, ignored2) -> {});
         yOffsetValueLabel.setEnabled(false);
 
         ytop += height;
@@ -411,7 +411,7 @@ public class TrackExtraGui implements IScreen {
             }
             return false;
         });
-        yOffsetSlopeLabel = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 150, height, "", (_, _) -> {});
+        yOffsetSlopeLabel = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 150, height, "", (ignored, ignored2) -> {});
         yOffsetSlopeLabel.setEnabled(false);
 
         ytop += height;
@@ -439,7 +439,7 @@ public class TrackExtraGui implements IScreen {
             }
             return false;
         });
-        yOffsetHandleXLenLabel = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 150, height, "", (_, _) -> {});
+        yOffsetHandleXLenLabel = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 150, height, "", (ignored, ignored2) -> {});
         yOffsetHandleXLenLabel.setEnabled(false);
 
         ytop += height;
@@ -468,7 +468,7 @@ public class TrackExtraGui implements IScreen {
             }
             return false;
         });
-        zOffsetValueLabel = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 150, height, "", (_, _) -> {});
+        zOffsetValueLabel = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 150, height, "", (ignored, ignored2) -> {});
         zOffsetValueLabel.setEnabled(false);
 
         ytop += height;
@@ -496,7 +496,7 @@ public class TrackExtraGui implements IScreen {
             }
             return false;
         });
-        zOffsetSlopeLabel = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 150, height, "", (_, _) -> {});
+        zOffsetSlopeLabel = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 150, height, "", (ignored, ignored2) -> {});
         zOffsetSlopeLabel.setEnabled(false);
 
         ytop += height;
@@ -524,7 +524,7 @@ public class TrackExtraGui implements IScreen {
             }
             return false;
         });
-        zOffsetHandleXLenLabel = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 150, height, "", (_, _) -> {});
+        zOffsetHandleXLenLabel = new Button(screen, GUIHelpers.getScreenWidth() / 2 - width, ytop, 150, height, "", (ignored, ignored2) -> {});
         zOffsetHandleXLenLabel.setEnabled(false);
 
         //Update after all components init

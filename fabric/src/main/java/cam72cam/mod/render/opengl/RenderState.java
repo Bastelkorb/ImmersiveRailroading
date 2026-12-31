@@ -1,18 +1,19 @@
 package cam72cam.mod.render.opengl;
 
+import cam72cam.mod.platform.Platform;
+import com.google.common.base.Suppliers;
+import java.util.function.Supplier;
 import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.render.OptiFine;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.common.util.Lazy;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import util.Matrix4;
 
 import java.nio.FloatBuffer;
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.Rectangle2D;
 import java.util.HashMap;
@@ -48,7 +49,7 @@ public class RenderState {
     private static float[] mbuf = new float[16];
 
     //Avoid potential server-side load
-    private static final Lazy<Consumer<RenderState>> clientInitializer = Lazy.of(() -> (state) -> {
+    private static final Supplier<Consumer<RenderState>> clientInitializer = Suppliers.memoize(() -> (state) -> {
         if(!RenderSystem.isOnRenderThread()) return;RenderSystem.getModelViewMatrix().get(mbuf);
         state.model_view = new Matrix4(
                 mbuf[0],
@@ -91,7 +92,7 @@ public class RenderState {
     });
 
     public RenderState() {
-        if (FMLEnvironment.dist.isClient() && RenderSystem.isOnRenderThread()) {
+        if (Platform.isClient() && RenderSystem.isOnRenderThread()) {
             clientInitializer.get().accept(this);
         }
     }

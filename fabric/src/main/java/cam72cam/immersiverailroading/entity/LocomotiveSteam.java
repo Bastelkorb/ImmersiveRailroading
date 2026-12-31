@@ -183,7 +183,7 @@ public class LocomotiveSteam extends Locomotive {
 		this.setBoilerTemperature(ambientTemperature());
 		this.setBoilerPressureBar(0);
 
-        burnTime.replaceAll((_, _) -> 0);
+        burnTime.replaceAll((ignored, ignored2) -> 0);
 	}
     
     private void chestPressureCalc() {

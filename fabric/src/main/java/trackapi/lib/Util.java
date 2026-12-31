@@ -44,7 +44,7 @@ public class Util {
 		final BlockPos bp = new BlockPos((int) Math.floor(pos.x), (int) Math.floor(pos.y), (int) Math.floor(pos.z));
 		BlockState bs = world.getBlockState(bp);
 
-		if (bs.getBlock() instanceof ITrackBlock) {
+		if (bs.getBlock() instanceof ITrackBlock && type.isAssignableFrom(ITrack.class)) {
 			final ITrackBlock track = (ITrackBlock) bs.getBlock();
 			// Wrap block in ITrack
 

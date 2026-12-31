@@ -1,5 +1,6 @@
 package cam72cam.mod.item;
 
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import cam72cam.mod.config.ConfigFile;
 import cam72cam.mod.event.CommonEvents;
 import cam72cam.mod.util.RegistryUtil;
@@ -15,36 +16,35 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.common.Tags;
 
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /** Vanilla/Forge tag abstraction. Use for item equivalence */
 public class Fuzzy {
-    public static final Fuzzy WOOD_STICK = new Fuzzy(Tags.Items.RODS_WOODEN, "stickWood").add(Items.STICK);
+    public static final Fuzzy WOOD_STICK = new Fuzzy(ConventionalItemTags.WOODEN_RODS, "stickWood").add(Items.STICK);
     public static final Fuzzy WOOD_PLANK = new Fuzzy(ItemTags.PLANKS, "plankWood").add(Blocks.OAK_PLANKS);
-    public static final Fuzzy REDSTONE_DUST = new Fuzzy(Tags.Items.DUSTS_REDSTONE, "dustRedstone").add(Items.REDSTONE);
+    public static final Fuzzy REDSTONE_DUST = new Fuzzy(ConventionalItemTags.REDSTONE_DUSTS, "dustRedstone").add(Items.REDSTONE);
     public static final Fuzzy SNOW_LAYER = new Fuzzy("layerSnow").add(Blocks.SNOW);
     public static final Fuzzy SNOW_BLOCK = new Fuzzy("blockSnow").add(Blocks.SNOW_BLOCK);
     public static final Fuzzy LEAD = new Fuzzy("lead").add(Items.LEAD);
 
     public static final Fuzzy STONE_SLAB = new Fuzzy("slabStone").add(Items.STONE_SLAB);
     public static final Fuzzy STONE_BRICK = new Fuzzy(ItemTags.STONE_BRICKS, "brickStone").add(Blocks.STONE_BRICKS);
-    public static final Fuzzy SAND = new Fuzzy(Tags.Items.SANDS, "sand").add(Blocks.SAND);
+    public static final Fuzzy SAND = new Fuzzy(ConventionalItemTags.SANDS, "sand").add(Blocks.SAND);
     public static final Fuzzy PISTON = new Fuzzy("piston").add(Items.PISTON);
 
-    public static final Fuzzy GOLD_INGOT = new Fuzzy(Tags.Items.INGOTS_GOLD, "ingotGold").add(Items.GOLD_INGOT);
-    public static final Fuzzy STEEL_INGOT = new Fuzzy(ItemTags.create(ResourceLocation.parse("c:ingots/steel")), "ingotSteel");
-    public static final Fuzzy STEEL_BLOCK = new Fuzzy(ItemTags.create(ResourceLocation.parse("c:storage_blocks/steel")), "blockSteel");
-    public static final Fuzzy IRON_INGOT = new Fuzzy(Tags.Items.INGOTS_IRON, "ingotIron").add(Items.IRON_INGOT);
-    public static final Fuzzy IRON_BLOCK = new Fuzzy(Tags.Items.STORAGE_BLOCKS_IRON, "blockIron").add(Blocks.IRON_BLOCK);
+    public static final Fuzzy GOLD_INGOT = new Fuzzy(ConventionalItemTags.GOLD_INGOTS, "ingotGold").add(Items.GOLD_INGOT);
+    public static final Fuzzy STEEL_INGOT = new Fuzzy(TagKey.create(Registries.ITEM, ResourceLocation.parse("c:ingots/steel")), "ingotSteel");
+    public static final Fuzzy STEEL_BLOCK = new Fuzzy(TagKey.create(Registries.ITEM, ResourceLocation.parse("c:storage_blocks/steel")), "blockSteel");
+    public static final Fuzzy IRON_INGOT = new Fuzzy(ConventionalItemTags.IRON_INGOTS, "ingotIron").add(Items.IRON_INGOT);
+    public static final Fuzzy IRON_BLOCK = new Fuzzy(ConventionalItemTags.STORAGE_BLOCKS_IRON, "blockIron").add(Blocks.IRON_BLOCK);
     public static final Fuzzy IRON_BARS = new Fuzzy("barsIron").add(Blocks.IRON_BARS);
 
     public static final Fuzzy NETHER_BRICK = new Fuzzy("brickNether").add(Blocks.NETHER_BRICKS);
-    public static final Fuzzy GRAVEL_BLOCK = new Fuzzy(Tags.Items.GRAVELS, "gravel").add(Blocks.GRAVEL);
+    public static final Fuzzy GRAVEL_BLOCK = new Fuzzy(ConventionalItemTags.GRAVELS, "gravel").add(Blocks.GRAVEL);
     public static final Fuzzy BRICK_BLOCK = new Fuzzy("brickBlock").add(Blocks.BRICKS);
-    public static final Fuzzy COBBLESTONE = new Fuzzy(Tags.Items.COBBLESTONES, "cobblestone").add(Blocks.COBBLESTONE);
+    public static final Fuzzy COBBLESTONE = new Fuzzy(ConventionalItemTags.COBBLESTONES, "cobblestone").add(Blocks.COBBLESTONE);
     public static final Fuzzy CONCRETE = new Fuzzy("concrete")
             .add(Blocks.WHITE_CONCRETE)
             .add(Blocks.ORANGE_CONCRETE)
@@ -88,9 +88,9 @@ public class Fuzzy {
     public static final Fuzzy BOOK = new Fuzzy("book").add(Items.BOOK);
     public static final Fuzzy WOOL_BLOCK = new Fuzzy(ItemTags.WOOL, "wool").add(Blocks.WHITE_WOOL);
     public static final Fuzzy BUCKET = new Fuzzy("bucket").add(Items.BUCKET);
-    public static final Fuzzy EMERALD = new Fuzzy(Tags.Items.GEMS_EMERALD, "gemEmerald").add(Items.EMERALD);
+    public static final Fuzzy EMERALD = new Fuzzy(ConventionalItemTags.EMERALD_GEMS, "gemEmerald").add(Items.EMERALD);
     public static final Fuzzy REDSTONE_TORCH = new Fuzzy("redstoneTorch").add(Blocks.REDSTONE_TORCH);
-    public static final Fuzzy GLASS_PANE = new Fuzzy(Tags.Items.GLASS_PANES, "paneGlass").add(Blocks.GLASS_PANE);
+    public static final Fuzzy GLASS_PANE = new Fuzzy(ConventionalItemTags.GLASS_PANES, "paneGlass").add(Blocks.GLASS_PANE);
     public static final Fuzzy NAME_TAG = new Fuzzy("nameTag").add(Items.NAME_TAG);
 
     static {
@@ -103,8 +103,8 @@ public class Fuzzy {
                          "values": []
                        }""").getBytes(StandardCharsets.UTF_8);
         BuiltinPack.addNamespace("c");
-        BuiltinPack.putData(new Identifier("c", "tags/items/ingots/steel.json"), data);
-        BuiltinPack.putData(new Identifier("c", "tags/items/storage_blocks/steel.json"), data);
+        BuiltinPack.putData(new Identifier("c", "tags/item/ingots/steel.json"), data);
+        BuiltinPack.putData(new Identifier("c", "tags/item/storage_blocks/steel.json"), data);
     }
 
     static Map<String, Fuzzy> registered;
@@ -127,7 +127,7 @@ public class Fuzzy {
 
     /** Create fuzzy with this name */
     private Fuzzy(String ident) {
-        this(ItemTags.create(
+        this(TagKey.create(Registries.ITEM, 
 				Objects.requireNonNull(ident.contains(":")
 									   ? ResourceLocation.tryParse(ident.toLowerCase(Locale.ROOT))
 									   : ResourceLocation.tryBuild("c", ident.toLowerCase(Locale.ROOT)))

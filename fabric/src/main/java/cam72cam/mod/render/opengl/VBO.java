@@ -1,5 +1,6 @@
 package cam72cam.mod.render.opengl;
 
+import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
 import cam72cam.mod.event.ClientEvents;
 import cam72cam.mod.model.util.VertexBuffer;
 import cam72cam.mod.render.ShaderHelper;
@@ -16,7 +17,6 @@ import net.minecraft.world.inventory.InventoryMenu;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL32;
 
-import java.io.IOException;
 import java.nio.FloatBuffer;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,16 +38,11 @@ public class VBO {
                 }
             }
         });
-        ClientEvents.REGISTER_SHADER.subscribe(event -> {
-            try {
-                event.registerShader(new ShaderInstance(event.getResourceProvider(),
-                                                        ResourceLocation.withDefaultNamespace("umc_core"),
-                                                        DefaultVertexFormat.NEW_ENTITY),
-                                     instance -> RenderContext.UMC_CORE = instance);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        });
+        CoreShaderRegistrationCallback.EVENT.register(context -> context.register(
+                ResourceLocation.withDefaultNamespace("umc_core"),
+                DefaultVertexFormat.NEW_ENTITY,
+                instance -> RenderContext.UMC_CORE = instance
+        ));
     }
 
     private final Supplier<VertexBuffer> buffer;
@@ -228,39 +223,33 @@ public class VBO {
                         GL32.glVertexAttribPointer(i, 4, GL32.GL_FLOAT, true, stride, (long) vbInfo.colorOffset * Float.BYTES);
                     }
                     case UV -> {
-                        for (Map.Entry<String, VertexFormatElement> entry : shader.getVertexFormat().getElementMapping().entrySet()) {
-                            if (entry.getValue() == element) {
-                                switch (entry.getKey()) {
-                                    case "UV0" -> {
-                                        GL32.glEnableVertexAttribArray(i);
-                                        GL32.glVertexAttribPointer(i, 2, GL32.GL_FLOAT, false, stride, (long) vbInfo.textureOffset * Float.BYTES);
-                                    }
-                                    case "UV1" -> {
-                                        GL32.glDisableVertexAttribArray(i);
-                                        GL32.glVertexAttribI2i(i, 0, 10);
-                                    }
-                                    case "UV2" -> {
-                                        GL32.glDisableVertexAttribArray(i);
-                                        //240 means full bright
-                                        int x = RenderContext.FULL_BRIGHT;
-                                        int y = RenderContext.FULL_BRIGHT;
-                                        if (state.lightmap != null) {
-                                            x = (int) (state.lightmap[0] * RenderContext.FULL_BRIGHT);
-                                            y = (int) (state.lightmap[1] * RenderContext.FULL_BRIGHT);
-                                        }
-                                        GL32.glVertexAttribI2i(i, x, y);
-                                    }
+                        switch (shader.getVertexFormat().getElementName(element)) {
+                            case "UV0" -> {
+                                GL32.glEnableVertexAttribArray(i);
+                                GL32.glVertexAttribPointer(i, 2, GL32.GL_FLOAT, false, stride, (long) vbInfo.textureOffset * Float.BYTES);
+                            }
+                            case "UV1" -> {
+                                GL32.glDisableVertexAttribArray(i);
+                                GL32.glVertexAttribI2i(i, 0, 10);
+                            }
+                            case "UV2" -> {
+                                GL32.glDisableVertexAttribArray(i);
+                                //240 means full bright
+                                int x = RenderContext.FULL_BRIGHT;
+                                int y = RenderContext.FULL_BRIGHT;
+                                if (state.lightmap != null) {
+                                    x = (int) (state.lightmap[0] * RenderContext.FULL_BRIGHT);
+                                    y = (int) (state.lightmap[1] * RenderContext.FULL_BRIGHT);
                                 }
+                                GL32.glVertexAttribI2i(i, x, y);
                             }
                         }
                     }
                     case GENERIC -> {
-                        for (Map.Entry<String, VertexFormatElement> entry : shader.getVertexFormat().getElementMapping().entrySet()) {
-                            // Iris fields for proper normal rendering
-                            if (entry.getValue() == element && "at_tangent".equals(entry.getKey())) {
-                                GL32.glDisableVertexAttribArray(i);
-                                GL32.glVertexAttrib4f(i, 1.0F, 0.0F, 0.0F, 1.0F);
-                            }
+                        // Iris fields for proper normal rendering
+                        if ("at_tangent".equals(shader.getVertexFormat().getElementName(element))) {
+                            GL32.glDisableVertexAttribArray(i);
+                            GL32.glVertexAttrib4f(i, 1.0F, 0.0F, 0.0F, 1.0F);
                         }
                     }
                 }

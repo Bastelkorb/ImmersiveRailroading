@@ -1,10 +1,10 @@
 package cam72cam.mod.mixin.feat.data_registry;
 
+import cam72cam.mod.resource.BuiltinPack;
 import cam72cam.mod.event.platform.LoadDatapackEvent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.level.WorldDataConfiguration;
-import net.neoforged.fml.ModLoader;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,7 +17,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class MixinMinecraftServer {
     @Inject(method = "configurePackRepository", at = @At("HEAD"))
     private static void callback(PackRepository repo, WorldDataConfiguration config, boolean forceModData, boolean flags, CallbackInfoReturnable<WorldDataConfiguration> cir) {
-        LoadDatapackEvent event = new LoadDatapackEvent(repo);
-        ModLoader.postEvent(event);
+        BuiltinPack.loadServerResource(new LoadDatapackEvent(repo));
     }
 }

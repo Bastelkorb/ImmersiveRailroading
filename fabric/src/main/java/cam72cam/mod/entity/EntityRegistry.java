@@ -1,5 +1,7 @@
 package cam72cam.mod.entity;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.event.ClientEvents;
 import cam72cam.mod.event.CommonEvents;
@@ -16,8 +18,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.ArrayList;
@@ -47,9 +47,9 @@ public class EntityRegistry {
         CommonEvents.Entity.REGISTER.subscribe(helper -> {
             EntityType.EntityFactory<ModdedEntity> factory = (et, world) -> new ModdedEntity(et, world, ctr);
             EntityType.Builder<ModdedEntity> builder = EntityType.Builder.of(factory, MobCategory.MISC)
-                    .setShouldReceiveVelocityUpdates(false)
-                    .setTrackingRange(distance)
-                    .setUpdateInterval(20);
+                    .alwaysUpdateVelocity(false)
+                    .clientTrackingRange(distance)
+                    .updateInterval(20);
 //                    .setCustomClientFactory((se, world) -> new ModdedEntity(registered.get(type), world, ctr));
             if (ctr.get().isImmuneToFire()) {
                 builder = builder.fireImmune();
@@ -88,7 +88,7 @@ public class EntityRegistry {
         });
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     public static void registerClientEvents() {
         ClientEvents.TICK.subscribe(() -> {
             if (missingResources != null && !Minecraft.getInstance().hasSingleplayerServer() && Minecraft.getInstance().getConnection() != null) {
@@ -115,6 +115,11 @@ public class EntityRegistry {
                 }
             }
         });
+    }
+
+    /** Client side: a stock can not be displayed as its resources are missing, leave the server */
+    static void refuse(String reason) {
+        missingResources = reason;
     }
 
     static CustomEntity create(String custom_mob_type, ModdedEntity base) {

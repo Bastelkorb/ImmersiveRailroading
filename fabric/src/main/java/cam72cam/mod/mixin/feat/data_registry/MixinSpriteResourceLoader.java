@@ -1,5 +1,6 @@
 package cam72cam.mod.mixin.feat.data_registry;
 
+import cam72cam.mod.event.ClientEvents;
 import cam72cam.mod.event.platform.RegisterTextureSpriteEvent;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
@@ -24,8 +25,7 @@ public class MixinSpriteResourceLoader {
                                @Local List<SpriteSource> list) {
         if(p_261709_.getPath().equals("blocks")) {
             //Only hack into main sprite
-            RegisterTextureSpriteEvent event = new RegisterTextureSpriteEvent(list);
-            net.neoforged.fml.ModLoader.postEvent(event);
+            ClientEvents.Hooks.sprites(new RegisterTextureSpriteEvent(list));
         }
     }
 }

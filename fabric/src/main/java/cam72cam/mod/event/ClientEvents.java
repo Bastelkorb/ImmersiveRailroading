@@ -1,5 +1,16 @@
 package cam72cam.mod.event;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiConsumer;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.entity.EntityRegistry;
 import cam72cam.mod.event.platform.RegisterTextureSpriteEvent;
@@ -17,13 +28,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderType;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.ICancellableEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.*;
-import net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -40,11 +44,12 @@ public class ClientEvents {
         GuiRegistry.registerClientEvents();
         World.registerClientEvnets();
         CommonEvents.Entity.REGISTER.post(() -> REGISTER_ENTITY.execute(Runnable::run));
+        CommonEvents.Tile.REGISTER.post(BlockRender::registerClientEvents);
 
         VBO.registerClientEvents();
         CustomTexture.registerClientEvents();
 
-        // Forge does not fire world unloaded client side
+        // There is no event for the client leaving a world
         TICK.subscribe(() -> {
             ClientLevel mcw = Minecraft.getInstance().level;
             if (clientLast != mcw && clientLast != null) {
@@ -89,126 +94,81 @@ public class ClientEvents {
     public static final Event<Function<Double, Boolean>> SCROLL = new Event<>();
     public static final Event<Function<Player.Hand, Boolean>> CLICK = new Event<>();
     public static final Event<Function<MouseGuiEvent, Boolean>> MOUSE_GUI = new Event<>();
-    public static final Event<Runnable> MODEL_CREATE = new Event<>();
-    public static final Event<Consumer<ModelEvent.ModifyBakingResult>> MODEL_BAKE = new Event<>();
+    /** All of the baked models, may be modified */
+    public static final Event<Consumer<Map<ModelResourceLocation, BakedModel>>> MODEL_BAKE = new Event<>();
     public static final Event<Consumer<RegisterTextureSpriteEvent>> TEXTURE_STITCH = new Event<>();
     public static final Event<Runnable> HACKS = new Event<>();
     public static final Event<Runnable> REGISTER_ENTITY = new Event<>();
-    public static final Event<Consumer<RegisterShadersEvent>> REGISTER_SHADER = new Event<>();
-    public static final Event<Consumer<CustomizeGuiOverlayEvent.DebugText>> RENDER_DEBUG = new Event<>();
-    public static final Event<Consumer<RenderGuiLayerEvent.Pre>> RENDER_OVERLAY = new Event<>();
-    public static final Event<Consumer<RenderHighlightEvent.Block>> RENDER_MOUSEOVER = new Event<>();
-    public static final Event<Consumer<SoundEngineLoadEvent>> SOUND_LOAD = new Event<>();
+    /** Lines at the right side of the debug screen, may be modified */
+    public static final Event<Consumer<List<String>>> RENDER_DEBUG = new Event<>();
+    public static final Event<BiConsumer<GuiGraphics, DeltaTracker>> RENDER_OVERLAY = new Event<>();
+    public static final Event<BiConsumer<PoseStack, DeltaTracker>> RENDER_MOUSEOVER = new Event<>();
     public static final Event<Runnable> RELOAD = new Event<>();
-//    public static final Event<Consumer<RenderLevelStageEvent>> OPTIFINE_SUCKS = new Event<>();
-    public static final Event<Consumer<RegisterKeyMappingsEvent>> KEY_MAPPING_REGISTER = new Event<>();
-    public static final Event<Consumer<RegisterClientExtensionsEvent>> CLIENT_EXTENSIONS_REGISTER = new Event<>();
-    public static final Event<Consumer<RegisterMenuScreensEvent>> MENU_SCREENS_REGISTER = new Event<>();
 
-    @EventBusSubscriber(modid = ModCore.MODID, value = Dist.CLIENT)
-    public static class ClientEventBus {
+    /** Entry points for the platform code and mixins, which translate what the game does into the events above */
+    public static final class Hooks {
         private static Vec3d dragPos = null;
-        private static boolean skipNextMouseInputEvent = false;
+        private static boolean hasHacked = false;
 
-        static {
+        public static void subscribeInternal() {
             registerClientEvents();
         }
 
-        @SubscribeEvent
-        public static void onClientTick(ClientTickEvent.Pre event) {
+        public static void tick() {
+            if (!hasHacked && ModCore.isLoaded() && GameRenderer.getRendertypeCutoutShader() != null) {
+                hasHacked = true;
+                HACKS.execute(Runnable::run);
+            }
             TICK.execute(Runnable::run);
         }
 
-        @SubscribeEvent
-        public static void onClientTick(ClientTickEvent.Post event) {
+        public static void tickPost() {
             TICK_POST.execute(Runnable::run);
         }
 
-        private static void onGuiMouse(ScreenEvent event, int x, int y, int btn, MouseAction action) {
-            MouseGuiEvent mevt = new MouseGuiEvent(action, x, y, btn, action == MouseAction.SCROLL ? (int) ((ScreenEvent.MouseScrolled) event).getScrollDeltaY() : 0);
+        /** @return false if the screen must not handle this */
+        public static boolean guiMouse(MouseAction action, double x, double y, int button, double scroll) {
+            MouseGuiEvent event = new MouseGuiEvent(action, (int) x, (int) y, button, scroll);
+            return MOUSE_GUI.executeCancellable(h -> h.apply(event));
+        }
 
-            if (!MOUSE_GUI.executeCancellable(h -> h.apply(mevt))) {
-                ((ICancellableEvent)event).setCanceled(true);
-                if (action != MouseAction.SCROLL) {
-                    // Apparently cancelling this input event only cancels it for the *GUI* handlers, not all input handlers
-                    // Therefore we need to track that ourselves.  Thanks for changing that from 1.12.2-forge
-                    skipNextMouseInputEvent = true;
-                }
+        /** @return false if minecraft must not handle this */
+        public static boolean scroll(double delta) {
+            return SCROLL.executeCancellable(x -> x.apply(delta));
+        }
+
+        private static boolean isBoundTo(KeyMapping mapping, int button) {
+            InputConstants.Key key = KeyBindingHelper.getBoundKeyOf(mapping);
+            return key.getType() == InputConstants.Type.MOUSE && key.getValue() == button;
+        }
+
+        /**
+         * Mouse button pressed or released while no screen is open
+         * @return false if minecraft must not handle this
+         */
+        public static boolean click(int button, boolean pressed) {
+            boolean attack = isBoundTo(Minecraft.getInstance().options.keyAttack, button);
+            if (!attack && !isBoundTo(Minecraft.getInstance().options.keyUse, button)) {
+                return true;
             }
-        }
 
-        @SubscribeEvent
-        public static void onGuiClick(ScreenEvent.MouseButtonPressed.Pre event) {
-            onGuiMouse(event, (int) event.getMouseX(), (int) event.getMouseY(), event.getButton(), MouseAction.CLICK);
-        }
-        @SubscribeEvent
-        public static void onGuiDrag(ScreenEvent.MouseDragged.Pre event) {
-            onGuiMouse(event, (int) event.getMouseX(), (int) event.getMouseY(), event.getMouseButton(), MouseAction.MOVE);
-        }
-        @SubscribeEvent
-        public static void onGuiRelease(ScreenEvent.MouseButtonReleased.Pre event) {
-            onGuiMouse(event, (int) event.getMouseX(), (int) event.getMouseY(), event.getButton(), MouseAction.RELEASE);
-        }
-        @SubscribeEvent
-        public static void onGuiScroll(ScreenEvent.MouseScrolled.Pre event) {
-            onGuiMouse(event, (int) event.getMouseX(), (int) event.getMouseY(), -1, MouseAction.SCROLL);
-        }
-
-        private static void hackInputState(int event) {
-            int attackID = Minecraft.getInstance().options.keyAttack.getKey().getValue();
-            int useID = Minecraft.getInstance().options.keyUse.getKey().getValue();
-
-            // This prevents the event from firing
-            if (event == attackID) {
-                Minecraft.getInstance().options.keyAttack.consumeClick();
+            if (!pressed) {
+                dragPos = null;
+                return true;
             }
-            if (event == useID) {
-                Minecraft.getInstance().options.keyUse.consumeClick();
+
+            Player.Hand hand = attack ? Player.Hand.SECONDARY : Player.Hand.PRIMARY;
+            if (!DRAG.executeCancellable(x -> x.apply(hand))) {
+                dragPos = new Vec3d(0, 0, 0);
+                return false;
             }
+            return CLICK.executeCancellable(x -> x.apply(hand));
         }
 
-        @SubscribeEvent
-        public static void onScroll(InputEvent.MouseScrollingEvent event) {
-            if (!SCROLL.executeCancellable(x -> x.apply(event.getScrollDeltaY()))) {
-                event.setCanceled(true);
-            }
-        }
-
-        @SubscribeEvent
-        public static void onClick(InputEvent.MouseButton.Pre event) {
-            if (skipNextMouseInputEvent) {
-                // This is the path from onGuiMouse
-                skipNextMouseInputEvent = false;
-                hackInputState(event.getButton());
-                return;
-            }
-            int attackID = Minecraft.getInstance().options.keyAttack.getKey().getValue();
-            int useID = Minecraft.getInstance().options.keyUse.getKey().getValue();
-
-            if (event.getButton() == attackID || event.getButton() == useID) {
-                if(event.getAction() == 1) {
-                    Player.Hand button = attackID == event.getButton() ? Player.Hand.SECONDARY : Player.Hand.PRIMARY;
-                    if (!DRAG.executeCancellable(x -> x.apply(button))) {
-                        //event.setCanceled(true);
-                        hackInputState(event.getButton());
-                        dragPos = new Vec3d(0, 0, 0);
-                        return;
-                    }
-                    if (!CLICK.executeCancellable(x -> x.apply(button))) {
-                        //event.setCanceled(true);
-                        hackInputState(event.getButton());
-                    }
-                } else {
-                    dragPos = null;
-                }
-            }
-        }
-
-        @SubscribeEvent
-        public static void onFrame(RenderFrameEvent.Pre event) {
+        /** Mouse has been moved by this many pixels */
+        public static void mouseMoved(double x, double y) {
             if (dragPos != null) {
-                //Minecraft.getMinecraft().mouseHelper.mouseXYChange();
-                dragPos = dragPos.add(Minecraft.getInstance().mouseHandler.getXVelocity(), Minecraft.getInstance().mouseHandler.getYVelocity(), 0);
+                dragPos = dragPos.add(x, y, 0);
             }
         }
 
@@ -216,104 +176,26 @@ public class ClientEvents {
             return dragPos;
         }
 
-
-        @SubscribeEvent
-        public static void onDebugRender(CustomizeGuiOverlayEvent.DebugText event) {
-            RENDER_DEBUG.execute(x -> x.accept(event));
+        public static void debugText(List<String> right) {
+            RENDER_DEBUG.execute(x -> x.accept(right));
         }
 
-        @SubscribeEvent
-        public static void onOverlayEvent(RenderGuiLayerEvent.Pre event) {
-            RENDER_OVERLAY.execute(x -> x.accept(event));
+        public static void overlay(GuiGraphics graphics, DeltaTracker delta) {
+            RENDER_OVERLAY.execute(x -> x.accept(graphics, delta));
         }
 
-        @SubscribeEvent
-        public static void onRenderMouseover(RenderHighlightEvent.Block event) {
+        public static void mouseover(PoseStack pose, DeltaTracker delta) {
             RenderType.cutout().setupRenderState();
-            // TODO 1.15+ do we need to set lightmap coords here?
-            RENDER_MOUSEOVER.execute(x -> x.accept(event));
+            RENDER_MOUSEOVER.execute(x -> x.accept(pose, delta));
             RenderType.cutout().clearRenderState();
         }
 
-        //Call in Mod Bus
-//        @SubscribeEvent
-//        public static void onSoundLoad(SoundEngineLoadEvent event) {
-//            SOUND_LOAD.execute(x -> x.accept(event));
-//        }
-
-//        @SubscribeEvent
-//        public static void optifineSucksEvent(RenderLevelStageEvent event) {
-//            if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
-//                OPTIFINE_SUCKS.execute(x -> x.accept(event));
-//            }
-//        }
-
-        static boolean hasHacked = false;
-        @SubscribeEvent
-        public static void onHackShaders(RenderFrameEvent.Pre event) {
-            if (!hasHacked/* && event.phase == TickEvent.Phase.START*/) {
-                if (GameRenderer.getRendertypeCutoutShader() != null) {
-                    hasHacked = true;
-                    HACKS.execute(Runnable::run);
-                }
-            }
+        public static void modelsBaked(Map<ModelResourceLocation, BakedModel> models) {
+            MODEL_BAKE.execute(x -> x.accept(models));
         }
 
-        @SubscribeEvent
-        public static void registerModels(ModelEvent.ModifyBakingResult event) {
-            MODEL_BAKE.execute(x -> x.accept(event));
-        }
-
-        @SubscribeEvent
-        public static void onModelBakeEvent(ModelEvent.RegisterAdditional event) {
-            MODEL_CREATE.execute(Runnable::run);
-        }
-
-        @SubscribeEvent
-        public static void onColorSetup(RegisterColorHandlersEvent.Block event) {
-            BlockRender.onPostColorSetup(event.getBlockColors());
-        }
-
-        @SubscribeEvent
-        public static void onTextureStitchEvent(RegisterTextureSpriteEvent event) {
+        public static void sprites(RegisterTextureSpriteEvent event) {
             TEXTURE_STITCH.execute(x -> x.accept(event));
-        }
-
-        /*@SubscribeEvent(priority = EventPriority.LOW)
-        public static void registerEntities(RegistryEvent.Register<EntityType<?>> event) {
-            //REGISTER_ENTITY.execute(Runnable::run);
-        }*/
-
-        /*@SubscribeEvent
-        public static void buildContents(CreativeModeTabEvent.Register event) {
-            List<Object> after = new ArrayList<>();
-            after.add(CreativeModeTabs.SPAWN_EGGS);
-            CREATIVE_TAB.execute(x -> x.accept(event, after));
-        }*/
-
-        @SubscribeEvent
-        public static void registerBindings(RegisterKeyMappingsEvent event) {
-            KEY_MAPPING_REGISTER.execute(x -> x.accept(event));
-        }
-
-        @SubscribeEvent
-        public static void registerVanillaShader(RegisterShadersEvent event) {
-            REGISTER_SHADER.execute(x -> x.accept(event));
-        }
-
-        @SubscribeEvent
-        public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-            CLIENT_EXTENSIONS_REGISTER.execute(x -> x.accept(event));
-        }
-
-        @SubscribeEvent
-        public static void registerMenuScreen(RegisterMenuScreensEvent event) {
-            MENU_SCREENS_REGISTER.execute(x -> x.accept(event));
-        }
-
-        @SubscribeEvent
-        public static void onSoundLoad(SoundEngineLoadEvent event) {
-            SOUND_LOAD.execute(x -> x.accept(event));
         }
     }
 }

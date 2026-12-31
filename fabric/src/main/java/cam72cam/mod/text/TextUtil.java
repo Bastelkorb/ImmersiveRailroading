@@ -18,6 +18,8 @@ public class TextUtil {
     }
 
     public static Locale getClientLocal(){
-        return Minecraft.getInstance().getLanguageManager().getJavaLocale();
+        // Language codes look like en_us
+        String[] code = Minecraft.getInstance().getLanguageManager().getSelected().split("_", 2);
+        return code.length == 1 ? Locale.of(code[0]) : Locale.of(code[0], code[1].toUpperCase(Locale.ROOT));
     }
 }

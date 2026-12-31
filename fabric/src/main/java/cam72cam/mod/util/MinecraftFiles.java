@@ -1,25 +1,20 @@
 package cam72cam.mod.util;
 
+import cam72cam.mod.platform.Platform;
+import net.minecraft.world.level.storage.LevelResource;
 import cam72cam.mod.world.World;
-import net.neoforged.fml.loading.FMLPaths;
 
 import java.io.File;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 
 public class MinecraftFiles {
     /** Get base game (.minecraft) directory */
     public static File getMinecraftDir() {
-        return FMLPaths.GAMEDIR.get().toFile();
+        return Platform.gameDir().toFile();
     }
 
     /** Get config directory */
     public static File getConfigDir() {
-        Path path = FMLPaths.CONFIGDIR.get();
-        if (path == null) {
-            path = Paths.get(System.getProperty("java.io.tmpdir"), "minecraft");
-        }
-        return path.toFile();
+        return Platform.configDir().toFile();
     }
 
     /**
@@ -28,7 +23,7 @@ public class MinecraftFiles {
      */
     public static File getSaveDir(World world) {
         if (world.internal.getServer() != null) {
-            return world.internal.getServer().getServerDirectory().toFile();
+            return world.internal.getServer().getWorldPath(LevelResource.ROOT).toFile();
         }
         return null;
     }

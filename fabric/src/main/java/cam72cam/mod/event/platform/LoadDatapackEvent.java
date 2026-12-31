@@ -1,5 +1,6 @@
 package cam72cam.mod.event.platform;
 
+import cam72cam.mod.platform.PackSources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
@@ -9,8 +10,6 @@ import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.flag.FeatureFlagSet;
-import net.neoforged.bus.api.Event;
-import net.neoforged.fml.event.IModBusEvent;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,7 +17,7 @@ import java.util.Optional;
 /**
  * Fired when datapacks are reloaded, useful when injecting your dynamic datapack implementations.
  */
-public class LoadDatapackEvent extends Event implements IModBusEvent {
+public class LoadDatapackEvent {
     private final PackRepository infos;
 
     public LoadDatapackEvent(PackRepository infos) {
@@ -26,7 +25,7 @@ public class LoadDatapackEvent extends Event implements IModBusEvent {
     }
 
     public void addDataPack(PackResources pack) {
-        infos.addPackFinder((consumer) -> {
+        PackSources.add(infos, (consumer) -> {
             //TODO 1.21.1
             PackLocationInfo info = new PackLocationInfo(pack.packId(),
                                                          Component.literal(""),
@@ -45,7 +44,7 @@ public class LoadDatapackEvent extends Event implements IModBusEvent {
                             return pack;
                         }
                     },
-                    new Pack.Metadata(Component.literal(""), PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), List.of(), false),
+                    new Pack.Metadata(Component.literal(""), PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), List.of()),
                     new PackSelectionConfig(true, Pack.Position.TOP, true)
             ));
         });

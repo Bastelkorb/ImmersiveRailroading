@@ -7,7 +7,7 @@ import cam72cam.mod.model.mesh.ModelGroup;
 import cam72cam.mod.model.mesh.VAOLayout;
 import cam72cam.mod.math.Vec2f;
 
-import javax.annotation.Nonnull;
+import org.jetbrains.annotations.NotNull;
 import java.util.*;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -104,7 +104,7 @@ public class FaceAccessor implements Iterable<FaceAccessor> {
      * @return Iterator of self, only recommend to use in for-each
      */
     @Override
-    @Nonnull
+    @NotNull
     public Iterator<FaceAccessor> iterator() {
         return new FaceIterator();
     }

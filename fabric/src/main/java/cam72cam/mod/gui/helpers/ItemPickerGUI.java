@@ -1,5 +1,6 @@
 package cam72cam.mod.gui.helpers;
 
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import cam72cam.mod.item.ItemStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -70,7 +71,7 @@ public class ItemPickerGUI {
 
             search.render(graphics, mouseX, mouseY, partialTicks);
 
-            for (Renderable button : this.renderables) {
+            for (GuiEventListener button : this.children()) {
                 if (button instanceof ItemButton) {
                     if (scrollBar != null) {
                         ((AbstractWidget) button).setY(buttonCoordList.get(button).getY() - (int) Math.floor(scrollBar.getValue() * 32));
@@ -123,14 +124,14 @@ public class ItemPickerGUI {
             for (i = 0; i < filteredItems.size(); i++) {
                 int col = i % stacksX;
                 int row = i / stacksX;
-                this.addRenderableWidget(new ItemButton(filteredItems.get(i), startX + col * 32, startY + row * 32) {
+                AbstractWidget added = this.addRenderableWidget(new ItemButton(filteredItems.get(i), startX + col * 32, startY + row * 32) {
                     @Override
                     public void onPress() {
                         choosenItem = stack;
                         onExit.accept(stack);
                     }
                 });
-                this.buttonCoordList.put((AbstractWidget) this.renderables.get(this.renderables.size()-1), new Vec3i(startX + col * 32, startY + row * 32, 0));
+                this.buttonCoordList.put(added, new Vec3i(startX + col * 32, startY + row * 32, 0));
             }
             int rows = i / stacksX + 2;
             if (stacksY < rows) {

@@ -1,8 +1,8 @@
 package cam72cam.mod.gui.screen;
 
+import cam72cam.mod.platform.client.ExtendedSlider;
 import cam72cam.mod.entity.Player;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.client.gui.widget.ExtendedSlider;
 import java.util.function.Supplier;
 
 import java.util.function.Consumer;
@@ -14,8 +14,8 @@ public class Slider extends Button {
         private Runnable clicker = () -> {};
         private Supplier<String> setter = () -> "";
 
-        public InternalForgeSlider(int x, int y, int width, int height, Component prefix, Component suffix, double minValue, double maxValue, double currentValue, double stepSize, int precision, boolean drawString) {
-            super(x, y, width, height, prefix, suffix, minValue, maxValue, currentValue, stepSize, precision, drawString);
+        public InternalForgeSlider(int x, int y, int width, int height, Component prefix, Component suffix, double minValue, double maxValue, double currentValue, int precision) {
+            super(x, y, width, height, prefix, suffix, minValue, maxValue, currentValue, precision);
         }
 
         @Override
@@ -42,7 +42,7 @@ public class Slider extends Button {
     public Slider(IScreenBuilder builder, int x, int y, int width, int height, String text, double min, double max, double start, boolean doublePrecision, Consumer<Slider> handler) {
         super(builder,
               new InternalForgeSlider(builder.getWidth() / 2 + x, builder.getHeight() / 4 + y, width, height,
-                                      Component.literal(text), Component.literal(""), min, max, start, 0, doublePrecision ? 4 : 0, true),
+                                      Component.literal(text), Component.literal(""), min, max, start, doublePrecision ? 4 : 0),
               ((hand, button1) -> handler.accept((Slider) button1)));
         ((InternalForgeSlider)this.button).clicker = this::onSlider;
         ((InternalForgeSlider)this.button).setter = this::getSliderText;

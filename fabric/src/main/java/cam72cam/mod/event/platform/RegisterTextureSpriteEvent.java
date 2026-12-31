@@ -3,8 +3,6 @@ package cam72cam.mod.event.platform;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.client.renderer.texture.atlas.sources.SingleFile;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.bus.api.Event;
-import net.neoforged.fml.event.IModBusEvent;
 
 import java.util.List;
 import java.util.Optional;
@@ -12,7 +10,7 @@ import java.util.Optional;
 /**
  * Fired when texture stitch datapacks are reloaded
  */
-public class RegisterTextureSpriteEvent extends Event implements IModBusEvent {
+public class RegisterTextureSpriteEvent {
 	private final List<SpriteSource> spriteSources;
 
 	public RegisterTextureSpriteEvent(List<SpriteSource> spriteSources) {

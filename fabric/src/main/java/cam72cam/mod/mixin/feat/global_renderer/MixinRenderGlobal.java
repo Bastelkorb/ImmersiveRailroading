@@ -27,9 +27,9 @@ public class MixinRenderGlobal {
                                    LightTexture lightTexture, Matrix4f matrix4f1, Matrix4f matrix, CallbackInfo ci,
                                    @Local PoseStack pose) {
         RenderType.cutoutMipped().setupRenderState();
-        Vec3d pos = GlobalRender.getCameraPos(delta.getGameTimeDeltaTicks());
+        Vec3d pos = GlobalRender.getCameraPos(delta.getGameTimeDeltaPartialTick(false));
         RenderState state = new RenderState(pose).translate(-pos.x, -pos.y, -pos.z);
-        GlobalRender.renderGlobalFuncs(state.clone(), delta.getGameTimeDeltaTicks());
+        GlobalRender.renderGlobalFuncs(state.clone(), delta.getGameTimeDeltaPartialTick(false));
         RenderType.cutoutMipped().clearRenderState();
     }
 }

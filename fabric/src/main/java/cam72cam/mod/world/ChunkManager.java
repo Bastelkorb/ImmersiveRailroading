@@ -66,7 +66,7 @@ public class ChunkManager {
                         for (String line : Files.readAllLines(dataFile)) {
                             ChunkPos chunkpos = new ChunkPos(Long.parseLong(line));
                             ModCore.debug("Remembered to keep chunk %s loaded", chunkpos);
-                            server.getChunkSource().addRegionTicket(UMCTICKET, chunkpos, 3, chunkpos, true);
+                            server.getChunkSource().addRegionTicket(UMCTICKET, chunkpos, 3, chunkpos);
                         }
                     }
                 } catch (IOException e) {

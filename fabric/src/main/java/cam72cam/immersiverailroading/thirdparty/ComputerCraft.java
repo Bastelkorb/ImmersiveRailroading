@@ -1,5 +1,6 @@
 package cam72cam.immersiverailroading.thirdparty;
 
+import cam72cam.immersiverailroading.IRBlocks;
 import cam72cam.immersiverailroading.ImmersiveRailroading;
 import cam72cam.immersiverailroading.entity.EntityRollingStock;
 import cam72cam.immersiverailroading.entity.Locomotive;
@@ -15,17 +16,13 @@ import dan200.computercraft.api.peripheral.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.capabilities.IBlockCapabilityProvider;
 
 import java.util.*;
 import java.util.function.Supplier;
 
 public class ComputerCraft {
-    protected static Supplier<IBlockCapabilityProvider<IPeripheral, Direction>> run =
-            () -> (world, blockPos, state, be, side) -> null;
-
     public static void init() {
-        run = () -> (world, blockPos, state, be, side) -> {
+        PeripheralLookup.get().registerForBlocks((world, blockPos, state, be, side) -> {
             TileRailBase rail = cam72cam.mod.world.World.get(world)
                                                         .getBlockEntity(new Vec3i(blockPos), TileRailBase.class);
             if (rail != null) {
@@ -37,7 +34,7 @@ public class ComputerCraft {
                 }
             }
             return null;
-        };
+        }, IRBlocks.BLOCK_RAIL.internal, IRBlocks.BLOCK_RAIL_GAG.internal);
 
         CommonEvents.World.TICK.subscribe(TickHandler::onWorldTick);
     }

@@ -70,7 +70,7 @@ public final class DamageType {
     public DamageSource getDamageSource(Level level) {
         Holder<net.minecraft.world.damagesource.DamageType> type =
                 RegistryUtil.getRegistry().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(internal);
-        return new DamageSource(type, null, null, null);
+        return new DamageSource(type);
     }
 
     @Override

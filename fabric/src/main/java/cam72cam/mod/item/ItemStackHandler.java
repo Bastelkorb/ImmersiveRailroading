@@ -9,7 +9,7 @@ import cam72cam.mod.util.RegistryUtil;
 import cam72cam.mod.serialization.*;
 import org.jetbrains.annotations.ApiStatus;
 
-import javax.annotation.Nonnull;
+import org.jetbrains.annotations.NotNull;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
@@ -22,7 +22,7 @@ import java.util.function.Function;
 /** Standard IInventory implementation */
 @TagMapped(ItemStackHandler.TagMapper.class)
 public class ItemStackHandler implements IInventory {
-    public final net.neoforged.neoforge.items.ItemStackHandler internal;
+    public final cam72cam.mod.platform.item.ItemStackHandler internal;
     protected BiPredicate<Integer, ItemStack> checkSlot = (integer, itemStack) -> true;
     private final List<Consumer<Integer>> onChanged = new ArrayList<>();
     private Function<Integer, Integer> slotLimit = null;
@@ -118,34 +118,34 @@ public class ItemStackHandler implements IInventory {
         internal.deserializeNBT(RegistryUtil.getRegistry(), items.internal);
     }
 
-    class ItemStackHandlerWrapper extends net.neoforged.neoforge.items.ItemStackHandler {
+    class ItemStackHandlerWrapper extends cam72cam.mod.platform.item.ItemStackHandler {
         public ItemStackHandlerWrapper(int size) {
             super(size);
         }
 
         @Override
-        public void setStackInSlot(int slot, @Nonnull net.minecraft.world.item.ItemStack stack) {
+        public void setStackInSlot(int slot, @NotNull net.minecraft.world.item.ItemStack stack) {
             if (checkSlot.test(slot, new ItemStack(stack))) {
                 super.setStackInSlot(slot, stack);
             }
         }
 
         @Override
-        @Nonnull
-        public net.minecraft.world.item.ItemStack insertItem(int slot, @Nonnull net.minecraft.world.item.ItemStack stack, boolean simulate) {
+        @NotNull
+        public net.minecraft.world.item.ItemStack insertItem(int slot, @NotNull net.minecraft.world.item.ItemStack stack, boolean simulate) {
             return checkSlot.test(slot, new ItemStack(stack)) ? super.insertItem(slot, stack.copy(), simulate) : stack;
         }
 
-        public void setStackInSlotUnchecked(int slot, @Nonnull net.minecraft.world.item.ItemStack stack) {
+        public void setStackInSlotUnchecked(int slot, @NotNull net.minecraft.world.item.ItemStack stack) {
             super.setStackInSlot(slot, stack);
         }
 
-        public net.minecraft.world.item.ItemStack insertItemUnchecked(int slot, @Nonnull net.minecraft.world.item.ItemStack stack, boolean simulate) {
+        public net.minecraft.world.item.ItemStack insertItemUnchecked(int slot, @NotNull net.minecraft.world.item.ItemStack stack, boolean simulate) {
             return super.insertItem(slot, stack.copy(), simulate);
         }
 
         @Override
-        public boolean isItemValid(int slot, @Nonnull net.minecraft.world.item.ItemStack stack) {
+        public boolean isItemValid(int slot, @NotNull net.minecraft.world.item.ItemStack stack) {
             return checkSlot.test(slot, new ItemStack(stack));
         }
 

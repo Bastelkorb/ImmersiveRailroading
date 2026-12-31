@@ -2,12 +2,15 @@ package cam72cam.mod.item;
 
 import cam72cam.mod.resource.TransferContext;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import cam72cam.mod.platform.item.IItemHandlerModifiable;
 import org.jetbrains.annotations.ApiStatus;
 
 public interface IInventory {
     @ApiStatus.Internal
     static IInventory from(IItemHandlerModifiable inv) {
+        if (inv == null) {
+            return null;
+        }
         return new IInventory() {
             @Override
             public int getSlotCount() {
@@ -79,7 +82,7 @@ public interface IInventory {
                     }
                 }
 
-                int space = current.getMaxStackSize() - current.getCount();
+                int space = (current.isEmpty() ? source.internal() : current).getMaxStackSize() - current.getCount();
                 if (space <= 0) {
                     return source;
                 }

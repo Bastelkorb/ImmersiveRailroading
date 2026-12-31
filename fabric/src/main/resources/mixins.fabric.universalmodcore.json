@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "package": "cam72cam.mod.mixin.fabric",
+  "minVersion": "0.8.5",
+  "compatibilityLevel": "JAVA_21",
+  "mixinextras": {
+    "minVersion": "0.4.0"
+  },
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "MixinPersistentEntities",
+    "MixinPersistentEntitiesCallback",
+    "MixinServerEntity"
+  ],
+  "client": [
+    "MixinDebugScreenOverlay",
+    "MixinGui",
+    "MixinLivingEntityRenderer",
+    "MixinMinecraft",
+    "MixinModelBakery",
+    "MixinMouseHandler",
+    "MixinTransientEntities",
+    "MixinTransientEntitiesCallback"
+  ]
+}

@@ -1,5 +1,6 @@
 package cam72cam.mod.entity;
 
+import cam72cam.mod.platform.SpawnDataEntity;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.entity.boundingbox.BoundingBox;
 import cam72cam.mod.entity.boundingbox.IBoundingBox;
@@ -11,7 +12,6 @@ import cam72cam.mod.serialization.*;
 import cam72cam.mod.util.SingleCache;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -25,9 +25,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.*;
@@ -35,7 +32,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /** Internal class which extends MC's Entity.  Do not use directly */
-public class ModdedEntity extends Entity implements IEntityWithComplexSpawn {
+public class ModdedEntity extends Entity implements SpawnDataEntity {
     // Reference to the entity that this is representing
     private CustomEntity self;
 
@@ -211,8 +208,8 @@ public class ModdedEntity extends Entity implements IEntityWithComplexSpawn {
 
     /** @see #load */
     @Override
-    public final void readSpawnData(RegistryFriendlyByteBuf additionalData) {
-        TagCompound data = new TagCompound(additionalData.readNbt());
+    public final void readSpawnData(CompoundTag additionalData) {
+        TagCompound data = new TagCompound(additionalData);
         if (cam72cam.mod.world.World.get(level()) == null) {
             // This can happen during a sudden disconnect...
             return;
@@ -223,14 +220,18 @@ public class ModdedEntity extends Entity implements IEntityWithComplexSpawn {
         } catch (SerializationException e) {
             ModCore.catching(e, "Invalid sync payload %s for %s", data.get("sync"), this);
         }
+        if (refusedToJoin != null) {
+            EntityRegistry.refuse(refusedToJoin.getKey());
+        }
     }
 
     @Override
-    public final void writeSpawnData(RegistryFriendlyByteBuf buffer) {
+    public final CompoundTag writeSpawnData() {
         TagCompound data = new TagCompound();
         data.set("sync", self.sync);
         save(data);
-        buffer.writeNbt(data.internal);
+        // Everything in there may be changed by the entity afterwards, while the packet is still waiting
+        return data.internal.copy();
     }
 
     @Override
@@ -496,12 +497,6 @@ public class ModdedEntity extends Entity implements IEntityWithComplexSpawn {
         }
     }
 
-    // TODO
-    @Override
-    public boolean canRiderInteract() {
-        return false;
-    }
-
     public int getPassengerCount() {
         return seats.size();
     }
@@ -561,7 +556,6 @@ public class ModdedEntity extends Entity implements IEntityWithComplexSpawn {
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void lerpTo(double x, double y, double z, float yaw, float pitch, int posRotationIncrements) {
         if (self.allowsDefaultMovement()) {
             super.lerpTo(x, y, z, yaw, pitch, posRotationIncrements);

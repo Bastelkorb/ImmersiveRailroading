@@ -1,6 +1,6 @@
 package cam72cam.mod.entity;
 
-import cam72cam.mod.event.CommonEvents;
+import me.lucko.fabric.api.permissions.v0.Permissions;
 import cam72cam.mod.item.ClickResult;
 import cam72cam.mod.item.IInventory;
 import cam72cam.mod.item.ItemStack;
@@ -12,9 +12,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.server.permission.PermissionAPI;
-import net.neoforged.neoforge.server.permission.nodes.PermissionNode;
-import net.neoforged.neoforge.server.permission.nodes.PermissionTypes;
 
 import static net.minecraft.world.InteractionHand.MAIN_HAND;
 import static net.minecraft.world.InteractionHand.OFF_HAND;
@@ -81,15 +78,20 @@ public class Player extends Entity {
 
     public boolean hasPermission(PermissionAction action) {
         // TODO 1.18.2 true is probably overly permissive
-        return internal instanceof ServerPlayer ? PermissionAPI.getPermission((ServerPlayer) internal, action.node) : true;
+        if (internal instanceof ServerPlayer player) {
+            boolean fallback = !action.opRequired || player.server.getPlayerList().isOp(player.getGameProfile());
+            return Permissions.check(player, action.node, fallback);
+        }
+        return true;
     }
 
     public static class PermissionAction {
-        private final PermissionNode<Boolean> node;
+        private final String node;
+        private final boolean opRequired;
 
         private PermissionAction(String node, boolean opRequiredDefault) {
-            this.node = new PermissionNode<>("permission", node, PermissionTypes.BOOLEAN, ((player, playerUUID, context) -> !opRequiredDefault || player != null && player.server.getPlayerList().isOp(player.getGameProfile())));
-            CommonEvents.Permissions.NODES.subscribe(event -> event.addNodes(this.node));
+            this.node = node;
+            this.opRequired = opRequiredDefault;
         }
     }
 

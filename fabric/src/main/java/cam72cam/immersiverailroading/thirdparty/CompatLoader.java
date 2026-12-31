@@ -1,12 +1,12 @@
 package cam72cam.immersiverailroading.thirdparty;
 
+import cam72cam.mod.platform.Platform;
 import cam72cam.immersiverailroading.ImmersiveRailroading;
 import cam72cam.mod.ModEvent;
-import net.neoforged.fml.ModList;
 
 public class CompatLoader {
 	public static Object invokeStatic(String modID, String cname, String method, Object ...objects) {
-		if (ModList.get().isLoaded(modID)) {
+		if (Platform.isModLoaded(modID)) {
 			try {
 				Class<?> cls = Class.forName(cname);
 				return cls.getMethod(method).invoke(null, objects);
@@ -29,9 +29,7 @@ public class CompatLoader {
 			case INITIALIZE:
 				break;
 			case SETUP:
-				invokeStatic("immersiveengineering", "cam72cam.immersiverailroading.thirdparty.ImmersiveEngineering", "init");
 				invokeStatic("computercraft", "cam72cam.immersiverailroading.thirdparty.ComputerCraft", "init");
-				invokeStatic("opencomputers", "cam72cam.immersiverailroading.thirdparty.opencomputers.Compat", "init");
 				break;
 			case FINALIZE:
 				break;

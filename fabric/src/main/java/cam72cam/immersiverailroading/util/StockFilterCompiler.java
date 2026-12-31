@@ -63,7 +63,7 @@ public class StockFilterCompiler {
     /** Compile a filter expression into a predicate */
     public static Predicate<EntityRollingStock> compile(String expression, boolean defaultVal) {
         if (expression == null || expression.trim().isEmpty()) {
-            return _ -> defaultVal;
+            return stock -> defaultVal;
         }
 
         List<String> tokens = tokenize(expression);

@@ -1,9 +1,8 @@
 package cam72cam.mod.resource;
 
+import cam72cam.mod.platform.Platform;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.resources.Resource;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.fml.loading.FMLPaths;
 import org.apache.commons.io.IOUtils;
 
 import java.io.*;
@@ -21,7 +20,7 @@ import java.util.zip.ZipFile;
 
 /** Internal, do not use directly */
 class Data {
-    public static DataProxy proxy = FMLEnvironment.dist.isClient() ? new ClientProxy() : new ServerProxy();
+    public static DataProxy proxy = Platform.isClient() ? new ClientProxy() : new ServerProxy();
 
     public static abstract class DataProxy {
         private String configDir;
@@ -62,7 +61,7 @@ class Data {
             List<InputStream> streams = new ArrayList<>();
 
             if (configDir == null) {
-                configDir = FMLPaths.CONFIGDIR.get().toString();
+                configDir = Platform.configDir().toString();
                 new File(configDir).mkdirs();
             }
 

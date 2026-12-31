@@ -1,5 +1,6 @@
 package cam72cam.mod.mixin.feat.data_registry;
 
+import cam72cam.mod.event.CommonEvents;
 import cam72cam.mod.event.platform.RegisterAdvancementEvent;
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.JsonElement;
@@ -9,7 +10,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ServerAdvancementManager;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.neoforged.fml.ModLoader;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -27,7 +27,6 @@ public class MixinAdvancement {
             at = @At(value = "INVOKE", target = "Lcom/google/common/collect/ImmutableMap$Builder;buildOrThrow()Lcom/google/common/collect/ImmutableMap;"))
     public void postAdvancementReload(Map<ResourceLocation, JsonElement> p_136034_, ResourceManager p_136035_, ProfilerFiller p_136036_, CallbackInfo ci,
                                       @Local ImmutableMap.Builder<ResourceLocation, AdvancementHolder> map) {
-        RegisterAdvancementEvent event = new RegisterAdvancementEvent(map);
-        ModLoader.postEvent(event);
+        CommonEvents.Hooks.advancements(new RegisterAdvancementEvent(map));
     }
 }

@@ -1,12 +1,18 @@
 package cam72cam.mod.text;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.common.CommonHooks;
 
 import java.util.Arrays;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** A message that can be sent to a player */
 public class PlayerMessage {
+    private static final Pattern URL = Pattern.compile("https?://\\S+");
+
     public final Component internal;
 
     private PlayerMessage(Component component) {
@@ -26,6 +32,18 @@ public class PlayerMessage {
 
     /** URL Formatted (clickable) */
     public static PlayerMessage url(String url) {
-        return new PlayerMessage(CommonHooks.newChatWithLinks(url));
+        MutableComponent message = Component.empty();
+        Matcher matcher = URL.matcher(url);
+        int last = 0;
+        while (matcher.find()) {
+            String link = matcher.group();
+            message.append(url.substring(last, matcher.start()));
+            message.append(Component.literal(link).withStyle(style -> style
+                    .withUnderlined(true)
+                    .withColor(ChatFormatting.BLUE)
+                    .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, link))));
+            last = matcher.end();
+        }
+        return new PlayerMessage(message.append(url.substring(last)));
     }
 }

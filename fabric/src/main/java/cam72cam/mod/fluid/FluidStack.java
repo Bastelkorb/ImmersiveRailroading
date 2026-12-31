@@ -2,15 +2,15 @@ package cam72cam.mod.fluid;
 
 /** Wrapper around forge FluidStack */
 public class FluidStack {
-    public final net.neoforged.neoforge.fluids.FluidStack internal;
+    public final cam72cam.mod.platform.fluid.FluidStack internal;
 
     /** Wrapper, don't use directly */
-    public FluidStack(net.neoforged.neoforge.fluids.FluidStack stack) {
+    public FluidStack(cam72cam.mod.platform.fluid.FluidStack stack) {
         this.internal = stack;
     }
 
     public FluidStack(Fluid fluid, int amount) {
-        this.internal = fluid != null && fluid.internal != null ? new net.neoforged.neoforge.fluids.FluidStack(fluid.internal.get(0), amount) : null;
+        this.internal = fluid != null && fluid.internal != null ? new cam72cam.mod.platform.fluid.FluidStack(fluid.internal.get(0), amount) : null;
     }
 
     public Fluid getFluid() {

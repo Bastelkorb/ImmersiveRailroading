@@ -133,7 +133,7 @@ public class SwaySimulator {
     private final Map<UUID, Effect> effects = new HashMap<>();
 
     public double getEffectRollDegrees(EntityMoveableRollingStock stock, float partialTicks, float baseRoll) {
-        return effects.computeIfAbsent(stock.getUUID(), _ -> new Effect(stock)).getEffectDegrees(partialTicks, baseRoll) ;
+        return effects.computeIfAbsent(stock.getUUID(), id -> new Effect(stock)).getEffectDegrees(partialTicks, baseRoll) ;
     }
 
     public void effects(EntityMoveableRollingStock stock) {

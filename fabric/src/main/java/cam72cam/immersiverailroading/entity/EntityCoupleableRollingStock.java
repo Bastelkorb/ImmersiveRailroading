@@ -377,7 +377,7 @@ public abstract class EntityCoupleableRollingStock extends EntityMoveableRolling
 	}
 	
 	public final void mapTrain(EntityCoupleableRollingStock prev, boolean followDisengaged, Consumer<EntityCoupleableRollingStock> fn) {
-		this.mapTrain(prev, true, followDisengaged, (EntityCoupleableRollingStock e, Boolean _) -> fn.accept(e));
+		this.mapTrain(prev, true, followDisengaged, (EntityCoupleableRollingStock e, Boolean direction) -> fn.accept(e));
 	}
 	
 	public final void mapTrain(EntityCoupleableRollingStock prev, boolean direction, boolean followDisengaged, BiConsumer<EntityCoupleableRollingStock, Boolean> fn) {

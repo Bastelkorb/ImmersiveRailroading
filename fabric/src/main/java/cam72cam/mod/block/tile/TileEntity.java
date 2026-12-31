@@ -11,6 +11,10 @@ import cam72cam.mod.fluid.Fluid;
 import cam72cam.mod.fluid.ITank;
 import cam72cam.mod.item.IInventory;
 import cam72cam.mod.math.Vec3i;
+import cam72cam.mod.platform.energy.IEnergyStorage;
+import cam72cam.mod.platform.fluid.FluidStack;
+import cam72cam.mod.platform.fluid.IFluidHandler;
+import cam72cam.mod.platform.item.IItemHandlerModifiable;
 import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.resource.TransferContext;
 import cam72cam.mod.serialization.SerializationException;
@@ -25,9 +29,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -38,17 +40,9 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.capabilities.BlockCapability;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
-import net.neoforged.neoforge.energy.IEnergyStorage;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -170,6 +164,7 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
             BlockEntityType<TileEntity> type = new BlockEntityType<>((pos, state) -> {
                 TileEntity tile = example.supplier(id);
                 tile.setBlockState(state);
+                tile.setPos(pos);
                 return tile;
             }, new HashSet<>() {
                 public boolean contains(Object var1) {
@@ -216,6 +211,33 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
     @Override
     public final void loadAdditional(CompoundTag compound, HolderLookup.Provider provider) {
         super.loadAdditional(compound, provider);
+        if (level != null && level.isClientSide) {
+            // Vanilla uses this method for everything the server sends (chunk data and getUpdatePacket)
+            handleServerUpdate(compound);
+        } else {
+            loadInstance(compound);
+        }
+    }
+
+    private void handleServerUpdate(CompoundTag tag) {
+        try {
+            loadInstance(tag);
+            if (instance() != null && tag.contains("umcUpdate")) {
+                try {
+                    instance().readUpdate(new TagCompound(tag.getCompound("umcUpdate")));
+                } catch (SerializationException e) {
+                    ModCore.catching(e);
+                }
+            }
+        } catch (Exception ex) {
+            ModCore.error("IN UPDATE: %s", tag);
+            ModCore.catching(ex);
+        }
+        BlockState state = level.getBlockState(worldPosition);
+        level.sendBlockUpdated(worldPosition, state, state, 3);
+    }
+
+    private void loadInstance(CompoundTag compound) {
         hasTileData = true;
         //Add check here in order to avoid accessing newly created TE which doesn't have this field
         if(compound.contains("x")){
@@ -289,33 +311,6 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
         return tag;
     }
 
-    @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider provider) {
-        handleUpdateTag(pkt.getTag(), provider);
-    }
-
-    /** Active Synchronization from markDirty */
-    @Override
-    public final void handleUpdateTag(CompoundTag tag, HolderLookup.Provider provider) {
-        try {
-            this.loadAdditional(tag, provider);
-            if (instance() != null) {
-                if (tag.contains("umcUpdate")) {
-                    try {
-                        instance().readUpdate(new TagCompound(tag.getCompound("umcUpdate")));
-                    } catch (SerializationException e) {
-                        ModCore.catching(e);
-                    }
-                }
-            }
-        } catch (Exception ex) {
-            ModCore.error("IN UPDATE: %s", tag);
-            ModCore.catching(ex);
-        }
-        BlockState state1 = super.level.getBlockState(super.worldPosition);
-        level.sendBlockUpdated(super.worldPosition, state1, state1, 3);
-    }
-
     /** Fire off update packet if on server, re-render if on client */
     @Override
     public void setChanged() {
@@ -326,9 +321,7 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
         }
     }
 
-    /* Forge Overrides */
-
-    public final SingleCache<IBoundingBox, AABB> bbCache =
+        public final SingleCache<IBoundingBox, AABB> bbCache =
             new SingleCache<>(internal -> BoundingBox.from(internal).move(getBlockPos().getX(), getBlockPos().getY(), getBlockPos().getZ()));
 
     /* Moved to cam72cam.mod.render.BlockRender
@@ -351,19 +344,7 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
         return instance() != null ? instance().getRenderDistance() * instance().getRenderDistance() : Integer.MAX_VALUE;
     }*/
 
-    public static final BlockCapability<IItemHandler, Direction> ITEM_HANDLER_BLOCK =
-            BlockCapability.create(ResourceLocation.tryBuild(ModCore.MODID, "item_handler"),
-                                   IItemHandler.class, Direction.class);
-
-    public static final BlockCapability<IFluidHandler, Direction> FLUID_HANDLER_BLOCK =
-            BlockCapability.create(ResourceLocation.tryBuild(ModCore.MODID, "fluid_handler"),
-                                   IFluidHandler.class, Direction.class);
-
-    public static final BlockCapability<IEnergyStorage, Direction> ENERGY_HANDLER_BLOCK =
-            BlockCapability.create(ResourceLocation.tryBuild(ModCore.MODID, "energy_handler"),
-                                   IEnergyStorage.class, Direction.class);
-
-    public IItemHandler getItemHandler(@Nullable Direction side) {
+    public IItemHandlerModifiable getItemHandler(@Nullable Direction side) {
         IInventory target = getInventory(Facing.from(side));
         if (target == null) {
             return null;
@@ -375,23 +356,23 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
             }
 
             @Override
-            public void setStackInSlot(int slot, @Nonnull ItemStack stack) {
+            public void setStackInSlot(int slot, @NotNull ItemStack stack) {
                 target.set(slot, new cam72cam.mod.item.ItemStack(stack));
             }
 
-            @Nonnull
+            @NotNull
             @Override
             public ItemStack getStackInSlot(int slot) {
                 return target.get(slot).internal();
             }
 
-            @Nonnull
+            @NotNull
             @Override
-            public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
+            public ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
                 return target.insert(slot, new cam72cam.mod.item.ItemStack(stack), TransferContext.of(simulate)).internal();
             }
 
-            @Nonnull
+            @NotNull
             @Override
             public ItemStack extractItem(int slot, int amount, boolean simulate) {
                 return target.extract(slot, amount, TransferContext.of(simulate)).internal();
@@ -403,7 +384,7 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
             }
 
             @Override
-            public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
+            public boolean isItemValid(int slot, @NotNull ItemStack stack) {
                 return true; //TODO 1.14.4
             }
         };
@@ -420,7 +401,7 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
                 return 1;
             }
 
-            @Nonnull
+            @NotNull
             @Override
             public FluidStack getFluidInTank(int tank) {
                 return target.getContents().internal;
@@ -432,7 +413,7 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
             }
 
             @Override
-            public boolean isFluidValid(int tank, @Nonnull FluidStack stack) {
+            public boolean isFluidValid(int tank, @NotNull FluidStack stack) {
                 return target.allows(Fluid.getFluid(stack.getFluid()));
             }
 
@@ -441,13 +422,13 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
                 return target.fill(new cam72cam.mod.fluid.FluidStack(resource), TransferContext.of(action));
             }
 
-            @Nonnull
+            @NotNull
             @Override
             public FluidStack drain(FluidStack resource, FluidAction action) {
                 return target.drain(new cam72cam.mod.fluid.FluidStack(resource), TransferContext.of(action)).internal;
             }
 
-            @Nonnull
+            @NotNull
             @Override
             public FluidStack drain(int maxDrain, FluidAction action) {
                 if (target.getContents().internal.isEmpty()) {
@@ -497,17 +478,6 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
         };
     }
 
-    public boolean hasCapacity(BlockCapability<?, Direction> capability, Direction side) {
-        if (capability == ITEM_HANDLER_BLOCK) {
-            return getInventory(Facing.from(side)) != null;
-        } else if (capability == FLUID_HANDLER_BLOCK) {
-            return getTank(Facing.from(side)) != null;
-        } else if (capability == ENERGY_HANDLER_BLOCK) {
-            return getEnergy(Facing.from(side)) != null;
-        }
-        return false;
-    }
-
     /*
     New Functionality
     */
@@ -537,9 +507,10 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
     }
 
     /* Render */
-    public static ModelProperty<TileEntity> TE_PROPERTY = new ModelProperty<>();
-    public final ModelData getModelData() {
-        return ModelData.builder().with(TE_PROPERTY, this).build();
+    /** Passed to {@link cam72cam.mod.render.BlockRender} while a chunk is rebuilt */
+    @Override
+    public final Object getRenderData() {
+        return this;
     }
 
     /* 1.16+ caching */

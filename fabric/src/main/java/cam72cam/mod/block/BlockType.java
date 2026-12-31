@@ -1,6 +1,5 @@
 package cam72cam.mod.block;
 
-import cam72cam.mod.block.tile.TileEntity;
 import cam72cam.mod.entity.Player;
 import cam72cam.mod.entity.boundingbox.BoundingBox;
 import cam72cam.mod.entity.boundingbox.IBoundingBox;
@@ -8,6 +7,7 @@ import cam72cam.mod.event.CommonEvents;
 import cam72cam.mod.item.ItemStack;
 import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.math.Vec3i;
+import cam72cam.mod.platform.transfer.BlockStorages;
 import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.util.Facing;
 import cam72cam.mod.util.SingleCache;
@@ -29,13 +29,11 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.capabilities.Capabilities;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /** A standard block with no attached entity */
 public abstract class BlockType {
@@ -68,33 +66,7 @@ public abstract class BlockType {
         CommonEvents.Block.REGISTER.subscribe(helper -> {
             internal = getBlock();
             helper.register(id.internal, internal);
-        });
-
-        CommonEvents.Block.REGISTER_CAPABILITY.subscribe(event -> {
-            event.registerBlock(Capabilities.ItemHandler.BLOCK,
-                                (level, pos, state, be, side) -> {
-                                    if (be instanceof TileEntity tile) {
-                                        return tile.getItemHandler(side);
-                                    }
-                                    return null;
-                                },
-                                internal);
-            event.registerBlock(Capabilities.FluidHandler.BLOCK,
-                                (level, pos, state, be, side) -> {
-                                    if (be instanceof TileEntity tile) {
-                                        return tile.getFluidHandler(side);
-                                    }
-                                    return null;
-                                },
-                                internal);
-            event.registerBlock(Capabilities.EnergyStorage.BLOCK,
-                                (level, pos, state, be, side) -> {
-                                    if (be instanceof TileEntity tile) {
-                                        return tile.getEnergyStorage(side);
-                                    }
-                                    return null;
-                                },
-                                internal);
+            BlockStorages.expose(internal);
         });
     }
 
@@ -211,7 +183,7 @@ public abstract class BlockType {
         }
 
         @Override
-        public net.minecraft.world.item.ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, net.minecraft.world.entity.player.Player player) {
+        public net.minecraft.world.item.ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
             World world = getWorldOrNull(level, pos);
             if (world != null) {
                 return BlockType.this.onPick(world, new Vec3i(pos)).internal();
@@ -221,12 +193,7 @@ public abstract class BlockType {
 
         @Override
         public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
-            this.onNeighborChange(state, worldIn, pos, fromPos);
-        }
-
-        @Override
-        public void onNeighborChange(BlockState state, LevelReader world, BlockPos pos, BlockPos neighbor){
-            BlockType.this.onNeighborChange(World.get((Level) world), new Vec3i(pos), new Vec3i(neighbor));
+            BlockType.this.onNeighborChange(World.get(worldIn), new Vec3i(pos), new Vec3i(fromPos));
         }
 
         /*

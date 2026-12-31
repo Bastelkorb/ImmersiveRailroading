@@ -1,6 +1,7 @@
 package cam72cam.mod.render;
 
-import com.mojang.math.Transformation;
+import org.joml.Matrix3f;
+import org.joml.Vector3f;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
@@ -12,7 +13,6 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.QuadTransformers;
 import org.joml.Matrix4f;
 import util.Matrix4;
 
@@ -25,6 +25,9 @@ import java.util.*;
  */
 class BakedScaledModel implements BakedModel {
     // I know this is evil and I love it :D
+
+    /** Position of the packed normal in a vertex of a quad */
+    private static final int NORMAL = 7;
 
     private final Matrix4 transform;
     private final BakedModel source;
@@ -85,7 +88,35 @@ class BakedScaledModel implements BakedModel {
 
     private List<BakedQuad> transformQuads(List<BakedQuad> quads) {
         Matrix4f mat = transform.convertToMoj();
-        return QuadTransformers.applying(new Transformation(mat)).process(quads);
+        Matrix3f normalMat = mat.normal(new Matrix3f());
+        List<BakedQuad> result = new ArrayList<>(quads.size());
+        for (BakedQuad quad : quads) {
+            int[] vertices = quad.getVertices().clone();
+            int stride = vertices.length / 4;
+            for (int offset = 0; offset < vertices.length; offset += stride) {
+                Vector3f pos = mat.transformPosition(
+                        Float.intBitsToFloat(vertices[offset]),
+                        Float.intBitsToFloat(vertices[offset + 1]),
+                        Float.intBitsToFloat(vertices[offset + 2]),
+                        new Vector3f()
+                );
+                vertices[offset] = Float.floatToRawIntBits(pos.x);
+                vertices[offset + 1] = Float.floatToRawIntBits(pos.y);
+                vertices[offset + 2] = Float.floatToRawIntBits(pos.z);
+
+                int packed = vertices[offset + NORMAL];
+                if ((packed & 0xFFFFFF) != 0) {
+                    Vector3f normal = normalMat.transform(new Vector3f((byte) packed, (byte) (packed >> 8), (byte) (packed >> 16)));
+                    normal.normalize(127);
+                    vertices[offset + NORMAL] = (packed & 0xFF000000)
+                            | ((int) normal.x & 0xFF)
+                            | ((int) normal.y & 0xFF) << 8
+                            | ((int) normal.z & 0xFF) << 16;
+                }
+            }
+            result.add(new BakedQuad(vertices, quad.getTintIndex(), quad.getDirection(), quad.getSprite(), quad.isShade()));
+        }
+        return result;
     }
 
     @Override

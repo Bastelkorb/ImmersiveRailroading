@@ -1,5 +1,8 @@
 package cam72cam.mod.item;
 
+import net.minecraft.server.level.ServerPlayer;
+import cam72cam.mod.platform.transfer.ContainerFluidHandler;
+import net.fabricmc.fabric.api.registry.FuelRegistry;
 import cam72cam.mod.entity.Player;
 import cam72cam.mod.serialization.TagCompound;
 import cam72cam.mod.util.RegistryUtil;
@@ -9,8 +12,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.neoforged.neoforge.fluids.FluidUtil;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.function.Supplier;
@@ -132,7 +133,7 @@ public class ItemStack {
 
     /** Is a bucket or similar item */
     public boolean isFluidContainer() {
-        return FluidUtil.getFluidHandler(internal()).isPresent();
+        return ContainerFluidHandler.of(internal()) != null;
     }
 
     /** Can be burnt in a furnace */
@@ -142,7 +143,8 @@ public class ItemStack {
 
     /** Ticks item will burn in a furnace (Make sure you multiply by count to get total burn time) */
     public int getBurnTime() {
-        return internal().getBurnTime(RecipeType.SMELTING);
+        Integer burnTime = isEmpty() ? null : FuelRegistry.INSTANCE.get(internal().getItem());
+        return burnTime == null ? 0 : burnTime;
     }
 
     /** Max count of the stack */
@@ -152,7 +154,7 @@ public class ItemStack {
 
     /** Is the item this type of tool? */
     public boolean isValidTool(ToolType tool) {
-        return internal().getItem().canPerformAction(internal(), tool.internal);
+        return tool.matches(internal());
     }
 
     @Override
@@ -162,7 +164,9 @@ public class ItemStack {
 
     /** Increase the damage counter on the item by the player */
     public void damageItem(int i, Player player) {
-        internal().hurtAndBreak(i, (ServerLevel) player.internal.level(), player.internal, (s) -> {});
+        if (player.internal instanceof ServerPlayer serverPlayer) {
+            internal().hurtAndBreak(i, serverPlayer.serverLevel(), serverPlayer, (s) -> {});
+        }
     }
 
     /**
@@ -171,10 +175,8 @@ public class ItemStack {
      * Think about milk bucket when crafting cakes
      */
     public ItemStack getRemainder() {
-        if (internal().getItem().hasCraftingRemainingItem(internal())) {
-            return new ItemStack(internal().getItem().getCraftingRemainingItem(internal()));
-        }
-        return EMPTY;
+        net.minecraft.world.item.ItemStack remainder = internal().getRecipeRemainder();
+        return remainder.isEmpty() ? EMPTY : new ItemStack(remainder);
     }
 
     /** Completely null out the tag compound */

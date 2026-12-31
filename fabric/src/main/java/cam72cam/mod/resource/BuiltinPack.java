@@ -1,5 +1,10 @@
 package cam72cam.mod.resource;
 
+import cam72cam.mod.platform.Platform;
+import cam72cam.mod.platform.PackSources;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.metadata.ModOrigin;
+import java.util.concurrent.ConcurrentHashMap;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.event.platform.LoadDatapackEvent;
 import com.mojang.logging.LogUtils;
@@ -14,12 +19,8 @@ import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.world.flag.FeatureFlagSet;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.loading.FMLPaths;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
@@ -39,9 +40,8 @@ import java.util.stream.Collectors;
  * When handling request, static resources added via <code>put</code> have the highest priority,
  * then <code>redirect</code>, then<code>conditional</code>.
  * */
-@EventBusSubscriber(modid = ModCore.MODID)
 public class BuiltinPack {
-    private static final HashMap<Identifier, byte[]> directResources = new HashMap<>();
+    private static final Map<Identifier, byte[]> directResources = new ConcurrentHashMap<>();
     //Stringified identifier, longer is better
     private static final TreeMap<String, String> redirectors =
             new TreeMap<>((a, b) -> {
@@ -49,7 +49,7 @@ public class BuiltinPack {
                 return  d != 0 ? d : a.compareTo(b);
             });
     private static final List<Function<Identifier, byte[]>> generators = new LinkedList<>();
-    private static final HashMap<Identifier, byte[]> generatorMemento = new HashMap<>();
+    private static final Map<Identifier, byte[]> generatorMemento = new ConcurrentHashMap<>();
     private static final HashSet<String> extraNamespaces = new HashSet<>();
 
     static {
@@ -120,12 +120,11 @@ public class BuiltinPack {
 
         PackResources pack = new InternalResourcePack();
         //Ensure people will get our result first via getResourceStream() and getLastResourceStream()
-        packs.add(1, pack);
+        packs.add(0, pack);
         packs.add(pack);
 
-        Minecraft.getInstance().getResourcePackRepository().addPackFinder((consumer) -> {
+        PackSources.add(Minecraft.getInstance().getResourcePackRepository(), (consumer) -> {
             for (PackResources pack1 : packs) {
-                //TODO 1.21.1
                 PackLocationInfo info = new PackLocationInfo(pack1.packId(),
                                                              Component.literal(""),
                                                              PackSource.BUILT_IN,
@@ -143,7 +142,7 @@ public class BuiltinPack {
                                 return pack1;
                             }
                         },
-                        new Pack.Metadata(Component.literal(""), PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), List.of(), false),
+                        new Pack.Metadata(Component.literal(""), PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), List.of()),
                         new PackSelectionConfig(true, Pack.Position.TOP, true)
                 ));
             }
@@ -167,21 +166,29 @@ public class BuiltinPack {
     /**
      * Internal
      */
-    @SubscribeEvent
     public static void loadServerResource(LoadDatapackEvent event) {
         event.addDataPack(new InternalDataPack());
     }
 
     private static void loadModResource(ModCore.Mod mod, List<PackResources> packs) {
-        String configDir = FMLPaths.CONFIGDIR.get().toString();
-        new File(configDir).mkdirs();
+        File configDir = Platform.configDir().toFile();
+        configDir.mkdirs();
 
-        PackResources modPack = BuiltinPack.attach(ModList.get().getModFileById(mod.modID()).getFile().getFilePath().toFile());
         // Ensure people will get our result first via getResourceStream() and getLastResourceStream()
         // (Also injects last modified time access)
         // BUG: sounds can still be overridden by resource packs
-        packs.add(modPack);
-        File folder = new File(configDir + File.separator + mod.modID());
+        FabricLoader.getInstance().getModContainer(mod.modID())
+                    .filter(container -> container.getOrigin().getKind() == ModOrigin.Kind.PATH)
+                    .ifPresent(container -> {
+                        for (Path path : container.getOrigin().getPaths()) {
+                            // There are several folders in a development environment
+                            if (Files.isRegularFile(path) || Files.isDirectory(path.resolve(PackType.CLIENT_RESOURCES.getDirectory()))) {
+                                packs.add(BuiltinPack.attach(path.toFile()));
+                            }
+                        }
+                    });
+
+        File folder = new File(configDir, mod.modID());
         if (folder.exists()) {
             if (folder.isDirectory()) {
                 File[] files = folder.listFiles(file -> file.getName().endsWith(".zip"));
@@ -197,7 +204,6 @@ public class BuiltinPack {
         } else {
             folder.mkdirs();
         }
-        packs.add(modPack);
     }
 
     /**
@@ -467,8 +473,7 @@ public class BuiltinPack {
         public static IoSupplier<InputStream> getResource(ResourceLocation p_250145_, Path p_251046_) {
             try {
                 List<String> list = FileUtil.decomposePath(p_250145_.getPath()).getPartialOrThrow();
-                String s = String.join("\\", list);
-                Path path = FileUtil.resolvePath(p_251046_, List.of(s));
+                Path path = FileUtil.resolvePath(p_251046_, list);
                 return Files.exists(path)
                        ? new Identifier.IoInputStreamMod(IoSupplier.create(path), path.toFile().lastModified())
                        : null;

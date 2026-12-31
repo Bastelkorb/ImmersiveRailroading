@@ -2,14 +2,12 @@ package cam72cam.mod.fluid;
 
 import cam72cam.mod.ModCore;
 import cam72cam.mod.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import cam72cam.mod.platform.fluid.IFluidHandler;
+import cam72cam.mod.platform.transfer.ContainerFluidHandler;
 import cam72cam.mod.resource.TransferContext;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -23,11 +21,10 @@ public interface ITank {
      * See ImmersiveRailroading's FreightTank for an example.
      */
     static ITank getTank(ItemStack inputCopy, Consumer<ItemStack> onUpdate) {
-        Optional<IFluidHandlerItem> handler = FluidUtil.getFluidHandler(inputCopy.internal());
-        if (handler.isEmpty()) {
+        ContainerFluidHandler internal = ContainerFluidHandler.of(inputCopy.internal());
+        if (internal == null) {
             return null;
         }
-        IFluidHandlerItem internal = handler.orElse(null);
         return new ITank() {
             @Override
             public FluidStack getContents() {
@@ -41,12 +38,12 @@ public interface ITank {
 
             @Override
             public boolean allows(Fluid fluid) {
-                return fluid.internal.stream().anyMatch(f -> internal.isFluidValid(0, new net.neoforged.neoforge.fluids.FluidStack(f, 1)));
+                return fluid.internal.stream().anyMatch(f -> internal.isFluidValid(0, new cam72cam.mod.platform.fluid.FluidStack(f, 1)));
             }
 
             @Override
             public int fill(FluidStack fluid, TransferContext context) {
-                IFluidHandlerItem temp = FluidUtil.getFluidHandler(inputCopy.copy().internal()).orElse(null);
+                ContainerFluidHandler temp = ContainerFluidHandler.of(inputCopy.internal());
                 temp.fill(fluid.internal, IFluidHandler.FluidAction.EXECUTE);
                 onUpdate.accept(new ItemStack(temp.getContainer()));
 
@@ -55,7 +52,7 @@ public interface ITank {
 
             @Override
             public FluidStack drain(FluidStack fluid, TransferContext context) {
-                IFluidHandlerItem temp = FluidUtil.getFluidHandler(inputCopy.copy().internal()).orElse(null);
+                ContainerFluidHandler temp = ContainerFluidHandler.of(inputCopy.internal());
                 temp.drain(fluid.internal, IFluidHandler.FluidAction.EXECUTE);
                 onUpdate.accept(new ItemStack(temp.getContainer()));
 
@@ -79,7 +76,7 @@ public interface ITank {
 
             @Override
             public boolean allows(Fluid fluid) {
-                return fluid.internal.stream().anyMatch(f -> internal.isFluidValid(i, new net.neoforged.neoforge.fluids.FluidStack(f, 1)));
+                return fluid.internal.stream().anyMatch(f -> internal.isFluidValid(i, new cam72cam.mod.platform.fluid.FluidStack(f, 1)));
             }
 
             @Override

@@ -18,6 +18,11 @@ import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.math.Vec3i;
 import cam72cam.mod.serialization.TagCompound;
 import cam72cam.mod.util.Facing;
+import cam72cam.mod.platform.Platform;
+import cam72cam.mod.platform.fluid.IFluidHandler;
+import cam72cam.mod.platform.transfer.BlockStorages;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.BlockPos;
@@ -44,13 +49,6 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.common.SpecialPlantable;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import org.apache.commons.lang3.NotImplementedException;
 
 import java.util.*;
@@ -109,7 +107,9 @@ public class World {
             return;
         }
 
-        if (getWorld(world) == null) {
+        World known = getWorld(world);
+        if (known == null || known.internal != world) {
+            // The client creates a new level when it respawns or reconnects, the old one is dropped some time later
             World worldWrap = new World(world);
             getWorldMap(world).put(worldWrap.getId(), worldWrap);
         }
@@ -124,7 +124,12 @@ public class World {
 
         CommonEvents.World.LOAD.subscribe(World::loadWorld);
 
-        CommonEvents.World.UNLOAD.subscribe(world -> getWorldMap(world).remove(id(world)));
+        CommonEvents.World.UNLOAD.subscribe(world -> {
+            World known = getWorld(world);
+            if (known != null && known.internal == world) {
+                getWorldMap(world).remove(id(world));
+            }
+        });
 
         CommonEvents.World.TICK.subscribe(world -> onTicks.forEach(fn -> fn.accept(get(world))));
 
@@ -139,19 +144,19 @@ public class World {
         });
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Environment(EnvType.CLIENT)
     private Iterable<net.minecraft.world.entity.Entity> clientEntities() {
-        return internal instanceof ClientLevel ? ((ClientLevel) internal).entitiesForRendering() : ((ServerLevel) internal).getEntities().getAll();
+        return internal instanceof ClientLevel ? ((ClientLevel) internal).entitiesForRendering() : ((ServerLevel) internal).getAllEntities();
     }
 
-    @OnlyIn(Dist.DEDICATED_SERVER)
+    @Environment(EnvType.SERVER)
     private Iterable<net.minecraft.world.entity.Entity> serverEntities() {
-        return ((ServerLevel) internal).getEntities().getAll();
+        return ((ServerLevel) internal).getAllEntities();
     }
 
     private void checkLoadedEntities() {
         Iterable<net.minecraft.world.entity.Entity> internalEntities;
-        if (FMLEnvironment.dist.isClient()) {
+        if (Platform.isClient()) {
             internalEntities = clientEntities();
         } else {
             internalEntities = serverEntities();
@@ -183,13 +188,12 @@ public class World {
         if (world == null) {
             return null;
         }
-        if (getWorld(world) == null) {
-            // WTF forge
-            // I should NOT need to do this
+        World known = getWorld(world);
+        if (known == null || known.internal != world) {
             loadWorld(world);
+            known = getWorld(world);
         }
-
-        return getWorld(world);
+        return known;
     }
 
     /** Based on dim/isRemote get the corresponding UMC world.  Not recommended for general use. */
@@ -645,9 +649,6 @@ public class World {
         if (block instanceof BushBlock) {
             return true;
         }
-        if (block.asItem() instanceof SpecialPlantable) {
-            return true;
-        }
         if (block instanceof LiquidBlock) {
             return true;
         }
@@ -678,20 +679,16 @@ public class World {
 
     /** Get the inventory at this block (accessed from given side) */
     public IInventory getInventory(Vec3i offset, Facing dir) {
-		if (dir != null) {
-			IItemHandler capability = internal.getCapability(TileEntity.ITEM_HANDLER_BLOCK, offset.internal(), dir.internal);
-            if (capability instanceof IItemHandlerModifiable) {
-                return IInventory.from((IItemHandlerModifiable) capability);
-            }
-		} else {
-            for(Facing facing : Facing.values()){
-                IItemHandler capability = internal.getCapability(TileEntity.ITEM_HANDLER_BLOCK, offset.internal(), facing.internal);
-                if (capability instanceof IItemHandlerModifiable) {
-                    return IInventory.from((IItemHandlerModifiable) capability);
-                }
+        if (dir != null) {
+            return IInventory.from(BlockStorages.findItems(internal, offset.internal(), dir.internal));
+        }
+        for (Facing facing : Facing.values()) {
+            IInventory inventory = getInventory(offset, facing);
+            if (inventory != null) {
+                return inventory;
             }
         }
-        return null;
+        return IInventory.from(BlockStorages.findItems(internal, offset.internal(), null));
     }
 
     /** Get the tank at this block (accessed from any side) */
@@ -708,19 +705,17 @@ public class World {
     /** Get the tank at this block (accessed from given side) */
     public List<ITank> getTank(Vec3i offset, Facing dir) {
         if (dir != null) {
-            IFluidHandler capability = internal.getCapability(TileEntity.FLUID_HANDLER_BLOCK, offset.internal(), dir.internal);
-            if (capability != null) {
-                return ITank.getTank(capability);
-            }
-        } else {
-            for(Facing facing : Facing.values()){
-                IFluidHandler capability = internal.getCapability(TileEntity.FLUID_HANDLER_BLOCK, offset.internal(), facing.internal);
-                if (capability != null) {
-                    return ITank.getTank(capability);
-                }
+            IFluidHandler handler = BlockStorages.findFluids(internal, offset.internal(), dir.internal);
+            return handler == null ? null : ITank.getTank(handler);
+        }
+        for (Facing facing : Facing.values()) {
+            List<ITank> tank = getTank(offset, facing);
+            if (tank != null) {
+                return tank;
             }
         }
-        return null;
+        IFluidHandler handler = BlockStorages.findFluids(internal, offset.internal(), null);
+        return handler == null ? null : ITank.getTank(handler);
     }
 
     /** Get stack equiv of block at pos (Unreliable!) */

@@ -104,7 +104,7 @@ public record RollAndOffsetInfo(
         this.zOffsetCtrls = List.copyOf(zOffsetCtrls);
     }
 
-    private RollAndOffsetInfo() {
+    public static RollAndOffsetInfo getDefault() {
         var arcLenFactors = List.of(0d, 1d);
         var rolls = List.of(new Vec3d(0, 0, 0), new Vec3d(1, 0, 0));
         var rollCtrls = List.of(new Vec3d(1d / 3, 0, 0), new Vec3d(1 + 1d / 3, 0, 0));
@@ -113,12 +113,8 @@ public record RollAndOffsetInfo(
         var zOffsets = List.of(new Vec3d(0, 0, 0), new Vec3d(1, 0, 0));
         var zOffsetCtrls = List.of(new Vec3d(1d / 3, 0, 0), new Vec3d(1 + 1d / 3, 0, 0));
 
-        this(RollAndVertOffsetAlignType.MID, true, true, false, false,
+        return new RollAndOffsetInfo(RollAndVertOffsetAlignType.MID, true, true, false, false,
             arcLenFactors, rolls, rollCtrls, yOffsets, yOffsetCtrls, zOffsets, zOffsetCtrls);
-    }
-
-    public static RollAndOffsetInfo getDefault() {
-        return new RollAndOffsetInfo();
     }
 
     public static class Mutable {

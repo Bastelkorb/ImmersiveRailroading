@@ -16,7 +16,6 @@ public class QuadTemplate {
 
     public final int tintIndex;
     public final boolean shade;
-    public final boolean ambientOcclusion;
 
     public final VertexFormat format;
 
@@ -32,7 +31,6 @@ public class QuadTemplate {
             Facing facing,
             int tintIndex,
             boolean shade,
-            boolean ambientOcclusion,
             VertexFormat format,
             BakedQuad source,
             List<BakedQuad> candidates,
@@ -46,7 +44,6 @@ public class QuadTemplate {
 
         this.tintIndex = tintIndex;
         this.shade = shade;
-        this.ambientOcclusion = ambientOcclusion;
 
         this.format = format;
 

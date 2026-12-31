@@ -1,5 +1,6 @@
 package cam72cam.mod.mixin.feat.data_registry;
 
+import cam72cam.mod.event.CommonEvents;
 import cam72cam.mod.event.platform.RegisterBlockTagEvent;
 import cam72cam.mod.event.platform.RegisterItemTagEvent;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -7,7 +8,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.TagLoader;
-import net.neoforged.fml.ModLoader;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -32,12 +32,10 @@ public class MixinTagCollection {
         switch (this.directory) {
             //Change me when minecraft version changes
             case "tags/block":
-                RegisterBlockTagEvent blockTagEvent = new RegisterBlockTagEvent(map);
-                ModLoader.postEvent(blockTagEvent);
+                CommonEvents.Hooks.blockTags(new RegisterBlockTagEvent(map));
                 break;
             case "tags/item":
-                RegisterItemTagEvent itemTagEvent = new RegisterItemTagEvent(map);
-                ModLoader.postEvent(itemTagEvent);
+                CommonEvents.Hooks.itemTags(new RegisterItemTagEvent(map));
                 break;
             default:
                 //Waiting for more...

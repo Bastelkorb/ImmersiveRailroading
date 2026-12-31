@@ -287,7 +287,7 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 						  .forEach(player -> player.asPlayer().sendMessage(
 								  PlayerMessage.translate(ChatText.AUGMENT_FILTER_FAIL.getRaw(), pos.x, pos.y, pos.z)));
 			}
-			compiledFilter = _ -> true;
+			compiledFilter = stock -> true;
 			return;
 		}
 		positive = positive.and(negative.negate());

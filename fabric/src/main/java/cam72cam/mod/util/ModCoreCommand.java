@@ -187,7 +187,7 @@ public class ModCoreCommand extends Command {
 		boolean hasChunkLocation = cx != null && cz != null;
 
 		List<net.minecraft.world.entity.Entity> entities = new ArrayList<>();
-		((ServerLevel) world.internal).getEntities().getAll().forEach(entities::add);
+		((ServerLevel) world.internal).getAllEntities().forEach(entities::add);
 
 		for (LevelChunk chunk : chunks) {
 			int teCount = chunk.getBlockEntities().size();

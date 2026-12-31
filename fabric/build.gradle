@@ -7,7 +7,6 @@ group = project.maven_group
 base { archivesName = project.archives_base_name }
 
 repositories {
-    maven { name = 'TeamOpenIndustry'; url = 'https://teamopenindustry.cc/maven'; content { includeGroup 'de.poizy' } }
     maven { name = 'TechReborn'; url = 'https://maven.modmuss50.me/'; content { includeGroup 'teamreborn' } }
     maven { name = 'SquidDev'; url = 'https://maven.squiddev.cc'; content { includeGroup 'cc.tweaked' } }
     maven { name = 'Gegy'; url = 'https://maven.gegy.dev/releases'; content { includeGroupByRegex 'dev\\.lambdaurora.*'; includeGroupByRegex 'dev\\.yumi.*' } }
@@ -28,13 +27,15 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
     // Bundled libraries (jar-in-jar)
-    implementation include("de.poizy:luaj-ir:${project.luaj_ir_version}")
+    implementation include("org.luaj:luaj-jse:${project.luaj_version}")
     implementation include("javax.vecmath:vecmath:${project.vecmath_version}")
     modImplementation include("teamreborn:energy:${project.energy_version}")
     modImplementation include("me.lucko:fabric-permissions-api:${project.permissions_version}")
 
     // Optional integrations, never required at runtime
     modCompileOnly "cc.tweaked:cc-tweaked-1.21.1-fabric-api:${project.cc_tweaked_version}"
+    modCompileOnly "maven.modrinth:iris:${project.iris_version}"
+    modCompileOnly "dev.lambdaurora.lambdynamiclights:lambdynamiclights-api:${project.lambdynlights_version}"
 }
 
 processResources {

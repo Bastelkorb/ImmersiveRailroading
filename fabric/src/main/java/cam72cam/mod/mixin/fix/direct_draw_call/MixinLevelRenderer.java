@@ -13,7 +13,7 @@ import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //TODO why don't work with shader?
@@ -37,21 +37,9 @@ public class MixinLevelRenderer {
     }
 
     //Enable depthMask if we have something special to render
-    @Redirect(method = "renderSnowAndRain", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;depthMask(Z)V", ordinal = 0))
-    public void allowDepthMask(boolean p_69459_) {
-        if (RenderContext.hasDeferred() && !ShaderHelper.isIrisShaderEnabled()) {
-            RenderSystem.depthMask(true);
-        } else {
-            RenderSystem.depthMask(p_69459_);
-        }
-    }
-
-    @Redirect(method = "renderWorldBorder", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;depthMask(Z)V", ordinal = 0))
-    public void allowBoarderDepthMask(boolean p_69459_) {
-        if (RenderContext.hasDeferred() && !ShaderHelper.isIrisShaderEnabled()) {
-            RenderSystem.depthMask(true);
-        } else {
-            RenderSystem.depthMask(p_69459_);
-        }
+    @ModifyArg(method = {"renderSnowAndRain", "renderWorldBorder"},
+            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;depthMask(Z)V", ordinal = 0, remap = false))
+    private boolean allowDepthMask(boolean original) {
+        return original || RenderContext.hasDeferred() && !ShaderHelper.isIrisShaderEnabled();
     }
 }

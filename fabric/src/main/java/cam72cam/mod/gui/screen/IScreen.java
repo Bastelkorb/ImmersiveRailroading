@@ -4,7 +4,7 @@ import cam72cam.mod.entity.Player;
 import cam72cam.mod.input.Keyboard;
 import cam72cam.mod.render.opengl.RenderState;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public interface IScreen {
     /** Called when screen is initially constructed */

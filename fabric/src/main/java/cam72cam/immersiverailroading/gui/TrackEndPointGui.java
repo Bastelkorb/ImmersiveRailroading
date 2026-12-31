@@ -119,7 +119,7 @@ public class TrackEndPointGui implements IScreen {
 
         // TrackGui
         trackGuiButton = new Button(screen, - width / 4, ytop, width / 2, height,
-                GuiText.TRACK_EXTRA_TO_MAIN.toString(), (_, _) -> {
+                GuiText.TRACK_EXTRA_TO_MAIN.toString(), (ignored, ignored2) -> {
             targetGuiOpenType = 0;
             onClose();
             if (te != null) {
@@ -130,9 +130,9 @@ public class TrackEndPointGui implements IScreen {
         });
 
         // Near/Far Label
-        nearLabel = new Button(screen, left_xStart, ytop, width - 30, height, GuiText.LABEL_NEAR.toString(), (_, _) -> {});
+        nearLabel = new Button(screen, left_xStart, ytop, width - 30, height, GuiText.LABEL_NEAR.toString(), (ignored, ignored2) -> {});
         nearLabel.setEnabled(false);
-        farLabel = new Button(screen, right_xStart, ytop, width - 30, height, GuiText.LABEL_FAR.toString(), (_, _) -> {});
+        farLabel = new Button(screen, right_xStart, ytop, width - 30, height, GuiText.LABEL_FAR.toString(), (ignored, ignored2) -> {});
         farLabel.setEnabled(false);
 
         ytop += height;

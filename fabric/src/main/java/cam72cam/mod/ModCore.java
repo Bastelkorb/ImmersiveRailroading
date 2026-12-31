@@ -1,5 +1,6 @@
 package cam72cam.mod;
 
+import cam72cam.mod.platform.Platform;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -7,38 +8,17 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-import cam72cam.mod.event.CommonEvents;
 import cam72cam.mod.resource.BuiltinPack;
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.server.packs.*;
-import net.minecraft.server.packs.resources.ReloadableResourceManager;
 
 import java.util.*;
 
-import net.minecraft.util.Unit;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
-import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.fml.loading.FMLLoader;
-import net.neoforged.fml.loading.FMLPaths;
-import net.neoforged.neoforge.common.CreativeModeTabRegistry;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.data.loading.DatagenModLoader;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.event.server.ServerStartingEvent;
-import net.minecraft.resources.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import cam72cam.mod.config.ConfigFile;
 import cam72cam.mod.entity.ModdedEntity;
 import cam72cam.mod.entity.sync.EntitySync;
-import cam72cam.mod.event.ClientEvents;
 import cam72cam.mod.input.Mouse;
 import cam72cam.mod.net.Packet;
 import cam72cam.mod.net.PacketDirection;
@@ -48,8 +28,6 @@ import cam72cam.mod.text.Command;
 import cam72cam.mod.util.MinecraftFiles;
 import cam72cam.mod.util.ModCoreCommand;
 import cam72cam.mod.world.ChunkManager;
-import net.minecraft.client.Minecraft;
-import net.minecraft.server.packs.*;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.SystemUtils;
@@ -58,7 +36,6 @@ import java.io.File;
 import java.io.IOException;
 
 /** UMC Mod, do not touch... */
-@net.neoforged.fml.common.Mod(ModCore.MODID)
 public class ModCore {
     public static final String MODID = "universalmodcore";
     public static final String NAME = "UniversalModCore";
@@ -77,48 +54,37 @@ public class ModCore {
         proxy.event(ModEvent.CONSTRUCT, ctr);
     }
 
-    /** Called during Mod Construction phase */
-    public ModCore(IEventBus modEventBus, Dist dist) {
-        System.out.println("Welcome to UniversalModCore!");
+    /** Created by the platform entrypoint, before any other mod is registered */
+    public ModCore() {
         instance = this;
-
+        logger = LogManager.getLogger(NAME);
+        info("Welcome to UniversalModCore!");
         ModCore.register(new Internal());
-        proxy.setup();
-
-        modEventBus.addListener(this::preInit);
-        modEventBus.addListener(this::init);
-        modEventBus.addListener(this::postInit);
-        //FMLJavaModLoadingContext.get().getModEventBus().addListener(this::serverStarting);
-        //FMLJavaModLoadingContext.get().getModEventBus().addListener(this::serverStarted);
-        CommonEvents.Item.CREATIVE_TAB.register(modEventBus);
-
-        NeoForge.EVENT_BUS.register(this);
     }
 
-    /** INIT Phase (Forge) */
-    public void preInit(FMLCommonSetupEvent event) {
-        logger = LogManager.getLogger();
+    /** The resource manager and OpenGL are available from now on, but nothing has been loaded yet (client only) */
+    public static void setupResources() {
+        proxy.setup();
+    }
+
+    /** INIT Phase */
+    public static void initialize() {
         proxy.event(ModEvent.INITIALIZE);
         hasResources = true;
     }
 
-    private boolean hasSetup = false;
+    private static boolean loaded = false;
 
-    /** SETUP Phase (Forge) */
-    public void init(InterModEnqueueEvent event) {
-        if(!hasSetup) {
-            hasSetup = true;
-            proxy.event(ModEvent.SETUP);
-        }
-    }
-
-    /** FINALIZE Phase (Forge) */
-    public void postInit(FMLLoadCompleteEvent event) {
+    /** SETUP and FINALIZE Phase */
+    public static void finish() {
+        proxy.event(ModEvent.SETUP);
         proxy.event(ModEvent.FINALIZE);
+
         for (Mod mod : mods) {
             File modDir = cacheFile(new Identifier(mod.modID(), "foo")).getParentFile();
-            if (modDir.exists() && modDir.isDirectory()) {
-                for (File file : modDir.listFiles()) {
+            File[] files = modDir.listFiles();
+            if (files != null) {
+                for (File file : files) {
                     if (!usedCacheFiles.contains(file)) {
                         ModCore.warn("Removing file cache entry: %s", file);
                         FileUtils.deleteQuietly(file);
@@ -126,29 +92,16 @@ public class ModCore {
                 }
             }
         }
+        loaded = true;
     }
 
-	@SubscribeEvent
-    public void serverStarting(ServerStartingEvent event) {
-		// Formerly for command registration
+    /** Has every phase before START been completed? */
+    public static boolean isLoaded() {
+        return loaded;
     }
 
-	/**
-	 * <pre>
-	 * Used to register commands.
-	 * Moved from {@link ModCore#serverStarting serverStarting()}
-	 * </pre>
-	 *
-	 * @param event
-	 */
-	@SubscribeEvent
-	public void registerCommands(RegisterCommandsEvent event) {
-		Command.registration(event.getDispatcher());
-	}
-
-    /** START Phase (Forge) */
-    @SubscribeEvent
-    public void serverStarted(ServerStartedEvent event) {
+    /** START Phase */
+    public static void serverStarted() {
         proxy.event(ModEvent.START);
     }
 
@@ -165,7 +118,7 @@ public class ModCore {
 
         /** Get config file for filename */
         public final Path getConfig(String fname) {
-            return Paths.get(FMLPaths.CONFIGDIR.get().toString(), fname);
+            return Platform.configDir().resolve(fname);
         }
 
         /* Standard logging functions */
@@ -191,8 +144,8 @@ public class ModCore {
         return mods;
     }
 
-    private static Proxy proxy = FMLEnvironment.dist.isClient() ? new ClientProxy() : new ServerProxy();
-    /** Hooked into forge's proxy system and fires off corresponding events */
+    private static Proxy proxy = Platform.isClient() ? new ClientProxy() : new ServerProxy();
+    /** Fires off the events which exist on this side */
     public static class Proxy {
         public Proxy() {
             proxy = this;
@@ -212,30 +165,11 @@ public class ModCore {
     public static class ClientProxy extends Proxy {
         static int MaxTextureSize = -1;
 
-        public ClientProxy() {
-            super();
-
-            if (DatagenModLoader.isRunningDataGen()) {
-                ModCore.warn("Skipping MaxTextureSize detection during data generation");
-                return;
-            }
-
-            if (FMLPaths.CONFIGDIR.get() != null) { /* not a test environment */
-                MaxTextureSize = RenderSystem.maxSupportedTextureSize();
-                ModCore.info("Detected GL_MAX_TEXTURE_SIZE as: %s", MaxTextureSize);
-            }
-        }
-
         @Override
         public void setup() {
-            if (Minecraft.getInstance() == null) {
-                // Instance can be null during data gen
-                return;
-            }
-            Config.getMaxTextureSize(); //populate
-
+            MaxTextureSize = RenderSystem.maxSupportedTextureSize();
+            ModCore.info("Detected GL_MAX_TEXTURE_SIZE as: %s", MaxTextureSize);
             BuiltinPack.loadClientResources();
-
             //Wrapper for lang format language files
             BuiltinPack.conditional(ident -> {
                 String path = ident.getPath();
@@ -339,22 +273,8 @@ public class ModCore {
         @Override
         public void clientEvent(ModEvent event) {
             switch (event) {
-                case CONSTRUCT:
-                    // Instance can be null during data gen
-                    if (Minecraft.getInstance() != null) {
-                        ((ReloadableResourceManager) Minecraft.getInstance().getResourceManager()).registerReloadListener((stage, resourceManager, preparationsProfiler, reloadProfiler, backgroundExecutor, gameExecutor) ->
-                                stage.wait(Unit.INSTANCE).thenRun(ClientEvents::fireReload).thenRun(BuiltinPack::reload));
-                    }
-                    break;
                 case SETUP:
-                    try {
-                        CreativeModeTabRegistry.recalculateItemCreativeModeTabs();
-                    } catch (Exception ex) {
-                        ModCore.catching(ex);
-                    }
                     Light.registerClient();
-                    //BlockRender.onPostColorSetup();
-                    //ClientEvents.fireReload();
             }
 
         }
@@ -442,7 +362,7 @@ public class ModCore {
 
     /* Loader Utils */
     public static String loaderBrand() {
-        return "neoforge";
+        return "fabric";
     }
 
     public static int mcVersion() {
@@ -450,10 +370,10 @@ public class ModCore {
     }
 
     public static String semanticVersion() {
-        return "1.21.1-neoforge";
+        return "1.21.1-fabric";
     }
 
     public static boolean isDevelopmentEnvironment() {
-        return !FMLLoader.isProduction();
+        return Platform.isDevelopment();
     }
 }

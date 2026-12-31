@@ -11,12 +11,9 @@ import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.net.Packet;
 import cam72cam.mod.serialization.TagField;
 import net.minecraft.client.Minecraft;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.function.Function;
 
-@OnlyIn(Dist.CLIENT)
 public class Mouse {
     /**
      * Checks if the left mouse button is currently pressed.
@@ -55,7 +52,7 @@ public class Mouse {
      * @return  the screen space mouse position from the start point of dragging, or {@code null} if the mouse is not pressed.
      */
     public static Vec3d getDrag() {
-        return ClientEvents.ClientEventBus.getDragPos();
+        return ClientEvents.Hooks.getDragPos();
     }
 
     /**

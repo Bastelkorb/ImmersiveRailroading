@@ -1,12 +1,13 @@
 package cam72cam.mod.item;
 
-import cam72cam.mod.event.CommonEvents;
+import cam72cam.mod.ModCore;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import cam72cam.mod.mixin.accessor.ACreativeModeTab;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.CreativeModeTabs;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,8 +15,6 @@ import java.util.function.Supplier;
 
 /** Creates/Registers a creative tab for custom items */
 public class CreativeTab {
-    private static ResourceKey<CreativeModeTab> lastTab = CreativeModeTabs.SPAWN_EGGS;
-
     public CreativeModeTab internal;
 
     // TODO expose existing creative tabs as constants to be used by mods
@@ -24,28 +23,23 @@ public class CreativeTab {
 
     /** */
     public CreativeTab(String label, Supplier<ItemStack> stack) {
-        ResourceKey<CreativeModeTab> key = lastTab;
-        DeferredHolder<CreativeModeTab, CreativeModeTab> register = CommonEvents.Item.CREATIVE_TAB.register(label, () -> {
-            CreativeModeTab.Builder builder = CreativeModeTab.builder();
-            builder.title(Component.translatable("itemGroup." + label));
-            builder.icon(() -> stack.get().internal());
-            builder.displayItems((params, output) -> {
-                for (CustomItem customItem : inject) {
-                    for (ItemStack itemVariant : customItem.getItemVariants(CreativeTab.this)) {
-                        output.accept(itemVariant.internal(), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
-                    }
-                    for (ItemStack itemVariant : customItem.getItemVariants(null)) {
-                        output.accept(itemVariant.internal(), CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
-                    }
-                }
-            });
-            builder.withTabsBefore(key);
-
-            internal = builder.build();
-            ACreativeModeTab.from(internal).setUMCTab();
-            return internal;
-        });
-        lastTab = register.getKey();
+        internal = FabricItemGroup.builder()
+                                  .title(Component.translatable("itemGroup." + label))
+                                  .icon(() -> stack.get().internal())
+                                  .displayItems((params, output) -> {
+                                      for (CustomItem customItem : inject) {
+                                          for (ItemStack itemVariant : customItem.getItemVariants(CreativeTab.this)) {
+                                              output.accept(itemVariant.internal(), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
+                                          }
+                                          for (ItemStack itemVariant : customItem.getItemVariants(null)) {
+                                              output.accept(itemVariant.internal(), CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
+                                          }
+                                      }
+                                  })
+                                  .build();
+        ACreativeModeTab.from(internal).setUMCTab();
+        ResourceLocation id = label.contains(":") ? ResourceLocation.parse(label) : ResourceLocation.fromNamespaceAndPath(ModCore.MODID, label);
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id, internal);
     }
 
     /** Wraps minecraft's tabs, don't use directly */

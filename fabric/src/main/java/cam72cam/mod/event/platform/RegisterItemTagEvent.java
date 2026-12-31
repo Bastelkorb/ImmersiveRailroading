@@ -7,8 +7,6 @@ import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.world.item.Item;
-import net.neoforged.bus.api.Event;
-import net.neoforged.fml.event.IModBusEvent;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -18,7 +16,7 @@ import java.util.Map;
 /**
  * Fired when item tag datapacks are reloaded
  */
-public class RegisterItemTagEvent extends Event implements IModBusEvent {
+public class RegisterItemTagEvent {
     private final Map<ResourceLocation, List<TagLoader.EntryWithSource>> map;
 
     public RegisterItemTagEvent(Map<ResourceLocation, List<TagLoader.EntryWithSource>> map) {

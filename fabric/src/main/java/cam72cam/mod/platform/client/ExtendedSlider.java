@@ -1,0 +1,58 @@
+package cam72cam.mod.platform.client;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+
+import java.text.DecimalFormat;
+
+/** Slider with a value between an arbitrary minimum and maximum */
+@Environment(EnvType.CLIENT)
+public class ExtendedSlider extends AbstractSliderButton {
+    private final Component prefix;
+    private final Component suffix;
+    private final double minValue;
+    private final double maxValue;
+    private final DecimalFormat format;
+
+    /** @param precision Number of displayed decimal places */
+    public ExtendedSlider(int x, int y, int width, int height, Component prefix, Component suffix,
+                          double minValue, double maxValue, double currentValue, int precision) {
+        super(x, y, width, height, Component.empty(), 0);
+        this.prefix = prefix;
+        this.suffix = suffix;
+        this.minValue = minValue;
+        this.maxValue = maxValue;
+        this.format = new DecimalFormat(precision > 0 ? "0." + "0".repeat(precision) : "0");
+        this.value = toFraction(currentValue);
+        this.updateMessage();
+    }
+
+    private double toFraction(double value) {
+        return maxValue == minValue ? 0 : Mth.clamp((value - minValue) / (maxValue - minValue), 0, 1);
+    }
+
+    public double getValue() {
+        return minValue + value * (maxValue - minValue);
+    }
+
+    public int getValueInt() {
+        return (int) Math.round(getValue());
+    }
+
+    public void setValue(double value) {
+        this.value = toFraction(value);
+        this.updateMessage();
+    }
+
+    @Override
+    protected void updateMessage() {
+        this.setMessage(Component.empty().append(prefix).append(format.format(getValue())).append(suffix));
+    }
+
+    @Override
+    protected void applyValue() {
+    }
+}

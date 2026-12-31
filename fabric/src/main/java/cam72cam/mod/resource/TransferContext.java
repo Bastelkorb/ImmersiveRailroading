@@ -1,6 +1,6 @@
 package cam72cam.mod.resource;
 
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import cam72cam.mod.platform.fluid.IFluidHandler;
 import org.jetbrains.annotations.ApiStatus;
 
 /**
