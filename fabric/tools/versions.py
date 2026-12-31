@@ -225,6 +225,9 @@ def affected(matrix, commit):
             result |= legacy
         elif re.match(r"fabric/versions/[^/]+/src/", path):
             result |= {path.split("/")[2]} & modern
+        elif match := re.match(r"fabric/src/before([0-9.]+)/", path):
+            # Classes that only older versions use
+            result |= {version for version in modern if [int(part) for part in version.split(".")] < [int(part) for part in match[1].split(".")]}
         elif path.startswith("fabric/src/"):
             old, new = git("show", f"{commit}:{path}"), git("show", f"HEAD:{path}")
             result |= {version for version in modern if variant(old, version) != variant(new, version)}

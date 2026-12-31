@@ -322,8 +322,8 @@ public class TagCompound {
 
 
             BlockPos blockpos = new BlockPos(ted.get("data").internal.getInt("x"), ted.get("data").internal.getInt("y"), ted.get("data").internal.getInt("z"));
-            net.minecraft.world.level.block.entity.BlockEntity te = net.minecraft.world.level.block.entity.BlockEntity.loadStatic(blockpos, Blocks.AIR.defaultBlockState(), ted.get("data").internal /*? if >=1.20.5 {*/, world.internal.registryAccess()/*?}*/);
-            te.setLevel(world.internal);
+            net.minecraft.world.level.block.entity.BlockEntity te = net.minecraft.world.level.block.entity.BlockEntity.loadStatic(/*? if >=1.17 {*/blockpos, /*?}*/Blocks.AIR.defaultBlockState(), ted.get("data").internal /*? if >=1.20.5 {*/, world.internal.registryAccess()/*?}*/);
+            ((TileEntity) te).setLevel(world.internal);
             assert te instanceof TileEntity;
             return (T) ((TileEntity) te).instance();
         });

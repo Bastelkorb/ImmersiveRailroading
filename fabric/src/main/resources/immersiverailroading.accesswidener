@@ -33,6 +33,7 @@ accessible field net/minecraft/world/entity/item/ItemEntity age I
 accessible field net/minecraft/world/entity/item/ItemEntity thrower Ljava/util/UUID;
 #? if >=1.19.4
 accessible field net/minecraft/world/entity/item/ItemEntity target Ljava/util/UUID;
+#? if >=1.17
 accessible field net/minecraft/world/level/entity/EntitySection storage Lnet/minecraft/util/ClassInstanceMultiMap;
 accessible method net/minecraft/world/phys/shapes/VoxelShape <init> (Lnet/minecraft/world/phys/shapes/DiscreteVoxelShape;)V
 accessible field net/minecraft/world/phys/shapes/VoxelShape shape Lnet/minecraft/world/phys/shapes/DiscreteVoxelShape;
@@ -65,4 +66,8 @@ accessible method net/minecraft/world/item/component/CustomData <init> (Lnet/min
 #accessible method net/minecraft/server/packs/FilePackResources <init> (Ljava/lang/String;Lnet/minecraft/server/packs/FilePackResources$SharedZipFileAccess;ZLjava/lang/String;)V
 #accessible field net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket KNOWN_TYPES Ljava/util/Map;
 #mutable field net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket KNOWN_TYPES Ljava/util/Map;
+#?}
+#? if <1.17 {
+#accessible field net/minecraft/client/MouseHandler isMiddlePressed Z
+#accessible field net/minecraft/client/renderer/block/model/BakedQuad sprite Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;
 #?}

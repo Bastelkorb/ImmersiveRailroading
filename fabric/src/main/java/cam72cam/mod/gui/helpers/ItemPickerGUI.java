@@ -116,7 +116,12 @@ public class ItemPickerGUI {
             int stacksX = this.width * 7 / 8 / 32;
             int stacksY = this.height * 7 / 8 / 32;
 
+            //? if >=1.17 {
             this.clearWidgets();
+            //?} else {
+            /*this.buttons.clear();
+            this.children.clear();
+            *///?}
             this.buttonCoordList.clear();
 
             if (search == null) {

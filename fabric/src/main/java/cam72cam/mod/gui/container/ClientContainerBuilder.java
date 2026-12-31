@@ -251,6 +251,7 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
         }
 
         TextureAtlasSprite sprite = minecraft.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(ResourceLocation.tryParse(spriteId));
+        //? if >=1.17
         RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
         graphics.blit(x, y, 0, 16, 16, sprite);
     }
@@ -266,7 +267,7 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
         graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 4210752, false);
      }
     private void drawPlayerInventoryLabel(int x, int y){
-        graphics.drawString(this.font, this.playerInventoryTitle, centerX + x, centerY + y, 4210752, false);
+        graphics.drawString(this.font, /*? if >=1.17 {*/this.playerInventoryTitle/*?} else {*//*this.inventory.getDisplayName()*//*?}*/, centerX + x, centerY + y, 4210752, false);
     }
 
     @Override

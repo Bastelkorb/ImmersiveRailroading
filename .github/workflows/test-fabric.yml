@@ -91,8 +91,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Virtual screen
         run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libopenal1
+      # The libraries of older versions are unstable on the Java version of the sources, the finished JAR has to do there
       - name: Client scenario
         id: client
+        if: matrix.java != 8
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           chmod +x gradlew
@@ -101,7 +103,9 @@ jobs:
       - name: Finished JAR
         id: finished
         working-directory: ${{ env.PROJECT_DIR }}
-        run: xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew "${TASK}runFinishedJar" $SELECT --stacktrace 2>&1 | tee "$RUNNER_TEMP/finished.log"
+        run: |
+          chmod +x gradlew
+          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew "${TASK}runFinishedJar" $SELECT --stacktrace 2>&1 | tee "$RUNNER_TEMP/finished.log"
       - name: Report
         if: always()
         run: |

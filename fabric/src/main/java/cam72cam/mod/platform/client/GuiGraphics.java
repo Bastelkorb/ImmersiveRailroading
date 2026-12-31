@@ -60,8 +60,13 @@ public class GuiGraphics {
     }
 
     private static void bind(ResourceLocation texture) {
+        //? if >=1.17 {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, texture);
+        //?} else {
+        /^RenderSystem.color4f(1, 1, 1, 1);
+        Minecraft.getInstance().getTextureManager().bind(texture);
+        ^///?}
     }
 
     public void drawString(Font font, Component text, int x, int y, int color, boolean shadow) {
@@ -82,11 +87,21 @@ public class GuiGraphics {
 
     public void renderTooltip(Font font, ItemStack stack, int x, int y) {
         Screen screen = Minecraft.getInstance().screen;
+        //? if >=1.17 {
         screen.renderTooltip(pose, screen.getTooltipFromItem(stack), stack.getTooltipImage(), x, y);
+        //?} else {
+        /^screen.renderComponentTooltip(pose, screen.getTooltipFromItem(stack), x, y);
+        ^///?}
     }
 
+    //? if >=1.17 {
     public void renderTooltip(Font font, List<Component> lines, Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> image, int x, int y) {
         Minecraft.getInstance().screen.renderTooltip(pose, lines, image, x, y);
     }
+    //?} else {
+    /^public void renderTooltip(Font font, List<Component> lines, Optional<Object> image, int x, int y) {
+        Minecraft.getInstance().screen.renderComponentTooltip(pose, lines, x, y);
+    }
+    ^///?}
 }
 *///?}

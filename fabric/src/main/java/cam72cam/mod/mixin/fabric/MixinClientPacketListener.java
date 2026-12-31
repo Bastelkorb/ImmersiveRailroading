@@ -53,6 +53,7 @@ public class MixinClientPacketListener {
     @org.spongepowered.asm.mixin.Unique
     private final java.util.Map<Integer, net.minecraft.nbt.CompoundTag> spawnData$immersiverailroading = new java.util.HashMap<>();
 
+    //? if >=1.17 {
     @Inject(method = "handleAddEntity", at = @At("TAIL"))
     private void entityAdded(net.minecraft.network.protocol.game.ClientboundAddEntityPacket packet, CallbackInfo ci) {
         net.minecraft.nbt.CompoundTag data = spawnData$immersiverailroading.remove(packet.getId());
@@ -60,6 +61,24 @@ public class MixinClientPacketListener {
             entity.readSpawnData(data);
         }
     }
+    //?} else {
+    /^/^¹ The game only creates its own types of entities here ¹^/
+    @Inject(method = "handleAddEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/util/thread/BlockableEventLoop;)V", shift = At.Shift.AFTER), cancellable = true)
+    private void addEntity(net.minecraft.network.protocol.game.ClientboundAddEntityPacket packet, CallbackInfo ci) {
+        net.minecraft.nbt.CompoundTag data = spawnData$immersiverailroading.remove(packet.getId());
+        if (data == null) {
+            return;
+        }
+        net.minecraft.world.entity.Entity entity = packet.getType().create(level);
+        entity.setPacketCoordinates(packet.getX(), packet.getY(), packet.getZ());
+        entity.moveTo(packet.getX(), packet.getY(), packet.getZ(), packet.getyRot() * 360 / 256f, packet.getxRot() * 360 / 256f);
+        entity.setId(packet.getId());
+        entity.setUUID(packet.getUUID());
+        level.putNonPlayerEntity(packet.getId(), entity);
+        ((SpawnDataEntity) entity).readSpawnData(data);
+        ci.cancel();
+    }
+    ^///?}
     *///?}
 
     //? if <1.18 {
@@ -67,7 +86,7 @@ public class MixinClientPacketListener {
     @Inject(method = "handleBlockEntityData", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/util/thread/BlockableEventLoop;)V", shift = At.Shift.AFTER), cancellable = true)
     private void updateTile(net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket packet, CallbackInfo ci) {
         if (level.getBlockEntity(packet.getPos()) instanceof cam72cam.mod.block.tile.TileEntity tile) {
-            tile.load(packet.getTag());
+            tile.load(/^? if <1.17 {^//^tile.getBlockState(), ^//^?}^/packet.getTag());
             ci.cancel();
         }
     }

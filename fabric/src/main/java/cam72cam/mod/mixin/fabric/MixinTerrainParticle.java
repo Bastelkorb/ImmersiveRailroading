@@ -15,10 +15,22 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(TerrainParticle.class)
 public class MixinTerrainParticle {
+    //? if >=1.17 {
     @ModifyExpressionValue(
             method = "<init>(Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDDLnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z"))
     private boolean untinted(boolean isGrass, ClientLevel level, double x, double y, double z, double dx, double dy, double dz, BlockState state, BlockPos pos) {
         return isGrass || state.getBlock() instanceof BlockType.BlockInternal;
     }
+    //?} else {
+    /*@org.spongepowered.asm.mixin.Shadow
+    @org.spongepowered.asm.mixin.Final
+    private BlockState blockState;
+
+    // Both of them
+    @ModifyExpressionValue(method = "init*", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z"))
+    private boolean untinted(boolean isGrass) {
+        return isGrass || blockState.getBlock() instanceof BlockType.BlockInternal;
+    }
+    *///?}
 }

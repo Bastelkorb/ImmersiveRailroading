@@ -12,7 +12,7 @@ Stonecutter bleibt: Alle Fabric-Versionen ab 1.14.4 entstehen aus einem Quellcod
 
 - `defaults`: was für alle Ziele gilt (Loader, Gradle, Loom). Jedes Ziel kann es überschreiben.
 - `targets`: die Build-Ziele mit Java-Versionen (`game` für das Spiel, `compile` zum Übersetzen, `gradle` für Gradle selbst), Fabric API, Namen der Minecraft-Klassen (`mappings`) und Abhängigkeiten.
-- `status`: `in-development`, `supported` oder `blocked`. `supported` setzt ein Mensch, und die Prüfung lässt es nur zu, wenn Build, Spieltests, Client und fertige JAR bestanden sind.
+- `status`: `in-development`, `supported` oder `blocked`. `supported` wird von Hand gesetzt, nie von einer Automatik, und die Prüfung lässt es nur zu, wenn Build, Spieltests, Client und fertige JAR bestanden sind.
 - `build` und `tests`: Ergebnis von Build und Tests, getrennt voneinander.
 - `compatible_releases`: weitere Minecraft-Versionen, die nachweislich mit einem vorhandenen Ziel laufen.
 - `checked_until`: neueste Minecraft-Version, die schon betrachtet wurde.
@@ -84,4 +84,11 @@ python tools/check_jar.py build/libs/ImmersiveRailroading-Fabric-1.20.1.jar 1.20
 gradlew :1.20.1:runGametest -Pmc=1.20.1
 gradlew :1.20.1:runClientTest -Pmc=1.20.1
 gradlew :1.20.1:runFinishedJar -Pmc=1.20.1
+gradlew :1.20.1:runFinishedJar -Pmc=1.20.1
 ```
+
+## Besonderheiten vor 1.17
+
+- Klassen, die dort völlig anders aussehen (Grafik ohne Shader, Energie, Verwaltung der Entities), liegen in `fabric/src/before1.17/java` und ersetzen die gleichnamigen aus `fabric/src/main/java`. Änderungen daran bauen nur diese Versionen neu.
+- Das Spiel und die Fabric API haben dort noch keine Spieltests. `fabric/src/before1.17/gametest` enthält einen eigenen kleinen Läufer für dieselben Tests. `runGametest` startet dafür die fertige JAR in einem Client auf der Java-Version des Spiels.
+- `runClientTest` ist dort nicht verlässlich: LWJGL 3.2.2 stürzt auf Java 21 mit beschädigtem Speicher ab. `runFinishedJar` spielt denselben Durchlauf auf Java 8.

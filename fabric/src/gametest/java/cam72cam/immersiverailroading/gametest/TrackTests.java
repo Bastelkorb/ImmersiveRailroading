@@ -100,9 +100,9 @@ public class TrackTests implements FabricGameTest {
 
         BlockEntity internal = parent.internal;
         CompoundTag data = internal./*? if >=1.20.5 {*/saveWithFullMetadata(site.level.registryAccess())/*?} else if >=1.18 {*//*saveWithFullMetadata()*//*?} else {*//*save(new CompoundTag())*//*?}*/;
-        BlockEntity loaded = BlockEntity.loadStatic(internal.getBlockPos(), internal.getBlockState(), data/*? if >=1.20.5 {*/, site.level.registryAccess()/*?}*/);
+        BlockEntity loaded = BlockEntity.loadStatic(/*? if >=1.17 {*/internal.getBlockPos(), /*?}*/internal.getBlockState(), data/*? if >=1.20.5 {*/, site.level.registryAccess()/*?}*/);
         Site.check(loaded != null, "Not loaded");
-        site.level.setBlockEntity(loaded);
+        site.level.setBlockEntity(/*? if <1.17 {*//*internal.getBlockPos(), *//*?}*/loaded);
 
         TileRail again = site.world.getBlockEntity(new Vec3i(internal.getBlockPos()), TileRail.class);
         Site.check(again != null && again != parent, "Has not been replaced");

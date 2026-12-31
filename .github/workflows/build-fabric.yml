@@ -115,7 +115,17 @@ jobs:
       - name: Game tests
         id: tests
         working-directory: ${{ env.PROJECT_DIR }}
-        run: ./gradlew "${TASK}runGametest" $SELECT --stacktrace 2>&1 | tee "$RUNNER_TEMP/tests.log"
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+        run: |
+          screen=()
+          # The game has no server for tests before 1.17, they run in the client
+          if [ "${{ matrix.java }}" = 8 ]; then
+            sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libopenal1
+            screen=(xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX")
+          fi
+          "${screen[@]}" ./gradlew "${TASK}runGametest" $SELECT --stacktrace 2>&1 | tee "$RUNNER_TEMP/tests.log"
       - name: Report
         if: always()
         run: |

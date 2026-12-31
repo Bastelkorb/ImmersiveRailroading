@@ -34,7 +34,7 @@ public class WorldEntityTracker {
     public WorldEntityTracker() {}
 
     public void join(ModdedEntity entity) {
-        long chunk = SectionPos.asLong(entity.blockPosition());
+        long chunk = SectionPos.of(entity.blockPosition()).asLong();
 
         lock.writeLock().lock();
         try {
@@ -51,7 +51,7 @@ public class WorldEntityTracker {
     }
 
     public void leave(ModdedEntity entity) {
-        long chunk = SectionPos.asLong(entity.blockPosition());
+        long chunk = SectionPos.of(entity.blockPosition()).asLong();
 
         lock.writeLock().lock();
         try {

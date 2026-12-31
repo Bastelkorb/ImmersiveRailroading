@@ -366,7 +366,7 @@ public class World {
 
     /** Kill an entity */
     public void removeEntity(Entity entity) {
-        entity.internal.remove(!isClient ? net.minecraft.world.entity.Entity.RemovalReason.KILLED : net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); // TODO MAYBE BORK
+        entity.internal.remove(/*? if >=1.17 {*/!isClient ? net.minecraft.world.entity.Entity.RemovalReason.KILLED : net.minecraft.world.entity.Entity.RemovalReason.DISCARDED/*?}*/); // TODO MAYBE BORK
     }
 
     /** Force a chunk for up to 5s */
@@ -425,7 +425,7 @@ public class World {
         TagCompound data = TileEntity.legacyConverter(datain);
         //We don't know the actual block state, pass in a default one here to avoid NPE for mixins
         BlockPos blockpos = new BlockPos(data.internal.getInt("x"), data.internal.getInt("y"), data.internal.getInt("z"));
-        TileEntity te = (TileEntity) TileEntity.loadStatic(blockpos, Blocks.AIR.defaultBlockState(), data.internal/*? if >=1.20.5 {*/, internal.registryAccess()/*?}*/);
+        TileEntity te = (TileEntity) TileEntity.loadStatic(/*? if >=1.17 {*/blockpos, /*?}*/Blocks.AIR.defaultBlockState(), data.internal/*? if >=1.20.5 {*/, internal.registryAccess()/*?}*/);
         if (te == null) {
             ModCore.warn("BAD TE DATA " + data);
             return null;
@@ -441,8 +441,12 @@ public class World {
     public void setBlockEntity(Vec3i pos, BlockEntity entity) {
         if (entity != null) {
             entity.internal.setPos(pos.internal());
+            //? if >=1.17 {
             entity.internal.setBlockState(internal.getBlockState(pos.internal()));
             internal.setBlockEntity(entity.internal);
+            //?} else {
+            /*internal.setBlockEntity(pos.internal(), entity.internal);
+            *///?}
             entity.markDirty();
         } else {
             internal.removeBlockEntity(pos.internal());
@@ -679,9 +683,11 @@ public class World {
         if (block instanceof SnowLayerBlock || block == Blocks.SNOW_BLOCK) {
             return true;
         }
+        //? if >=1.17 {
         if (block instanceof PowderSnowBlock) {
             return true;
         }
+        //?}
         if (block instanceof LeavesBlock) {
             return true;
         }

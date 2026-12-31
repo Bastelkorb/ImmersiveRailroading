@@ -63,7 +63,7 @@ public class Player extends Entity {
     }
 
     public IInventory getInventory() {
-        return IInventory.from(internal.getInventory());
+        return IInventory.from(internal./*? if >=1.17 {*/getInventory()/*?} else {*//*inventory*//*?}*/);
     }
 
     /** Force the player to click a block */

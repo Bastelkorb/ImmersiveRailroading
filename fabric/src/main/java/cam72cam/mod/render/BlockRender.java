@@ -31,6 +31,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+//? if >=1.17
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
@@ -63,11 +64,13 @@ public class BlockRender {
     /** Internal, do not use.  Is fired by UMC directly once all blocks are registered */
     public static void registerClientEvents() {
         renderers.forEach((type, render) -> {
-            /*? if >=1.19.4 {*/BlockEntityRenderers/*?} else {*//*net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry*//*?}*/.register(TileEntity.getType(type), (ted) -> new BlockEntityRenderer<TileEntity>() {
+            /*? if >=1.19.4 {*/BlockEntityRenderers/*?} else if >=1.17 {*//*net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry*//*?} else {*//*net.fabricmc.fabric.api.client.rendereregistry.v1.BlockEntityRendererRegistry.INSTANCE*//*?}*/.register(TileEntity.getType(type), (ted) -> new BlockEntityRenderer<TileEntity>(/*? if <1.17 {*//*ted*//*?}*/) {
+                //? if >=1.17 {
                 @Override
                 public boolean shouldRender(TileEntity p_173568_, Vec3 p_173569_) {
                     return p_173568_.instance() == null || Vec3.atCenterOf(p_173568_.getBlockPos()).closerThan(p_173569_, p_173568_.instance().getRenderDistance());
                 }
+                //?}
 
                 @Override
                 public void render(TileEntity te, float partialTicks, PoseStack var3, MultiBufferSource var4, int combinedLightIn, int var6) {

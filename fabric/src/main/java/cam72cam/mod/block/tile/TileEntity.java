@@ -86,6 +86,7 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
      * @param id Block Entity ID
      */
     public TileEntity(Identifier id) {
+        //? if >=1.17 {
         super(types.get(id.toString()), new BlockPos.MutableBlockPos() {
             @Override
             public BlockPos immutable() {
@@ -93,6 +94,9 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
             }
         }, new StateDefinition.Builder<Block, BlockState>(BuiltInRegistries.BLOCK.get(id.internal))
                 .create(Block::defaultBlockState, BlockState::new).any());
+        //?} else {
+        /*super(types.get(id.toString()));
+        *///?}
         instance = registry.get(id.toString()).get();
         instance.internal = this;
     }
@@ -105,9 +109,24 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
     }
     //?}
 
+    //? if >=1.17 {
     public void setPos(BlockPos pos) {
         ((BlockPos.MutableBlockPos)worldPosition).set(pos);
     }
+    //?} else {
+    /*public void setPos(BlockPos pos) {
+        setPosition(pos);
+    }
+
+    public void setLevel(net.minecraft.world.level.Level level) {
+        setLevelAndPosition(level, worldPosition);
+    }
+
+    @Override
+    public double getViewDistance() {
+        return instance() != null ? instance().getRenderDistance() : super.getViewDistance();
+    }
+    *///?}
 
     public static TagCompound legacyConverter(TagCompound data) {
         for (Function<CompoundTag, BlockState> migration : migrations) {
@@ -130,7 +149,7 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
                     myState = blocks.get(data.getString("instanceId")).internal.defaultBlockState();
                 }
                 BlockPos pos = new BlockPos(data.getInt("x"), data.getInt("y"), data.getInt("z"));
-                data.putString("id", BlockEntityType.getKey(((EntityBlock)myState.getBlock()).newBlockEntity(pos, Blocks.AIR.defaultBlockState()).getType()).toString());
+                data.putString("id", BlockEntityType.getKey(((EntityBlock)myState.getBlock()).newBlockEntity(/*? if >=1.17 {*/pos, Blocks.AIR.defaultBlockState()/*?} else {*//*null*//*?}*/).getType()).toString());
                 return myState;
             }
             return null;
@@ -170,10 +189,12 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
         BlockEntity example = instance.get();
 
         CommonEvents.Tile.REGISTER.subscribe(helper -> {
-            BlockEntityType<TileEntity> type = new BlockEntityType<>((pos, state) -> {
+            BlockEntityType<TileEntity> type = new BlockEntityType<>((/*? if >=1.17 {*/pos, state/*?}*/) -> {
                 TileEntity tile = example.supplier(id);
+                //? if >=1.17 {
                 tile.setBlockState(state);
                 tile.setPos(pos);
+                //?}
                 return tile;
             }, Set.of(blockType.internal), null);
             types.put(id.toString(), type);
@@ -216,9 +237,12 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
     //? if >=1.20.5 {
     public final void loadAdditional(CompoundTag compound, HolderLookup.Provider provider) {
         super.loadAdditional(compound, provider);
-    //?} else {
+    //?} else if >=1.17 {
     /*public final void load(CompoundTag compound) {
         super.load(compound);
+    *///?} else {
+    /*public final void load(BlockState state, CompoundTag compound) {
+        super.load(state, compound);
     *///?}
         if (level != null && level.isClientSide) {
             // Vanilla uses this method for everything the server sends (chunk data and getUpdatePacket)

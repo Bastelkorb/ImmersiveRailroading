@@ -13,7 +13,7 @@ import cam72cam.mod.resource.Identifier;
  *
  * @see BlockEntityTickable
  */
-public class TileEntityTickable extends TileEntity {
+public class TileEntityTickable extends TileEntity /*? if <1.17 {*//*implements net.minecraft.world.level.block.entity.TickableBlockEntity*//*?}*/ {
     static {
 
         registerLegacyTE(new Identifier(ModCore.MODID, "hack_tickable"));
@@ -43,6 +43,11 @@ public class TileEntityTickable extends TileEntity {
                 return;
             }
         }
+        //? if <1.17 {
+        /*if (level.isClientSide && !tickable.shouldTickOnClient()) {
+            return;
+        }
+        *///?}
         tickable.update();
     }
 }

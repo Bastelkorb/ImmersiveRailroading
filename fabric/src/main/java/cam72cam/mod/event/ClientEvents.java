@@ -118,7 +118,7 @@ public class ClientEvents {
         }
 
         public static void tick() {
-            if (!hasHacked && ModCore.isLoaded() && GameRenderer.getRendertypeCutoutShader() != null) {
+            if (!hasHacked && ModCore.isLoaded() && /*? if >=1.17 {*/GameRenderer.getRendertypeCutoutShader() != null/*?} else {*//*Minecraft.getInstance().getOverlay() == null*//*?}*/) {
                 hasHacked = true;
                 HACKS.execute(Runnable::run);
             }

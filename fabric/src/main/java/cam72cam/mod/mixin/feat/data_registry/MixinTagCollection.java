@@ -27,9 +27,22 @@ public class MixinTagCollection {
     @Final
     private String directory;
 
+    //? if >=1.17 {
     @WrapMethod(method = "load")
     public Map<ResourceLocation, /*? if >=1.19.3 {*/List<TagLoader.EntryWithSource>/*?} else {*//*net.minecraft.tags.Tag.Builder*//*?}*/> onRegisterTag(ResourceManager p_144496_, Operation<Map<ResourceLocation, /*? if >=1.19.3 {*/List<TagLoader.EntryWithSource>/*?} else {*//*net.minecraft.tags.Tag.Builder*//*?}*/>> original) {
         Map<ResourceLocation, /*? if >=1.19.3 {*/List<TagLoader.EntryWithSource>/*?} else {*//*net.minecraft.tags.Tag.Builder*//*?}*/> map = original.call(p_144496_);
+        umc$fire(map);
+        return map;
+    }
+    //?} else {
+    /*@org.spongepowered.asm.mixin.injection.Inject(method = "load", at = @org.spongepowered.asm.mixin.injection.At("HEAD"))
+    public void onRegisterTag(Map<ResourceLocation, net.minecraft.tags.Tag.Builder> map, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<?> ci) {
+        umc$fire(map);
+    }
+    *///?}
+
+    @org.spongepowered.asm.mixin.Unique
+    private void umc$fire(Map<ResourceLocation, /*? if >=1.19.3 {*/List<TagLoader.EntryWithSource>/*?} else {*//*net.minecraft.tags.Tag.Builder*//*?}*/> map) {
         switch (this.directory) {
             case RegistryUtil.BLOCK_TAGS:
                 CommonEvents.Hooks.blockTags(new RegisterBlockTagEvent(map));
@@ -40,6 +53,5 @@ public class MixinTagCollection {
             default:
                 //Waiting for more...
         }
-        return map;
     }
 }

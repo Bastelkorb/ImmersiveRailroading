@@ -33,7 +33,7 @@ public class Mouse {
      * Checks if the middle mouse button exists and is currently pressed.
      */
     public static boolean isMMBDown() {
-        return Minecraft.getInstance().mouseHandler.isMiddlePressed();
+        return Minecraft.getInstance().mouseHandler.isMiddlePressed/*? if >=1.17 {*/()/*?}*/;
     }
 
     /**

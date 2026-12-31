@@ -30,7 +30,7 @@ public enum ToolType {
     }
 
     boolean matches(net.minecraft.world.item.ItemStack stack) {
-        return type.isInstance(stack.getItem()) || stack.is(tag);
+        return type.isInstance(stack.getItem()) || cam72cam.mod.platform.item.Tags.contains(tag, stack);
     }
 
     public String toString() {

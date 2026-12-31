@@ -97,7 +97,7 @@ public class CustomEntity extends Entity {
 
     @Override
     public float getRotationRoll(float partialTicks) {
-        return Mth.clampedLerp(getPrevRotationRoll(), getRotationRoll(), partialTicks);
+        return (float) Mth.clampedLerp(getPrevRotationRoll(), getRotationRoll(), partialTicks);
     }
 
     @Override

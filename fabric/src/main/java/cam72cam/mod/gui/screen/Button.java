@@ -11,6 +11,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.AbstractButton;
 
 import cam72cam.mod.entity.Player;
+//? if >=1.17
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 
@@ -70,7 +71,7 @@ public class Button implements IWidget{
         //?} else {
         /*@Override
         public Component getMessage() {
-            return textColor == null ? super.getMessage() : super.getMessage().copy().withStyle(style -> style.withColor(textColor & 0xFFFFFF));
+            return textColor == null ? super.getMessage() : super.getMessage().copy().withStyle(style -> style.withColor(net.minecraft.network.chat.TextColor.fromRgb(textColor & 0xFFFFFF)));
         }
         *///?}
 
@@ -79,10 +80,12 @@ public class Button implements IWidget{
             clicker.accept(Player.Hand.PRIMARY);
         }
 
+        //? if >=1.17 {
         @Override
         public void updateWidgetNarration(NarrationElementOutput p_259858_) {
             this.defaultButtonNarrationText(p_259858_);
         }
+        //?}
     }
 
     protected List<String> tooltips;
@@ -178,7 +181,7 @@ public class Button implements IWidget{
         if (button instanceof InternalButton internal) {
             internal.textColor = i;
         } else {
-            button.setMessage(button.getMessage().copy()./*? if >=1.20.3 {*/withColor(i)/*?} else {*//*withStyle(style -> style.withColor(i))*//*?}*/);
+            button.setMessage(button.getMessage().copy()./*? if >=1.20.3 {*/withColor(i)/*?} else {*//*withStyle(style -> style.withColor(net.minecraft.network.chat.TextColor.fromRgb(i)))*//*?}*/);
         }
     }
 

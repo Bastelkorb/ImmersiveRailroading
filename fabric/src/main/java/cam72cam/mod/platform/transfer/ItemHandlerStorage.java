@@ -92,7 +92,7 @@ public final class ItemHandlerStorage extends /*? if >=1.19.4 {*/CombinedSlotted
             // Slot filters may refuse to set some stacks (like the empty one), taking out what was inserted always works
             ItemStack current = handler.getStackInSlot(slot);
             int surplus = snapshot.isEmpty() ? current.getCount()
-                                             : ItemStack./*? if >=1.20.5 {*/isSameItemSameComponents/*?} else {*//*isSameItemSameTags*//*?}*/(current, snapshot) ? current.getCount() - snapshot.getCount() : 0;
+                                             : cam72cam.mod.platform.item.Stacks.sameItemAndData(current, snapshot) ? current.getCount() - snapshot.getCount() : 0;
             while (surplus > 0) {
                 int removed = handler.extractItem(slot, surplus, false).getCount();
                 if (removed == 0) {

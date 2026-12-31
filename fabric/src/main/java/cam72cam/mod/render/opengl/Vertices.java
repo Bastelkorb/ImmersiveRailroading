@@ -24,13 +24,14 @@ public final class Vertices {
         if (data != null) {
             BufferUploader.draw(data);
         }
-        //?} else {
-        /*//? if >=1.19 {
-        BufferUploader.draw(builder.end());
-        //?} else {
-        /^builder.end();
+        //?} else if >=1.19 {
+        /*BufferUploader.draw(builder.end());
+        *///?} else if >=1.17 {
+        /*builder.end();
         BufferUploader._endInternal(builder);
-        ^///?}
+        *///?} else {
+        /*builder.end();
+        BufferUploader.end(builder);
         *///?}
     }
 

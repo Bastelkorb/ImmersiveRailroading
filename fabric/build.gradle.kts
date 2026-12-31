@@ -49,14 +49,45 @@ repositories {
 
 // The part of the mod that knows nothing about Minecraft is the same for all versions
 val common = rootProject.file("common/src/main")
+/** Mixins for parts of the game that do not exist in this version. They are neither compiled nor listed in mixins.*.json. */
+val absent = listOfNotNull(
+    "always_shown_tab.MixinCreativeModeTab".takeIf { mc < "1.19.3" },
+    "data_registry.MixinSpriteResourceLoader".takeIf { mc < "1.19.3" },
+    "block_replacement.MixinBlockStatePredictionHandler".takeIf { mc < "1.19" },
+    "iris_pbr.MixinNewWorldRenderingPipeline".takeIf { mc < "1.18" },
+    // Only 1.18 and newer lose the entities of old chunks
+    "entity_data_migration.MixinChunkStorage".takeIf { mc < "1.18" },
+    "MixinGameRenderer".takeIf { mc >= "1.18" || mc < "1.17" },
+    // The levels keep track of their entities themselves before 1.17
+    "large_entity_collision.MixinEntitySectionStorage".takeIf { mc < "1.17" },
+    "MixinPersistentEntities".takeIf { mc < "1.17" },
+    "MixinPersistentEntitiesCallback".takeIf { mc < "1.17" },
+    "MixinTransientEntities".takeIf { mc < "1.17" },
+    "MixinTransientEntitiesCallback".takeIf { mc < "1.17" },
+    "direct_draw_call.MixinLevelRenderer".takeIf { mc < "1.17" },
+    "large_entity_collision.MixinLevel".takeIf { mc >= "1.17" },
+    "MixinServerLevelEntities".takeIf { mc >= "1.17" },
+    "MixinClientLevelEntities".takeIf { mc >= "1.17" },
+)
 sourceSets.main {
     java.srcDir(common.resolve("java"))
     resources.srcDir(common.resolve("resources"))
+    java.exclude { file -> file.path.startsWith("cam72cam/mod/mixin/") && absent.any { file.path.endsWith("/${it.replace('.', '/')}.java") } }
+    // Classes for the graphics without shaders and other things that are entirely different there.
+    // They take the place of the classes with the same name.
+    if (mc < "1.17") {
+        val older = rootProject.file("src/before1.17/java")
+        val replaced = older.walk().filter { it.isFile }.map { it.relativeTo(older).invariantSeparatorsPath }.toSet()
+        java.srcDir(older)
+        java.exclude { !it.isDirectory && it.path in replaced && !it.file.startsWith(older) }
+    }
 }
 // Automated tests, which run inside of the real game
 val gametest: SourceSet = sourceSets.create("gametest") {
     compileClasspath += sourceSets.main.get().compileClasspath + sourceSets.main.get().output
     runtimeClasspath += sourceSets.main.get().runtimeClasspath + sourceSets.main.get().output
+    // The game has no game tests of its own there
+    if (mc < "1.17") java.srcDir(rootProject.file("src/before1.17/gametest"))
 }
 
 /** Every version has its own port, so that the scenarios of several versions can run at the same time. */
@@ -94,7 +125,7 @@ loom {
         // Pictures of all stock with every texture, or only of some: -Pgallery=class_38,br01
         scenario("galleryTest", "Gallery Test", "gallery")
         named("galleryTest") { vmArg("-Dimmersiverailroading.gallery=${findProperty("gallery") ?: ""}") }
-        create("gametest") {
+        if (mc >= "1.17") create("gametest") {
             server()
             configName = "Game Tests"
             source(gametest)
@@ -186,16 +217,6 @@ tasks.named<ProcessResources>("processResources") {
     }
     val level = "JAVA_$gameJava"
     inputs.property("mixinLevel", level)
-    // Mixins for parts of the game that do not exist in this version
-    val absent = listOfNotNull(
-        "always_shown_tab.MixinCreativeModeTab".takeIf { mc < "1.19.3" },
-        "data_registry.MixinSpriteResourceLoader".takeIf { mc < "1.19.3" },
-        "block_replacement.MixinBlockStatePredictionHandler".takeIf { mc < "1.19" },
-        "iris_pbr.MixinNewWorldRenderingPipeline".takeIf { mc < "1.18" },
-        // Only 1.18 and newer lose the entities of old chunks
-        "entity_data_migration.MixinChunkStorage".takeIf { mc < "1.18" },
-        "MixinGameRenderer".takeIf { mc >= "1.18" },
-    )
     // The rules below are not an input on their own
     inputs.file(buildFile)
     // None of them may be the last one of its list
@@ -273,7 +294,11 @@ if (downgraded) {
     tasks.named<net.fabricmc.loom.task.RemapJarTask>("remapGametestJar") { inputFile = lowTests.flatMap { it.archiveFile } }
 }
 
-val gameLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(gameJava) }
+// Others may be installed for 32 bit only, the game has no libraries for them
+val gameLauncher = javaToolchains.launcherFor {
+    languageVersion = JavaLanguageVersion.of(gameJava)
+    vendor = JvmVendorSpec.ADOPTIUM
+}
 tasks.register<ClientProductionRunTask>("runFinishedJar") {
     mods.from(finishedTests)
     javaLauncher = gameLauncher
@@ -289,6 +314,17 @@ tasks.register<ServerProductionRunTask>("runFinishedServer") {
     outputs.upToDateWhen { false }
     installerVersion = "1.0.1"
     jvmArgs.add("-Dimmersiverailroading.scenario=server")
+}
+
+// They need a world of the client before 1.17, as there is no server for tests. The libraries of these versions
+// are unstable on the Java version that the sources need, so it has to be the finished JAR.
+if (mc < "1.17") tasks.register<ClientProductionRunTask>("runGametest") {
+    mods.from(finishedTests)
+    javaLauncher = gameLauncher
+    runDir = rootProject.file("run/$minecraft/gametest")
+    outputs.upToDateWhen { false }
+    jvmArgs.add("-Dimmersiverailroading.scenario=gametests")
+    jvmArgs.add("-Dfabric-api.gametest.report-file=${layout.buildDirectory.file("gametest-report.xml").get().asFile}")
 }
 
 // Trains of the previous run would still be there otherwise

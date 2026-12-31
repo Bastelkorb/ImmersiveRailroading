@@ -88,6 +88,15 @@ public class Light {
         });
     }
 
+    //? if <1.17 {
+    /*/^* The game refuses to start without a renderer for everything, even though these are never part of the world ^/
+    static void registerRenderers() {
+        for (int i = 1; i <= 15; i++) {
+            EntityRenderer.registerInvisible(types[i]);
+        }
+    }
+    *///?}
+
     public static void registerClient() {
         if(isLDLInstalled()) {
             ClientEvents.TICK.subscribe(Light::onClientTick);

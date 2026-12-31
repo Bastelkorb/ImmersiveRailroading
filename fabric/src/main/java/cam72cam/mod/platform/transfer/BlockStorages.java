@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+//? if >=1.17
 import team.reborn.energy.api.EnergyStorage;
 
 /** Connects the storages of our blocks with the ones of the rest of the world */
@@ -30,10 +31,12 @@ public final class BlockStorages {
             IFluidHandler handler = be instanceof TileEntity tile ? tile.getFluidHandler(side) : null;
             return handler == null ? null : new FluidHandlerStorage(handler);
         }, block);
+        //? if >=1.17 {
         EnergyStorage.SIDED.registerForBlocks((level, pos, state, be, side) -> {
             IEnergyStorage handler = be instanceof TileEntity tile ? tile.getEnergyStorage(side) : null;
             return handler == null ? null : new EnergyHandlerStorage(handler);
         }, block);
+        //?}
     }
 
     public static IItemHandlerModifiable findItems(Level level, BlockPos pos, Direction side) {

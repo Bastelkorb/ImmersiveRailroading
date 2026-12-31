@@ -35,7 +35,7 @@ import java.util.*;
 public class StandardModel {
     private final List<Pair<BlockState, BakedModel>> models = new ArrayList<>();
     private final List<RenderFunction> custom = new ArrayList<>();
-    //Special hack for in-gui/item block model(quads)
+    //Special hack for in-gui/item block model(quads), the quads behave well before 1.17
     private final Map<Pair<BlockState, BakedModel>, LitRenderFunc> inGuiBlock = new HashMap<>();
 
     /** Hacky way to turn an item into a blockstate, probably has some weird edge cases */
@@ -69,6 +69,7 @@ public class StandardModel {
                 : new BakedScaledModel(model, transform, plane)
         );
         models.add(pair);
+        //? if >=1.17
         inGuiBlock.put(pair, getRenderFunc(new net.minecraft.world.item.ItemStack(state.getBlock().asItem()), transform));
         return this;
     }
@@ -109,6 +110,7 @@ public class StandardModel {
                 : new BakedScaledModel(model, transform, plane)
         );
         models.add(pair);
+        //? if >=1.17
         inGuiBlock.put(pair, getRenderFunc(bed.internal(), transform));
         return this;
     }
@@ -120,7 +122,7 @@ public class StandardModel {
 
             try (With ctx = RenderContext.apply(matrix)) {
                 Minecraft.getInstance().getItemRenderer().renderStatic(stack.internal(), ItemDisplayContext.NONE, 15728880, OverlayTexture.NO_OVERLAY,
-                                                                       new PoseStack(), RenderContext.IMMEDIATE, /*? if >=1.19.4 {*/null, /*?}*/0);
+                                                                       new PoseStack(), RenderContext.IMMEDIATE/*? if >=1.19.4 {*/, null, 0/*?} else if >=1.17 {*//*, 0*//*?}*/);
                 RenderContext.IMMEDIATE.endBatch();
             }
         });
@@ -234,7 +236,7 @@ public class StandardModel {
             try (With ctx = RenderContext.apply(matrix)) {
                 Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.NONE,
                                                                        light, OverlayTexture.NO_OVERLAY,
-                                                                       new PoseStack(), RenderContext.IMMEDIATE, /*? if >=1.19.4 {*/null, /*?}*/0);
+                                                                       new PoseStack(), RenderContext.IMMEDIATE/*? if >=1.19.4 {*/, null, 0/*?} else if >=1.17 {*//*, 0*//*?}*/);
                 RenderContext.IMMEDIATE.endBatch();
             }
         };

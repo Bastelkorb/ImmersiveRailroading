@@ -62,7 +62,7 @@ public class ItemStackHandler implements IItemHandlerModifiable {
         ItemStack existing = stacks.get(slot);
         int space = Math.min(getSlotLimit(slot), stack.getMaxStackSize());
         if (!existing.isEmpty()) {
-            if (!ItemStack./*? if >=1.20.5 {*/isSameItemSameComponents/*?} else {*//*isSameItemSameTags*//*?}*/(stack, existing)) {
+            if (!Stacks.sameItemAndData(stack, existing)) {
                 return stack;
             }
             space -= existing.getCount();

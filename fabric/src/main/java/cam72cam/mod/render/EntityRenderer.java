@@ -10,8 +10,13 @@ import cam72cam.mod.render.opengl.RenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+//? if >=1.17
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+//? if >=1.17 {
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+//?} else {
+/*import net.fabricmc.fabric.api.client.rendereregistry.v1.EntityRendererRegistry;
+*///?}
 import net.minecraft.resources.ResourceLocation;
 
 import org.jetbrains.annotations.Nullable;
@@ -45,22 +50,28 @@ public class EntityRenderer<T extends ModdedEntity> extends net.minecraft.client
         // Hook in our entity renderer which will dispatch to the IEntityRenderers
         ClientEvents.REGISTER_ENTITY.subscribe(() -> {
             renderers.forEach((cls, renderer) -> {
-                EntityRendererRegistry.register(EntityRegistry.type(cls), EntityRenderer::new);
+                EntityRendererRegistry./*? if >=1.17 {*/register(EntityRegistry.type(cls), EntityRenderer::new)/*?} else {*//*INSTANCE.register(EntityRegistry.type(cls), (manager, context) -> new EntityRenderer<>(manager))*//*?}*/;
             });
         });
 
         // Don't render seat entities
-        ClientEvents.REGISTER_ENTITY.subscribe(() -> EntityRendererRegistry.register(SeatEntity.TYPE, manager -> new net.minecraft.client.renderer.entity.EntityRenderer<>(manager) {
+        ClientEvents.REGISTER_ENTITY.subscribe(() -> registerInvisible(SeatEntity.TYPE));
+        //? if <1.17
+        /*ClientEvents.REGISTER_ENTITY.subscribe(Light::registerRenderers);*/
+    }
+
+    static <E extends net.minecraft.world.entity.Entity> void registerInvisible(net.minecraft.world.entity.EntityType<E> type) {
+        EntityRendererRegistry./*? if >=1.17 {*/register(type, manager/*?} else {*//*INSTANCE.register(type, (manager, context)*//*?}*/ -> new net.minecraft.client.renderer.entity.EntityRenderer<E>(manager) {
             @Nullable
             @Override
-            public ResourceLocation getTextureLocation(SeatEntity entity) {
+            public ResourceLocation getTextureLocation(E entity) {
                 return null;
             }
-        }));
+        });
     }
 
     /** Internal, do not use */
-    public EntityRenderer(EntityRendererProvider.Context factory) {
+    public EntityRenderer(/*? if >=1.17 {*/EntityRendererProvider.Context/*?} else {*//*net.minecraft.client.renderer.entity.EntityRenderDispatcher*//*?}*/ factory) {
         super(factory);
     }
 
@@ -144,14 +155,31 @@ public class EntityRenderer<T extends ModdedEntity> extends net.minecraft.client
         RenderContext.lastLightX = j / 15f;
         RenderContext.lastLightY = k / 15f;
 
+        setupLight(true);
         // State may be modified in render, before calling in to post-render
         renderers.get(self.getClass()).render(self, state.clone(), partialTicks);
+        setupLight(false);
         RenderType.cutout().clearRenderState();
 
         //Enable translucent for post render
         RenderType.translucent().setupRenderState();
+        setupLight(true);
         renderers.get(self.getClass()).postRender(self, state, partialTicks);
+        setupLight(false);
         RenderType.translucent().clearRenderState();
+    }
+
+    /** The shaders take care of this since 1.17 */
+    private static void setupLight(boolean on) {
+        //? if <1.17 {
+        /*if (on) {
+            com.mojang.blaze3d.platform.Lighting.turnBackOn();
+            net.minecraft.client.Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
+        } else {
+            net.minecraft.client.Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
+            com.mojang.blaze3d.platform.Lighting.turnOff();
+        }
+        *///?}
     }
 
     @Nullable

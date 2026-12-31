@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
+//? if >=1.17
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -57,9 +58,9 @@ public abstract class BlockTypeEntity extends BlockType {
 
     /** Hack for initializing a "fake" te */
     public final BlockEntity createBlockEntity(World world, Vec3i pos) {
-        TileEntity te = ((TileEntity) ((BlockTypeInternal)internal).newBlockEntity(pos.internal(), Blocks.AIR.defaultBlockState()));
+        TileEntity te = ((TileEntity) ((BlockTypeInternal)internal).newBlockEntity(/*? if >=1.17 {*/pos.internal(), Blocks.AIR.defaultBlockState()/*?} else {*//*world.internal*//*?}*/));
         te.hasTileData = true;
-        te.setLevel(world.internal);
+        te./*? if >=1.17 {*/setLevel(world.internal)/*?} else {*//*setLevelAndPosition(world.internal, pos.internal())*//*?}*/;
         return te.instance();
     }
 
@@ -162,6 +163,7 @@ public abstract class BlockTypeEntity extends BlockType {
     }
 
     public class BlockTypeInternal extends BlockInternal implements EntityBlock {
+        //? if >=1.17 {
         @Override
         public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos p_153215_, BlockState p_153216_) {
             TileEntity tile = constructBlockEntity().supplier(id);
@@ -181,6 +183,12 @@ public abstract class BlockTypeEntity extends BlockType {
             }
             return null;
         }
+        //?} else {
+        /*@Override
+        public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockGetter level) {
+            return constructBlockEntity().supplier(id);
+        }
+        *///?}
 
         @Override
         public VoxelShape getShape(BlockState state, BlockGetter worldIn, BlockPos pos, CollisionContext context) {
@@ -204,8 +212,10 @@ public abstract class BlockTypeEntity extends BlockType {
             return null;
         }
 
+        //? if >=1.17 {
         private void ticker(Level level, BlockPos pos, BlockState state, TileEntityTickable instance) {
             instance.tick();
         }
+        //?}
     }
 }

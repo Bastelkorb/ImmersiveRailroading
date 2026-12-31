@@ -30,6 +30,7 @@ import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.multiplayer.ServerData;
+//? if >=1.17
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.ChannelAccess;
@@ -108,6 +109,8 @@ public class ClientScenario implements ClientModInitializer {
                 case "guest" -> guest();
                 case "watcher" -> watcher();
                 case "gallery" -> gallery();
+                //? if <1.17
+                /*case "gametests" -> gametests();*/
                 default -> play();
             }
         } catch (Throwable e) {
@@ -237,7 +240,11 @@ public class ClientScenario implements ClientModInitializer {
     private void join() throws Exception {
         client(() -> {
             String address = "127.0.0.1:" + PORT;
+            //? if >=1.17 {
             ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(address), new ServerData("host", address, /*? if >=1.20.2 {*/ServerData.Type.OTHER/*?} else {*//*false*//*?}*/)/*? if >=1.20 {*/, false/*?}*//*? if >=1.20.5 {*/, null/*?}*/);
+            //?} else {
+            /*mc.setScreen(new ConnectScreen(new TitleScreen(), mc, "127.0.0.1", PORT));
+            *///?}
             return null;
         });
         waitFor("world", 60, () -> mc.player != null && mc.screen == null && mc.level != null);
@@ -422,6 +429,14 @@ public class ClientScenario implements ClientModInitializer {
             }
         });
     }
+
+    //? if <1.17 {
+    /*private void gametests() throws Exception {
+        createWorld();
+        failures += cam72cam.immersiverailroading.gametest.framework.GameTestRunner.run(mc.getSingleplayerServer(),
+                RegistryTests.class, TrackTests.class, StockTests.class, FeatureTests.class, AugmentTests.class, ProductionTests.class).get(15, java.util.concurrent.TimeUnit.MINUTES);
+    }
+    *///?}
 
     private void play() throws Exception {
         createWorld();
@@ -832,7 +847,7 @@ public class ClientScenario implements ClientModInitializer {
                 if (stock[i] != null) {
                     EntityRollingStock current = site.world.getEntity(stock[i].getUUID(), EntityRollingStock.class);
                     if (current != stock[i]) {
-                        LOGGER.warn("SCENARIO stock {} at {} is now {}, removed: {}, player at {}", i, stock[i].getPosition(), current, stock[i].internal.getRemovalReason(), player.position());
+                        LOGGER.warn("SCENARIO stock {} at {} is now {}, removed: {}, player at {}", i, stock[i].getPosition(), current, stock[i].internal./*? if >=1.17 {*/getRemovalReason()/*?} else {*//*removed*//*?}*/, player.position());
                         stock[i] = current == null ? stock[i] : current;
                     }
                 }
@@ -854,7 +869,7 @@ public class ClientScenario implements ClientModInitializer {
 
     private void shot(String name) throws InterruptedException {
         client(() -> {
-            Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), message -> { });
+            Screenshot.grab(mc.gameDirectory, name + ".png", /*? if <1.17 {*//*mc.getMainRenderTarget().width, mc.getMainRenderTarget().height, *//*?}*/mc.getMainRenderTarget(), message -> { });
             return null;
         });
         sleep(300);

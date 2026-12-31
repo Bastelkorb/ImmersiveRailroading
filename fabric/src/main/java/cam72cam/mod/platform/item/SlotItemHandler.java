@@ -11,11 +11,21 @@ public class SlotItemHandler extends Slot {
     private static final Container EMPTY = new SimpleContainer(0);
 
     private final IItemHandlerModifiable handler;
+    //? if <1.17
+    /*private final int containerSlot;*/
 
     public SlotItemHandler(IItemHandlerModifiable handler, int index, int x, int y) {
         super(EMPTY, index, x, y);
         this.handler = handler;
+        //? if <1.17
+        /*this.containerSlot = index;*/
     }
+
+    //? if <1.17 {
+    /*private int getContainerSlot() {
+        return containerSlot;
+    }
+    *///?}
 
     @Override
     public boolean mayPlace(ItemStack stack) {

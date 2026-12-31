@@ -49,47 +49,14 @@ public class RenderState {
 
     private static float[] mbuf = new float[16];
 
+    //? if >=1.17 {
     //Avoid potential server-side load
     private static final Supplier<Consumer<RenderState>> clientInitializer = Suppliers.memoize(() -> (state) -> {
-        if(!RenderSystem.isOnRenderThread()) return;Matrices.modelView().get(mbuf);
-        state.model_view = new Matrix4(
-                mbuf[0],
-                mbuf[1],
-                mbuf[2],
-                mbuf[3],
-                mbuf[4],
-                mbuf[5],
-                mbuf[6],
-                mbuf[7],
-                mbuf[8],
-                mbuf[9],
-                mbuf[10],
-                mbuf[11],
-                mbuf[12],
-                mbuf[13],
-                mbuf[14],
-                mbuf[15]
-        ).transpose();
-
-        Matrices.projection().get(mbuf);
-        state.projection = new Matrix4(
-                mbuf[0],
-                mbuf[1],
-                mbuf[2],
-                mbuf[3],
-                mbuf[4],
-                mbuf[5],
-                mbuf[6],
-                mbuf[7],
-                mbuf[8],
-                mbuf[9],
-                mbuf[10],
-                mbuf[11],
-                mbuf[12],
-                mbuf[13],
-                mbuf[14],
-                mbuf[15]
-        ).transpose();
+        if (!RenderSystem.isOnRenderThread()) {
+            return;
+        }
+        state.model_view = convert(Matrices.modelView());
+        state.projection = convert(Matrices.projection());
     });
 
     public RenderState() {
@@ -99,46 +66,26 @@ public class RenderState {
     }
 
     public RenderState(PoseStack stack) {
-        Matrix4f tmp = Matrices.modelView();
-        tmp.mul(Matrices.pose(stack));
-        tmp.get(mbuf);
-        this.model_view = new Matrix4(
-                mbuf[0],
-                mbuf[1],
-                mbuf[2],
-                mbuf[3],
-                mbuf[4],
-                mbuf[5],
-                mbuf[6],
-                mbuf[7],
-                mbuf[8],
-                mbuf[9],
-                mbuf[10],
-                mbuf[11],
-                mbuf[12],
-                mbuf[13],
-                mbuf[14],
-                mbuf[15]
-        ).transpose();
+        this.model_view = convert(Matrices.modelView().mul(Matrices.pose(stack)));
+        this.projection = convert(Matrices.projection());
+    }
+    //?} else {
+    /*/^* The matrices are added to the ones that OpenGL already has, see RenderContext ^/
+    public RenderState() {
+    }
 
-        Matrices.projection().get(mbuf);
-        this.projection = new Matrix4(
-                mbuf[0],
-                mbuf[1],
-                mbuf[2],
-                mbuf[3],
-                mbuf[4],
-                mbuf[5],
-                mbuf[6],
-                mbuf[7],
-                mbuf[8],
-                mbuf[9],
-                mbuf[10],
-                mbuf[11],
-                mbuf[12],
-                mbuf[13],
-                mbuf[14],
-                mbuf[15]
+    public RenderState(PoseStack stack) {
+        this.model_view = convert(Matrices.pose(stack));
+    }
+    *///?}
+
+    private static Matrix4 convert(Matrix4f matrix) {
+        matrix.get(mbuf);
+        return new Matrix4(
+                mbuf[0], mbuf[1], mbuf[2], mbuf[3],
+                mbuf[4], mbuf[5], mbuf[6], mbuf[7],
+                mbuf[8], mbuf[9], mbuf[10], mbuf[11],
+                mbuf[12], mbuf[13], mbuf[14], mbuf[15]
         ).transpose();
     }
 

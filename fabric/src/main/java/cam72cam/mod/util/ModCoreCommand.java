@@ -199,7 +199,7 @@ public class ModCoreCommand extends Command {
 								 .filter(x -> x instanceof cam72cam.mod.block.tile.TileEntity)
 								 .count();
 			List<net.minecraft.world.entity.Entity> chunkEntities = entities.stream()
-																			.filter(x -> x.chunkPosition().equals(chunk.getPos()))
+																			.filter(x -> /*? if >=1.17 {*/x.chunkPosition()/*?} else {*//*new net.minecraft.world.level.ChunkPos(x.blockPosition())*//*?}*/.equals(chunk.getPos()))
 																			.toList();
 			int entityCount = chunkEntities.size();
 

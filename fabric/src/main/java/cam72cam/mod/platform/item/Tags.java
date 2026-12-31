@@ -13,8 +13,14 @@ public final class Tags {
     public static TagKey<Item> item(ResourceLocation id) {
         //? if >=1.18.2 {
         return TagKey.create(Registries.ITEM, id);
-        //?} else {
+        //?} else if >=1.17 {
         /*return net.fabricmc.fabric.api.tag.TagFactory.ITEM.create(id);
+        *///?} else {
+        /*return (TagKey<Item>) net.fabricmc.fabric.api.tag.TagRegistry.item(id);
         *///?}
+    }
+
+    public static boolean contains(TagKey<Item> tag, net.minecraft.world.item.ItemStack stack) {
+        return /*? if >=1.17 {*/stack.is(tag)/*?} else {*//*tag.contains(stack.getItem())*//*?}*/;
     }
 }

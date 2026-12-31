@@ -67,7 +67,7 @@ class Site {
     //? if <1.20 {
     /*/^* GameTestHelper has this since 1.20 ^/
     private static ServerPlayer mockPlayer(ServerLevel level) {
-        ServerPlayer player = new ServerPlayer(level.getServer(), level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "test-mock-player")) {
+        ServerPlayer player = new ServerPlayer(level.getServer(), level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "test-mock-player")/^? if <1.17 {^//^, new net.minecraft.server.level.ServerPlayerGameMode(level)^//^?}^/) {
             @Override
             public boolean isSpectator() {
                 return false;

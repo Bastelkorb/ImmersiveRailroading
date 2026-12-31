@@ -30,6 +30,7 @@ import net.minecraft.client.gui.GuiGraphics;
 /*import cam72cam.mod.platform.client.GuiGraphics;
 *///?}
 import net.minecraft.client.renderer.GameRenderer;
+//? if >=1.17
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.ClickEvent;
@@ -75,6 +76,7 @@ public class GUIHelpers {
         // X Y, U V, UW VH, W H, TW TH
         // AbstractGui.blit(x, y, 0, 0, 1, 1, width, height, 1, 1);
         // X Y, W H, U V, UW VH, TW TH
+        //? if >=1.17
         RenderSystem.setShaderTexture(0, tex.internal);
         graphics.blit(tex.internal, x, y, width, height, 0, 0, 1, 1, 1, 1);
     }
@@ -92,9 +94,14 @@ public class GUIHelpers {
     private static void drawSprite(TextureAtlasSprite sprite, int col, int x, int y, int width, int height) {
         double zLevel = 0;
 
+        //? if >=1.17 {
         ShaderInstance oldShader = RenderSystem.getShader();
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+        //?} else {
+        /*RenderSystem.color4f(1, 1, 1, 1);
+        Minecraft.getInstance().getTextureManager().bind(InventoryMenu.BLOCK_ATLAS);
+        *///?}
         int iW = sprite./*? if >=1.19.3 {*/contents().width()/*?} else {*//*getWidth()*//*?}*/;
         int iH = sprite./*? if >=1.19.3 {*/contents().height()/*?} else {*//*getHeight()*//*?}*/;
 
@@ -125,6 +132,7 @@ public class GUIHelpers {
         }
         Vertices.drawWithShader(buffer);
 
+        //? if >=1.17
         RenderSystem.setShader(() -> oldShader);
     }
 

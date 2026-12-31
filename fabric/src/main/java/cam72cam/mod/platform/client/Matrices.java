@@ -47,27 +47,32 @@ public final class Matrices {
         return new Matrix4f(BUFFER);
     }
 
+    //? if >=1.17 {
     private static void set(com.mojang.math.Matrix4f target, Matrix4f source) {
         source.get(BUFFER);
         target.load(BUFFER);
     }
+    //?}
 
     private static Vector3f copy(com.mojang.math.Vector3f vector) {
         return new Vector3f(vector.x(), vector.y(), vector.z());
     }
 
+    //? if >=1.17 {
     public static com.mojang.math.Matrix3f toMinecraft(org.joml.Matrix3f matrix) {
         matrix.get(BUFFER);
         com.mojang.math.Matrix3f converted = new com.mojang.math.Matrix3f();
         converted.load(BUFFER);
         return converted;
     }
+    //?}
 
     private static com.mojang.math.Vector3f toMinecraft(Vector3f vector) {
         return new com.mojang.math.Vector3f(vector.x, vector.y, vector.z);
     }
     *///?}
 
+    //? if >=1.17 {
     public static Matrix4f modelView() {
         return copy(RenderSystem.getModelViewMatrix());
     }
@@ -84,13 +89,14 @@ public final class Matrices {
         set(RenderSystem.getProjectionMatrix(), matrix);
     }
 
-    public static Matrix4f pose(PoseStack stack) {
-        return copy(stack.last().pose());
-    }
-
     /** Turns the light of the world */
     public static void setShaderLights(Matrix4f rotation) {
         RenderSystem.setShaderLights(toMinecraft(rotation.transformPosition(copy(Lighting.DIFFUSE_LIGHT_0))),
                                      toMinecraft(rotation.transformPosition(copy(Lighting.DIFFUSE_LIGHT_1))));
+    }
+    //?}
+
+    public static Matrix4f pose(PoseStack stack) {
+        return copy(stack.last().pose());
     }
 }

@@ -34,6 +34,9 @@ public class UMCFabric implements ModInitializer {
 
         CommonEvents.Hooks.registerContent();
         registerEvents();
+        //? if <1.17 {
+        /*cam72cam.mod.platform.transfer.EnergyHandlerStorage.register();
+        *///?}
     }
 
     private static void registerEvents() {

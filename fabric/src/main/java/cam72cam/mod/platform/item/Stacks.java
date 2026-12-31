@@ -14,4 +14,15 @@ public final class Stacks {
         copy.setCount(count);
         return copy;
     }
+
+    /** Whether both would fit on the same stack, regardless of their size */
+    public static boolean sameItemAndData(ItemStack a, ItemStack b) {
+        //? if >=1.20.5 {
+        return ItemStack.isSameItemSameComponents(a, b);
+        //?} else if >=1.17 {
+        /*return ItemStack.isSameItemSameTags(a, b);
+        *///?} else {
+        /*return ItemStack.isSame(a, b) && ItemStack.tagMatches(a, b);
+        *///?}
+    }
 }

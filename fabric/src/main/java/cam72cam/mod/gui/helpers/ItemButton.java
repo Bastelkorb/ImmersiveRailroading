@@ -12,6 +12,7 @@ import net.minecraft.client.gui.GuiGraphics;
 /*import cam72cam.mod.platform.client.GuiGraphics;
 *///?}
 import net.minecraft.client.gui.components.AbstractButton;
+//? if >=1.17
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 
@@ -62,8 +63,10 @@ public abstract class ItemButton extends AbstractButton {
         return mouseX >= this.getX() && mouseX < this.getX()+ 32 && mouseY >= this.getY() && mouseY < this.getY() + 32;
     }
 
+    //? if >=1.17 {
     @Override
     public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
         defaultButtonNarrationText(narrationElementOutput);
     }
+    //?}
 }

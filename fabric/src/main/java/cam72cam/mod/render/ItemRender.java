@@ -15,7 +15,11 @@ import cam72cam.mod.resource.BuiltinPack;
 import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.util.With;
 import cam72cam.mod.world.World;
+//? if >=1.17 {
 import com.mojang.blaze3d.pipeline.TextureTarget;
+//?} else {
+/*import com.mojang.blaze3d.pipeline.RenderTarget;
+*///?}
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -183,18 +187,15 @@ public class ItemRender {
         }
 
         With restore = OptiFine.overrideFastRender(false);
+        //? if >=1.17
         RenderType.cutout().setupRenderState();
 
-        TextureTarget fb = new TextureTarget(width, height, true, true);
+        var fb = new /*? if >=1.17 {*/TextureTarget/*?} else {*//*RenderTarget*//*?}*/(width, height, true, true);
         fb.setClearColor(0, 0, 0, 0);
         fb.clear(Minecraft.ON_OSX);
         fb.bindWrite(true);
 
-        RenderState state = new RenderState();
-        state.model_view().setIdentity();
-        state.projection().setIdentity();
-
-        try (With with = RenderContext.apply(state)) {
+        try (With with = resetMatrices()) {
             boolean depthEnabled = GL11.glGetBoolean(GL11.GL_DEPTH_TEST);
             int oldDepth = GL11.glGetInteger(GL11.GL_DEPTH_FUNC);
 
@@ -231,8 +232,31 @@ public class ItemRender {
             GL11.glDepthFunc(oldDepth);
         }
 
+        //? if >=1.17
         RenderType.cutout().clearRenderState();
         restore.close();
+    }
+
+    private static With resetMatrices() {
+        //? if >=1.17 {
+        RenderState state = new RenderState();
+        state.model_view().setIdentity();
+        state.projection().setIdentity();
+        return RenderContext.apply(state);
+        //?} else {
+        /*int[] modes = {GL11.GL_TEXTURE, GL11.GL_PROJECTION, GL11.GL_MODELVIEW};
+        for (int mode : modes) {
+            GL11.glMatrixMode(mode);
+            GL11.glPushMatrix();
+            GL11.glLoadIdentity();
+        }
+        return () -> {
+            for (int mode : modes) {
+                GL11.glMatrixMode(mode);
+                GL11.glPopMatrix();
+            }
+        };
+        *///?}
     }
 
     /** Draws the custom model instead of baked quads */

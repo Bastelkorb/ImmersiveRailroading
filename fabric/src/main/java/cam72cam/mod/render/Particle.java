@@ -89,6 +89,10 @@ public abstract class Particle {
                     base.alpha_test(true);
                     base.depth_mask(ip.depthTestEnabled());
                     base.color(1, 1, 1, 1);
+                    //? if <1.17 {
+                    /*// Smoke may be more transparent than usual
+                    com.mojang.blaze3d.systems.RenderSystem.alphaFunc(516, 0.003921569F);
+                    *///?}
                     base.stage(RenderContext.Stage.ENTITY);
                     Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
 
@@ -115,6 +119,9 @@ public abstract class Particle {
 
 
                     Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
+                    //? if <1.17 {
+                    /*com.mojang.blaze3d.systems.RenderSystem.defaultAlphaFunc();
+                    *///?}
                 }
 
             };
@@ -145,7 +152,7 @@ public abstract class Particle {
         ParticleOptions options = switch (vanilla) {
             case SAND_DUST -> new BlockParticleOption(vanilla.internal, Blocks.SAND.defaultBlockState());
             case DIRT_DUST -> new BlockParticleOption(vanilla.internal, Blocks.DIRT.defaultBlockState());
-            case REDSTONE -> new DustParticleOptions(new Vector3f(1, 1, 1), 1);
+            case REDSTONE -> new DustParticleOptions(/*? if >=1.17 {*/new Vector3f(1, 1, 1)/*?} else {*//*1, 1, 1*//*?}*/, 1);
             default -> (ParticleOptions) vanilla.internal;
         };
         net.minecraft.client.particle.Particle particle =

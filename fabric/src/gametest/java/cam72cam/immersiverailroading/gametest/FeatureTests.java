@@ -37,6 +37,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.Items;
 import org.luaj.vm2.Globals;
+//? if >=1.17
 import team.reborn.energy.api.EnergyStorage;
 
 import java.util.ArrayList;
@@ -108,6 +109,7 @@ public class FeatureTests implements FabricGameTest {
         Site.check(inserted == 1, "Inserted " + inserted);
         helper.onEachTick(() -> {
             for (BlockPos pos : parts) {
+                //? if >=1.17 {
                 EnergyStorage energy = EnergyStorage.SIDED.find(site.level, pos, Direction.UP);
                 if (energy != null) {
                     try (Transaction transaction = Transaction.openOuter()) {
@@ -115,6 +117,12 @@ public class FeatureTests implements FabricGameTest {
                         transaction.commit();
                     }
                 }
+                //?} else {
+                /*net.minecraft.world.level.block.entity.BlockEntity energy = site.level.getBlockEntity(pos);
+                if (team.reborn.energy.Energy.valid(energy)) {
+                    team.reborn.energy.Energy.of(energy).side(team.reborn.energy.EnergySide.UP).insert(1000);
+                }
+                *///?}
             }
         });
         helper.succeedWhen(() -> {
@@ -249,7 +257,7 @@ public class FeatureTests implements FabricGameTest {
         Site.check(filled == 5000, "Filled " + filled);
 
         Freight loadedCar = StockTests.reload(helper, site, car, Freight.class);
-        Site.check(loadedCar.cargoItems.get(3).internal().is(Items.DIAMOND), "Cargo is lost: " + loadedCar.cargoItems.get(3));
+        Site.check(loadedCar.cargoItems.get(3).internal().getItem() == Items.DIAMOND, "Cargo is lost: " + loadedCar.cargoItems.get(3));
         FreightTank loadedTank = StockTests.reload(helper, site, tank, FreightTank.class);
         Site.check(loadedTank.theTank.getContents().getAmount() == 5000, "Fluid is lost: " + loadedTank.theTank.getContents().getAmount());
         helper.succeed();

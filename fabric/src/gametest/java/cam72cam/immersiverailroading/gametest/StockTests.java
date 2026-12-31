@@ -133,6 +133,8 @@ public class StockTests implements FabricGameTest {
         CompoundTag data = new CompoundTag();
         Site.check(stock.internal.saveAsPassenger(data), "Not saved");
         stock.internal.discard();
+        //? if <1.17
+        /*site.level.despawn(stock.internal);*/
         Entity loaded = EntityType.loadEntityRecursive(data, site.level, e -> e);
         Site.check(loaded != null && site.level.addFreshEntity(loaded), "Not loaded");
         T again = site.world.getEntity(loaded.getUUID(), type);

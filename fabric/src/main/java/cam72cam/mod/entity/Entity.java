@@ -89,11 +89,11 @@ public class Entity {
     }
 
     public float getRotationYaw(float partialTicks) {
-        return Mth.clampedLerp(internal.yRotO, internal.getYRot(), partialTicks);
+        return (float) Mth.clampedLerp(internal.yRotO, internal.getYRot(), partialTicks);
     }
 
     public float getRotationPitch(float partialTicks) {
-        return Mth.clampedLerp(internal.xRotO, internal.getXRot(), partialTicks);
+        return (float) Mth.clampedLerp(internal.xRotO, internal.getXRot(), partialTicks);
     }
 
     /**
@@ -219,7 +219,7 @@ public class Entity {
     }
 
     public void kill() {
-        internal.remove(!internal.level().isClientSide ? net.minecraft.world.entity.Entity.RemovalReason.KILLED : net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); // TODO MAYBE BORK
+        internal.remove(/*? if >=1.17 {*/!internal.level().isClientSide ? net.minecraft.world.entity.Entity.RemovalReason.KILLED : net.minecraft.world.entity.Entity.RemovalReason.DISCARDED/*?}*/); // TODO MAYBE BORK
     }
 
     public final boolean isDead() {

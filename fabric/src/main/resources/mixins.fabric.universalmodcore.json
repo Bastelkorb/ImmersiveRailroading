@@ -13,9 +13,11 @@
     "MixinPersistentEntities",
     "MixinPersistentEntitiesCallback",
     "MixinServerEntity",
+    "MixinServerLevelEntities",
     "MixinServerLevel"
   ],
   "client": [
+    "MixinClientLevelEntities",
     "MixinClientPacketListener",
     "MixinDebugScreenOverlay",
     "MixinGameRenderer",
@@ -24,8 +26,8 @@
     "MixinLivingEntityRenderer",
     "MixinMinecraft",
     "MixinModelBakery",
-    "MixinMouseHandler",
     "MixinTransientEntities",
-    "MixinTransientEntitiesCallback"
+    "MixinTransientEntitiesCallback",
+    "MixinMouseHandler"
   ]
 }

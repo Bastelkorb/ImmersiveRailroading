@@ -333,6 +333,7 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
     *///?}
     }
 
+    //? if >=1.17 {
     @Override
     public final void remove(RemovalReason reason) {
         if (this.isAlive()) {
@@ -348,6 +349,15 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
         super.onClientRemoval();
         iKillable.onRemoved();
     }
+    //?} else {
+    /*@Override
+    public final void remove() {
+        if (this.isAlive()) {
+            super.remove();
+            iKillable.onRemoved();
+        }
+    }
+    *///?}
 
     /* Ridable */
     /** @see IRidable#canFitPassenger */
@@ -452,8 +462,12 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
             passenger.setVelocity(motion);
         }
 
+            //? if >=1.17 {
             float delta = getYRot() - yRotO;
             passenger.internal.setYRot(passenger.internal.getYRot() + delta);
+            //?} else {
+            /*passenger.internal.yRot += yRot - yRotO;
+            *///?}
 
         seat.shouldSit = iRidable.shouldRiderSit(passenger);
 

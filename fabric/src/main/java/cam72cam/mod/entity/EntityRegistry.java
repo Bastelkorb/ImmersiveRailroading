@@ -131,7 +131,7 @@ public class EntityRegistry {
 
                     for (net.minecraft.world.entity.Entity entity : snapshot) {
                         if (entity instanceof ModdedEntity) {
-                            entity.remove(net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+                            entity.remove(/*? if >=1.17 {*/net.minecraft.world.entity.Entity.RemovalReason.DISCARDED/*?}*/);
                         }
                     }
                 }
