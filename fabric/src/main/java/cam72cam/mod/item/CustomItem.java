@@ -93,6 +93,11 @@ public abstract class CustomItem {
         return new Identifier(BuiltInRegistries.ITEM.getKey(internal));
     }
 
+    //? if <1.19.3 {
+    /*/^* The game asks for all items before the mods have loaded their content, and once more afterwards ^/
+    public static boolean contentLoaded = false;
+    *///?}
+
     private class ItemInternal extends Item {
 
         public ItemInternal(Properties p_i48487_1_) {
@@ -113,7 +118,7 @@ public abstract class CustomItem {
         /*@Override
         public void fillItemCategory(net.minecraft.world.item.CreativeModeTab tab, net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> items) {
             // The tabs ask for their content themselves
-            if (tab == net.minecraft.world.item.CreativeModeTab.TAB_SEARCH) {
+            if (contentLoaded && tab == net.minecraft.world.item.CreativeModeTab.TAB_SEARCH) {
                 getItemVariants(null).forEach(stack -> items.add(stack.internal()));
             }
         }

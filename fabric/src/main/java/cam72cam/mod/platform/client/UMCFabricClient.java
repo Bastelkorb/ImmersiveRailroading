@@ -81,6 +81,10 @@ public class UMCFabricClient implements ClientModInitializer {
             }, background).thenCompose(barrier::wait).thenRunAsync(() -> {
                 if (first) {
                     crashOnFailure(ModCore::finish);
+                    //? if <1.19.3 {
+                    /*cam72cam.mod.item.CustomItem.contentLoaded = true;
+                    Minecraft.getInstance().createSearchTrees();
+                    *///?}
                 }
                 ClientEvents.fireReload();
                 BuiltinPack.reload();

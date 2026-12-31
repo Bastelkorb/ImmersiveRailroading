@@ -54,6 +54,7 @@ public class ServerScenario implements DedicatedServerModInitializer {
             LOGGER.error("SCENARIO failed", e);
         }
         LOGGER.info("SCENARIO finished with {} failures", failures);
+        Site.failProcessAtExit(failures);
         server.halt(false);
     }
 

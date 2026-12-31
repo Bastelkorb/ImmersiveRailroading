@@ -124,6 +124,13 @@ class Site {
         }
     }
 
+    /** The game ends normally even after failed steps, but whoever has started it has to notice them */
+    static void failProcessAtExit(int failures) {
+        if (failures > 0) {
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> Runtime.getRuntime().halt(1)));
+        }
+    }
+
     void move(int x, int z) {
         player.moveTo(ground.getX() + x + 0.5, ground.getY() + 3, ground.getZ() + z + 0.5, EAST, 0);
         player.setYHeadRot(EAST);

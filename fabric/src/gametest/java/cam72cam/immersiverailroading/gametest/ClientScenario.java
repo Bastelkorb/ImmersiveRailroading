@@ -115,6 +115,7 @@ public class ClientScenario implements ClientModInitializer {
             LOGGER.error("SCENARIO failed", e);
         }
         LOGGER.info("SCENARIO finished with {} failures", failures);
+        Site.failProcessAtExit(failures);
         mc.execute(mc::stop);
     }
 
@@ -738,9 +739,11 @@ public class ClientScenario implements ClientModInitializer {
                 });
             }
             waitFor("world", 60, () -> mc.player != null && mc.screen == null && mc.level != null);
+            //? if >=1.19.3 {
             String experimental = server(site -> site.level.getServer().registryAccess().registries()
-                    .filter(entry -> entry.value()./*? if >=1.19.3 {*/registryLifecycle/*?} else {*//*elementsLifecycle*//*?}*/() != com.mojang.serialization.Lifecycle.stable()).map(entry -> entry.key().location().toString()).toList().toString());
+                    .filter(entry -> entry.value().registryLifecycle() != com.mojang.serialization.Lifecycle.stable()).map(entry -> entry.key().location().toString()).toList().toString());
             check(experimental.equals("[]"), "Experimental registries: " + experimental);
+            //?}
             sleep(4000);
             shot("reloaded");
             EntityRollingStock after = server(site -> site.world.getEntity(id, EntityRollingStock.class));

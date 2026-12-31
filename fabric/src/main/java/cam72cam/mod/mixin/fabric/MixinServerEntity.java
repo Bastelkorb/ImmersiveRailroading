@@ -21,9 +21,12 @@ public class MixinServerEntity {
     @Final
     private Entity entity;
 
-    /** Directly after the add entity packet, which is the first one */
+    /**
+     * Directly after the add entity packet, which is the first one.
+     * Before 1.19.4 packets are not bundled and the client may tick in between, so the data has to be there in advance.
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    @Inject(method = "sendPairingData", at = @At(value = "INVOKE", target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V", ordinal = 0, shift = At.Shift.AFTER, remap = false))
+    @Inject(method = "sendPairingData", at = @At(value = "INVOKE", target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V", ordinal = 0, /*? if >=1.19.4 {*/shift = At.Shift.AFTER, /*?}*/remap = false))
     private void sendSpawnData(/*? if >=1.20 {*/ServerPlayer player, /*?}*/Consumer<Packet<ClientGamePacketListener>> consumer, CallbackInfo ci) {
         if (entity instanceof SpawnDataEntity spawned) {
             consumer.accept((Packet) new SpawnDataPayload(entity.getId(), spawned.writeSpawnData()).toPacket());

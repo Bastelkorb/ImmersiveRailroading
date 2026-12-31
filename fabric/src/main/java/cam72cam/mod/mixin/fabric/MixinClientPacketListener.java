@@ -36,10 +36,28 @@ public class MixinClientPacketListener {
     private void readSpawnData(net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket packet, CallbackInfo ci) {
         if (packet.getIdentifier().equals(SpawnDataPayload.ID)) {
             SpawnDataPayload spawnData = new SpawnDataPayload(packet.getData());
+            //? if >=1.19.4 {
             if (level.getEntity(spawnData.entityId()) instanceof SpawnDataEntity entity) {
                 entity.readSpawnData(spawnData.data());
             }
+            //?} else {
+            /^spawnData$immersiverailroading.put(spawnData.entityId(), spawnData.data());
+            ^///?}
             ci.cancel();
+        }
+    }
+    *///?}
+
+    //? if <1.19.4 {
+    /*/^* Data of the entities that are about to be added, see MixinServerEntity ^/
+    @org.spongepowered.asm.mixin.Unique
+    private final java.util.Map<Integer, net.minecraft.nbt.CompoundTag> spawnData$immersiverailroading = new java.util.HashMap<>();
+
+    @Inject(method = "handleAddEntity", at = @At("TAIL"))
+    private void entityAdded(net.minecraft.network.protocol.game.ClientboundAddEntityPacket packet, CallbackInfo ci) {
+        net.minecraft.nbt.CompoundTag data = spawnData$immersiverailroading.remove(packet.getId());
+        if (data != null && level.getEntity(packet.getId()) instanceof SpawnDataEntity entity) {
+            entity.readSpawnData(data);
         }
     }
     *///?}

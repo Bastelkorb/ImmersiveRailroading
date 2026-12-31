@@ -42,6 +42,7 @@ accessible field com/mojang/blaze3d/platform/Lighting DIFFUSE_LIGHT_1 Lorg/joml/
 #?} else {
 #accessible field com/mojang/blaze3d/platform/Lighting DIFFUSE_LIGHT_0 Lcom/mojang/math/Vector3f;
 #accessible field com/mojang/blaze3d/platform/Lighting DIFFUSE_LIGHT_1 Lcom/mojang/math/Vector3f;
+#accessible method net/minecraft/client/Minecraft createSearchTrees ()V
 #accessible field net/minecraft/world/item/CreativeModeTab displayName Lnet/minecraft/network/chat/Component;
 #mutable field net/minecraft/world/item/CreativeModeTab displayName Lnet/minecraft/network/chat/Component;
 #?}
