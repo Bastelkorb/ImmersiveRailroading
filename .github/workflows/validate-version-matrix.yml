@@ -1,0 +1,25 @@
+name: Validate version matrix
+
+on:
+  push:
+    branches: ['fabric/**']
+    paths: ['fabric/versions.json', 'fabric/version-matrix.json', 'fabric/stonecutter.properties.toml', 'fabric/tools/**', 'SUPPORTED_VERSIONS.md', '.github/workflows/*fabric*']
+  pull_request:
+    paths: ['fabric/versions.json', 'fabric/version-matrix.json', 'fabric/stonecutter.properties.toml', 'fabric/tools/**', 'SUPPORTED_VERSIONS.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: fabric/tools
+      - run: python3 fabric/tools/versions.py verify
+      - run: python3 fabric/tools/versions.py ci | jq .
+      - name: Newer releases
+        continue-on-error: true
+        run: python3 fabric/tools/versions.py new >> "$GITHUB_STEP_SUMMARY"

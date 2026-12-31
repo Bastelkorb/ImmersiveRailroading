@@ -1,0 +1,60 @@
+name: Update Fabric dependencies
+
+# Moves Fabric Loader and Fabric API to their newest versions once a week, if everything still builds and passes.
+on:
+  schedule:
+    - cron: '43 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: update-fabric-dependencies
+
+env:
+  TARGET: fabric/multiversion
+  BRANCH: fabric/dependency-update
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    outputs:
+      branch: ${{ steps.update.outputs.branch }}
+      report: ${{ steps.update.outputs.report }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TARGET }}
+          sparse-checkout: fabric/tools
+      - id: update
+        run: |
+          changes=$(python3 fabric/tools/versions.py depend)
+          [ -n "$changes" ] || { echo "Nothing to update" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          echo "$changes" >> "$GITHUB_STEP_SUMMARY"
+          name="$BRANCH-$(date +%Y-%m-%d)"
+          if git ls-remote --exit-code origin "refs/heads/$name" > /dev/null; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$name"
+          git add fabric/stonecutter.properties.toml fabric/version-matrix.json SUPPORTED_VERSIONS.md
+          git commit -m "Update Fabric Loader and Fabric API"
+          git push origin "$name"
+          { echo "branch=$name"; echo "report<<END"; echo "$changes"; echo "END"; } >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: update
+    if: needs.update.outputs.branch != ''
+    uses: ./.github/workflows/build-fabric.yml
+    with:
+      ref: ${{ needs.update.outputs.branch }}
+
+  propose:
+    needs: [update, build]
+    runs-on: ubuntu-latest
+    env:
+      REPORT: ${{ needs.update.outputs.report }}
+      HEAD: ${{ needs.update.outputs.branch }}
+    steps:
+      - run: gh pr create --repo "$GITHUB_REPOSITORY" --base "$TARGET" --head "$HEAD" --title "Update Fabric Loader and Fabric API" --body "$REPORT"

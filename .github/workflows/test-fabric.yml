@@ -1,0 +1,76 @@
+name: Test Fabric client
+
+# Starts the real client for each version, drives through the test scenario and keeps the screenshots.
+on:
+  workflow_dispatch:
+    inputs:
+      versions:
+        description: 'Minecraft versions, separated by commas (empty: all)'
+        type: string
+        default: ''
+  push:
+    branches: ['fabric/**']
+    paths: ['fabric/src/**', 'fabric/common/**', '.github/workflows/test-fabric.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: client-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: fabric/tools
+      - id: matrix
+        env:
+          VERSIONS: ${{ inputs.versions }}
+        run: |
+          git checkout HEAD -- fabric/versions.json fabric/version-matrix.json 2>/dev/null || true
+          echo "matrix=$(python3 fabric/tools/versions.py ci | jq -c --arg v "$VERSIONS" '($v | split(",") | map(gsub(" "; "")) | map(select(. != ""))) as $w | .include |= map(select(.project == "modern" and (($w | length) == 0 or (.minecraft as $m | $w | index($m)))))')" >> "$GITHUB_OUTPUT"
+
+  client:
+    name: Minecraft ${{ matrix.minecraft }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      MC: ${{ matrix.minecraft }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            ${{ matrix.java }}
+            21
+            25
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Virtual screen
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libopenal1
+      - name: Client scenario
+        working-directory: fabric
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
+        run: |
+          chmod +x gradlew
+          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew ":$MC:runClientTest" "-Pmc=$MC" --stacktrace
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots-${{ matrix.minecraft }}
+          path: |
+            fabric/run/${{ matrix.minecraft }}/clienttest/screenshots
+            fabric/run/${{ matrix.minecraft }}/clienttest/logs/latest.log
+          retention-days: 14
