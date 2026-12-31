@@ -1,0 +1,256 @@
+import net.fabricmc.loom.task.prod.ClientProductionRunTask
+import net.fabricmc.loom.task.prod.ServerProductionRunTask
+
+plugins {
+    id("dev.kikugie.loom-back-compat")
+    id("xyz.wagyourtail.jvmdowngrader") version "2.0.1"
+}
+
+val minecraft = sc.current.version
+val mc = sc.current.parsed
+fun prop(name: String): String = sc.properties[name]
+fun propOrNull(name: String): String? = sc.properties.getOrNull(name)
+
+version = prop("mod.version")
+group = "cam72cam.immersiverailroading"
+base.archivesName = "ImmersiveRailroading-Fabric-$minecraft"
+
+/** What the game itself runs on. */
+val gameJava = when {
+    mc >= "26.1" -> 25
+    mc >= "1.20.5" -> 21
+    mc >= "1.18" -> 17
+    mc >= "1.17" -> 16
+    else -> 8
+}
+/** What the sources are compiled with. The finished JAR of older versions is brought down to [gameJava] afterwards. */
+val sourceJava = maxOf(gameJava, 21)
+val downgraded = gameJava < sourceJava
+/** Set by `-Pintegrations`: starts the game together with the supported optional mods. */
+val integrations = providers.gradleProperty("integrations").isPresent
+
+repositories {
+    fun only(url: String, alias: String, vararg groups: String) = exclusiveContent {
+        forRepository { maven(url) { name = alias } }
+        filter { groups.forEach(::includeGroup) }
+    }
+    only("https://maven.modmuss50.me/", "TechReborn", "teamreborn")
+    only("https://maven.squiddev.cc", "SquidDev", "cc.tweaked", "org.squiddev")
+    maven("https://maven.gegy.dev/releases") {
+        name = "Gegy"
+        content {
+            includeGroupByRegex("dev\\.lambdaurora.*")
+            includeGroupByRegex("dev\\.yumi.*")
+            includeGroup("io.github.queerbric")
+        }
+    }
+    only("https://api.modrinth.com/maven", "Modrinth", "maven.modrinth")
+}
+
+// The part of the mod that knows nothing about Minecraft is the same for all versions
+val common = rootProject.file("common/src/main")
+sourceSets.main {
+    java.srcDir(common.resolve("java"))
+    resources.srcDir(common.resolve("resources"))
+}
+// Automated tests, which run inside of the real game
+val gametest: SourceSet = sourceSets.create("gametest") {
+    compileClasspath += sourceSets.main.get().compileClasspath + sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().runtimeClasspath + sourceSets.main.get().output
+}
+
+/** Every version has its own port, so that the scenarios of several versions can run at the same time. */
+val testPort = 25700 + stonecutter.versions.map { it.project }.indexOf(sc.current.project)
+
+loom {
+    accessWidenerPath = sc.process(rootProject.file("src/main/resources/immersiverailroading.accesswidener"), "build/processed.accesswidener")
+
+    mods {
+        create("immersiverailroading") { sourceSet(sourceSets.main.get()) }
+        create("immersiverailroading-gametest") { sourceSet(gametest) }
+    }
+
+    fun runDir(name: String) = "../../run/$minecraft/$name"
+    runs {
+        named("client") { runDir = runDir("client") }
+        named("server") { runDir = runDir("server") }
+        /** A client that is driven by ClientScenario. */
+        fun scenario(task: String, title: String, scenario: String, vararg arguments: String) = create(task) {
+            client()
+            configName = title
+            source(gametest)
+            runDir = runDir(task.lowercase())
+            vmArg("-Dimmersiverailroading.scenario=$scenario")
+            vmArg("-Dimmersiverailroading.port=$testPort")
+            programArgs(*arguments)
+        }
+        scenario("clientTest", "Client Test", "true")
+        scenario("hostTest", "Host Test", "host")
+        scenario("guestTest", "Guest Test", "guest", "--username", "Driver")
+        // Joins the same game and only looks at it
+        scenario("watcherTest", "Watcher Test", "watcher", "--username", "Watcher")
+        create("gametest") {
+            server()
+            configName = "Game Tests"
+            source(gametest)
+            runDir = runDir("gametest")
+            vmArg("-Dfabric-api.gametest")
+            vmArg("-Dfabric-api.gametest.report-file=${layout.buildDirectory.file("gametest-report.xml").get().asFile}")
+        }
+    }
+}
+
+dependencies {
+    "minecraft"("com.mojang:minecraft:$minecraft")
+    loomx.applyMojangMappings()
+    modImplementation("net.fabricmc:fabric-loader:${prop("deps.fabric_loader")}")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:${prop("deps.fabric_api")}")
+
+    // Bundled libraries (jar-in-jar)
+    implementation("org.luaj:luaj-jse:3.0.1")?.let { "include"(it) }
+    implementation("javax.vecmath:vecmath:1.5.2")?.let { "include"(it) }
+    propOrNull("deps.energy")?.let { "include"(modImplementation("teamreborn:energy:$it")!!) }
+    propOrNull("deps.permissions")?.let { "include"(modImplementation("me.lucko:fabric-permissions-api:$it")!!) }
+
+    "productionRuntimeMods"("net.fabricmc.fabric-api:fabric-api:${prop("deps.fabric_api")}")
+
+    // Optional integrations, never required at runtime
+    propOrNull("deps.cc_tweaked")?.let {
+        modCompileOnly("cc.tweaked:cc-tweaked-$minecraft-fabric-api:$it")
+        if (integrations) "modLocalRuntime"("cc.tweaked:cc-tweaked-$minecraft-fabric:$it")
+    }
+    propOrNull("deps.iris")?.let {
+        modCompileOnly("maven.modrinth:iris:$it")
+        if (integrations) "modLocalRuntime"("maven.modrinth:iris:$it")
+    }
+    propOrNull("deps.sodium")?.let {
+        if (integrations) "modLocalRuntime"("maven.modrinth:sodium:$it")
+    }
+    propOrNull("deps.lambdynlights")?.let {
+        modCompileOnly("dev.lambdaurora.lambdynamiclights:lambdynamiclights-api:$it")
+        if (integrations) "modLocalRuntime"("dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:$it")
+    }
+}
+
+sc.constants["computercraft"] = propOrNull("deps.cc_tweaked") != null
+sc.constants["iris"] = propOrNull("deps.iris") != null
+sc.constants["lambdynlights"] = propOrNull("deps.lambdynlights") != null
+
+java {
+    withSourcesJar()
+    toolchain { languageVersion = JavaLanguageVersion.of(maxOf(sourceJava, 21)) }
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.release = sourceJava
+    options.encoding = "UTF-8"
+    options.compilerArgs.addAll(listOf("-Xmaxerrs", "2000"))
+}
+
+tasks.named<ProcessResources>("processResources") {
+    val values = mapOf(
+        "version" to project.version.toString(),
+        "minecraft" to minecraft,
+        "java" to gameJava.toString(),
+        "loader" to prop("mod.min_loader"),
+        "fabric_api" to prop("mod.min_fabric_api"),
+        // Fabric API was called "fabric" before 1.19.2
+        "fabric_api_id" to if (mc >= "1.19.2") "fabric-api" else "fabric",
+    )
+    inputs.properties(values)
+    filesMatching("fabric.mod.json") {
+        filter { line -> values.entries.fold(line) { text, (key, value) -> text.replace("\${$key}", value) } }
+    }
+    val level = "JAVA_$gameJava"
+    inputs.property("mixinLevel", level)
+    filesMatching("mixins.*.json") { filter { it.replace("JAVA_21", level) } }
+}
+
+tasks.named<Jar>("jar") {
+    val root = rootProject.projectDir
+    from(root.resolve("LICENSE")) { rename { "${it}_ImmersiveRailroading" } }
+    from(root.resolve("MODEL_LICENSE"))
+    from(root.resolve("AUTHORS"))
+    from(root.resolve("licenses")) { into("licenses") }
+    manifest.attributes(
+        "Minecraft-Version" to minecraft,
+        "Build-Commit" to providers.environmentVariable("GITHUB_SHA").getOrElse("local"),
+    )
+}
+
+/** Runs the tests against the finished JAR, outside of the development environment and on the Java version of the game. */
+val gametestJar = tasks.register<Jar>("gametestJar") {
+    from(gametest.output)
+    archiveClassifier = "gametest-dev"
+    destinationDirectory = layout.buildDirectory.dir("devlibs")
+}
+val finishedTests: Provider<RegularFile> = if (mc < "26") {
+    val remapGametestJar = tasks.register<net.fabricmc.loom.task.RemapJarTask>("remapGametestJar") {
+        inputFile = gametestJar.flatMap { it.archiveFile }
+        archiveClassifier = "gametest"
+        destinationDirectory = layout.buildDirectory.dir("devlibs")
+        addNestedDependencies = false
+        classpath.from(gametest.compileClasspath)
+    }
+    remapGametestJar.flatMap { it.archiveFile }
+} else {
+    gametestJar.flatMap { it.archiveFile }
+}
+
+if (downgraded) {
+    val target = JavaVersion.toVersion(gameJava)
+    jvmdg.downgradeTo = target
+    fun downgrade(name: String, input: TaskProvider<Jar>, into: String): TaskProvider<xyz.wagyourtail.jvmdg.gradle.task.ShadeJar> {
+        val lowered = tasks.register<xyz.wagyourtail.jvmdg.gradle.task.DowngradeJar>("downgrade$name") {
+            inputFile = input.flatMap { it.archiveFile }
+            downgradeTo = target
+            classpath = gametest.compileClasspath
+            archiveClassifier = "$into-java$gameJava"
+            destinationDirectory = layout.buildDirectory.dir("devlibs")
+        }
+        return tasks.register<xyz.wagyourtail.jvmdg.gradle.task.ShadeJar>("shade$name") {
+            inputFile = lowered.flatMap { it.archiveFile }
+            downgradeTo = target
+            shadePath = "cam72cam/immersiverailroading/$into/jvmdg"
+            archiveClassifier = "$into-java$gameJava-complete"
+            destinationDirectory = layout.buildDirectory.dir("devlibs")
+        }
+    }
+    val lowMod = downgrade("Mod", tasks.named<Jar>("jar"), "mod")
+    val lowTests = downgrade("Gametest", gametestJar, "gametest")
+    tasks.named<net.fabricmc.loom.task.RemapJarTask>("remapJar") { inputFile = lowMod.flatMap { it.archiveFile } }
+    tasks.named<net.fabricmc.loom.task.RemapJarTask>("remapGametestJar") { inputFile = lowTests.flatMap { it.archiveFile } }
+}
+
+val gameLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(gameJava) }
+tasks.register<ClientProductionRunTask>("runFinishedJar") {
+    mods.from(finishedTests)
+    javaLauncher = gameLauncher
+    runDir = rootProject.file("run/$minecraft/finished")
+    outputs.upToDateWhen { false }
+    jvmArgs.add("-Dimmersiverailroading.scenario=true")
+}
+// A dedicated server with the finished JAR. It only starts with an eula.txt in its folder.
+tasks.register<ServerProductionRunTask>("runFinishedServer") {
+    mods.from(finishedTests)
+    javaLauncher = gameLauncher
+    runDir = rootProject.file("run/$minecraft/servertest")
+    outputs.upToDateWhen { false }
+    installerVersion = "1.0.1"
+    jvmArgs.add("-Dimmersiverailroading.scenario=server")
+}
+
+// Trains of the previous run would still be there otherwise
+val cleanGametestWorld = tasks.register<Delete>("cleanGametestWorld") {
+    delete(rootProject.file("run/$minecraft/gametest/gametestworld"), rootProject.file("run/$minecraft/gametest/world"))
+}
+afterEvaluate { tasks.named("runGametest") { dependsOn(cleanGametestWorld) } }
+
+/** Collects the finished JARs of all versions in build/libs of the main project. */
+tasks.register<Copy>("collectJar") {
+    group = "build"
+    description = "Builds the mod for this Minecraft version and copies it to fabric/build/libs"
+    from(loomx.modJar.flatMap { it.archiveFile })
+    into(rootProject.layout.buildDirectory.dir("libs"))
+    rename { "ImmersiveRailroading-Fabric-$minecraft.jar" }
+}

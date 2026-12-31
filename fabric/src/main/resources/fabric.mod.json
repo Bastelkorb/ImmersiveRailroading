@@ -26,10 +26,10 @@
     "mixins.fabric.universalmodcore.json"
   ],
   "depends": {
-    "fabricloader": ">=0.16.10",
-    "minecraft": "~1.21.1",
-    "java": ">=21",
-    "fabric-api": ">=0.116.0"
+    "fabricloader": ">=${loader}",
+    "minecraft": "${minecraft}",
+    "java": ">=${java}",
+    "${fabric_api_id}": ">=${fabric_api}"
   },
   "suggests": {
     "computercraft": "*",

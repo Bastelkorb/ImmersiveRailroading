@@ -77,7 +77,7 @@ import java.util.function.Supplier;
  */
 public class ClientScenario implements ClientModInitializer {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final int PORT = 25599;
+    private static final int PORT = Integer.getInteger("immersiverailroading.port", 25699);
     private final Minecraft mc = Minecraft.getInstance();
     private final String world = "scenario-" + System.currentTimeMillis();
     private final EntityRollingStock[] stock = new EntityRollingStock[5];

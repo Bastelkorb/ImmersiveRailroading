@@ -1,0 +1,9 @@
+{
+  "base": "1.21.1",
+  "versions": {
+    "1.21.1": {
+      "status": "Tests passed",
+      "tests": "Spieltests, Client, zwei Clients, eigener Server"
+    }
+  }
+}

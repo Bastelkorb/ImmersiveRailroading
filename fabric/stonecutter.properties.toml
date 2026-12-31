@@ -1,0 +1,16 @@
+# Settings of every Minecraft version. Which versions exist is decided by versions.json.
+mod.version = "1.12.0-fabric.1"
+mod.min_loader = "0.16.10"
+
+deps.fabric_loader = "0.20.1"
+loomx.loom_version = "1.17.21"
+
+["1.21.1"]
+mod.min_fabric_api = "0.116.0"
+deps.fabric_api = "0.116.19+1.21.1"
+deps.energy = "4.1.0"
+deps.permissions = "0.3.1"
+deps.cc_tweaked = "1.116.2"
+deps.iris = "1.8.8+1.21.1-fabric"
+deps.sodium = "mc1.21.1-0.6.13-fabric"
+deps.lambdynlights = "4.8.7+1.21.1"
