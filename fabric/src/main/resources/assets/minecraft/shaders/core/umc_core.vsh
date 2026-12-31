@@ -33,7 +33,8 @@ void main() {
     //? if >=1.20.5 {
     vertexDistance = fog_distance(gl_Position.xyz, FogShape);
     //?} else {
-    /*vertexDistance = fog_distance(ModelViewMat, Position, FogShape);
+    /*// The position is relative to the model, which may start far away (long tracks)
+    vertexDistance = fog_distance(mat4(1.0), (ModelViewMat * vec4(Position, 1.0)).xyz, FogShape);
     *///?}
 
     if (UV2.x == 240 && UV2.y == 240) {

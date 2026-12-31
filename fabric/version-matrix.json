@@ -99,7 +99,7 @@
         "sodium": "mc1.17.1-0.3.4"
       },
       "status": "in-development",
-      "build": "not-started",
+      "build": "failing",
       "tests": {},
       "known_issues": []
     },
@@ -122,7 +122,11 @@
       },
       "status": "in-development",
       "build": "passed",
-      "tests": {},
+      "tests": {
+        "game_tests": "passed",
+        "client": "passed",
+        "finished_jar": "passed"
+      },
       "known_issues": []
     },
     {
@@ -145,7 +149,10 @@
       },
       "status": "in-development",
       "build": "passed",
-      "tests": {},
+      "tests": {
+        "game_tests": "passed",
+        "client": "passed"
+      },
       "known_issues": []
     },
     {
@@ -169,7 +176,10 @@
       },
       "status": "in-development",
       "build": "passed",
-      "tests": {},
+      "tests": {
+        "game_tests": "passed",
+        "client": "passed"
+      },
       "known_issues": []
     },
     {
@@ -193,7 +203,10 @@
       },
       "status": "in-development",
       "build": "passed",
-      "tests": {},
+      "tests": {
+        "game_tests": "passed",
+        "client": "passed"
+      },
       "known_issues": []
     },
     {
