@@ -301,6 +301,12 @@ public class TrackSnapUtil {
                 }
             }
             if(hit.y - Math.floor(hit.y) >= 0.5) hit = hit.add(0, 1, 0);
+            if (stackInfo.type == TrackItems.CROSSING) {
+                // The builder ignores the height within the block and would replace the ground
+                int height = (int) Math.floor(hit.y);
+                pos = pos.up(height);
+                hit = hit.subtract(0, height, 0);
+            }
         }
 
         return new SnappedResult(pos, hit, yaw, succeeded);

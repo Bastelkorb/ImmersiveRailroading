@@ -64,6 +64,14 @@ dependencies {
     modCompileOnly "dev.lambdaurora.lambdynamiclights:lambdynamiclights-api:${project.lambdynlights_version}"
 }
 
+// Trains of the previous run would still be there otherwise
+tasks.register('cleanGametestWorld', Delete) {
+    delete 'run/gametest/gametestworld', 'run/gametest/world'
+}
+afterEvaluate {
+    tasks.named('runGametest') { dependsOn 'cleanGametestWorld' }
+}
+
 processResources {
     def version = project.version
     inputs.property 'version', version

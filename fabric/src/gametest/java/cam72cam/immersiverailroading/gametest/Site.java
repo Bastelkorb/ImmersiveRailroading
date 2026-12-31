@@ -1,0 +1,147 @@
+package cam72cam.immersiverailroading.gametest;
+
+import cam72cam.immersiverailroading.IRItems;
+import cam72cam.immersiverailroading.entity.EntityRollingStock;
+import cam72cam.immersiverailroading.items.nbt.RailSettings;
+import cam72cam.immersiverailroading.registry.DefinitionManager;
+import cam72cam.immersiverailroading.registry.EntityRollingStockDefinition;
+import cam72cam.immersiverailroading.tile.TileRailBase;
+import cam72cam.immersiverailroading.library.TrackDirection;
+import cam72cam.immersiverailroading.track.BuilderBase;
+import cam72cam.immersiverailroading.track.TrackBase;
+import cam72cam.immersiverailroading.util.PlacementInfo;
+import cam72cam.immersiverailroading.util.RailInfo;
+import cam72cam.mod.item.CustomItem;
+import cam72cam.mod.item.ItemStack;
+import cam72cam.mod.math.Vec3d;
+import cam72cam.mod.math.Vec3i;
+import cam72cam.mod.serialization.TagCompound;
+import cam72cam.mod.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
+
+/** Its own piece of land far away from all the other tests, with a player that uses items like a real one */
+class Site {
+    private static final AtomicInteger COUNT = new AtomicInteger();
+    static final float EAST = -90;
+
+    final GameTestHelper helper;
+    final ServerLevel level;
+    final World world;
+    final ServerPlayer player;
+    /** Top layer of the ground */
+    final BlockPos ground;
+
+    Site(GameTestHelper helper, int length, int width) {
+        this.helper = helper;
+        this.level = helper.getLevel();
+        this.world = World.get(level);
+        this.ground = new BlockPos(0, 100, 2000 + 500 * COUNT.getAndIncrement());
+        // Nothing is ticked otherwise, as there is no real player
+        for (int x = (ground.getX() - 10) >> 4; x <= (ground.getX() + length) >> 4; x++) {
+            for (int z = (ground.getZ() - width) >> 4; z <= (ground.getZ() + width) >> 4; z++) {
+                level.setChunkForced(x, z, true);
+            }
+        }
+        for (int x = -10; x <= length; x++) {
+            for (int z = -width; z <= width; z++) {
+                level.setBlock(ground.offset(x, 0, z), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+        this.player = helper.makeMockServerPlayerInLevel();
+        move(0, 0);
+    }
+
+    void move(int x, int z) {
+        player.moveTo(ground.getX() + x + 0.5, ground.getY() + 3, ground.getZ() + z + 0.5, EAST, 0);
+        player.setYHeadRot(EAST);
+    }
+
+    /** Same as what the server does after a right click */
+    InteractionResult use(ItemStack stack, BlockPos pos) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack.internal());
+        BlockHitResult hit = new BlockHitResult(Vec3.atBottomCenterOf(pos.above()), Direction.UP, pos, false);
+        return player.gameMode.useItemOn(player, level, player.getItemInHand(InteractionHand.MAIN_HAND), InteractionHand.MAIN_HAND, hit);
+    }
+
+    /** Uses a blueprint, the track starts above this position of the ground and leads to the east */
+    void track(int x, int z, Consumer<RailSettings.Mutable> settings) {
+        ItemStack blueprint = new ItemStack(IRItems.ITEM_TRACK_BLUEPRINT, 1);
+        RailSettings.from(blueprint).with(settings).write(blueprint);
+        move(x, z);
+        InteractionResult result = use(blueprint, ground.offset(x, 0, z));
+        helper.assertTrue(result.consumesAction(), "Blueprint: " + result);
+        if (rail(x, 1, z) == null) {
+            // Tell why
+            PlacementInfo placement = new PlacementInfo(new Vec3d(0.5, 0, 0.5), TrackDirection.NONE, EAST, null);
+            BuilderBase builder = new RailInfo(blueprint, placement, null).getBuilder(world, new Vec3i(ground.offset(x, 1, z)));
+            for (TrackBase track : builder.getTracksForRender()) {
+                if (!track.canPlaceTrack()) {
+                    helper.fail("Can not place track at " + track.getPos() + ", solid ground: " + track.isDownSolid(true)
+                            + ", there is " + level.getBlockState(track.getPos().internal()) + " above " + level.getBlockState(track.getPos().down().internal()) + ", bed: " + track.getBedFillPos());
+                }
+            }
+        }
+    }
+
+    TileRailBase rail(int x, int y, int z) {
+        return world.getBlockEntity(new Vec3i(ground.offset(x, y, z)), TileRailBase.class);
+    }
+
+    int countRails(int x1, int x2, int z1, int z2) {
+        int count = 0;
+        for (int x = x1; x <= x2; x++) {
+            for (int z = z1; z <= z2; z++) {
+                for (int y = 0; y < 5; y++) {
+                    if (rail(x, y, z) != null) {
+                        count++;
+                    }
+                }
+            }
+        }
+        return count;
+    }
+
+    static EntityRollingStockDefinition definition(String id) {
+        EntityRollingStockDefinition definition = DefinitionManager.getDefinition(id);
+        if (definition == null) {
+            throw new IllegalArgumentException("No such stock: " + id);
+        }
+        return definition;
+    }
+
+    /** Uses the item of the stock on the track */
+    <T extends EntityRollingStock> T stock(CustomItem item, String id, Class<T> type, int x, int z) {
+        EntityRollingStockDefinition definition = definition(id);
+        ItemStack stack = new ItemStack(item, 1);
+        TagCompound tag = stack.getTagCompound();
+        tag.setString("defID", definition.defID);
+        stack.setTagCompound(tag);
+
+        List<T> before = world.getEntities(type);
+        move(x, z);
+        BlockPos pos = ground.offset(x, 1, z);
+        InteractionResult result = use(stack, pos);
+        helper.assertTrue(result.consumesAction(), "Stock item: " + result);
+        for (T stock : world.getEntities(type)) {
+            if (!before.contains(stock)) {
+                return stock;
+            }
+        }
+        helper.fail("No new " + id);
+        return null;
+    }
+}

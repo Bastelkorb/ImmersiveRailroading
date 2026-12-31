@@ -6,7 +6,11 @@
   "license": "LGPL-2.1",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["cam72cam.immersiverailroading.gametest.RegistryTests"]
+    "fabric-gametest": [
+      "cam72cam.immersiverailroading.gametest.RegistryTests",
+      "cam72cam.immersiverailroading.gametest.TrackTests",
+      "cam72cam.immersiverailroading.gametest.StockTests"
+    ]
   },
   "depends": { "immersiverailroading": "*" }
 }
