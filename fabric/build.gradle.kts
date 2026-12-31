@@ -198,9 +198,11 @@ dependencies {
     dependency("iris")?.let {
         modCompileOnly("maven.modrinth:iris:$it").ownFabricApi()
         if (integrations) "modLocalRuntime"("maven.modrinth:iris:$it").ownFabricApi()
+        if (integrations) "productionRuntimeMods"("maven.modrinth:iris:$it").ownFabricApi()
     }
     dependency("sodium")?.let {
         if (integrations) "modLocalRuntime"("maven.modrinth:sodium:$it").ownFabricApi()
+        if (integrations) "productionRuntimeMods"("maven.modrinth:sodium:$it").ownFabricApi()
     }
     dependency("lambdynlights")?.let {
         // The API has not been published on its own for versions before 1.20.1
@@ -392,6 +394,25 @@ if (mc < "1.17") tasks.register<TestedClient>("runGametest") {
     outputs.upToDateWhen { false }
     jvmArgs.add("-Dimmersiverailroading.scenario=gametests")
     jvmArgs.add("-Dfabric-api.gametest.report-file=${layout.buildDirectory.file("gametest-report.xml").get().asFile}")
+}
+
+/** The finished JAR together with Iris and the shaders in src/gametest/shaderpack */
+val prepareShaderTest = tasks.register<Copy>("prepareShaderTest") {
+    from(rootProject.file("src/gametest/shaderpack")) { into("shaderpacks/universalmodcore") }
+    into(rootProject.file("run/$minecraft/shadertest"))
+    doLast {
+        check(integrations) { "Shaders need Iris, start this with -Pintegrations" }
+        destinationDir.resolve("config").mkdirs()
+        destinationDir.resolve("config/iris.properties").writeText("enableShaders=true\nshaderPack=universalmodcore\n")
+    }
+}
+tasks.register<TestedClient>("runShaderTest") {
+    dependsOn(prepareShaderTest)
+    mods.from(finishedTests)
+    javaLauncher = gameLauncher
+    runDir = rootProject.file("run/$minecraft/shadertest")
+    outputs.upToDateWhen { false }
+    jvmArgs.add("-Dimmersiverailroading.scenario=true")
 }
 
 // Trains of the previous run would still be there otherwise
