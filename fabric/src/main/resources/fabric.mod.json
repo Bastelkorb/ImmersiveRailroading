@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "immersiverailroading",
+  "version": "${version}",
+  "name": "Immersive Railroading",
+  "description": "Build and run realistic railroads: scale track, steam, diesel and electric locomotives, and rolling stock with real train physics.",
+  "authors": ["cam72cam", "Team Open Industry", "Jeronimo97"],
+  "contributors": ["Bastelkorb (Fabric port)"],
+  "contact": {
+    "sources": "https://github.com/Bastelkorb/ImmersiveRailroading",
+    "issues": "https://github.com/Bastelkorb/ImmersiveRailroading/issues"
+  },
+  "license": ["LGPL-2.1", "CC-BY-NC-SA-4.0"],
+  "environment": "*",
+  "provides": ["universalmodcore", "trackapi"],
+  "entrypoints": {
+    "main": ["cam72cam.mod.platform.UMCFabric"],
+    "client": ["cam72cam.mod.platform.client.UMCFabricClient"],
+    "server": ["cam72cam.mod.platform.UMCFabricServer"]
+  },
+  "accessWidener": "immersiverailroading.accesswidener",
+  "mixins": [
+    "mixins.feat.universalmodcore.json",
+    "mixins.fix.universalmodcore.json",
+    "mixins.fabric.universalmodcore.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": ">=0.116.0"
+  },
+  "suggests": {
+    "computercraft": "*"
+  }
+}
