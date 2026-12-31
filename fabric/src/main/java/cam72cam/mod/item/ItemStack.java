@@ -2,6 +2,7 @@ package cam72cam.mod.item;
 
 import net.minecraft.server.level.ServerPlayer;
 import cam72cam.mod.platform.transfer.ContainerFluidHandler;
+//? if <1.21.4
 import net.fabricmc.fabric.api.registry.FuelRegistry;
 import cam72cam.mod.entity.Player;
 import cam72cam.mod.serialization.TagCompound;
@@ -197,8 +198,13 @@ public class ItemStack {
 
     /** Ticks item will burn in a furnace (Make sure you multiply by count to get total burn time) */
     public int getBurnTime() {
+        //? if >=1.21.4 {
+        /*net.minecraft.world.level.block.entity.FuelValues fuel = RegistryUtil.fuelValues();
+        return fuel == null || isEmpty() ? 0 : fuel.burnDuration(internal());
+        *///?} else {
         Integer burnTime = isEmpty() ? null : FuelRegistry.INSTANCE.get(internal().getItem());
         return burnTime == null ? 0 : burnTime;
+        //?}
     }
 
     /** Max count of the stack */

@@ -1,6 +1,6 @@
 package cam72cam.mod.render;
 
-//? if >=1.15
+//? if >=1.15 && <1.21.4
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import cam72cam.mod.Config;
 import cam72cam.mod.MinecraftClient;
@@ -26,6 +26,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
+//? if <1.21.4
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -62,6 +63,15 @@ public class ItemRender {
                 }
             }""";
 
+    //? if >=1.21.4 {
+    /*/^* There is one more file since 1.21.4, which tells how an item is drawn ^/
+    private static void define(Identifier item, String model) {
+        BuiltinPack.addNamespace(item.getDomain());
+        BuiltinPack.put(new Identifier(item.getDomain(), "items/" + item.getPath() + ".json"),
+                        ("{\"model\": " + model + "}").getBytes(StandardCharsets.UTF_8));
+    }
+    *///?}
+
     /** Register a simple image for an item */
     public static void register(CustomItem item, Identifier tex) {
         // Put (deferred) our model data
@@ -70,6 +80,10 @@ public class ItemRender {
             String modelPath = String.format(modelTemplate, item.getRegistryName().getPath());
             Identifier ident = new Identifier(item.getRegistryName().getDomain(), modelPath);
             BuiltinPack.put(ident, String.format(jsonTemplate, tex).getBytes(StandardCharsets.UTF_8));
+            //? if >=1.21.4 {
+            /*Identifier id = item.getRegistryName();
+            define(id, String.format("{\"type\": \"minecraft:model\", \"model\": \"%s:item/%s\"}", id.getDomain(), id.getPath()));
+            *///?}
         });
 
         ClientEvents.TEXTURE_STITCH.subscribe(evt -> evt.addSprite(tex.internal));
@@ -78,16 +92,25 @@ public class ItemRender {
     /** Register a complex model for an item */
     public static void register(CustomItem item, IItemModel model) {
         CommonEvents.Item.REGISTER.post(() -> {
-            /*? if >=1.15 {*/BuiltinItemRendererRegistry.INSTANCE.register/*?} else {*//*customRenderers.put*//*?}*/(item.internal, new CustomModelRenderer(model));
+            /*? if >=1.15 && <1.21.4 {*/BuiltinItemRendererRegistry.INSTANCE.register/*?} else {*//*customRenderers.put*//*?}*/(item.internal, new CustomModelRenderer(model));
             // The real model is put in place below, this keeps minecraft from complaining
             Identifier id = item.getRegistryName();
             BuiltinPack.addNamespace(id.getDomain());
+            //? if >=1.21.4 {
+            /*// Only decides about the light in the inventory and the particles when a tool breaks
+            BuiltinPack.put(new Identifier(id.getDomain(), String.format(modelTemplate, id.getPath())),
+                            "{\"gui_light\": \"front\", \"textures\": {\"particle\": \"minecraft:block/iron_block\"}}".getBytes(StandardCharsets.UTF_8));
+            define(id, String.format("{\"type\": \"minecraft:special\", \"base\": \"%s:item/%s\", \"model\": {\"type\": \"%s\"}}", id.getDomain(), id.getPath(), SpecialModel.ID));
+            *///?} else {
             BuiltinPack.put(new Identifier(id.getDomain(), String.format(modelTemplate, id.getPath())),
                             "{\"parent\": \"minecraft:builtin/entity\"}".getBytes(StandardCharsets.UTF_8));
+            //?}
         });
 
         // Link Item Registry Name to Custom Model
+        //? if <1.21.4 {
         ClientEvents.MODEL_BAKE.subscribe(models -> models.put(/*? if >=1.21 {*/ModelResourceLocation.inventory(item.getRegistryName().internal)/*?} else {*//*new ModelResourceLocation(item.getRegistryName().internal, "inventory")*//*?}*/, new BakedItemModel()));
+        //?}
 
         // Hook up Sprite Support (and generation)
         if (model instanceof ISpriteItemModel) {
@@ -191,9 +214,9 @@ public class ItemRender {
         //? if >=1.17
         RenderType.cutout().setupRenderState();
 
-        var fb = new /*? if >=1.17 {*/TextureTarget/*?} else {*//*RenderTarget*//*?}*/(width, height, true, true);
+        var fb = new /*? if >=1.17 {*/TextureTarget/*?} else {*//*RenderTarget*//*?}*/(width, height, true/*? if <1.21.4 {*/, true/*?}*/);
         fb.setClearColor(0, 0, 0, 0);
-        fb.clear(Minecraft.ON_OSX);
+        fb.clear(/*? if <1.21.4 {*/Minecraft.ON_OSX/*?}*/);
         fb.bindWrite(true);
 
         try (With with = resetMatrices()) {
@@ -265,9 +288,50 @@ public class ItemRender {
     public static ItemTransforms.TransformType renderedMode = ItemTransforms.TransformType./^? if >=1.15 {^/NONE/^?} else {^//^GROUND^//^?}^/;
     *///?}
 
-    //? if <1.15 {
+    //? if <1.15 || >=1.21.4 {
     /*private static final Map<net.minecraft.world.item.Item, CustomModelRenderer> customRenderers = new HashMap<>();
+    *///?}
 
+    //? if >=1.21.4 {
+    /*/^* Hands the items over to their {@link CustomModelRenderer} ^/
+    private static class SpecialModel implements net.minecraft.client.renderer.special.SpecialModelRenderer<net.minecraft.world.item.ItemStack> {
+        private static final net.minecraft.resources.ResourceLocation ID = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ModCore.MODID, "item");
+
+        static {
+            net.minecraft.client.renderer.special.SpecialModelRenderers.ID_MAPPER.put(ID, Unbaked.CODEC);
+        }
+
+        @Override
+        public net.minecraft.world.item.ItemStack extractArgument(net.minecraft.world.item.ItemStack stack) {
+            return stack;
+        }
+
+        @Override
+        public void render(@Nullable net.minecraft.world.item.ItemStack stack, ItemDisplayContext mode, PoseStack matrices, MultiBufferSource buffers, int light, int overlay, boolean foil) {
+            CustomModelRenderer renderer = stack == null ? null : customRenderers.get(stack.getItem());
+            if (renderer != null) {
+                renderer.render(stack, mode, matrices, buffers, light, overlay);
+            }
+        }
+
+        private record Unbaked() implements net.minecraft.client.renderer.special.SpecialModelRenderer.Unbaked {
+            private static final com.mojang.serialization.MapCodec<Unbaked> CODEC = com.mojang.serialization.MapCodec.unit(new Unbaked());
+
+            @Override
+            public net.minecraft.client.renderer.special.SpecialModelRenderer<?> bake(net.minecraft.client.model.geom.EntityModelSet models) {
+                return new SpecialModel();
+            }
+
+            @Override
+            public com.mojang.serialization.MapCodec<Unbaked> type() {
+                return CODEC;
+            }
+        }
+    }
+    *///?}
+
+    //? if <1.15 {
+    /*
     /^* @return if it is one of ours, see MixinEntityBlockRenderer ^/
     public static boolean renderCustom(net.minecraft.world.item.ItemStack stack) {
         CustomModelRenderer renderer = customRenderers.get(stack.getItem());
@@ -279,8 +343,8 @@ public class ItemRender {
     *///?}
 
     /** Draws the custom model instead of baked quads */
-    private record CustomModelRenderer(IItemModel model) /*? if >=1.16 {*/implements BuiltinItemRendererRegistry.DynamicItemRenderer/*?} else if >=1.15 {*//*implements net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRenderer*//*?}*/ {
-        //? if >=1.15
+    private record CustomModelRenderer(IItemModel model) /*? if >=1.21.4 {*//*?} else if >=1.16 {*/implements BuiltinItemRendererRegistry.DynamicItemRenderer/*?} else if >=1.15 {*//*implements net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRenderer*//*?}*/ {
+        //? if >=1.15 && <1.21.4
         @Override
         //? if >=1.16 {
         public void render(net.minecraft.world.item.ItemStack internal, ItemDisplayContext mode, PoseStack matrices, MultiBufferSource buffers, int light, int overlay) {
@@ -328,6 +392,7 @@ public class ItemRender {
         }
     }
 
+    //? if <1.21.4 {
     /** Tells minecraft to use the {@link CustomModelRenderer} */
     private static class BakedItemModel implements BakedModel {
         @Override
@@ -373,4 +438,5 @@ public class ItemRender {
             return ItemOverrides.EMPTY;
         }
     }
+    //?}
 }

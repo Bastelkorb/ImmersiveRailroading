@@ -12,6 +12,7 @@ import cam72cam.mod.render.opengl.BlendMode;
 import cam72cam.mod.platform.client.Batches;
 import cam72cam.mod.render.opengl.RenderContext;
 import cam72cam.mod.render.opengl.RenderState;
+import cam72cam.mod.render.opengl.Shaders;
 import cam72cam.mod.render.opengl.Vertices;
 import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.text.PlayerMessage;
@@ -70,6 +71,7 @@ public class GUIHelpers {
 //                        .blend(new BlendMode(BlendMode.GL_SRC_ALPHA, BlendMode.GL_ONE_MINUS_SRC_ALPHA))
 //        )) {
             graphics.fill(x, y, x + width, y + height, color);
+            flush();
 //        }
     }
 
@@ -78,9 +80,27 @@ public class GUIHelpers {
         // X Y, U V, UW VH, W H, TW TH
         // AbstractGui.blit(x, y, 0, 0, 1, 1, width, height, 1, 1);
         // X Y, W H, U V, UW VH, TW TH
+        //? if >=1.21.4 {
+        /*graphics.blit(net.minecraft.client.renderer.RenderType::guiTextured, tex.internal, x, y, 0, 0, width, height, 1, 1, 1, 1);
+        flush();
+        *///?} else {
         //? if >=1.17
         RenderSystem.setShaderTexture(0, tex.internal);
         graphics.blit(tex.internal, x, y, width, height, 0, 0, 1, 1, 1, 1);
+        //?}
+    }
+
+    /** Minecraft collects what it draws in 2D since 1.21.2, while the other half of our screens is drawn right away */
+    public static void flush() {
+        //? if >=1.21.4
+        /*graphics.flush();*/
+    }
+
+    /** Draw a part of a texture with 256 x 256 pixels at its real size */
+    public static void drawTexture(GuiGraphics graphics, net.minecraft.resources.ResourceLocation texture, int x, int y, int u, int v, int width, int height) {
+        graphics.blit(/*? if >=1.21.4 {*//*net.minecraft.client.renderer.RenderType::guiTextured, *//*?}*/texture, x, y, u, v, width, height/*? if >=1.21.4 {*//*, 256, 256*//*?}*/);
+        //? if >=1.21.4
+        /*graphics.flush();*/
     }
 
     /** Draw fluid block at coords */
@@ -105,10 +125,11 @@ public class GUIHelpers {
     /** Draw a texture sprite at coords, tinted with col  */
     private static void drawSprite(TextureAtlasSprite sprite, int col, int x, int y, int width, int height) {
         double zLevel = 0;
+        flush();
 
         //? if >=1.17 {
         ShaderInstance oldShader = RenderSystem.getShader();
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        Shaders.use(Shaders.positionTexColor());
         RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
         //?} else {
         /*RenderSystem.color4f(1, 1, 1, 1);
@@ -145,7 +166,7 @@ public class GUIHelpers {
         Vertices.drawWithShader(buffer);
 
         //? if >=1.17
-        RenderSystem.setShader(() -> oldShader);
+        Shaders.use(oldShader);
     }
 
     /** Draw the fluid in a tank with a black background at % full */

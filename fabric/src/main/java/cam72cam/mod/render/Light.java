@@ -67,7 +67,7 @@ public class Light {
         ll = Math.min(ll, 15);
         ll = Math.max(ll, 1);
         EntityType<LightEntity> type = types[ll];
-        internal = type.create(world);
+        internal = type.create(world/*? if >=1.21.4 {*//*, net.minecraft.world.entity.EntitySpawnReason.COMMAND*//*?}*/);
         internal.setPos(pos.x, pos.y, pos.z);
 //        world.addFreshEntity(internal);
         this.lightLevel = lightLevel;
@@ -85,7 +85,7 @@ public class Light {
                 builder.fireImmune();
                 builder.sized(0, 0);
 
-                EntityType<LightEntity> et = builder.build("light" + i);
+                EntityType<LightEntity> et = builder.build(/*? if >=1.21.4 {*//*net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("universalmodcore", "light" + i))*//*?} else {*/"light" + i/*?}*/);
                 //?}
                 helper.register(Objects.requireNonNull(ResourceLocation.tryParse("universalmodcore:light" + i)), et);
                 types[i] = et;
@@ -138,6 +138,13 @@ public class Light {
         *///?}
 
         }
+
+        //? if >=1.21.4 {
+        /*@Override
+        public boolean hurtServer(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
+            return false;
+        }
+        *///?}
 
         @Override
         protected void readAdditionalSaveData(CompoundTag p_20052_) {
@@ -197,13 +204,13 @@ public class Light {
         }
         //?}
 
-        //? if >=1.21 {
+        //? if >=1.21 && <1.21.4 {
         @Deprecated(forRemoval = true)
         @Override
         public void onInitializeDynamicLights(ItemLightSourceManager itemLightSourceManager) {
             //Deprecated
         }
-        //?} else {
+        //?} else if <1.21 {
         /*@Override
         public void onInitializeDynamicLights() {
             //? if lambdynlights_old {

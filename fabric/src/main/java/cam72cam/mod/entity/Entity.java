@@ -284,13 +284,17 @@ public class Entity {
 
     /** Damage entity directly (bypassing armor) */
     public void directDamage(DamageType type, double damage) {
-        internal.hurt(type.getDamageSource(this.internal.level()), (float) damage);
+        internal./*? if >=1.21.4 {*//*hurtOrSimulate*//*?} else {*/hurt/*?}*/(type.getDamageSource(this.internal.level()), (float) damage);
     }
 
     protected void createExplosion(Vec3d pos, float size, boolean damageTerrain) {
+        //? if >=1.21.4 {
+        /*getWorld().internal.explode(this.internal, pos.x, pos.y, pos.z, size, damageTerrain ? net.minecraft.world.level.Level.ExplosionInteraction.BLOCK : net.minecraft.world.level.Level.ExplosionInteraction.NONE);
+        *///?} else {
         Explosion explosion = new Explosion(getWorld().internal, this.internal, /*? if >=1.16 && <1.17 {*//*null, null, *//*?}*/pos.x, pos.y, pos.z, size, false, damageTerrain ? Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction./*? if >=1.19.3 {*/KEEP/*?} else {*//*NONE*//*?}*/);
         explosion.explode();
         explosion.finalizeExplosion(true);
+        //?}
     }
 
     /** Non persistent ID.  Should use UUID instead */

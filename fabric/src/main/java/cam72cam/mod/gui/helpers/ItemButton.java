@@ -36,6 +36,8 @@ public abstract class ItemButton extends AbstractButton {
         GuiGraphics graphics = GuiGraphics.current();
     *///?}
         graphics.fill(getX(), getY(), getX() + 32, getY() + 32, 0xFFFFFFFF);
+        //? if >=1.21.4
+        /*graphics.flush();*/
         // Pollutes global state...
         // TODO 1.17.1 RenderHelper.turnBackOn();
         Minecraft mc = Minecraft.getInstance();

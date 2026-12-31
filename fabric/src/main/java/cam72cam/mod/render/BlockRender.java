@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 //?} else {
 /*import net.fabricmc.fabric.api.client.render.ColorProviderRegistry;
 *///?}
+//? if <1.21.4
 import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
 import net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
@@ -33,6 +34,7 @@ import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
+//? if <1.21.4
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 //? if >=1.17
@@ -152,7 +154,11 @@ public class BlockRender {
                 }
 
                 @Override
+                //? if >=1.21.4 {
+                /*public void emitBlockQuads(QuadEmitter emitter, BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, java.util.function.Predicate<Direction> cullTest) {
+                *///?} else {
                 public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, net.fabricmc.fabric.api.renderer.v1.render.RenderContext context) {
+                //?}
                     if (!(/*? if >=1.20.1 {*/blockView.getBlockEntityRenderData(pos)/*?} else {*//*((net.fabricmc.fabric.api.rendering.data.v1.RenderAttachedBlockView) blockView).getBlockEntityRenderAttachment(pos)*//*?}*/ instanceof TileEntity data) || !cls.isInstance(data.instance())) {
                         return;
                     }
@@ -160,8 +166,12 @@ public class BlockRender {
                     if (out == null) {
                         return;
                     }
+                    //? if >=1.21.4 {
+                    /*RenderMaterial material = net.fabricmc.fabric.api.renderer.v1.Renderer.get().materialFinder().find();
+                    *///?} else {
                     QuadEmitter emitter = context.getEmitter();
                     RenderMaterial material = Objects.requireNonNull(RendererAccess.INSTANCE.getRenderer()).materialFinder().find();
+                    //?}
                     for (int i = 0; i <= Direction.values().length; i++) {
                         // One last pass for the quads that do not belong to a side
                         Direction side = i < Direction.values().length ? Direction.values()[i] : null;
@@ -198,10 +208,17 @@ public class BlockRender {
                 }
                 //?}
 
+                //? if <1.21.4 {
                 @Override
                 public boolean isCustomRenderer() {
                     return false;
                 }
+
+                @Override
+                public ItemOverrides getOverrides() {
+                    return ItemOverrides.EMPTY;
+                }
+                //?}
 
                 @Override
                 public TextureAtlasSprite getParticleIcon() {
@@ -214,11 +231,6 @@ public class BlockRender {
                 @Override
                 public ItemTransforms getTransforms() {
                     return ItemTransforms.NO_TRANSFORMS;
-                }
-
-                @Override
-                public ItemOverrides getOverrides() {
-                    return ItemOverrides.EMPTY;
                 }
             });
         });

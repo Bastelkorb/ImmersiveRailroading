@@ -75,8 +75,8 @@ public class UMCFabricClient implements ClientModInitializer {
         private boolean initialized = false;
 
         @Override
-        public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager manager, ProfilerFiller prepareProfiler,
-                                              ProfilerFiller applyProfiler, Executor background, Executor game) {
+        public CompletableFuture<Void> reload(PreparationBarrier barrier, ResourceManager manager,
+                                              /*? if <1.21.4 {*/ProfilerFiller prepareProfiler, ProfilerFiller applyProfiler, /*?}*/Executor background, Executor game) {
             boolean first = !initialized;
             initialized = true;
             return CompletableFuture.runAsync(() -> {

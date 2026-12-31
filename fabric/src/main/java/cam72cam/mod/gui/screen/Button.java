@@ -49,7 +49,7 @@ public class Button implements IWidget{
         public boolean mouseClicked(double p_mouseClicked_1_, double p_mouseClicked_3_, int p_mouseClicked_5_) {
             if (this.active && this.visible) {
                 if (this.isValidClickButton(p_mouseClicked_5_)) {
-                    boolean flag = this.clicked(p_mouseClicked_1_, p_mouseClicked_3_);
+                    boolean flag = this./*? if >=1.21.4 {*//*isMouseOver*//*?} else {*/clicked/*?}*/(p_mouseClicked_1_, p_mouseClicked_3_);
                     if (flag) {
                         this.playDownSound(Minecraft.getInstance().getSoundManager());
                         clicker.accept(p_mouseClicked_5_ == 0 ? Player.Hand.PRIMARY : Player.Hand.SECONDARY);

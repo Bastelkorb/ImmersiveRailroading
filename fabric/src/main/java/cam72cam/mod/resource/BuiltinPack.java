@@ -15,7 +15,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.*;
+//? if >=1.21.4 {
+/*import net.minecraft.server.packs.metadata.MetadataSectionType;
+*///?} else {
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+//?}
 import net.minecraft.server.packs.repository.PackSource;
 //? if >=1.19.3
 import net.minecraft.server.packs.resources.IoSupplier;
@@ -289,7 +293,7 @@ public class BuiltinPack {
 
         @Nullable
         @Override
-        public <T> T getMetadataSection(MetadataSectionSerializer<T> p_195760_1_) throws IOException {
+        public <T> T getMetadataSection(/*? if >=1.21.4 {*//*MetadataSectionType*//*?} else {*/MetadataSectionSerializer/*?}*/<T> p_195760_1_) throws IOException {
             return AbstractPackResources.getMetadataFromStream(p_195760_1_, new ByteArrayInputStream("{}".getBytes()));
         }
     }

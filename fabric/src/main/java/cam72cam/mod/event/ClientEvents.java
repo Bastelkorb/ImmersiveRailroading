@@ -118,7 +118,7 @@ public class ClientEvents {
         }
 
         public static void tick() {
-            if (!hasHacked && ModCore.isLoaded() && /*? if >=1.17 {*/GameRenderer.getRendertypeCutoutShader() != null/*?} else {*//*Minecraft.getInstance().getOverlay() == null*//*?}*/) {
+            if (!hasHacked && ModCore.isLoaded() && /*? if >=1.21.4 {*//*Minecraft.getInstance().isGameLoadFinished()*//*?} else if >=1.17 {*/GameRenderer.getRendertypeCutoutShader() != null/*?} else {*//*Minecraft.getInstance().getOverlay() == null*//*?}*/) {
                 hasHacked = true;
                 HACKS.execute(Runnable::run);
             }

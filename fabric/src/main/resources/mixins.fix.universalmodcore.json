@@ -17,6 +17,7 @@
   "client": [
     "block_replacement.MixinBlockStatePredictionHandler",
     "direct_draw_call.MixinLevelRenderer",
+    "direct_draw_call.MixinWeatherRenderer",
     "screen_navigation.MixinScreen"
   ]
 }

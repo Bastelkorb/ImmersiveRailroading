@@ -541,7 +541,7 @@ public class World {
     private Biome.Precipitation precipitation(Vec3i position) {
         Biome biome = internal.getBiome(position.internal()).value();
         //? if >=1.19.4 {
-        return biome.getPrecipitationAt(position.internal());
+        return biome.getPrecipitationAt(position.internal()/*? if >=1.21.4 {*//*, internal.getSeaLevel()*//*?}*/);
         //?} else {
         /*return biome.getPrecipitation() == Biome.Precipitation.NONE ? Biome.Precipitation.NONE
                 : /^? if >=1.18 {^/biome.coldEnoughToSnow(position.internal())/^?} else {^//^biome.getTemperature(position.internal()) < 0.15F^//^?}^/ ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN;

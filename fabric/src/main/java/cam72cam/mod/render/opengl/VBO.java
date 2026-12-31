@@ -1,6 +1,6 @@
 package cam72cam.mod.render.opengl;
 
-//? if >=1.18 {
+//? if >=1.18 && <1.21.4 {
 import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
 //?}
 import cam72cam.mod.event.ClientEvents;
@@ -11,7 +11,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
@@ -40,14 +39,14 @@ public class VBO {
                 }
             }
         });
-        //? if >=1.18 {
+        //? if >=1.18 && <1.21.4 {
         CoreShaderRegistrationCallback.EVENT.register(context -> context.register(
                 ResourceLocation.fromNamespaceAndPath("minecraft", "umc_core"),
                 DefaultVertexFormat.NEW_ENTITY,
                 instance -> RenderContext.UMC_CORE = instance
         ));
         //?} else {
-        /*// See MixinGameRenderer
+        /*// See Shaders and MixinGameRenderer
         *///?}
     }
 
@@ -182,11 +181,11 @@ public class VBO {
             ShaderInstance shader;
             shader = switch (state.getStage()) {
                 //DirectDraw will set their shader respectively
-                case GUI -> GameRenderer.getPositionTexColorShader();
-                case ITEM_IN_WORLD, ITEM_SPRITE_TEX -> GameRenderer.getRendertypeEntityCutoutShader();
+                case GUI -> Shaders.positionTexColor();
+                case ITEM_IN_WORLD, ITEM_SPRITE_TEX -> Shaders.entityCutout();
                 default -> ShaderHelper.isShaderPackEnabled()
-                           ? GameRenderer.getRendertypeEntityCutoutShader()
-                           : RenderContext.UMC_CORE;
+                           ? Shaders.entityCutout()
+                           : Shaders.umcCore();
             };
             renderType = switch (state.getStage()) {
                 case GUI -> null;
@@ -194,10 +193,15 @@ public class VBO {
             };
 
             if (renderType != null) {
+                //? if >=1.21.4
+                /*int target = com.mojang.blaze3d.platform.GlStateManager.getBoundFramebuffer();*/
                 renderType.setupRenderState();
+                // It selects the screen, but icons are drawn into an image of their own
+                //? if >=1.21.4
+                /*com.mojang.blaze3d.platform.GlStateManager._glBindFramebuffer(GL32.GL_FRAMEBUFFER, target);*/
             }
 
-            RenderSystem.setShader(() -> shader);
+            Shaders.use(shader);
 
             GL32.glBindVertexArray(vao);
             GL32.glBindBuffer(GL32.GL_ARRAY_BUFFER, vbo);
@@ -210,7 +214,18 @@ public class VBO {
                      .color(1, 1, 1, 1);
             }
 
-            List<VertexFormatElement> elements = shader.getVertexFormat().getElements();
+            //? if >=1.21.4 {
+            /*com.mojang.blaze3d.vertex.VertexFormat format = state.getStage() == RenderContext.Stage.GUI ? DefaultVertexFormat.POSITION_TEX_COLOR : DefaultVertexFormat.NEW_ENTITY;
+            // Iris field for proper normal rendering
+            int tangent = Shaders.tangent(shader);
+            if (tangent != -1) {
+                GL32.glDisableVertexAttribArray(tangent);
+                GL32.glVertexAttrib4f(tangent, 1.0F, 0.0F, 0.0F, 1.0F);
+            }
+            *///?} else {
+            com.mojang.blaze3d.vertex.VertexFormat format = shader.getVertexFormat();
+            //?}
+            List<VertexFormatElement> elements = format.getElements();
             for (int i = 0; i < elements.size(); i++) {
                 VertexFormatElement element = elements.get(i);
                 switch (element./*? if >=1.21 {*/usage/*?} else {*//*getUsage*//*?}*/()) {
@@ -229,7 +244,7 @@ public class VBO {
                         GL32.glVertexAttribPointer(i, 4, GL32.GL_FLOAT, true, stride, (long) vbInfo.colorOffset * Float.BYTES);
                     }
                     case UV -> {
-                        switch (shader.getVertexFormat()./*? if >=1.21 {*/getElementName(element)/*?} else {*//*getElementAttributeNames().get(i)*//*?}*/) {
+                        switch (format./*? if >=1.21 {*/getElementName(element)/*?} else {*//*getElementAttributeNames().get(i)*//*?}*/) {
                             case "UV0" -> {
                                 GL32.glEnableVertexAttribArray(i);
                                 GL32.glVertexAttribPointer(i, 2, GL32.GL_FLOAT, false, stride, (long) vbInfo.textureOffset * Float.BYTES);
@@ -253,7 +268,7 @@ public class VBO {
                     }
                     case GENERIC -> {
                         // Iris fields for proper normal rendering
-                        if ("at_tangent".equals(shader.getVertexFormat()./*? if >=1.21 {*/getElementName(element)/*?} else {*//*getElementAttributeNames().get(i)*//*?}*/)) {
+                        if ("at_tangent".equals(format./*? if >=1.21 {*/getElementName(element)/*?} else {*//*getElementAttributeNames().get(i)*//*?}*/)) {
                             GL32.glDisableVertexAttribArray(i);
                             GL32.glVertexAttrib4f(i, 1.0F, 0.0F, 0.0F, 1.0F);
                         }
@@ -269,14 +284,14 @@ public class VBO {
                     renderType.clearRenderState();
                 }
 
-                shader.getVertexFormat().clearBufferState();
+                format.clearBufferState();
 
                 RenderContext.checkError();
 
                 //GL32.glBindBuffer(GL32.GL_ARRAY_BUFFER, oldVbo);
                 //GL32.glBindBuffer(GL32.GL_ELEMENT_ARRAY_BUFFER, 0);
                 //GL32.glBindVertexArray(oldVao);
-                RenderSystem.setShader(() -> oldShader);
+                Shaders.use(oldShader);
                 BufferUploader.reset();
             });
         }

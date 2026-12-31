@@ -26,12 +26,13 @@ public class MinecraftTexture implements Texture {
     public int getId() {
         TextureManager texManager = Minecraft.getInstance().getTextureManager();
 
-        var tex = texManager.getTexture(id.internal);
+        // It would load the texture on its own since 1.21.4, and show a missing one instead of asking us
+        var tex = texManager./*? if >=1.21.4 {*//*byPath.get*//*?} else {*/getTexture/*?}*/(id.internal);
         //noinspection ConstantConditions
         if (tex == null) {
             try {
                 if (/*? if >=1.19 {*/Minecraft.getInstance().getResourceManager().getResource(id.internal).isPresent()/*?} else {*//*Minecraft.getInstance().getResourceManager().hasResource(id.internal)*//*?}*/) {
-                    texManager.register(id.internal, new SimpleTexture(id.internal));
+                    texManager./*? if >=1.21.4 {*//*registerAndLoad*//*?} else {*/register/*?}*/(id.internal, new SimpleTexture(id.internal));
                     tex = texManager.getTexture(id.internal);
                 }
             } catch (Exception ex) {
@@ -40,10 +41,16 @@ public class MinecraftTexture implements Texture {
 
             if (tex == null) {
                 // Fallback to zips
-                texManager.register(id.internal, new SimpleTexture(id.internal) {
+                texManager./*? if >=1.21.4 {*//*registerAndLoad*//*?} else {*/register/*?}*/(id.internal, new SimpleTexture(id.internal) {
                     @Override
+                    //? if >=1.21.4 {
+                    /*public net.minecraft.client.renderer.texture.TextureContents loadContents(ResourceManager p_118140_) throws IOException {
+                        return net.minecraft.client.renderer.texture.TextureContents.load(
+                    *///?} else {
                     protected SimpleTexture.TextureImage getTextureImage(ResourceManager p_118140_) {
-                        return SimpleTexture.TextureImage.load(new ResourceManager() {
+                        return SimpleTexture.TextureImage.load(
+                    //?}
+                            new ResourceManager() {
                             @Override
                             public Set<String> getNamespaces() {
                                 throw new RuntimeException("INVALID");
@@ -106,7 +113,7 @@ public class MinecraftTexture implements Texture {
                                 return new net.minecraft.server.packs.resources.SimpleResource("internal", MinecraftTexture.this.id.internal, MinecraftTexture.this.id.getResourceStream(), null);
                             }
                             *///?}
-                        }, this.location);
+                        }, this./*? if >=1.21.4 {*//*resourceId()*//*?} else {*/location/*?}*/);
                     }
                 });
                 tex = texManager.getTexture(id.internal);

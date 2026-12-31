@@ -74,6 +74,13 @@ val absent = listOfNotNull(
     "MixinLivingEntity".takeIf { mc >= "1.16" },
     "MixinEntityBlockRenderer".takeIf { mc >= "1.15" },
     "MixinMouseHandlerScreens".takeIf { mc >= "1.16" },
+    // Recipes are prepared in another way since 1.21.2
+    "data_registry.MixinRecipeManager".takeIf { mc >= "1.21.4" },
+    "data_registry.MixinReloadableServerResources".takeIf { mc >= "1.21.4" },
+    "accessor.ARecipeManager".takeIf { mc >= "1.21.4" },
+    "data_registry.MixinRecipePreparation".takeIf { mc < "1.21.4" },
+    "data_registry.MixinMappedRegistry".takeIf { mc < "1.21.4" },
+    "direct_draw_call.MixinWeatherRenderer".takeIf { mc < "1.21.4" },
 )
 /** Classes which are entirely different in older versions, by the first version that does not need them. The later ones win. */
 val older = listOf("1.17", "1.16", "1.15").filter { mc < it }
@@ -150,6 +157,8 @@ loom {
 /** Other mods must not replace the version of Fabric API that belongs to this Minecraft version. */
 fun Dependency?.ownFabricApi(): Dependency {
     (this as ModuleDependency).exclude(group = "net.fabricmc.fabric-api").exclude(group = "net.fabricmc", module = "fabric-loader")
+        // Only pulled in by some of them, and in a repository of its own
+        .exclude(group = "com.terraformersmc")
     return this
 }
 
@@ -241,6 +250,12 @@ tasks.named<ProcessResources>("processResources") {
                 )
             }
             filter { line -> if ("\"FogShape\"" in line) "" else line }
+        }
+    }
+    if (mc >= "1.21.4") {
+        // Shaders are found by their full path and blend the way the render type wants
+        filesMatching("assets/minecraft/shaders/core/umc_core.json") {
+            filter { it.replace(": \"umc_core\"", ": \"minecraft:core/umc_core\"") }
         }
     }
     filesMatching("mixins.*.json") {

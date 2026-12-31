@@ -104,7 +104,8 @@ public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplat
                     primitive.getTintIndex(),
                     primitive.getDirection(),
                     primitive.getSprite()/*? if >=1.16 {*/,
-                    primitive.isShade()/*?}*/
+                    primitive.isShade()/*?}*//*? if >=1.21.4 {*//*,
+                    primitive.getLightEmission()*//*?}*/
             ));
         }
         return result;
@@ -133,7 +134,8 @@ public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplat
                     template.source.getTintIndex(),
                     template.facing.internal,
                     template.source.getSprite()/*? if >=1.16 {*/,
-                    template.source.isShade()/*?}*/
+                    template.source.isShade()/*?}*//*? if >=1.21.4 {*//*,
+                    template.source.getLightEmission()*//*?}*/
             ));
         }
         return result;

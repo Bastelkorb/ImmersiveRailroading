@@ -95,4 +95,6 @@ gradlew :1.20.1:runFinishedJar -Pmc=1.20.1
 - Vor 1.16 gibt es in der Fabric API weder Schnittstellen für Lager noch für Fenster und Maus. Der Ersatz liegt in `fabric/src/before1.16/java`: Gegenstände laufen über die Behälter von Minecraft (Trichter usw.), Flüssigkeiten nur zwischen Blöcken dieser Mod und über Eimer.
 - 1.14.4 zeichnet noch alles direkt mit OpenGL. `fabric/src/before1.15/java` enthält dafür kleine Ersatzklassen (`PoseStack`, `RenderType`, `GuiGraphics`), Texte und Gegenstände laufen in allen Versionen über `Batches`.
 - 1.14.4 beendet sich unter Windows auch ohne diese Mod mit dem Fehlercode 0xC0000409. Nur dafür entscheidet das Ergebnis im Protokoll (`TestedClient` in `build.gradle.kts`).
+- Ab 1.21.2 lädt das Spiel Rezepte, bevor die Tags feststehen. `MixinMappedRegistry` merkt sich deshalb den Inhalt der Tags für `MixinRecipePreparation`.
+- Ab 1.21.4 gibt es für jeden Gegenstand eine eigene Datei unter `items/`, `ItemRender` erzeugt sie. Shader holt sich die Mod über die Klasse `Shaders`.
 - `runClientTest` ist dort nicht verlässlich: LWJGL 3.2.2 stürzt auf Java 21 mit beschädigtem Speicher ab. `runFinishedJar` spielt denselben Durchlauf auf Java 8.

@@ -178,7 +178,7 @@ public class Fuzzy {
             stacks.addAll(RegistryUtil.resolveTagsRecipePhase(this));
 
             //? if >=1.18.2 {
-            HolderSet.Named<Item> tag = BuiltInRegistries.ITEM.getTag(this.tag).orElse(null);
+            HolderSet.Named<Item> tag = BuiltInRegistries.ITEM./*? if >=1.21.4 {*//*get*//*?} else {*/getTag/*?}*/(this.tag).orElse(null);
             if (tag == null) {
                 return stacks;
             }

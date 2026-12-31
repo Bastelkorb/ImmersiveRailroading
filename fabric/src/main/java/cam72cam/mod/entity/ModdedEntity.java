@@ -286,7 +286,7 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
     *///?}
     /** @see IKillable */
     @Override
-    public final boolean hurt(DamageSource damagesource, float amount) {
+    public final boolean /*? if >=1.21.4 {*//*hurtServer(net.minecraft.server.level.ServerLevel level, *//*?} else {*/hurt(/*?}*/DamageSource damagesource, float amount) {
         cam72cam.mod.entity.Entity wrapEnt = damagesource.getDirectEntity() != null ? self.getWorld().getEntity(damagesource.getDirectEntity()) : null;
         DamageType type;
         //? if >=1.19.4 {
@@ -571,6 +571,7 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
      * TODO provide a way of specifying a render bounding box without a custom_bb_collision bounding box
      * @see ICollision
      */
+    //? if <1.21.4
     @Override
     public AABB getBoundingBoxForCulling() {
         return cachedRenderBB.get(iCollision.getCollision());

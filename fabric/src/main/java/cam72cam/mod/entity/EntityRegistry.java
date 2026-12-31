@@ -59,7 +59,7 @@ public class EntityRegistry {
             if (ctr.get().isImmuneToFire()) {
                 builder = builder.fireImmune();
             }
-            EntityType<? extends ModdedEntity> et = builder.build(id.toString());
+            EntityType<? extends ModdedEntity> et = builder.build(/*? if >=1.21.4 {*//*net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, id.internal)*//*?} else {*/id.toString()/*?}*/);
             //?}
             helper.register(id.internal, et);
             registered.put(type, et);
@@ -74,7 +74,7 @@ public class EntityRegistry {
 
     public static CustomEntity create(World world, Class<? extends Entity> cls) {
         //TODO null checks
-        ModdedEntity ent = registered.get(cls).create(world.internal);
+        ModdedEntity ent = registered.get(cls).create(world.internal/*? if >=1.21.4 {*//*, net.minecraft.world.entity.EntitySpawnReason.COMMAND*//*?}*/);
         return ent.getSelf();
     }
 

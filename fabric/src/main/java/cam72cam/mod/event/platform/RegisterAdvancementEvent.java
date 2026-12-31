@@ -19,7 +19,14 @@ public class RegisterAdvancementEvent {
     //? if >=1.20.2 {
     private final ImmutableMap.Builder<ResourceLocation, AdvancementHolder> map;
 
+    //? if >=1.21.4 {
+    /*private final net.minecraft.core.HolderLookup.Provider registries;
+
+    public RegisterAdvancementEvent(ImmutableMap.Builder<ResourceLocation, AdvancementHolder> map, net.minecraft.core.HolderLookup.Provider registries) {
+        this.registries = registries;
+    *///?} else {
     public RegisterAdvancementEvent(ImmutableMap.Builder<ResourceLocation, AdvancementHolder> map) {
+    //?}
     //?} else {
     /*private final Map<ResourceLocation, Advancement.Builder> map;
 
@@ -29,7 +36,9 @@ public class RegisterAdvancementEvent {
     }
 
     @SuppressWarnings("removal")
-    public void registerRecipeTrigger(ResourceLocation advancementIdent, ResourceLocation recipe, Fuzzy... trigger) {
+    public void registerRecipeTrigger(ResourceLocation advancementIdent, ResourceLocation /*? if >=1.21.4 {*//*recipeIdent*//*?} else {*/recipe/*?}*/, Fuzzy... trigger) {
+        //? if >=1.21.4
+        /*net.minecraft.resources.ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> recipe = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, recipeIdent);*/
         Advancement.Builder builder = Advancement.Builder.advancement().parent(RECIPE_ROOT);
         List<String> stringList = new ArrayList<>();
 
@@ -45,10 +54,14 @@ public class RegisterAdvancementEvent {
         for (int i = 0; i < trigger.length; i++) {
             Fuzzy ingredient = trigger[i];
             if (ingredient == null || ingredient.getTag() == null) continue;
+            //? if >=1.21.4 {
+            /*var items = registries.lookupOrThrow(net.minecraft.core.registries.Registries.ITEM);
+            if (items.get(ingredient.getTag()).isEmpty()) continue;
+            *///?}
 
             //? if >=1.20.2 {
             Criterion<InventoryChangeTrigger.TriggerInstance> hasItem = InventoryChangeTrigger.TriggerInstance
-                    .hasItems(ItemPredicate.Builder.item().of(ingredient.getTag()).build());
+                    .hasItems(ItemPredicate.Builder.item().of(/*? if >=1.21.4 {*//*items, *//*?}*/ingredient.getTag()).build());
             //?} else {
             /*Criterion hasItem = new Criterion(InventoryChangeTrigger.TriggerInstance./^? if >=1.16 {^/hasItems/^?} else {^//^hasItem^//^?}^/(
                     ItemPredicate.Builder.item().of(ingredient.getTag()).build()));

@@ -18,7 +18,15 @@ public class Living extends Entity {
 
     public void unleash(Player player) {
         if (living instanceof Mob) {
+            //? if >=1.21.4 {
+            /*if (player.isCreative()) {
+                ((Mob) living).removeLeash();
+            } else {
+                ((Mob) living).dropLeash();
+            }
+            *///?} else {
             ((Mob)living).dropLeash(true, !player.isCreative());
+            //?}
         }
     }
 

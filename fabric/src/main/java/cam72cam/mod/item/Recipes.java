@@ -44,6 +44,16 @@ public class Recipes {
                 ResourceLocation itemName = BuiltInRegistries.ITEM.getKey(item.internal().getItem());
 
                 int height = ingredients.length / width;
+                //? if >=1.21.4 {
+                /*List<Optional<Ingredient>> input = new ArrayList<>();
+                for (Fuzzy ingredient : ingredients) {
+                    Optional<Ingredient> known = ingredient == null ? Optional.empty() : event.ingredient(ingredient);
+                    if (ingredient != null && known.isEmpty()) {
+                        return;
+                    }
+                    input.add(known);
+                }
+                *///?} else {
                 NonNullList<Ingredient> input = NonNullList.withSize(ingredients.length, Ingredient.EMPTY);
                 for (int i = 0; i < ingredients.length; i++) {
                     Fuzzy ingredient = ingredients[i];
@@ -54,7 +64,11 @@ public class Recipes {
                     }
                 }
 
-                //? if >=1.20.3 {
+                //?}
+
+                //? if >=1.21.4 {
+                /*event.registerCraftingRecipe(itemName, new ShapedRecipe("", CraftingBookCategory.MISC, new ShapedRecipePattern(width, height, input, Optional.empty()), item.internal()), ingredients);
+                *///?} else if >=1.20.3 {
                 ShapedRecipe recipe = new ShapedRecipe("", CraftingBookCategory.MISC, new ShapedRecipePattern(width, height, input, Optional.empty()), item.internal());
                 event.registerCraftingRecipe(new RecipeHolder<>(itemName, recipe), ingredients);
                 //?} else if >=1.20.2 {

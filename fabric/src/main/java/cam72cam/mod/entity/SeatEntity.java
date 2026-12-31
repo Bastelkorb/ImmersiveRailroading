@@ -39,7 +39,7 @@ public class SeatEntity extends Entity implements SpawnDataEntity {
                 .updateInterval(20)
                 .fireImmune()
 //                .setCustomClientFactory((msg, world) -> new SeatEntity(BuiltInRegistries.ENTITY_TYPE.byId(msg.getTypeId()), world))
-                .build(SeatEntity.ID.toString());
+                .build(/*? if >=1.21.4 {*//*net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, SeatEntity.ID)*//*?} else {*/SeatEntity.ID.toString()/*?}*/);
         return et;
         //?}
     }
@@ -84,6 +84,13 @@ public class SeatEntity extends Entity implements SpawnDataEntity {
     public SeatEntity(EntityType type, Level worldIn) {
         super(type, worldIn);
     }
+
+    //? if >=1.21.4 {
+    /*@Override
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        return false;
+    }
+    *///?}
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {

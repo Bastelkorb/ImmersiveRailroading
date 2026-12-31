@@ -10,7 +10,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
 import cam72cam.mod.platform.client.Matrices;
@@ -33,6 +32,7 @@ public class RenderContext {
     public static final int FULL_BRIGHT = 240;
 
     //Modified from rendertype_entity_cutout, fix model normal
+    //? if <1.21.4
     public static ShaderInstance UMC_CORE;
 
     private static IntBuffer fourIntBuffer;
@@ -219,7 +219,7 @@ public class RenderContext {
             shader.MODEL_VIEW_MATRIX.set(RenderSystem.getModelViewMatrix());
         }
 
-        if (shader == UMC_CORE) {
+        if (shader == Shaders.umcCore()) {
             // Otherwise the light cast on models would always be the same regardless of actual directions
             //? if >=1.20.5 {
             MODEL_NORMAL.set(RenderSystem.getModelViewStack())
@@ -257,9 +257,24 @@ public class RenderContext {
 
         for (int i = 0; i < 8; ++i) {
             int o = RenderSystem.getShaderTexture(i);
-            shader.setSampler("Sampler" + i, o);
+            shader./*? if >=1.21.4 {*//*bindSampler*//*?} else {*/setSampler/*?}*/("Sampler" + i, o);
         }
 
+        //? if >=1.21.4 {
+        /*net.minecraft.client.renderer.FogParameters fog = RenderSystem.getShaderFog();
+        if (shader.FOG_START != null) {
+            shader.FOG_START.set(fog.start());
+        }
+        if (shader.FOG_END != null) {
+            shader.FOG_END.set(fog.end());
+        }
+        if (shader.FOG_COLOR != null) {
+            shader.FOG_COLOR.set(fog.red(), fog.green(), fog.blue(), fog.alpha());
+        }
+        if (shader.FOG_SHAPE != null) {
+            shader.FOG_SHAPE.set(fog.shape().getIndex());
+        }
+        *///?} else {
         if (shader.FOG_START != null) {
             shader.FOG_START.set(RenderSystem.getShaderFogStart());
         }
@@ -276,6 +291,7 @@ public class RenderContext {
         if (shader.FOG_SHAPE != null) {
             shader.FOG_SHAPE.set(RenderSystem.getShaderFogShape().getIndex());
         }
+        //?}
         //?}
 
         if (shader.TEXTURE_MATRIX != null) {
@@ -295,8 +311,13 @@ public class RenderContext {
     }
 
     private static void setupLightMap(ShaderInstance shader, float oldX, float oldY) {
-        LightTexture light = Minecraft.getInstance().gameRenderer.lightTexture();
-
+        //? if >=1.21.4 {
+        /*int location = Shaders.light(shader);
+        if (location != -1) {
+            //240 means full bright
+            GL32.glVertexAttribI2i(location, (int) (oldX * RenderContext.FULL_BRIGHT), (int) (oldY * RenderContext.FULL_BRIGHT));
+        }
+        *///?} else {
         List<VertexFormatElement> elements1 = shader.getVertexFormat().getElements();
         for (int i = 0; i < elements1.size(); i++) {
             VertexFormatElement element = elements1.get(i);
@@ -309,6 +330,7 @@ public class RenderContext {
                 }
             }
         }
+        //?}
     }
 
     public static void applyBool(int opt, boolean currState) {

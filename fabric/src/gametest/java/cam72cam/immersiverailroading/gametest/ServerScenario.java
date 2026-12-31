@@ -123,7 +123,7 @@ public class ServerScenario implements DedicatedServerModInitializer {
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
         player.getInventory().clearContent();
-        player.teleportTo(server.overworld(), x, y, z, yaw, pitch);
+        player.teleportTo(server.overworld(), x, y, z/*? if >=1.21.4 {*//*, java.util.Set.of()*//*?}*/, yaw, pitch/*? if >=1.21.4 {*//*, true*//*?}*/);
     }
 
     private <T> T call(Supplier<T> action) {

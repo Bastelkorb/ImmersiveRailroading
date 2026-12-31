@@ -87,13 +87,13 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
     @Override
     public int drawTopBar(int x, int y, int slots) {
         /*try (With ctx = RenderContext.apply(CHEST_TEXTURE))*/ {
-            graphics.blit(CHEST_GUI_TEXTURE.internal, centerX + x, centerY + y, 0, 0, paddingLeft, topOffset);
+            GUIHelpers.drawTexture(graphics, CHEST_GUI_TEXTURE.internal, centerX + x, centerY + y, 0, 0, paddingLeft, topOffset);
             // Top Bar
             for (int k = 1; k <= slots; k++) {
-                graphics.blit(CHEST_GUI_TEXTURE.internal, centerX + x + paddingLeft + (k - 1) * slotSize, centerY + y, paddingLeft, 0, slotSize, topOffset);
+                GUIHelpers.drawTexture(graphics, CHEST_GUI_TEXTURE.internal, centerX + x + paddingLeft + (k - 1) * slotSize, centerY + y, paddingLeft, 0, slotSize, topOffset);
             }
             // Top Right Corner
-            graphics.blit(CHEST_GUI_TEXTURE.internal, centerX + x + paddingLeft + slots * slotSize, centerY + y, paddingLeft + stdUiHorizSlots * slotSize, 0, paddingRight, topOffset);
+            GUIHelpers.drawTexture(graphics, CHEST_GUI_TEXTURE.internal, centerX + x + paddingLeft + slots * slotSize, centerY + y, paddingLeft + stdUiHorizSlots * slotSize, 0, paddingRight, topOffset);
         }
         return y + topOffset;
     }
@@ -103,7 +103,7 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
         /*try (With ctx = RenderContext.apply(CHEST_TEXTURE))*/ {
             x += paddingLeft;
             if (handler != null && handler.getSlotCount() > slotID) {
-                graphics.blit(CHEST_GUI_TEXTURE.internal, centerX + x, centerY + y, paddingLeft, topOffset, slotSize, slotSize);
+                GUIHelpers.drawTexture(graphics, CHEST_GUI_TEXTURE.internal, centerX + x, centerY + y, paddingLeft, topOffset, slotSize, slotSize);
             } else {
                 drawRect(centerX + x, centerY + y, slotSize, slotSize, 0xFF444444);
             }
@@ -114,7 +114,7 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
     public int drawSlotRow(ItemStackHandler handler, int start, int cols, int x, int y) {
         /*try (With ctx = RenderContext.apply(CHEST_TEXTURE))*/ {
             // Left Side
-            graphics.blit(CHEST_GUI_TEXTURE.internal, centerX + x, centerY + y, 0, topOffset, paddingLeft, slotSize);
+            GUIHelpers.drawTexture(graphics, CHEST_GUI_TEXTURE.internal, centerX + x, centerY + y, 0, topOffset, paddingLeft, slotSize);
             // Middle Slots
             for (int slotID = start; slotID < start + cols; slotID++) {
                 int slotOff = (slotID - start);
@@ -123,7 +123,7 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
         }
         /*try (With ctx = RenderContext.apply(CHEST_TEXTURE))*/ {
             // Right Side
-            graphics.blit(CHEST_GUI_TEXTURE.internal, centerX + x + paddingLeft + cols * slotSize, centerY + y, paddingLeft + stdUiHorizSlots * slotSize, topOffset, paddingRight, slotSize);
+            GUIHelpers.drawTexture(graphics, CHEST_GUI_TEXTURE.internal, centerX + x + paddingLeft + cols * slotSize, centerY + y, paddingLeft + stdUiHorizSlots * slotSize, topOffset, paddingRight, slotSize);
         }
         return y + slotSize;
     }
@@ -144,13 +144,13 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
     public int drawBottomBar(int x, int y, int slots) {
         /*try (With ctx = RenderContext.apply(CHEST_TEXTURE))*/ {
             // Left Bottom
-            graphics.blit(CHEST_GUI_TEXTURE.internal, centerX + x, centerY + y, 0, textureHeight - bottomOffset, paddingLeft, bottomOffset);
+            GUIHelpers.drawTexture(graphics, CHEST_GUI_TEXTURE.internal, centerX + x, centerY + y, 0, textureHeight - bottomOffset, paddingLeft, bottomOffset);
             // Middle Bottom
             for (int k = 1; k <= slots; k++) {
-                graphics.blit(CHEST_GUI_TEXTURE.internal, centerX + x + paddingLeft + (k - 1) * slotSize, centerY + y, paddingLeft, textureHeight - bottomOffset, slotSize, bottomOffset);
+                GUIHelpers.drawTexture(graphics, CHEST_GUI_TEXTURE.internal, centerX + x + paddingLeft + (k - 1) * slotSize, centerY + y, paddingLeft, textureHeight - bottomOffset, slotSize, bottomOffset);
             }
             // Right Bottom
-            graphics.blit(CHEST_GUI_TEXTURE.internal, centerX + x + paddingLeft + slots * slotSize, centerY + y, paddingLeft + 9 * slotSize, textureHeight - bottomOffset, paddingRight, bottomOffset);
+            GUIHelpers.drawTexture(graphics, CHEST_GUI_TEXTURE.internal, centerX + x + paddingLeft + slots * slotSize, centerY + y, paddingLeft + 9 * slotSize, textureHeight - bottomOffset, paddingRight, bottomOffset);
         }
         return y + bottomOffset;
     }
@@ -158,7 +158,7 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
     @Override
     public int drawPlayerTopBar(int x, int y) {
         /*try (With ctx = RenderContext.apply(CHEST_TEXTURE))*/ {
-            graphics.blit(CHEST_GUI_TEXTURE.internal, centerX + x, centerY + y, 0, 0, playerXSize, bottomOffset);
+            GUIHelpers.drawTexture(graphics, CHEST_GUI_TEXTURE.internal, centerX + x, centerY + y, 0, 0, playerXSize, bottomOffset);
         }
         return y + bottomOffset;
     }
@@ -166,7 +166,7 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
     @Override
     public int drawPlayerMidBar(int x, int y) {
         /*try (With ctx = RenderContext.apply(CHEST_TEXTURE))*/ {
-            graphics.blit(CHEST_GUI_TEXTURE.internal, centerX + x, centerY + y, 0, midBarOffset, playerXSize, midBarHeight);
+            GUIHelpers.drawTexture(graphics, CHEST_GUI_TEXTURE.internal, centerX + x, centerY + y, 0, midBarOffset, playerXSize, midBarHeight);
         }
         return y + midBarHeight;
     }
@@ -175,7 +175,7 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
     public int drawPlayerInventory(int y, int horizSlots) {
         int normInvOffset = (horizSlots - stdUiHorizSlots) * slotSize / 2 + paddingLeft - 7;
         /*try (With ctx = RenderContext.apply(CHEST_TEXTURE))*/ {
-            graphics.blit(CHEST_GUI_TEXTURE.internal, centerX + normInvOffset, centerY + y, 0, 126 + 4, playerXSize, 96);
+            GUIHelpers.drawTexture(graphics, CHEST_GUI_TEXTURE.internal, centerX + normInvOffset, centerY + y, 0, 126 + 4, playerXSize, 96);
         }
         drawPlayerInventoryLabel(normInvOffset + paddingLeft, y - 1);
         return y + 96;
@@ -249,6 +249,8 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
                 new RenderState().color(1, 1, 1, 1).stage(RenderContext.Stage.GUI)
         )) {
             graphics.fill(x, y + (int) (16 - 16 * height), x + 16, y + 16, color);
+            //? if >=1.21.4
+            /*graphics.flush();*/
         }
 
         // TODO better sprite map, but this kinda sucks between versions.  maybe add an enum...
@@ -259,7 +261,12 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
         TextureAtlasSprite sprite = minecraft./*? if >=1.15 {*/getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply/*?} else {*//*getTextureAtlas().getSprite*//*?}*/(ResourceLocation.tryParse(spriteId));
         //? if >=1.17
         RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
+        //? if >=1.21.4 {
+        /*graphics.blitSprite(net.minecraft.client.renderer.RenderType::guiTextured, sprite, x, y, 16, 16);
+        graphics.flush();
+        *///?} else {
         graphics.blit(x, y, 0, 16, 16, sprite);
+        //?}
     }
 
     //Handle here to avoid wrong label offset

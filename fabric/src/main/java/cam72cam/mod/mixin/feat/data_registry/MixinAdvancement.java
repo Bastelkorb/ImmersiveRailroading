@@ -24,6 +24,12 @@ import java.util.Map;
  */
 @Mixin(ServerAdvancementManager.class)
 public class MixinAdvancement {
+    //? if >=1.21.4 {
+    /*@org.spongepowered.asm.mixin.Shadow
+    @org.spongepowered.asm.mixin.Final
+    private net.minecraft.core.HolderLookup.Provider registries;
+    *///?}
+
     @Inject(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
             //? if >=1.20.2 {
             at = @At(value = "INVOKE", target = "Lcom/google/common/collect/ImmutableMap$Builder;buildOrThrow()Lcom/google/common/collect/ImmutableMap;"))
@@ -36,6 +42,6 @@ public class MixinAdvancement {
                                       //?} else {
                                       /*@Local(ordinal = 1) Map<ResourceLocation, net.minecraft.advancements.Advancement.Builder> map) {
                                       *///?}
-        CommonEvents.Hooks.advancements(new RegisterAdvancementEvent(map));
+        CommonEvents.Hooks.advancements(new RegisterAdvancementEvent(map/*? if >=1.21.4 {*//*, registries*//*?}*/));
     }
 }

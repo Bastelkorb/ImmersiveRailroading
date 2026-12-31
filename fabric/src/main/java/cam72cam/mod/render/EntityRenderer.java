@@ -26,7 +26,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** Entity Rendering Registry */
-public class EntityRenderer<T extends ModdedEntity> extends net.minecraft.client.renderer.entity.EntityRenderer<T> {
+public class EntityRenderer<T extends ModdedEntity> extends net.minecraft.client.renderer.entity.EntityRenderer<T/*? if >=1.21.4 {*//*, EntityRenderer.State*//*?}*/> {
     private static Map<Class<? extends Entity>, IEntityRender> renderers = new HashMap<>();
 
     static {
@@ -66,12 +66,19 @@ public class EntityRenderer<T extends ModdedEntity> extends net.minecraft.client
     }
 
     static <E extends net.minecraft.world.entity.Entity> void registerInvisible(net.minecraft.world.entity.EntityType<E> type, Class<E> cls) {
-        EntityRendererRegistry./*? if >=1.17 {*/register(type, manager/*?} else {*//*INSTANCE.register(/^? if >=1.15 {^/type/^?} else {^//^cls^//^?}^/, (manager, context)*//*?}*/ -> new net.minecraft.client.renderer.entity.EntityRenderer<E>(manager) {
+        EntityRendererRegistry./*? if >=1.17 {*/register(type, manager/*?} else {*//*INSTANCE.register(/^? if >=1.15 {^/type/^?} else {^//^cls^//^?}^/, (manager, context)*//*?}*/ -> new net.minecraft.client.renderer.entity.EntityRenderer<E/*? if >=1.21.4 {*//*, net.minecraft.client.renderer.entity.state.EntityRenderState*//*?}*/>(manager) {
+            //? if >=1.21.4 {
+            /*@Override
+            public net.minecraft.client.renderer.entity.state.EntityRenderState createRenderState() {
+                return new net.minecraft.client.renderer.entity.state.EntityRenderState();
+            }
+            *///?} else {
             @Nullable
             @Override
             public ResourceLocation getTextureLocation(E entity) {
                 return null;
             }
+            //?}
         });
     }
 
@@ -142,8 +149,40 @@ public class EntityRenderer<T extends ModdedEntity> extends net.minecraft.client
         Minecraft.getInstance().getProfiler().pop();
     }*/
 
+    //? if >=1.21.4 {
+    /*/^* What is drawn is no longer the entity itself. Our models need all of it though, and are drawn right after this has been filled. ^/
+    public static class State extends net.minecraft.client.renderer.entity.state.EntityRenderState {
+        private ModdedEntity entity;
+        private float yaw;
+        private float partialTicks;
+    }
+
     @Override
-    //? if >=1.15 {
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(T entity, State state, float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.entity = entity;
+        state.yaw = net.minecraft.util.Mth.lerp(partialTicks, entity.yRotO, entity.getYRot());
+        state.partialTicks = partialTicks;
+    }
+
+    @Override
+    protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(T entity) {
+        return entity.getBoundingBoxForCulling();
+    }
+    *///?}
+
+    @Override
+    //? if >=1.21.4 {
+    /*public void render(State rendered, PoseStack p_225623_4_, MultiBufferSource p_225623_5_, int i) {
+        ModdedEntity stock = rendered.entity;
+        float entityYaw = rendered.yaw;
+        float partialTicks = rendered.partialTicks;
+    *///?} else if >=1.15 {
     public void render(T stock, float entityYaw, float partialTicks, PoseStack p_225623_4_, MultiBufferSource p_225623_5_, int i) {
     //?} else {
     /*public void render(T stock, double x, double y, double z, float entityYaw, float partialTicks) {
@@ -193,9 +232,11 @@ public class EntityRenderer<T extends ModdedEntity> extends net.minecraft.client
         *///?}
     }
 
+    //? if <1.21.4 {
     @Nullable
     @Override
     public ResourceLocation getTextureLocation(T entity) {
         return null;
     }
+    //?}
 }

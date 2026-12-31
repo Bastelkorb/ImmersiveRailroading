@@ -26,6 +26,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MixinLevelRenderer {
     //For DirectDraw call
     //Render our ones delayed for better occlusion
+    //? if >=1.21.4 {
+    /*// The last pass of the frame, method_62212 is its lambda
+    @Inject(method = "method_62212", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/debug/DebugRenderer;renderAfterTranslucents(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;DDD)V"))
+    private void renderDeferred(CallbackInfo ci) {
+    *///?} else {
     @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = /*? if >=1.19 {*/"Lnet/minecraft/client/renderer/LevelRenderer;renderDebug(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/Camera;)V"/*?} else {*//*"Lnet/minecraft/client/renderer/LevelRenderer;renderDebug(Lnet/minecraft/client/Camera;)V"*//*?}*/))
     //? if >=1.21 {
     public void renderDeferred(DeltaTracker delta, boolean outline, Camera camera, GameRenderer gameRenderer,
@@ -37,6 +42,7 @@ public class MixinLevelRenderer {
     /*public void renderDeferred(com.mojang.blaze3d.vertex.PoseStack pose, float partialTicks, long finish, boolean outline, Camera camera, GameRenderer gameRenderer,
                                LightTexture lightTexture, Matrix4f matrix, CallbackInfo ci) {
     *///?}
+    //?}
         Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(true);
@@ -49,10 +55,12 @@ public class MixinLevelRenderer {
         Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
     }
 
-    //Enable depthMask if we have something special to render
+    //Enable depthMask if we have something special to render, see MixinWeatherRenderer for newer versions
+    //? if <1.21.4 {
     @ModifyArg(method = {"renderSnowAndRain", "renderWorldBorder"},
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;depthMask(Z)V", ordinal = 0, remap = false))
     private boolean allowDepthMask(boolean original) {
         return original || RenderContext.hasDeferred() && !ShaderHelper.isIrisShaderEnabled();
     }
+    //?}
 }

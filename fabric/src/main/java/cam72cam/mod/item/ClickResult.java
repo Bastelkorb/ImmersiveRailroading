@@ -19,6 +19,9 @@ public enum ClickResult {
     }
 
     public static ClickResult from(InteractionResult ear) {
+        //? if >=1.21.4 {
+        /*return ear instanceof InteractionResult.Success ? ACCEPTED : ear instanceof InteractionResult.Fail ? REJECTED : PASS;
+        *///?} else {
         switch (ear) {
             case SUCCESS:
             //? if >=1.15
@@ -30,5 +33,6 @@ public enum ClickResult {
                 return REJECTED;
         }
         return null;
+        //?}
     }
 }

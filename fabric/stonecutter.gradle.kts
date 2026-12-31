@@ -7,6 +7,16 @@ stonecutter parameters {
         if (current.parsed < "1.21") string(true) {
             replace("ResourceLocation.fromNamespaceAndPath(", "new ResourceLocation(")
         }
+        if (current.parsed >= "1.21.4") string(true) {
+            replace("ShaderInstance", "CompiledShaderProgram")
+            replace("InventoryMenu.BLOCK_ATLAS", "net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS")
+            replace("BuiltInRegistries.ITEM.get(", "BuiltInRegistries.ITEM.getValue(")
+            replace("BuiltInRegistries.BLOCK.get(", "BuiltInRegistries.BLOCK.getValue(")
+            replace("BuiltInRegistries.FLUID.get(", "BuiltInRegistries.FLUID.getValue(")
+            replace("BuiltInRegistries.ENTITY_TYPE.get(", "BuiltInRegistries.ENTITY_TYPE.getValue(")
+            replace("Minecraft.getInstance().getProfiler()", "net.minecraft.util.profiling.Profiler.get()")
+            replace("state.getBlock().getCloneItemStack(internal, pos.internal(), state)", "state.getCloneItemStack(internal, pos.internal(), true)")
+        }
         if (current.parsed < "1.19") string(true) {
             replace("Component.literal(", "new net.minecraft.network.chat.TextComponent(")
             replace("Component::literal", "net.minecraft.network.chat.TextComponent::new")

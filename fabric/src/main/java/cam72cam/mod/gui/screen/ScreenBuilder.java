@@ -143,7 +143,7 @@ public class ScreenBuilder extends Screen implements IScreenBuilder {
 
     //? if >=1.20.5 {
     @Override
-    protected void renderBlurredBackground(float p_330683_) {
+    protected void renderBlurredBackground(/*? if <1.21.4 {*/float p_330683_/*?}*/) {
         //Do nothing here, this doesn't exist below 1.20.5
         //TODO backport?
     }

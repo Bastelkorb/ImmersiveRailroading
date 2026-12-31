@@ -254,10 +254,21 @@
       "mappings": "Mojang",
       "fabric_api": "0.119.4+1.21.4",
       "min_fabric_api": "0.119.4",
-      "dependencies": {},
+      "dependencies": {
+        "energy": "4.1.0",
+        "permissions": "0.3.3",
+        "cc_tweaked": "1.115.1",
+        "iris": "1.8.8+1.21.4-fabric",
+        "sodium": "mc1.21.4-0.6.13-fabric",
+        "lambdynlights": "4.1.3+1.21.4"
+      },
       "status": "in-development",
-      "build": "not-started",
-      "tests": {},
+      "build": "passed",
+      "tests": {
+        "game_tests": "passed",
+        "client": "passed",
+        "finished_jar": "passed"
+      },
       "known_issues": []
     },
     {

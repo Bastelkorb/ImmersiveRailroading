@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+//? if <1.21.4
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
@@ -34,6 +35,10 @@ public abstract class CustomItem {
         identifier = ResourceLocation.fromNamespaceAndPath(modID, name);
 
         Item.Properties props = new Item.Properties().stacksTo(getStackSize());
+        //? if >=1.21.4 {
+        /*props.setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, identifier));
+        props.overrideDescription("item." + identifier + ".name");
+        *///?}
         if (!getCreativeTabs().isEmpty()) {
             for (CreativeTab creativeTab : getCreativeTabs()) {
                 creativeTab.inject.add(this);
@@ -124,6 +129,7 @@ public abstract class CustomItem {
         }
         *///?}
 
+        //? if <1.21.4 {
         @Override
         public String getDescriptionId(net.minecraft.world.item.ItemStack stack) {
             String cn = getCustomName(new ItemStack(stack));
@@ -132,6 +138,7 @@ public abstract class CustomItem {
             }
             return "item." + identifier + ".name";
         }
+        //?}
 
         @Override
         public void appendHoverText(net.minecraft.world.item.ItemStack stack, /*? if >=1.20.5 {*/Item.TooltipContext/*?} else {*//*@org.jetbrains.annotations.Nullable net.minecraft.world.level.Level*//*?}*/ context, List<Component> components, TooltipFlag flagIn) {
@@ -147,12 +154,16 @@ public abstract class CustomItem {
         }
 
         @Override
-        public InteractionResultHolder<net.minecraft.world.item.ItemStack> use(net.minecraft.world.level.Level world, net.minecraft.world.entity.player.Player player, InteractionHand hand) {
+        public /*? if >=1.21.4 {*//*InteractionResult*//*?} else {*/InteractionResultHolder<net.minecraft.world.item.ItemStack>/*?}*/ use(net.minecraft.world.level.Level world, net.minecraft.world.entity.player.Player player, InteractionHand hand) {
             Player umcPlayer = new Player(player);
             Player.Hand umcHand = Player.Hand.from(hand);
             onClickAir(umcPlayer, World.get(world), umcHand);
+            //? if >=1.21.4 {
+            /*return InteractionResult.CONSUME.heldItemTransformedTo(umcPlayer.getHeldItem(umcHand).copy().internal());
+            *///?} else {
             ItemStack stack = umcPlayer.getHeldItem(umcHand).copy();
             return /*? if >=1.15 {*/InteractionResultHolder.consume(stack.internal())/*?} else {*//*new InteractionResultHolder<>(InteractionResult.PASS, stack.internal())*//*?}*/;
+            //?}
         }
     }
 

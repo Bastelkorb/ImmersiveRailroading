@@ -18,7 +18,7 @@ Geplant sind 14 ausgewählte Versionen, jede mit eigener JAR. Zwischenversionen 
 | 1.19.4 | Fabric | 17 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
 | 1.20.1 | Fabric | 17 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
 | 1.21.1 | Fabric | 21 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
-| 1.21.4 | Fabric | 21 | in Arbeit | noch nicht begonnen | noch keine |  |
+| 1.21.4 | Fabric | 21 | in Arbeit | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
 | 1.21.11 | Fabric | 21 | in Arbeit | noch nicht begonnen | noch keine |  |
 | 26.1 | Fabric | 25 | in Arbeit | noch nicht begonnen | noch keine |  |
 | 26.3 | Fabric | 25 | in Arbeit | noch nicht begonnen | noch keine |  |

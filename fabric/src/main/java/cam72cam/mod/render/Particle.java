@@ -83,8 +83,20 @@ public abstract class Particle {
                     ip.posZ = z;
                 }
 
+                //? if >=1.21.4 {
+                /*@Override
+                public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
+                    // Only called for the types that have a render type
+                }
+
+                @Override
+                public void renderCustom(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, Camera renderInfo, float partialTicks) {
+                    // The render types of the other particles leave it turned off
+                    com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
+                *///?} else {
                 @Override
                 public void render(/*? if >=1.15 {*/VertexConsumer buffer, Camera renderInfo, float partialTicks/*?} else {*//*com.mojang.blaze3d.vertex.BufferBuilder buffer, Camera renderInfo, float partialTicks, float rotationX, float rotationZ, float rotationYZ, float rotationXY, float rotationXZ*//*?}*/) {
+                //?}
                     RenderState base = new RenderState();
                     base.blend(new BlendMode(BlendMode.GL_SRC_ALPHA, BlendMode.GL_ONE_MINUS_SRC_ALPHA));
                     base.alpha_test(true);
@@ -119,7 +131,11 @@ public abstract class Particle {
                     }
 
 
+                    //? if >=1.21.4 {
+                    /*com.mojang.blaze3d.systems.RenderSystem.disableDepthTest();
+                    *///?} else {
                     Minecraft.getInstance().gameRenderer./*? if >=1.15 {*/lightTexture()./*?}*/turnOnLightLayer();
+                    //?}
                     //? if <1.17 {
                     /*com.mojang.blaze3d.systems.RenderSystem./^? if >=1.15 {^/defaultAlphaFunc()/^?} else {^//^alphaFunc(516, 0.1F)^//^?}^/;
                     *///?}
@@ -153,7 +169,7 @@ public abstract class Particle {
         ParticleOptions options = switch (vanilla) {
             case SAND_DUST -> new BlockParticleOption(vanilla.internal, Blocks.SAND.defaultBlockState());
             case DIRT_DUST -> new BlockParticleOption(vanilla.internal, Blocks.DIRT.defaultBlockState());
-            case REDSTONE -> new DustParticleOptions(/*? if >=1.17 {*/new Vector3f(1, 1, 1)/*?} else {*//*1, 1, 1*//*?}*/, 1);
+            case REDSTONE -> new DustParticleOptions(/*? if >=1.21.4 {*//*0xFFFFFF*//*?} else if >=1.17 {*/new Vector3f(1, 1, 1)/*?} else {*//*1, 1, 1*//*?}*/, 1);
             default -> (ParticleOptions) vanilla.internal;
         };
         net.minecraft.client.particle.Particle particle =

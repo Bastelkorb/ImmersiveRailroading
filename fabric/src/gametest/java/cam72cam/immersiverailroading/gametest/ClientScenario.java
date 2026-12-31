@@ -151,14 +151,14 @@ public class ClientScenario implements ClientModInitializer {
 
     private void createWorld() throws Exception {
         client(() -> {
-            GameRules rules = new GameRules();
+            GameRules rules = new GameRules(/*? if >=1.21.4 {*//*WorldDataConfiguration.DEFAULT.enabledFeatures()*//*?}*/);
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
             rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
             rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
             //? if >=1.19.3 {
             LevelSettings settings = new LevelSettings("scenario", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT);
             mc.createWorldOpenFlows().createFreshLevel(world, settings, new WorldOptions(0, false, false),
-                    access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions()
+                    access -> access./*? if >=1.21.4 {*//*lookupOrThrow(Registries.WORLD_PRESET).getOrThrow*//*?} else {*/registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow/*?}*/(WorldPresets.FLAT).value().createWorldDimensions()
                     /*? if >=1.20.3 {*/, new TitleScreen()/*?}*/);
             //?} else if <1.16 {
             /*mc.selectLevel(world, "scenario", new LevelSettings(0, GameType.CREATIVE, false, false, net.minecraft.world.level.LevelType.FLAT).enableSinglePlayerCommands());
@@ -218,7 +218,7 @@ public class ClientScenario implements ClientModInitializer {
                 guest.setGameMode(GameType.CREATIVE);
                 guest.getAbilities().flying = true;
                 guest.onUpdateAbilities();
-                guest.teleportTo(site.level, stock[0].getPosition().x, Site.GRASS + 2, -3.5, 0, 0);
+                guest.teleportTo(site.level, stock[0].getPosition().x, Site.GRASS + 2, -3.5/*? if >=1.21.4 {*//*, java.util.Set.of()*//*?}*/, 0, 0/*? if >=1.21.4 {*//*, true*//*?}*/);
                 return null;
             });
         });
@@ -314,6 +314,16 @@ public class ClientScenario implements ClientModInitializer {
         return client(() -> World.get(mc.level).getEntities(LocomotiveDiesel.class));
     }
 
+    private net.minecraft.client.renderer.texture.TextureAtlasSprite particle(net.minecraft.world.item.Item item) {
+        //? if >=1.21.4 {
+        /*var state = new net.minecraft.client.renderer.item.ItemStackRenderState();
+        mc.getItemModelResolver().updateForTopItem(state, new net.minecraft.world.item.ItemStack(item), net.minecraft.world.item.ItemDisplayContext.GROUND, false, mc.level, null, 0);
+        return state.pickParticleIcon(net.minecraft.util.RandomSource.create());
+        *///?} else {
+        return mc.getItemRenderer().getItemModelShaper().getItemModel(item).getParticleIcon();
+        //?}
+    }
+
     /** Pictures of every rolling stock with every texture and of all items, to find wrong textures */
     private void gallery() throws Exception {
         createWorld();
@@ -325,7 +335,7 @@ public class ClientScenario implements ClientModInitializer {
                             "No particle texture for " + id));
             BuiltInRegistries.ITEM.keySet().stream()
                     .filter(id -> id.getNamespace().equals("immersiverailroading"))
-                    .forEach(id -> check(mc.getItemRenderer().getItemModelShaper().getItemModel(BuiltInRegistries.ITEM.get(id)).getParticleIcon() != missing,
+                    .forEach(id -> check(particle(BuiltInRegistries.ITEM.get(id)) != missing,
                             "No particle texture for item " + id));
             return null;
         }));
@@ -870,7 +880,7 @@ public class ClientScenario implements ClientModInitializer {
             site.player.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
             site.player.getAbilities().flying = true;
             site.player.onUpdateAbilities();
-            site.player.teleportTo(site.level, x + 0.5, site.ground.getY() + 1 + y, z + 0.5, yaw, pitch);
+            site.player.teleportTo(site.level, x + 0.5, site.ground.getY() + 1 + y, z + 0.5/*? if >=1.21.4 {*//*, java.util.Set.of()*//*?}*/, yaw, pitch/*? if >=1.21.4 {*//*, true*//*?}*/);
             return null;
         });
         sleep(1500);

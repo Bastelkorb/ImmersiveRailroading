@@ -4,7 +4,6 @@ import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.util.With;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
 
 import java.util.ArrayList;
@@ -18,7 +17,7 @@ public class DirectDraw {
             BufferBuilder builder = Vertices.begin(Tesselator.getInstance(), VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             ShaderInstance shader = RenderSystem.getShader();
             //As IR doesn't use normal() at all I think we could change here to meet 1.19 need
-            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+            Shaders.use(Shaders.positionTexColor());
 
             try (With ctx = RenderContext.apply(state)) {
 //            builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
@@ -28,7 +27,7 @@ public class DirectDraw {
 
                 Vertices.draw(builder);
             }
-            RenderSystem.setShader(() -> shader);
+            Shaders.use(shader);
         };
         if (state.getStage() != RenderContext.Stage.ENTITY) {
             render.run();

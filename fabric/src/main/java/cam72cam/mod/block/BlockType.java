@@ -16,7 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-//? if >=1.20.5
+//? if >=1.20.5 && <1.21.4
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -161,6 +161,8 @@ public abstract class BlockType {
             super(Block.Properties./*? if >=1.20 {*/of().mapColor(getMaterial().internal)/*?} else {*//*of(BlockType.this.getMaterial().internal)*//*?}*/
                     .sound(BlockType.this.getMaterial().soundType)
                     .strength(BlockType.this.getHardness(), BlockType.this.getExplosionResistance())
+                    //? if >=1.21.4
+                    /*.setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BLOCK, id.internal))*/
                     //? if >=1.15
                     .noOcclusion()
                     .dynamicShape());
@@ -181,8 +183,8 @@ public abstract class BlockType {
         }
 
         @Override
-        protected ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level world, BlockPos pos, net.minecraft.world.entity.player.Player player, InteractionHand hand, BlockHitResult hit) {
-            return BlockType.this.onClick(World.get(world), new Vec3i(pos), new Player(player), Player.Hand.from(hand), Facing.from(hit.getDirection()), new Vec3d(hit.getLocation()).subtract(new Vec3i(pos))) ? ItemInteractionResult.SUCCESS : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        protected /*? if >=1.21.4 {*//*InteractionResult*//*?} else {*/ItemInteractionResult/*?}*/ useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level world, BlockPos pos, net.minecraft.world.entity.player.Player player, InteractionHand hand, BlockHitResult hit) {
+            return BlockType.this.onClick(World.get(world), new Vec3i(pos), new Player(player), Player.Hand.from(hand), Facing.from(hit.getDirection()), new Vec3d(hit.getLocation()).subtract(new Vec3i(pos))) ? /*? if >=1.21.4 {*//*InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND*//*?} else {*/ItemInteractionResult.SUCCESS : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION/*?}*/;
         }
         //?} else {
         /*@Override
@@ -192,7 +194,9 @@ public abstract class BlockType {
         *///?}
 
         @Override
-        //? if >=1.20.3 {
+        //? if >=1.21.4 {
+        /*public net.minecraft.world.item.ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+        *///?} else if >=1.20.3 {
         public net.minecraft.world.item.ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         //?} else {
         /*public net.minecraft.world.item.ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
@@ -205,8 +209,14 @@ public abstract class BlockType {
         }
 
         @Override
+        //? if >=1.21.4 {
+        /*public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, @Nullable net.minecraft.world.level.redstone.Orientation orientation, boolean isMoving) {
+            // The game does not tell anymore which neighbor it was
+            BlockType.this.onNeighborChange(World.get(worldIn), new Vec3i(pos), new Vec3i(pos));
+        *///?} else {
         public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
             BlockType.this.onNeighborChange(World.get(worldIn), new Vec3i(pos), new Vec3i(fromPos));
+        //?}
         }
 
         /*
@@ -290,12 +300,12 @@ public abstract class BlockType {
         }
 
         @Override
-        public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
+        public boolean propagatesSkylightDown(BlockState state/*? if <1.21.4 {*/, BlockGetter reader, BlockPos pos/*?}*/) {
             return true;
         }
 
         @Override
-        public VoxelShape getOcclusionShape(BlockState state, BlockGetter worldIn, BlockPos pos) {
+        public VoxelShape getOcclusionShape(BlockState state/*? if <1.21.4 {*/, BlockGetter worldIn, BlockPos pos/*?}*/) {
             return Shapes.empty();
         }
 

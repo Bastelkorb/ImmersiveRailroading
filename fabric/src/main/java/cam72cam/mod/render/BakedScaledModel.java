@@ -3,6 +3,7 @@ package cam72cam.mod.render;
 import org.joml.Matrix3f;
 import org.joml.Vector3f;
 import net.minecraft.client.renderer.block.model.BakedQuad;
+//? if <1.21.4
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import cam72cam.mod.render.cutter.MeshPlaneCutter;
@@ -115,7 +116,7 @@ class BakedScaledModel implements BakedModel {
                             | ((int) normal.z & 0xFF) << 16;
                 }
             }
-            result.add(new BakedQuad(vertices, quad.getTintIndex(), quad.getDirection(), quad.getSprite()/*? if >=1.16 {*/, quad.isShade()/*?}*/));
+            result.add(new BakedQuad(vertices, quad.getTintIndex(), quad.getDirection(), quad.getSprite()/*? if >=1.16 {*/, quad.isShade()/*?}*//*? if >=1.21.4 {*//*, quad.getLightEmission()*//*?}*/));
         }
         return result;
     }
@@ -137,19 +138,21 @@ class BakedScaledModel implements BakedModel {
     }
     //?}
 
+    //? if <1.21.4 {
     @Override
     public boolean isCustomRenderer() {
         return source.isCustomRenderer();
     }
 
     @Override
-    public TextureAtlasSprite getParticleIcon() {
-        return source.getParticleIcon();
-    }
-
-    @Override
     public ItemOverrides getOverrides() {
         return source.getOverrides();
+    }
+    //?}
+
+    @Override
+    public TextureAtlasSprite getParticleIcon() {
+        return source.getParticleIcon();
     }
 
     @Override

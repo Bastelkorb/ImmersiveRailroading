@@ -98,6 +98,30 @@ public class RegistryUtil {
         return server != null ? server.registryAccess() : Builtin.ACCESS;
     }
 
+    //? if >=1.21.4 {
+    /*/^* Content of the item tags which are being loaded, as the registry only knows them once everything is loaded ^/
+    public static volatile Map<ResourceLocation, ? extends Collection<? extends Holder<?>>> pendingItemTags = null;
+
+    /^* What burns for how long depends on the data packs, null while there is no world ^/
+    @Nullable
+    public static net.minecraft.world.level.block.entity.FuelValues fuelValues() {
+        MinecraftServer server = Platform.currentServer();
+        if (server == null || !server.isSameThread()) {
+            net.minecraft.world.level.block.entity.FuelValues client = Platform.isClient() ? clientFuelValues() : null;
+            if (client != null) {
+                return client;
+            }
+        }
+        return server == null ? null : server.fuelValues();
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static net.minecraft.world.level.block.entity.FuelValues clientFuelValues() {
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        return connection == null ? null : connection.fuelValues();
+    }
+    *///?}
+
     @Environment(EnvType.CLIENT)
     private static RegistryAccess clientRegistry() {
         ClientPacketListener connection = Minecraft.getInstance().getConnection();

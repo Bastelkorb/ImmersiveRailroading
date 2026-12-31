@@ -12,7 +12,9 @@
   "mixins": [
     "data_registry.MixinAdvancement",
     "data_registry.MixinMinecraftServer",
+    "data_registry.MixinMappedRegistry",
     "data_registry.MixinRecipeManager",
+    "data_registry.MixinRecipePreparation",
     "data_registry.MixinReloadableServerResources",
     "large_entity_collision.MixinEntitySectionStorage",
     "large_entity_collision.MixinLevel",

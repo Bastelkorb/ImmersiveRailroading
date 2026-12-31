@@ -14,6 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ModelBakery.class)
 public class MixinModelBakery {
+    //? if >=1.21.4 {
+    /*@Inject(method = "bakeModels", at = @At("RETURN"))
+    private void onBaked(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<ModelBakery.BakingResult> cir) {
+        ClientEvents.Hooks.modelsBaked(cir.getReturnValue().blockStateModels());
+    }
+    *///?} else {
     @Shadow
     @Final
     private Map</*? if >=1.21 {*/ModelResourceLocation/*?} else {*//*net.minecraft.resources.ResourceLocation*//*?}*/, BakedModel> bakedTopLevelModels;
@@ -22,4 +28,5 @@ public class MixinModelBakery {
     private void onBaked(/*? if >=1.19.3 || <1.15 {*/CallbackInfo ci/*?} else {*//*org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.client.renderer.texture.AtlasSet> cir*//*?}*/) {
         ClientEvents.Hooks.modelsBaked(bakedTopLevelModels);
     }
+    //?}
 }

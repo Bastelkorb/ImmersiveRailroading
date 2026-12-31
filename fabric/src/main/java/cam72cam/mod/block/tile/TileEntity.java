@@ -201,7 +201,7 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
                 tile.setPos(pos);
                 //?}
                 return tile;
-            }, Set.of(blockType.internal), null);
+            }, Set.of(blockType.internal)/*? if <1.21.4 {*/, null/*?}*/);
             types.put(id.toString(), type);
             helper.register(id.internal, type);
 
