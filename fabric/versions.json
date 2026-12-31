@@ -1,6 +1,15 @@
 {
   "base": "1.21.1",
   "versions": {
+    "1.18.2": {
+      "status": "In development"
+    },
+    "1.19.2": {
+      "status": "In development"
+    },
+    "1.19.3": {
+      "status": "In development"
+    },
     "1.19.4": {
       "status": "In development"
     },

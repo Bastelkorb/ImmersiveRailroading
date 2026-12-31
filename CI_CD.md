@@ -15,7 +15,7 @@ Die übrigen Dateien in `.github/workflows` gehören zum Forge-Projekt und sind 
 
 ## Welche Versionen gebaut werden
 
-`fabric/tools/versions.py ci` erzeugt die Liste. Bei einem Push zählen nur die geänderten Dateien: eine Änderung am gemeinsamen Code baut alle Versionen, eine Änderung an den Einstellungen einer Version nur diese. Eine fehlgeschlagene Version bricht die anderen nicht ab, der Gesamtlauf gilt trotzdem als fehlgeschlagen. Fertige JARs gibt es als Artefakt nur, wenn JAR-Prüfung und Spieltests bestanden sind.
+`fabric/tools/versions.py ci` erzeugt die Liste. Bei einem Push zählen nur die geänderten Dateien: reine Dokumentation baut nichts, eine Änderung unter `fabric/legacy` nur die 1.12.2, alles andere alle übrigen Versionen. Eine fehlgeschlagene Version bricht die anderen nicht ab, der Gesamtlauf gilt trotzdem als fehlgeschlagen. Fertige JARs gibt es als Artefakt nur, wenn JAR-Prüfung und Spieltests bestanden sind.
 
 ## Voraussetzungen in den Einstellungen des Repositorys
 

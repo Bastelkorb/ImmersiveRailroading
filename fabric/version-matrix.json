@@ -231,7 +231,7 @@
       "java": 17,
       "toolchain": "Fabric",
       "api": "0.77.0+1.18.2",
-      "status": "Not started",
+      "status": "In development",
       "tests": null,
       "note": null
     },
@@ -261,7 +261,7 @@
       "java": 17,
       "toolchain": "Fabric",
       "api": "0.77.0+1.19.2",
-      "status": "Not started",
+      "status": "In development",
       "tests": null,
       "note": null
     },
@@ -271,7 +271,7 @@
       "java": 17,
       "toolchain": "Fabric",
       "api": "0.76.1+1.19.3",
-      "status": "Not started",
+      "status": "In development",
       "tests": null,
       "note": null
     },
@@ -281,7 +281,7 @@
       "java": 17,
       "toolchain": "Fabric",
       "api": "0.87.2+1.19.4",
-      "status": "Not started",
+      "status": "In development",
       "tests": null,
       "note": null
     },
@@ -291,7 +291,7 @@
       "java": 17,
       "toolchain": "Fabric",
       "api": "0.83.0+1.20",
-      "status": "Not started",
+      "status": "In development",
       "tests": null,
       "note": null
     },
@@ -301,7 +301,7 @@
       "java": 17,
       "toolchain": "Fabric",
       "api": "0.92.13+1.20.1",
-      "status": "Not started",
+      "status": "In development",
       "tests": null,
       "note": null
     },
@@ -311,7 +311,7 @@
       "java": 17,
       "toolchain": "Fabric",
       "api": "0.91.6+1.20.2",
-      "status": "Not started",
+      "status": "In development",
       "tests": null,
       "note": null
     },
@@ -321,7 +321,7 @@
       "java": 17,
       "toolchain": "Fabric",
       "api": "0.91.1+1.20.3",
-      "status": "Not started",
+      "status": "In development",
       "tests": null,
       "note": null
     },
@@ -331,7 +331,7 @@
       "java": 17,
       "toolchain": "Fabric",
       "api": "0.97.3+1.20.4",
-      "status": "Not started",
+      "status": "In development",
       "tests": null,
       "note": null
     },
@@ -341,7 +341,7 @@
       "java": 21,
       "toolchain": "Fabric",
       "api": "0.97.8+1.20.5",
-      "status": "Not started",
+      "status": "In development",
       "tests": null,
       "note": null
     },
@@ -351,7 +351,7 @@
       "java": 21,
       "toolchain": "Fabric",
       "api": "0.100.8+1.20.6",
-      "status": "Not started",
+      "status": "In development",
       "tests": null,
       "note": null
     },
@@ -361,7 +361,7 @@
       "java": 21,
       "toolchain": "Fabric",
       "api": "0.102.0+1.21",
-      "status": "Not started",
+      "status": "In development",
       "tests": null,
       "note": null
     },

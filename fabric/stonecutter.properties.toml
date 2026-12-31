@@ -95,3 +95,26 @@ deps.permissions = "0.3.1"
 deps.cc_tweaked = "1.110.3"
 deps.iris = "1.7.2+1.20.6"
 deps.sodium = "mc1.20.6-0.5.8"
+
+["1.18.2"]
+mod.min_fabric_api = "0.77.0"
+deps.fabric_api = "0.77.0+1.18.2"
+deps.energy = "2.2.0"
+deps.permissions = "0.3.1"
+deps.iris = "1.6.11+1.18.2"
+deps.sodium = "mc1.18.2-0.4.1"
+
+["1.19.2"]
+mod.min_fabric_api = "0.77.0"
+deps.fabric_api = "0.77.0+1.19.2"
+deps.energy = "2.2.0"
+deps.permissions = "0.3.1"
+deps.iris = "1.6.11+1.19.2"
+
+["1.19.3"]
+mod.min_fabric_api = "0.76.1"
+deps.fabric_api = "0.76.1+1.19.3"
+deps.energy = "2.3.0"
+deps.permissions = "0.3.1"
+deps.cc_tweaked = "1.103.1"
+deps.iris = "1.5.2+1.19.3"

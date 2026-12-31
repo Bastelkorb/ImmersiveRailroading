@@ -17,6 +17,11 @@ env:
   BRANCH: fabric/dependency-update
   GH_TOKEN: ${{ github.token }}
 
+# With this shell a step also fails when the first command of a pipe fails
+defaults:
+  run:
+    shell: bash
+
 jobs:
   update:
     runs-on: ubuntu-latest

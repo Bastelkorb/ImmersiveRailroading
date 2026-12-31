@@ -14,6 +14,11 @@ on:
 permissions:
   contents: read
 
+# With this shell a step also fails when the first command of a pipe fails
+defaults:
+  run:
+    shell: bash
+
 jobs:
   build:
     uses: ./.github/workflows/build-fabric.yml

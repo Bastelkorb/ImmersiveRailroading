@@ -33,6 +33,11 @@ concurrency:
   group: build-${{ github.workflow }}-${{ inputs.ref || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# With this shell a step also fails when the first command of a pipe fails
+defaults:
+  run:
+    shell: bash
+
 jobs:
   plan:
     name: Choose versions
@@ -138,6 +143,7 @@ jobs:
             for log in build check tests; do
               file="$RUNNER_TEMP/$log.log"
               if [ -f "$file" ] && grep -qE "error:|FAILED|went wrong|failed!" "$file"; then
+                bash fabric/tools/annotate.sh "$file" >&2
                 echo; echo "<details><summary>Errors: $log</summary>"; echo; echo '```'
                 grep -E -A4 "error:|FAILED|went wrong|failed!" "$file" | head -60
                 echo '```'; echo "</details>"

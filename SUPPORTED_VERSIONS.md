@@ -7,7 +7,7 @@ von Mojang, Fabric und Legacy Fabric.
 Nur Versionen mit **Tests passed** oder **Fully supported** werden veröffentlicht. „Build successful“ heißt:
 Die JAR entsteht, aber im Spiel ist sie noch nicht geprüft.
 
-Not started: 51, Tests passed: 1, Blocked: 2
+Not started: 39, In development: 12, Tests passed: 1, Blocked: 2
 
 | Minecraft | Erschienen | Loader | Java | API | Build | Tests | Status | Hinweis |
 |---|---|---|---:|---|---|---|---|---|
@@ -29,20 +29,20 @@ Not started: 51, Tests passed: 1, Blocked: 2
 | 1.21.3 | 2024-10-23 | Fabric | 21 | 0.114.1+1.21.3 | – | – | Not started |  |
 | 1.21.2 | 2024-10-22 | Fabric | 21 | 0.106.1+1.21.2 | – | – | Not started |  |
 | 1.21.1 | 2024-08-08 | Fabric | 21 | 0.116.19+1.21.1 | ja | Spieltests, Client, zwei Clients, eigener Server | Tests passed |  |
-| 1.21 | 2024-06-13 | Fabric | 21 | 0.102.0+1.21 | – | – | Not started |  |
-| 1.20.6 | 2024-04-29 | Fabric | 21 | 0.100.8+1.20.6 | – | – | Not started |  |
-| 1.20.5 | 2024-04-23 | Fabric | 21 | 0.97.8+1.20.5 | – | – | Not started |  |
-| 1.20.4 | 2023-12-07 | Fabric | 17 | 0.97.3+1.20.4 | – | – | Not started |  |
-| 1.20.3 | 2023-12-04 | Fabric | 17 | 0.91.1+1.20.3 | – | – | Not started |  |
-| 1.20.2 | 2023-09-20 | Fabric | 17 | 0.91.6+1.20.2 | – | – | Not started |  |
-| 1.20.1 | 2023-06-12 | Fabric | 17 | 0.92.13+1.20.1 | – | – | Not started |  |
-| 1.20 | 2023-06-02 | Fabric | 17 | 0.83.0+1.20 | – | – | Not started |  |
-| 1.19.4 | 2023-03-14 | Fabric | 17 | 0.87.2+1.19.4 | – | – | Not started |  |
-| 1.19.3 | 2022-12-07 | Fabric | 17 | 0.76.1+1.19.3 | – | – | Not started |  |
-| 1.19.2 | 2022-08-05 | Fabric | 17 | 0.77.0+1.19.2 | – | – | Not started |  |
+| 1.21 | 2024-06-13 | Fabric | 21 | 0.102.0+1.21 | – | – | In development |  |
+| 1.20.6 | 2024-04-29 | Fabric | 21 | 0.100.8+1.20.6 | – | – | In development |  |
+| 1.20.5 | 2024-04-23 | Fabric | 21 | 0.97.8+1.20.5 | – | – | In development |  |
+| 1.20.4 | 2023-12-07 | Fabric | 17 | 0.97.3+1.20.4 | – | – | In development |  |
+| 1.20.3 | 2023-12-04 | Fabric | 17 | 0.91.1+1.20.3 | – | – | In development |  |
+| 1.20.2 | 2023-09-20 | Fabric | 17 | 0.91.6+1.20.2 | – | – | In development |  |
+| 1.20.1 | 2023-06-12 | Fabric | 17 | 0.92.13+1.20.1 | – | – | In development |  |
+| 1.20 | 2023-06-02 | Fabric | 17 | 0.83.0+1.20 | – | – | In development |  |
+| 1.19.4 | 2023-03-14 | Fabric | 17 | 0.87.2+1.19.4 | – | – | In development |  |
+| 1.19.3 | 2022-12-07 | Fabric | 17 | 0.76.1+1.19.3 | – | – | In development |  |
+| 1.19.2 | 2022-08-05 | Fabric | 17 | 0.77.0+1.19.2 | – | – | In development |  |
 | 1.19.1 | 2022-07-27 | Fabric | 17 | 0.58.5+1.19.1 | – | – | Not started |  |
 | 1.19 | 2022-06-07 | Fabric | 17 | 0.58.0+1.19 | – | – | Not started |  |
-| 1.18.2 | 2022-02-28 | Fabric | 17 | 0.77.0+1.18.2 | – | – | Not started |  |
+| 1.18.2 | 2022-02-28 | Fabric | 17 | 0.77.0+1.18.2 | – | – | In development |  |
 | 1.18.1 | 2021-12-10 | Fabric | 17 | 0.46.6+1.18 | – | – | Not started |  |
 | 1.18 | 2021-11-30 | Fabric | 17 | 0.46.6+1.18 | – | – | Not started |  |
 | 1.17.1 | 2021-07-06 | Fabric | 16 | 0.46.1+1.17 | – | – | Not started |  |
