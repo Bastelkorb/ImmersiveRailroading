@@ -51,6 +51,7 @@ chat.immersiverailroading:radio.link=無線コントローラが車両と接続�
 chat.immersiverailroading:radio.relink=無線コントローラが新たな車両に接続しました
 chat.immersiverailroading:radio.unlink=無線コントローラが車両から切り離されました
 chat.immersiverailroading:radio.nolink=無線コントローラは車両と接続していません
+chat.immersiverailroading:wireless.remotecontrol.nolink=無線リモコンは車両と接続していません
 chat.immersiverailroading:radio.cant_link=車両 %s は無線制御装置を備えていません
 chat.immersiverailroading:brush.no.variants=この車両に他の塗装はありません
 chat.immersiverailroading:brush.next_debug=この車両の塗装は %s を使用し %s へ変更しました

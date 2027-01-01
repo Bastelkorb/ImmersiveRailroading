@@ -41,7 +41,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Bahnübergang auf dem Boden | `util/TrackSnapUtil.java` | gleich, liegt jetzt auf dem Boden statt darin | Im Spiel getestet | `TrackTests.crossing` | – |
 | Gleisbauplan mit Vorschau und Einrasten | `items/ItemTrackBlueprint.java`, `util/TrackSnapUtil.java`, `render/rail/` | gleich | Im Spiel getestet | `ClientScenario` (tracks) | – |
 | Gleistauscher | `items/ItemTrackExchanger.java` | gleich | Build erfolgreich | Nur das Menü: `ClientScenario` (other screens) | T-21 |
-| Schnee auf Gleisen | `tile/TileRailBase.java` | gleich, Zeile 748 | Fehlerhaft implementiert | Codevergleich: Grenze `getMinSnowLayers()` fehlt | T-09 |
+| Schnee auf Gleisen | `tile/TileRailBase.java` | gleich | Im Spiel getestet | `TrackTests.onlySnowAboveTheBedMelts` | – |
 | Gleisstile und Betten | `registry/TrackDefinition.java`, `render/rail/` | gleich | Im Spiel getestet | `ClientScenario` (track styles), `FeatureTests.cutBlocksAreClosed` | – |
 
 ## Gleiserweiterungen
@@ -55,7 +55,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Flüssigkeit laden | `tile/TileRailBase.java` | gleich | Build erfolgreich | – | T-18 |
 | Kuppler, Türöffner, Gleisbremse | `tile/TileRailBase.java` | gleich | Im Spiel getestet | `AugmentTests.couplerTrackReleasesCouplers`, `actuatorOpensDoors`, `retarderBrakes` | – |
 | Lua-Gleis | nicht in `master` | `registry/LuaAugmentDefinition.java`, `script/` | Im Spiel getestet | `AugmentTests.scriptControlsTrack` | – |
-| Filter und Einstellungen der Erweiterungen | `gui/AugmentFilterGUI.java` | `gui/RailAugmentGUI.java`, alle Optionen vorhanden | Build erfolgreich | – | T-03, T-21 |
+| Filter und Einstellungen der Erweiterungen | `gui/AugmentFilterGUI.java` | `gui/RailAugmentGUI.java`, alle Optionen vorhanden | Build erfolgreich | Übernahme auf dem Server: `AugmentTests.filterPacketIsChecked`, das Menü selbst ist ungeprüft | T-21 |
 | Wassertrog | `tile/TileRailBase.java`, auskommentiert | ebenso | Bereits vorhanden | Auch in der Forge-Version ohne Funktion | T-37 |
 
 ## Fahrzeuge
@@ -81,11 +81,11 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Diesellok | `entity/LocomotiveDiesel.java` | gleich | Im Spiel getestet | `StockTests.dieselDrives`, `ClientScenario` (driving) | – |
 | Verbrauch, Überhitzung, Mehrfachtraktion, elektrische Antriebe | `entity/LocomotiveDiesel.java` | gleich | Build erfolgreich | – | T-16 |
 | Dampflok: aufheizen, fahren, Wasser aus dem Tender | `entity/LocomotiveSteam.java`, `Tender.java` | gleich | Im Spiel getestet | `FeatureTests.boilerHeatsUp`, `ProductionTests.steamLocomotiveDrives`, `tenderSuppliesLocomotive` | – |
-| Dampfverbrauch | `entity/LocomotiveSteam.java`, 2 Sonderplätze | gleich, 3 Sonderplätze, Formel nicht angepasst | Fehlerhaft implementiert | Codevergleich | T-05 |
+| Dampfverbrauch | `entity/LocomotiveSteam.java`, 2 Sonderplätze | gleich, 3 Sonderplätze | Im Spiel getestet | `FeatureTests.steamUseFitsTheFirebox` | – |
 | Kohle aus dem Tender, Kesselexplosion, Zylinderhähne | `entity/LocomotiveSteam.java` | gleich | Build erfolgreich | – | T-15 |
 | Brennstoffbehälter bleiben erhalten (#1710) | `util/BurnUtil.java` | gleich | Bereits vorhanden | Commit 027ec06e ist in der Basis, Aufruf `BurnUtil.consume` vorhanden | – |
 | Entkuppeln im Rangiermodus | `entity/EntityCoupleableRollingStock.java` | gleich | Bereits vorhanden | Commit 353ebb01 ist in der Basis | – |
-| Bremsart | `Config.java`: `instantBrakePressure` | `Config.java`: `brakeMode` | Teilweise portiert | Alte Einstellung wird nicht übernommen | T-11 |
+| Bremsart | `Config.java`: `instantBrakePressure` | `Config.java`: `brakeMode`, übernimmt die alte Einstellung | Bereits vorhanden | Unit-Test `ConfigFileTest` | – |
 | Handbremse, dynamische Bremse, Sanden, Hauptluftbehälter | nicht in `master` | `entity/Locomotive.java`, `EntityMoveableRollingStock.java` | Build erfolgreich | – | T-10, T-14 |
 | Ruhige Bewegung beim Mitspieler | `entity/physics/chrono/` | gleich, Uhr gleichmäßiger | Im Spiel getestet | `ClientScenario` (sees movement), Unit-Test `ClientChronoStateTest` | – |
 
@@ -109,7 +109,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Räder, Gestänge, Steuerungen, Animationen | `model/part/`, `model/animation/` | gleich | Bereits vorhanden | Codevergleich, Bilder zeigen nur Standbilder | – |
 | Scheinwerfer | `model/part/LightFlare.java` | gleich, Licht über `mod/render/Light.java` | Im Spiel getestet | `ClientScenario` (lights) mit LambDynamicLights | – |
 | Shaderpakete mit Iris | Universal Mod Core | `mod/mixin/feat/iris_pbr` | Build erfolgreich | Nur ohne Shaderpaket gestartet | T-22 |
-| Rauch und Dampf | `render/SmokeParticle.java`, `model/part/SteamChimney.java` | gleich | Im Spiel getestet | `ClientScenario` (driving), Diesel | T-05 |
+| Rauch und Dampf | `render/SmokeParticle.java`, `model/part/SteamChimney.java` | gleich | Im Spiel getestet | `ClientScenario` (driving), Diesel | T-15 |
 | Eigene Partikel, Feuer, Sand | nicht in `master` | `render/CustomParticle.java`, `model/part/CustomParticleEmitter.java` | Build erfolgreich | – | T-22 |
 | Gegenstände in Hand und Menü | `render/item/` | gleich | Im Spiel getestet | `ClientScenario` (items, creative tabs) | – |
 
@@ -130,7 +130,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Menüs für Gleise, Pinsel, Maschinen | `gui/` | gleich | Im Spiel getestet | `ClientScenario` (screens, other screens), nur Öffnen und Darstellung | T-21 |
 | Inventare der Fahrzeuge | `gui/container/` | gleich, dritter Sonderplatz für Sand | Im Spiel getestet | `ClientScenario` (inventories), nur Öffnen und Darstellung | T-21 |
 | Anzeigen im Führerstand | `gui/overlay/`, `assets/gui/default` | gleich, mehr Messwerte, Anordnung anders | Im Spiel getestet | `ClientScenario` (riding), Unit-Tests `OverlayValueTest`, `ClampModeTest` | – |
-| Anzeige der direkten Bremse bei Wagen | `assets/gui/default/independent.caml` | gleich, zeigt nur die Handbremse | Fehlerhaft implementiert | Vergleich der Ressourcen | T-07 |
+| Anzeige der direkten Bremse bei Wagen | `assets/gui/default/independent.caml` | gleich, dazu die Handbremse. Wagen nur mit Handbremse: `hand_brake.caml` | Im Spiel getestet | `FeatureTests.overlayShowsTheBrakesOfCars` | T-21 |
 | Alte Namen der Manometer in Paketen | `library/ModelComponentType.java` | gleich, `BRAKE_PRESSURE_X` wird weiter erkannt | Bereits vorhanden | Codevergleich | – |
 | Tasten | `library/KeyTypes.java` | gleich, Abfrage über `mod/input/Keyboard` | Teilweise portiert | `ClientScenario` (controls) schickt nur die Pakete | T-21 |
 | Hebel mit der Maus | `entity/ClientPartDragging.java` | gleich | Build erfolgreich | – | T-21 |
@@ -141,7 +141,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
 |---|---|---|---|---|---|
 | Motor, Hupe, Räder | `sound/`, `model/part/PartSound.java` | gleich | Im Spiel getestet | `ClientScenario` (controls), nur das Abspielen | T-26 |
-| Neues Klangsystem bei Dampfloks (#1690) | `registry/LocomotiveSteamDefinition.java` | gleich, Abfrage `hasCustom` fehlt | Fehlerhaft implementiert | Codevergleich | T-06 |
+| Neues Klangsystem bei Dampfloks (#1690) | `registry/LocomotiveSteamDefinition.java` | gleich | Im Spiel getestet | `FeatureTests.ownSoundsReplaceSteamSounds`, nicht angehört | T-26 |
 | Neues Klangsystem bei Dieselloks | `registry/LocomotiveDieselDefinition.java` | gleich | Bereits vorhanden | Codevergleich | T-26 |
 | Dämpfung im Fahrzeug | `registry/EntityRollingStockDefinition.java` | gleich, Wert umgekehrt gedeutet | Fehlerhaft implementiert | Codevergleich | T-08 |
 
@@ -151,8 +151,8 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 |---|---|---|---|---|---|
 | Fahrzeuge steuern, beschriebene Namen (#1696) | `lua/`, `util/LuaSerialization.java` | `script/`, Schnittstelle nachgebildet | Im Spiel getestet | `FeatureTests.scriptsControlStock`, `documentedLuaWorks` | – |
 | `IR.getBoilerPressure()` ohne Einheit | liefert PSI | `script/`, liefert Anteil 0 bis 1 | Teilweise portiert | `FeatureTests.documentedLuaWorks` prüft die Abweichung | T-13 |
-| `IR.setPerformance` | nicht in dieser Form | `entity/Locomotive.java`, `registry/LocomotiveDefinition.java` | Fehlerhaft implementiert | Codevergleich | T-04 |
-| Absicherung gegen fremde Skripte | `entity/EntityScriptableRollingStock.java`, keine | `script/LuaContext.java`, lässt sich umgehen | Fehlerhaft implementiert | Nachgestellt mit LuaJ 3.0.1 außerhalb des Spiels | T-39 |
+| `IR.setPerformance` | nicht in dieser Form | `entity/Locomotive.java`, `registry/LocomotiveDefinition.java` | Im Spiel getestet | `FeatureTests.scriptsSetPerformance` | – |
+| Absicherung gegen fremde Skripte | `entity/EntityScriptableRollingStock.java`, keine | `script/LuaContext.java`, nur eigene Module und harmlose Bibliotheken | Im Spiel getestet | `FeatureTests.scriptsCanNotLeaveTheGame`, Unit-Test `LuaContextTest` | – |
 | Textfelder, Klänge, Ereignisse, Welt | `lua/EventModule.java`, `WorldModule.java` | `script/modules/`, `script/sound/` | Teilweise portiert | Ereignisse im Skript und Licht: `FeatureTests.documentedLuaWorks` | T-24 |
 
 ## Netzwerk, Einstellungen, Rechte
@@ -160,7 +160,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
 |---|---|---|---|---|---|
 | Mehrspieler, eigener Server | `net/` | gleich, `mod/net` | Im Spiel getestet | `ClientScenario` (guest drives, sees movement), `ServerScenario` | – |
-| Prüfung der Pakete auf dem Server | `gui/AugmentFilterGUI.java`, `net/KeyPressPacket.java`, ebenfalls lückenhaft | `tile/TileRailBase.java`, `textfield/library/TextFieldPacket.java`, `gui/RailAugmentGUI.java` | Fehlerhaft implementiert | Codevergleich | T-03 |
+| Prüfung der Pakete auf dem Server | `gui/AugmentFilterGUI.java`, `net/KeyPressPacket.java`, ebenfalls lückenhaft | `tile/TileRailBase.java`, `textfield/library/TextFieldPacket.java`, `gui/RailAugmentGUI.java` | Teilweise portiert | Gleise, Textfelder und Tasten geprüft: `AugmentTests.scriptPacketIsChecked`, `AugmentTests.filterPacketIsChecked`, `FeatureTests.textFieldPacketIsChecked`, `FeatureTests.keyPacketWithoutVehicleIsIgnored`. Andere Pakete sind noch offen | T-40 |
 | Einstellungen | `Config*.java` | gleich, mehr Werte, `mod/config/` | Build erfolgreich | Nur das Menü: `ClientScenario` (other screens) | T-25 |
 | Rechte | `library/Permissions.java` | gleich, alle Abfragen aus `master` vorhanden | Build erfolgreich | – | T-25 |
 | Befehle `reload`, `debug`, `cargoFill` | `IRCommand.java` | gleich | Build erfolgreich | – (der Schritt „reload“ im `ClientScenario` lädt nur die Welt neu) | T-25 |
@@ -186,6 +186,6 @@ Die Anbindungen der Forge-Version liegen im eigenen Repository `TeamOpenIndustry
 |---|---|---|---|---|---|
 | Fahrzeugdefinitionen: 20 Loks, 14 Güterwagen, 3 Personenwagen, 11 Tender, 3 Kesselwagen, 1 Handwagen | `assets/rolling_stock` | gleich, Gewichte einiger Loks und Werte für Dampf geändert | Im Spiel getestet | `StockTests.allStockCanBePlaced` | T-10 |
 | Modelle, Texturen, Klänge | `assets/models`, `assets/sounds` | gleich, dazu Schreibmaschine, Schriften, Bremsklänge | Bereits vorhanden | `diff -rq`: keine Datei aus `master` fehlt | – |
-| Sprachen | `assets/lang` (7) | gleich | Teilweise portiert | Vergleich der Schlüssel | T-29 |
+| Sprachen | `assets/lang` (7) | gleich | Teilweise portiert | Deutsch vollständig: Unit-Test `LanguageTest`. In fünf Sprachen fehlen noch Texte | T-29 |
 | Ressourcenpakete mit eigenen Fahrzeugen | `registry/DefinitionManager.java` | gleich | Bereits vorhanden | Codevergleich, kein fremdes Paket ausprobiert | – |
 | Handbuch | `assets/wiki` | gleich | Bereits vorhanden | Gleiche Dateien | T-32 |

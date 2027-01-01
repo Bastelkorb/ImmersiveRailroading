@@ -51,6 +51,7 @@ chat.immersiverailroading:radio.link=遥控卡已连接到机车
 chat.immersiverailroading:radio.relink=遥控卡已重连到新的机车
 chat.immersiverailroading:radio.unlink=遥控卡已与机车断开连接
 chat.immersiverailroading:radio.nolink=遥控卡未连接到任何机车
+chat.immersiverailroading:wireless.remotecontrol.nolink=无线遥控器未连接到任何机车
 chat.immersiverailroading:radio.cant_link=%s 机车没有无线控制系统，无法连接
 chat.immersiverailroading:brush.no.variants=这辆车没有涂装变体
 chat.immersiverailroading:brush.next_debug=这辆车的涂装已设置为：%s（%s模式）

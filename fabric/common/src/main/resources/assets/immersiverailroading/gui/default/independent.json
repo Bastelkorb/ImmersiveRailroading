@@ -7,11 +7,25 @@
       "image": "immersiverailroading:gui/overlay_independent.png",
       "elements": [
         {
-          "comment": "ind brake",
-          "x": 2,
+          "comment": "hand brake",
+          "x": 0,
           "y": 59,
           "image": "immersiverailroading:gui/indicator.png",
           "readout": "HAND_BRAKE",
+          "translate": {
+            "x": 0,
+            "y": -50
+          },
+          "color" : {
+            "0.0" : "0xDDffd090"
+          }
+        },
+        {
+          "comment": "independent brake",
+          "x": 8,
+          "y": 59,
+          "image": "immersiverailroading:gui/indicator.png",
+          "readout": "INDEPENDENT_BRAKE",
           "translate": {
             "x": 0,
             "y": -50
@@ -19,7 +33,7 @@
         },
         {
           "comment": "brake cylinder",
-          "x": 6,
+          "x": 4,
           "y": 59,
           "image": "immersiverailroading:gui/indicator.png",
           "readout": "BRAKE_CYLINDER_PRESSURE",

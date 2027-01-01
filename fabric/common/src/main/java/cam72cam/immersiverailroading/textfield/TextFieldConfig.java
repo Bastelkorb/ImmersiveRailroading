@@ -247,7 +247,9 @@ public class TextFieldConfig {
             }
 
             if (this.unique) {
-                if (stock.getDefinition().inputs.containsValue(Collections.singletonMap(object, s))) {
+                Map<String, String> input = Collections.singletonMap(object, s);
+                // Its own text is not taken by another one
+                if (stock.getDefinition().inputs.entrySet().stream().anyMatch(other -> other.getValue().equals(input) && !other.getKey().equals(stock.getUUID()))) {
                     return false;
                 }
             }
@@ -475,6 +477,47 @@ public class TextFieldConfig {
         this.setAlign(other.getAlign());
         this.setFullbright(other.isFullbright());
         this.setVerticalAlign(other.getVerticalAlign());
+    }
+
+    /**
+     * Takes over what players can change in the GUI, everything else belongs to the model or its script
+     *
+     * @param wanted Comes from a client, so it may contain anything
+     * @return A changed copy, or null if one of the values is not possible
+     */
+    public TextFieldConfig withChanges(TextFieldConfig wanted, EntityRollingStock stock) {
+        if (wanted.align == null || wanted.verticalAlign == null || wanted.color == null
+                || !isFontAllowed(wanted.font) || !isTextAllowed(wanted.text, stock)
+                || wanted.gap != gap && (wanted.gap < 0 || wanted.gap > 15)
+                || wanted.offset != offset && (wanted.offset < 0 || wanted.offset > 15)
+                || wanted.scale != scale && !(wanted.scale >= 0 && wanted.scale <= 8)) {
+            return null;
+        }
+        TextFieldConfig changed = new TextFieldConfig(this);
+        changed.text = wanted.text;
+        changed.font = wanted.font;
+        changed.align = wanted.align;
+        changed.verticalAlign = wanted.verticalAlign;
+        changed.fullbright = wanted.fullbright;
+        changed.color = wanted.color;
+        changed.gap = wanted.gap;
+        changed.offset = wanted.offset;
+        changed.scale = wanted.scale;
+        changed.global = wanted.global;
+        return changed;
+    }
+
+    private boolean isFontAllowed(Identifier wanted) {
+        return wanted != null && (wanted.equals(font) || wanted.equals(FontLoader.DEFAULT) || availableFonts != null && availableFonts.contains(wanted));
+    }
+
+    private boolean isTextAllowed(String wanted, EntityRollingStock stock) {
+        if (wanted == null || wanted.equals(text)) {
+            return wanted != null;
+        }
+        Predicate<String> filter = getFilter(stock);
+        // The GUI checks what is typed, where a new line still is \n
+        return wanted.length() <= 256 && (filter.test(wanted) || filter.test(wanted.replace("\n", "\\n")));
     }
 
     @Override

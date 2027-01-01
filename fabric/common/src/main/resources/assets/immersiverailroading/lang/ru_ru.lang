@@ -51,6 +51,7 @@ chat.immersiverailroading:radio.link=Радиоконтроллер подклю
 chat.immersiverailroading:radio.relink=Радиоконтроллер подключен к другому локомотиву
 chat.immersiverailroading:radio.unlink=Радиоконтроллер отключен от локомотива
 chat.immersiverailroading:radio.nolink=Радиоконтроллер не привязан к какому-либо локомотиву
+chat.immersiverailroading:wireless.remotecontrol.nolink=Пульт дистанционного управления не привязан к какому-либо локомотиву
 chat.immersiverailroading:radio.cant_link=Локомотив %s не имеет системы удаленного радиоконтроля
 chat.immersiverailroading:brush.no.variants=К сожалению, данный подвижной состав не имеет альтернативных вариантов окраски
 chat.immersiverailroading:brush.next_debug=Окрас подвижного состава установлен на %s с использованием %s

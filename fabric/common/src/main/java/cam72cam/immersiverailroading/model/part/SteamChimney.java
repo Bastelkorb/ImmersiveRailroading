@@ -40,7 +40,7 @@ public class SteamChimney {
             if (darken == 0 && Config.isFuelRequired(stock.gauge)) {
                 return;
             }
-            darken /= (stock.getInventorySize() - 2.0f);
+            darken /= (float) (stock.getInventorySize() - LocomotiveSteam.SPECIAL_SLOTS);
             darken *= 0.75f;
             for (ModelComponent smoke : emitter) {
                 Vec3d particlePos = stock.getPosition().add(VecUtil.rotateWrongYaw(smoke.center.scale(stock.gauge.scale()), stock.getRotationYaw() + 180));
