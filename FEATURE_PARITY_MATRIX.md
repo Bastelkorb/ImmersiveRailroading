@@ -161,9 +161,9 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 |---|---|---|---|---|---|
 | Mehrspieler, eigener Server | `net/` | gleich, `mod/net` | Im Spiel getestet | `ClientScenario` (guest drives, sees movement), `ServerScenario` | – |
 | Prüfung der Pakete auf dem Server | `gui/AugmentFilterGUI.java`, `net/KeyPressPacket.java`, ebenfalls lückenhaft | `tile/TileRailBase.java`, `textfield/library/TextFieldPacket.java`, `gui/RailAugmentGUI.java` | Im Spiel getestet | `AugmentTests.scriptPacketIsChecked`, `AugmentTests.filterPacketIsChecked`, `FeatureTests.textFieldPacketIsChecked`, `FeatureTests.keyPacketWithoutVehicleIsIgnored`, `PacketTests` | – |
-| Einstellungen | `Config*.java` | gleich, mehr Werte, `mod/config/` | Build erfolgreich | Nur das Menü: `ClientScenario` (other screens) | T-25 |
-| Rechte | `library/Permissions.java` | gleich, alle Abfragen aus `master` vorhanden | Build erfolgreich | – | T-25 |
-| Befehle `reload`, `debug`, `cargoFill` | `IRCommand.java` | gleich | Build erfolgreich | – (der Schritt „reload“ im `ClientScenario` lädt nur die Welt neu) | T-25 |
+| Einstellungen | `Config*.java` | gleich, mehr Werte, `mod/config/` | Teilweise portiert | Kosten der Gleise, Aufstellen, Treibstoff, Explosionen: `PermissionTests`, `EngineTests`. Viele Werte sind ungeprüft | T-44 |
+| Rechte | `library/Permissions.java` | gleich, alle Abfragen aus `master` vorhanden | Im Spiel getestet | `PermissionTests`, `PacketTests` | – |
+| Befehle `reload`, `debug`, `cargoFill` | `IRCommand.java` | gleich | Im Spiel getestet | `debug` und `cargoFill`: `PermissionTests.commandsWork`. `reload` steht in beiden nur in der Hilfe | – |
 
 ## Anbindungen an andere Mods
 
@@ -178,7 +178,7 @@ Die Anbindungen der Forge-Version liegen im eigenen Repository `TeamOpenIndustry
 | OpenComputers | `thirdparty/opencomputers/` (1.12.2) | fehlt, Anleitung ist noch dabei | Technisch blockiert | Auf Modrinth nur für Forge bis 1.12.2 | T-34, T-32 |
 | Railcraft, IGW-Mod | `thirdparty/Railcraft.java`, `IGWMod.java` (1.12.2) | fehlt | Technisch blockiert | Forge-Mods für 1.12.2, für Fabric nicht relevant | T-36 |
 | Leitungen, Behälter, Strom anderer Mods | Forge-Schnittstellen | `mod/platform/transfer/` | Teilweise portiert | Gegenstände von oben einsetzen: `FeatureTests.plateRollerWorks`. Mit anderen Mods ungeprüft, in 1.12.2 und 1.14.4 eingeschränkt | T-28, T-35 |
-| Rechte-Mods | Forge-Schnittstelle | Fabric Permissions API | Build erfolgreich | – | T-25, T-35 |
+| Rechte-Mods | Forge-Schnittstelle | Fabric Permissions API | Build erfolgreich | – | T-35, T-44 |
 
 ## Ressourcen
 

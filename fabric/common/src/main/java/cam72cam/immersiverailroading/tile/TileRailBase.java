@@ -1256,7 +1256,10 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 		// TODO
         if (this.augment != null
                 && player.hasPermission(Permissions.AUGMENT_TRACK)
-                && !player.getHeldItem(Player.Hand.PRIMARY).is(IRItems.ITEM_ROLLING_STOCK)) {
+                && !player.getHeldItem(Player.Hand.PRIMARY).is(IRItems.ITEM_ROLLING_STOCK)
+                // Removes the augment
+                && !player.getHeldItem(Player.Hand.PRIMARY).is(IRItems.ITEM_LARGE_WRENCH)
+                && !player.getHeldItem(Player.Hand.SECONDARY).is(IRItems.ITEM_LARGE_WRENCH)) {
             GuiTypes.RAIL_AUGMENT.open(player, this.getPos());
             return true;
         }
