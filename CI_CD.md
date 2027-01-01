@@ -72,6 +72,7 @@ Geheime Schlüssel sind nicht nötig. Modrinth und CurseForge sind nicht angebun
 ## Wenn etwas fehlschlägt
 
 - Die ersten Fehler stehen als Hinweis oben auf der Seite des Laufs, das ganze Log im Artefakt `logs-<Version>` oder `screenshots-<Version>`.
+- „The game did not finish in time“ im Test des Clients: `fabric/tools/watch_client.sh` hat das Spiel nach 30 Minuten beendet. Worauf es gewartet hat, steht unter „Waiting here“ oben im Lauf.
 - „is out of date“ bei der Prüfung der Matrix: `python fabric/tools/versions.py docs` ausführen und das Ergebnis mit einchecken.
 - Fehlgeschlagene Downloads von Mojang oder Maven: den Lauf für die betroffene Version wiederholen.
 - Fehler beim Start durch Mixins findet `gradlew :<Version>:runMixinTest -Pmc=<Version>` in wenigen Sekunden.

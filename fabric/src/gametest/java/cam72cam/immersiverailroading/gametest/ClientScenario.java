@@ -666,8 +666,9 @@ public class ClientScenario implements ClientModInitializer {
                 sleep(1200);
                 if (mc.player.getVehicle() != null && i != 4) {
                     // The first click enters, the second one opens. The game has to find the vehicle from the inside.
-                    check(mc.hitResult instanceof EntityHitResult, "Vehicle can not be clicked: " + mc.hitResult.getType());
-                    Entity hit = ((EntityHitResult) mc.hitResult).getEntity();
+                    // Only between two frames, the game looks for a block first
+                    Entity hit = client(() -> mc.hitResult instanceof EntityHitResult found ? found.getEntity() : null);
+                    check(hit != null, "Vehicle can not be clicked");
                     check(hit.getId() == current.internal.getId(), "Clicked " + hit + " instead of " + current.internal + ", in " + mc.player.getVehicle());
                     client(() -> interact(hit));
                     sleep(1200);

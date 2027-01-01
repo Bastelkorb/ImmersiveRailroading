@@ -7,3 +7,5 @@ grep -E -A3 "error: |What went wrong|SCENARIO.*failed|GAMETEST .*[1-9][0-9]* fai
   | grep -v "^--" | head -40 | show Errors
 # What the game said last, as it may have been closed without any error
 grep -E "^\[[0-9:]{8}\]" "$1" | tail -15 | show "End of the game log"
+# Where a game that had to be closed was waiting, see watch_client.sh
+grep -A18 -E '^"(Render thread|main|Scenario|Server thread)"' "$1" | head -60 | show "Waiting here"

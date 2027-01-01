@@ -107,14 +107,14 @@ jobs:
         working-directory: fabric
         run: |
           chmod +x gradlew
-          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew "${TASK}runClientTest" $SELECT --stacktrace 2>&1 | tee "$RUNNER_TEMP/client.log"
+          bash tools/watch_client.sh "$RUNNER_TEMP/client.log" xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew "${TASK}runClientTest" $SELECT --stacktrace
       # The same with the JAR that players get, on the Java version of the game
       - name: Finished JAR
         id: finished
         working-directory: fabric
         run: |
           chmod +x gradlew
-          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew "${TASK}runFinishedJar" $SELECT --stacktrace 2>&1 | tee "$RUNNER_TEMP/finished.log"
+          bash tools/watch_client.sh "$RUNNER_TEMP/finished.log" xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew "${TASK}runFinishedJar" $SELECT --stacktrace
       - name: Report
         if: always()
         run: |
