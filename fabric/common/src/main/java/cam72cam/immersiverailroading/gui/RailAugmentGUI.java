@@ -2,6 +2,7 @@ package cam72cam.immersiverailroading.gui;
 
 import cam72cam.immersiverailroading.gui.helpers.MouseHelper;
 import cam72cam.immersiverailroading.library.*;
+import cam72cam.immersiverailroading.net.PacketChecks;
 import cam72cam.immersiverailroading.registry.LuaAugmentDefinition;
 import cam72cam.immersiverailroading.tile.TileRailBase;
 import cam72cam.mod.entity.Player;
@@ -339,10 +340,25 @@ public class RailAugmentGUI implements IScreen {
 
         @Override
         protected void handle() {
+            if (!isValid(properties) || !getPlayer().hasPermission(Permissions.AUGMENT_TRACK) || !PacketChecks.isNear(getPlayer(), pos)) {
+                return;
+            }
             TileRailBase railBase = this.getWorld().getBlockEntity(pos, TileRailBase.class);
             if (railBase != null && railBase.getAugment() != null) {
                 railBase.setAugmentProperties(properties);
             }
+        }
+
+        private static boolean isValid(Augment.Properties properties) {
+            return properties != null
+                    && properties.couplerAugmentMode != null && properties.locoControlMode != null
+                    && properties.redstoneMode != null && properties.stockDetectorMode != null
+                    && isValid(properties.positiveFilter) && isValid(properties.negativeFilter) && isValid(properties.doorActuatorFilter);
+        }
+
+        /** The text fields take 256 characters, much longer ones could be nested too deep for the compiler of the filters */
+        private static boolean isValid(String filter) {
+            return filter != null && filter.length() <= 256;
         }
     }
     

@@ -25,15 +25,6 @@ Pfade: `spiel/` steht für `fabric/common/src/main/java/cam72cam/immersiverailro
 
 ## Priorität 1: Fehler und Sicherheit
 
-### T-03 Netzwerkpakete auf dem Server prüfen
-- **Art:** anders. Die ersten beiden Pakete gibt es in `master` nicht, das dritte ist dort genauso ungeschützt.
-- **Problem:** Der Server führt diese Pakete aus, ohne Rechte oder Entfernung zu prüfen. Ein veränderter Client kann damit an jedem geladenen Gleis ein vorhandenes Lua-Skript setzen, Filter verstellen oder Textfelder fremder Fahrzeuge ändern.
-  - `AugmentPacket` in `spiel/tile/TileRailBase.java`: dazu Nullzugriff, wenn an der Stelle kein Gleis steht
-  - `TextFieldPacket` in `spiel/textfield/library/TextFieldPacket.java`
-  - `AugmentFilterChangePacket` in `spiel/gui/RailAugmentGUI.java`
-  - `KeyPressPacket` in `spiel/net/KeyPressPacket.java`: Nullzugriff, wenn der Spieler inzwischen ausgestiegen ist (ebenso in `master`)
-- **Zu tun:** Recht (`AUGMENT_TRACK` für Gleise, ein passendes für Textfelder), Entfernung und Gültigkeit der Daten prüfen. Spieltest mit einem Spieler ohne Rechte ergänzen.
-
 ### T-39 Lua-Skripte können Programme starten
 - **Art:** anders. In `master` laufen Skripte ebenfalls mit der vollen Standardumgebung (`JsePlatform.standardGlobals()`).
 - **Problem:** `LuaContext` ersetzt die Tabelle `os` durch eine harmlose Fassung, das Original bleibt aber über `require("os")` und `package.loaded.os` erreichbar, mit `execute` und `remove`. Auch `dofile` und `loadfile` sind vorhanden. Mit LuaJ 3.0.1 und denselben Bibliotheken außerhalb des Spiels nachgestellt. Ein fremdes Ressourcenpaket könnte so auf dem Server Programme ausführen.
@@ -73,6 +64,18 @@ Pfade: `spiel/` steht für `fabric/common/src/main/java/cam72cam/immersiverailro
 - **Art:** direkt, aus `master`.
 - **Problem:** Die Forge-Version vergleicht mit `getMinSnowLayers()`, der Port mit 0. Gleise mit hohem Bett melden dadurch immer wieder Änderungen, obwohl sich nichts ändert. Das kostet Rechenzeit und Netzwerk.
 - **Dateien:** `spiel/tile/TileRailBase.java` (Zeile 748), Vorlage `forge/tile/TileRailBase.java` (Zeile 634).
+
+### T-40 Übrige Netzwerkpakete prüfen
+- **Art:** anders. `master` prüft diese Pakete ebenso wenig.
+- **Problem:** Bei der Arbeit an T-03 aufgefallen, nicht im Spiel nachgestellt. Auf dem Server fehlen Abfragen von Recht oder Entfernung oder der Schutz vor leeren Werten.
+- **Dateien:** `ControlChangePacket` in `spiel/gui/overlay/GuiBuilder.java` (dort steht „TODO permissions!“), `DragPacket` in `spiel/entity/ClientPartDragging.java`, `PaintBrushPacket` in `spiel/items/ItemPaintBrush.java`, `spiel/net/ItemRailUpdatePacket.java`, `ItemTrackExchangerUpdatePacket.java`, `MultiblockSelectCraftPacket.java`.
+- **Zu tun:** Wie bei T-03 mit `spiel/net/PacketChecks.java` prüfen, Tests mit `PacketCalls`.
+
+### T-41 Verknüpfte und zugweite Textfelder speichern
+- **Art:** anders, Textfelder gibt es in `master` nicht.
+- **Problem:** Ist ein Textfeld auf „Global“ gestellt oder mit anderen verknüpft, ändert nur der Client die übrigen Felder. Der Server speichert allein das bearbeitete. Nach dem Neuladen stehen in den anderen vermutlich wieder die alten Texte (nach dem Code, nicht nachgestellt).
+- **Dateien:** `spiel/textfield/library/TextFieldPacket.java`, `initTextField` in `spiel/entity/EntityScriptableRollingStock.java`.
+- **Zu tun:** Auf dem Server dieselben Felder ändern. Vorher Kopien anlegen, weil sich Fahrzeuge einer Bauart die Felder der Definition teilen.
 
 ## Priorität 2: Abweichungen klären
 
@@ -143,6 +146,14 @@ Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: *
 - **Art:** anders.
 - **Problem:** `res/wiki/en_us/open-computers.txt` beschreibt OpenComputers, das der Port nicht anbindet.
 - **Zu tun:** Hinweis ergänzen oder Seite durch eine zu CC:Tweaked ersetzen.
+
+## Erledigt
+
+Die genannten Tests sind in allen 13 Versionen bestanden.
+
+| Nr. | Aufgabe | Ergebnis | Nachweis |
+|---|---|---|---|
+| T-03 | Netzwerkpakete auf dem Server prüfen | `AugmentPacket`, `AugmentFilterChangePacket` und `TextFieldPacket` verlangen das Recht, höchstens 16 Blöcke Abstand und gültige Daten. Ein Skript muss der Server kennen, von einem Textfeld lässt sich nur ändern, was das Menü anbietet. Tasten ohne Fahrzeug werden übergangen, unlesbare Pakete verworfen. Übrige Pakete: T-40, T-41 | `AugmentTests.scriptPacketIsChecked`, `AugmentTests.filterPacketIsChecked`, `FeatureTests.textFieldPacketIsChecked`, `FeatureTests.keyPacketWithoutVehicleIsIgnored` |
 
 ## Blockiert oder nicht relevant
 

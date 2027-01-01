@@ -1,5 +1,11 @@
 package cam72cam.immersiverailroading.gametest;
 
+import cam72cam.immersiverailroading.library.KeyTypes;
+import cam72cam.immersiverailroading.library.Permissions;
+import cam72cam.immersiverailroading.net.KeyPressPacket;
+import cam72cam.immersiverailroading.textfield.TextFieldConfig;
+import cam72cam.immersiverailroading.textfield.library.RGBA;
+import cam72cam.immersiverailroading.textfield.library.TextFieldPacket;
 import cam72cam.mod.energy.IEnergy;
 import cam72cam.immersiverailroading.IRItems;
 import cam72cam.immersiverailroading.entity.EntityScriptableRollingStock;
@@ -16,16 +22,19 @@ import cam72cam.immersiverailroading.multiblock.PlateRollerMultiblock;
 import cam72cam.immersiverailroading.tile.TileMultiblock;
 import cam72cam.immersiverailroading.tile.TileRail;
 import cam72cam.immersiverailroading.util.IRFuzzy;
+import cam72cam.mod.entity.Player;
 import cam72cam.mod.fluid.Fluid;
 import cam72cam.mod.fluid.FluidStack;
 import cam72cam.mod.item.ItemStack;
 import cam72cam.mod.math.Plane;
 import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.math.Vec3i;
+import cam72cam.mod.net.PacketCalls;
 import cam72cam.mod.render.cutter.ClipVertex;
 import cam72cam.mod.render.cutter.MeshPlaneCutter;
 import cam72cam.mod.render.cutter.Polygon;
 import cam72cam.mod.render.cutter.PrimitiveAdapter;
+import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.resource.TransferContext;
 import cam72cam.immersiverailroading.gametest.framework.FabricGameTest;
 import net.minecraft.util.math.BlockPos;
@@ -410,5 +419,61 @@ public class FeatureTests implements FabricGameTest {
             }
         });
         return caps[0];
+    }
+
+    /** A modified client can send anything, even for stock that it can not reach */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void textFieldPacketIsChecked(GameTestHelper helper) {
+        Site site = new Site(helper, 100, 5);
+        site.track(0, 0, s -> s.length = 90);
+        LocomotiveDiesel loco = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 25, 0);
+        String name = "TEXTFIELD_TEST";
+        TextFieldConfig original = new TextFieldConfig(name, 64, 8, config -> config.setText("old").setFilter(List.of("old", "new", "100-200")).setLinked(List.of()));
+        loco.textFields.put(name, original);
+        TextFieldConfig wanted = new TextFieldConfig(original).setText("new").setAlign(TextFieldConfig.Align.CENTER).setScale(2).setColor(RGBA.fromHex("#ff0000"));
+        Runnable unchanged = () -> Site.check(loco.textFields.size() == 1 && loco.textFields.get(name).equals(original) && original.getText().equals("old"), "Changed to " + loco.textFields.get(name).getText());
+
+        Player.PermissionAction before = Permissions.LOCOMOTIVE_CONTROL;
+        Permissions.LOCOMOTIVE_CONTROL = Player.registerAction("immersiverailroading.test.operator", "Only for operators", true);
+        try {
+            Site.check(!new Player(site.player).hasPermission(Permissions.LOCOMOTIVE_CONTROL), "Player has the permission");
+            PacketCalls.receive(new TextFieldPacket(loco, wanted), site.player);
+        } finally {
+            Permissions.LOCOMOTIVE_CONTROL = before;
+        }
+        unchanged.run();
+
+        site.move(80, 0);
+        PacketCalls.receive(new TextFieldPacket(loco, wanted), site.player);
+        unchanged.run();
+
+        // None of these may throw anything
+        site.move(25, 0);
+        PacketCalls.receive(new TextFieldPacket(loco, new TextFieldConfig(wanted).setObject("TEXTFIELD_OTHER")), site.player);
+        PacketCalls.receive(new TextFieldPacket(loco, new TextFieldConfig(wanted).setText("forbidden")), site.player);
+        PacketCalls.receive(new TextFieldPacket(loco, new TextFieldConfig(wanted).setFont(new Identifier("minecraft", "textures/font/unknown.png"))), site.player);
+        PacketCalls.receive(new TextFieldPacket(loco, new TextFieldConfig(wanted).setGap(100000)), site.player);
+        PacketCalls.receive(new TextFieldPacket(loco, new TextFieldConfig(wanted).setScale(Float.NaN)), site.player);
+        PacketCalls.receive(new TextFieldPacket(loco, wanted), site.player, data -> data.remove("stock"));
+        PacketCalls.receive(new TextFieldPacket(loco, wanted), site.player, data -> data.remove("config"));
+        PacketCalls.receive(new TextFieldPacket(loco, wanted), site.player, data -> data.set("config", data.get("config").setString("color", "red")));
+        unchanged.run();
+
+        // What belongs to the model stays as it is
+        PacketCalls.receive(new TextFieldPacket(loco, new TextFieldConfig(wanted).setFilter(List.of("anything")).setNumberPlate(true)), site.player);
+        TextFieldConfig changed = loco.textFields.get(name);
+        Site.check(changed.getText().equals("new") && changed.getAlign() == TextFieldConfig.Align.CENTER && changed.getScale() == 2 && changed.getColor().toString().equals("#FF0000"), "Not changed by a player who may do it");
+        Site.check(changed.getFilterAsList().size() == 103 && !changed.isNumberPlate(), "Filter is changed");
+        helper.succeed();
+    }
+
+    /** The player may have left the vehicle before the key arrives */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void keyPacketWithoutVehicleIsIgnored(GameTestHelper helper) {
+        Site site = new Site(helper, 10, 5);
+        PacketCalls.receive(new KeyPressPacket(KeyTypes.THROTTLE_UP, null), site.player);
+        PacketCalls.receive(new KeyPressPacket(null, null), site.player);
+        PacketCalls.receive(new KeyPressPacket(KeyTypes.THROTTLE_UP, java.util.UUID.randomUUID()), site.player);
+        helper.succeed();
     }
 }

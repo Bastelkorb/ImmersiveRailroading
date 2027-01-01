@@ -94,7 +94,8 @@ public abstract class Packet {
         World world = World.get(receiver.level());
         try {
             TagSerializer.deserialize(msg.packet.data, newPacket, world);
-        } catch (SerializationException e) {
+        } catch (SerializationException | RuntimeException e) {
+            // Whatever the other side has sent, it must not stop the game
             ModCore.catching(e);
             return;
         }

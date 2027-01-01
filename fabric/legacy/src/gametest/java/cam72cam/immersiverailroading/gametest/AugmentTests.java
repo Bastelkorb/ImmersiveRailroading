@@ -12,12 +12,17 @@ import cam72cam.immersiverailroading.library.Augment;
 import cam72cam.immersiverailroading.library.CouplerAugmentMode;
 import cam72cam.immersiverailroading.library.Gauge;
 import cam72cam.immersiverailroading.library.LocoControlMode;
+import cam72cam.immersiverailroading.library.Permissions;
+import cam72cam.immersiverailroading.library.StockDetectorMode;
 import cam72cam.immersiverailroading.model.part.Door;
+import cam72cam.immersiverailroading.registry.LuaAugmentDefinition;
 import cam72cam.immersiverailroading.tile.TileRailBase;
+import cam72cam.mod.entity.Player;
 import cam72cam.mod.fluid.Fluid;
 import cam72cam.mod.fluid.FluidStack;
 import cam72cam.mod.item.ItemStack;
 import cam72cam.mod.math.Vec3i;
+import cam72cam.mod.net.PacketCalls;
 import cam72cam.mod.platform.Platform;
 import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.resource.TransferContext;
@@ -229,5 +234,91 @@ public class AugmentTests implements FabricGameTest {
             Site.check(Math.abs(loco.getThrottle() - 0.25) < 0.01, "Throttle " + loco.getThrottle());
             Site.check(site.level.getReceivedRedstonePower(pos.down()) == 7, "Signal " + site.level.getReceivedRedstonePower(pos.down()));
         });
+    }
+
+    /** Runs this while only operators have the permission, which the player of a test is not */
+    private static void withoutPermission(Site site, Runnable action) {
+        Player.PermissionAction before = Permissions.AUGMENT_TRACK;
+        Permissions.AUGMENT_TRACK = Player.registerAction("immersiverailroading.test.operator", "Only for operators", true);
+        try {
+            Site.check(!new Player(site.player).hasPermission(Permissions.AUGMENT_TRACK), "Player has the permission");
+            action.run();
+        } finally {
+            Permissions.AUGMENT_TRACK = before;
+        }
+    }
+
+    /** A modified client can send anything, even for a track that it can not reach */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void scriptPacketIsChecked(GameTestHelper helper) {
+        Site site = new Site(helper, 100, 5);
+        site.track(0, 0, s -> s.length = 90);
+        TileRailBase rail = augment(helper, site, X, Augment.LUA_SCRIPTER);
+        TileRailBase plain = site.rail(X + 4, 1, 0);
+        RailAugmentGUI.ScriptDef known = new RailAugmentGUI.ScriptDef("packet", new Identifier("immersiverailroading", "gametest/track.lua")).setAdditional(List.of("server.lua"));
+        RailAugmentGUI.ScriptDef sent = new RailAugmentGUI.ScriptDef("packet", known.script).setAdditional(List.of("client.lua"));
+        RailAugmentGUI.ScriptDef unknown = new RailAugmentGUI.ScriptDef("other", known.script);
+        LuaAugmentDefinition.scriptDef.add(known);
+        try {
+            withoutPermission(site, () -> PacketCalls.receive(new TileRailBase.AugmentPacket(rail, sent), site.player));
+            Site.check(rail.selectedScript == null, "Changed without the permission");
+
+            site.move(X + 40, 0);
+            PacketCalls.receive(new TileRailBase.AugmentPacket(rail, sent), site.player);
+            Site.check(rail.selectedScript == null, "Changed from far away");
+
+            site.move(X, 0);
+            PacketCalls.receive(new TileRailBase.AugmentPacket(rail, unknown), site.player);
+            Site.check(rail.selectedScript == null, "Changed to a script that the server does not offer");
+            PacketCalls.receive(new TileRailBase.AugmentPacket(plain, sent), site.player);
+            Site.check(plain.selectedScript == null, "Changed without the augment");
+
+            // None of these may throw anything
+            PacketCalls.receive(new TileRailBase.AugmentPacket(rail, null), site.player);
+            PacketCalls.receive(new TileRailBase.AugmentPacket(rail, sent), site.player, data -> data.remove("pos"));
+            TileRailBase.AugmentPacket nowhere = new TileRailBase.AugmentPacket(rail, sent);
+            nowhere.pos = nowhere.pos.up(3);
+            PacketCalls.receive(nowhere, site.player);
+            Site.check(rail.selectedScript == null, "Changed by invalid data");
+
+            PacketCalls.receive(new TileRailBase.AugmentPacket(rail, sent), site.player);
+            Site.check(rail.selectedScript != null && rail.selectedScript.name.equals("packet"), "Not changed by a player who may do it");
+            Site.check(rail.selectedScript.additional.equals(known.additional), "Modules come from the client: " + rail.selectedScript.additional);
+        } finally {
+            LuaAugmentDefinition.scriptDef.remove(known);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void filterPacketIsChecked(GameTestHelper helper) {
+        Site site = new Site(helper, 100, 5);
+        site.track(0, 0, s -> s.length = 90);
+        TileRailBase rail = augment(helper, site, X, Augment.DETECTOR);
+        Augment.Properties wanted = Augment.Properties.empty();
+        wanted.positiveFilter = "wanted";
+        wanted.stockDetectorMode = StockDetectorMode.SPEED;
+        RailAugmentGUI.AugmentFilterChangePacket packet = new RailAugmentGUI.AugmentFilterChangePacket(rail.getPos(), wanted);
+        Runnable unchanged = () -> Site.check("".equals(rail.getAugmentProperties().positiveFilter)
+                && rail.getAugmentProperties().stockDetectorMode == StockDetectorMode.SIMPLE, "Changed to " + rail.getAugmentProperties().toNBT());
+
+        withoutPermission(site, () -> PacketCalls.receive(packet, site.player));
+        unchanged.run();
+        site.move(X + 40, 0);
+        PacketCalls.receive(packet, site.player);
+        unchanged.run();
+
+        // None of these may throw anything
+        site.move(X, 0);
+        PacketCalls.receive(packet, site.player, data -> data.set("properties", data.get("properties").setString("detector", "NONSENSE")));
+        PacketCalls.receive(packet, site.player, data -> data.set("properties", data.get("properties").setString("positive", new String(new char[20000]).replace('\0', '('))));
+        PacketCalls.receive(packet, site.player, data -> data.remove("properties"));
+        PacketCalls.receive(packet, site.player, data -> data.remove("pos"));
+        PacketCalls.receive(new RailAugmentGUI.AugmentFilterChangePacket(rail.getPos().up(3), wanted), site.player);
+        unchanged.run();
+
+        PacketCalls.receive(packet, site.player);
+        Site.check("wanted".equals(rail.getAugmentProperties().positiveFilter) && rail.getAugmentProperties().stockDetectorMode == StockDetectorMode.SPEED, "Not changed by a player who may do it");
+        helper.succeed();
     }
 }
