@@ -505,4 +505,46 @@ public class FeatureTests implements FabricGameTest {
                 """, "test").call();
         helper.succeed();
     }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void scriptsSetPerformance(GameTestHelper helper) {
+        Site site = new Site(helper, 60, 5);
+        site.track(0, 0, s -> s.length = 50);
+        LocomotiveDiesel loco = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 25, 0);
+        Globals globals = ((EntityScriptableRollingStock) loco).getGlobals();
+        globals.load("""
+                function near(type, expected)
+                    local value = IR.getPerformance(type)
+                    assert(math.abs(value / expected - 1) < 0.001, type .. " is " .. value .. " instead of " .. expected)
+                end
+                -- Writing what was read changes nothing
+                for _, type in ipairs({"watt", "horsepower", "tractive_effort_lbf", "traction", "max_speed_kmh"}) do
+                    local before = IR.getPerformance(type)
+                    assert(before > 0, type)
+                    IR.setPerformance(type, before)
+                    near(type, before)
+                end
+                """, "test").call();
+        double watt = loco.getDefinition().getWatt(loco.gauge);
+        double newton = loco.getDefinition().getStartingTractionNewtons(loco.gauge);
+        checkPerformance(loco, watt, newton);
+        globals.load("IR.setPerformance('watt', 1000000) near('watt', 1000000) near('horsepower', 1341.02)", "test").call();
+        checkPerformance(loco, 1000000, newton);
+        globals.load("IR.setPerformance('horsepower', 2000) near('horsepower', 2000) near('watt', 1491402)", "test").call();
+        checkPerformance(loco, 1491402, newton);
+        globals.load("IR.setPerformance('tractive_effort_lbf', 50000) near('tractive_effort_lbf', 50000) near('traction', 222411)", "test").call();
+        checkPerformance(loco, 1491402, 222411);
+        globals.load("IR.setPerformance('traction', 100000) near('traction', 100000) near('tractive_effort_lbf', 22480.9)", "test").call();
+        checkPerformance(loco, 1491402, 100000);
+        helper.succeed();
+    }
+
+    private static void checkPerformance(LocomotiveDiesel loco, double watt, double newton) {
+        float power = loco.getDefinition().getScriptedWatt(loco.gauge, loco);
+        float horsepower = loco.getDefinition().getScriptedHorsePower(loco.gauge, loco);
+        float traction = loco.getDefinition().getScriptedStartingTractionNewtons(loco.gauge, loco);
+        Site.check(Math.abs(power / watt - 1) < 0.001, power + " W instead of " + watt);
+        Site.check(Math.abs(horsepower / (watt / 745.7) - 1) < 0.001, horsepower + " hp instead of " + watt / 745.7);
+        Site.check(Math.abs(traction / newton - 1) < 0.001, traction + " N instead of " + newton);
+    }
 }

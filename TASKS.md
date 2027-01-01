@@ -25,12 +25,6 @@ Pfade: `spiel/` steht für `fabric/common/src/main/java/cam72cam/immersiverailro
 
 ## Priorität 1: Fehler und Sicherheit
 
-### T-04 `IR.setPerformance` rechnet falsch
-- **Art:** anders, der Fehler stammt aus `lua-steam`.
-- **Problem:** `getScriptedWatt` multipliziert die gesetzten Watt mit 100, die Lok wird hundertmal zu stark. `horsepower` wird gespeichert, aber nie benutzt. `tractive_effort_lbf` wird ohne Umrechnung als Newton verwendet, und `getPerformance` kennt dafür einen anderen Namen.
-- **Dateien:** `spiel/registry/LocomotiveDefinition.java` (ab Zeile 141), `spiel/entity/Locomotive.java` (ab Zeile 903).
-- **Zu tun:** Einheiten vereinheitlichen, beide Namen annehmen, in `tests/FeatureTests.java` setzen und wieder lesen.
-
 ### T-05 Dampfloks verbrauchen zu viel Dampf
 - **Art:** anders, der Fehler stammt aus `lua-steam`.
 - **Problem:** Das Inventar hat jetzt drei Sonderplätze (mit Sand) statt zwei. Die Berechnung des Dampfverbrauchs zieht weiter nur zwei ab und zählt den Sandplatz als Feuerplatz. Der berechnete Verbrauch ist bei 6 Brennstoffplätzen (Cooke Mogul) um ein Sechstel, bei 12 (K4) um ein Zwölftel zu hoch.
@@ -149,6 +143,7 @@ Die genannten Tests sind in allen 13 Versionen bestanden.
 |---|---|---|---|
 | T-03 | Netzwerkpakete auf dem Server prüfen | `AugmentPacket`, `AugmentFilterChangePacket` und `TextFieldPacket` verlangen das Recht, höchstens 16 Blöcke Abstand und gültige Daten. Ein Skript muss der Server kennen, von einem Textfeld lässt sich nur ändern, was das Menü anbietet. Tasten ohne Fahrzeug werden übergangen, unlesbare Pakete verworfen. Übrige Pakete: T-40, T-41 | `AugmentTests.scriptPacketIsChecked`, `AugmentTests.filterPacketIsChecked`, `FeatureTests.textFieldPacketIsChecked`, `FeatureTests.keyPacketWithoutVehicleIsIgnored` |
 | T-39 | Lua-Skripte können Programme starten | `require` kennt nur noch die eigenen Module des Skripts und die geladenen Bibliotheken. `os` enthält überall nur die Zeitfunktionen, `dofile`, `loadfile`, `package.loadlib` und `package.searchpath` fehlen | `FeatureTests.scriptsCanNotLeaveTheGame`, Unit-Test `LuaContextTest` |
+| T-04 | `IR.setPerformance` rechnet falsch | Watt und PS setzen dieselbe Leistung, der letzte Wert gilt. Zugkraft geht als `traction` (Newton) und `tractive_effort_lbf`, Lesen und Schreiben kennen dieselben Namen | `FeatureTests.scriptsSetPerformance` |
 
 ## Blockiert oder nicht relevant
 

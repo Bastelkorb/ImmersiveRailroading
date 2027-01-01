@@ -143,9 +143,7 @@ public abstract class LocomotiveDefinition extends FreightDefinition {
     }
 
     public float getScriptedHorsePower(Gauge gauge, Locomotive stock) {
-        return stock.localHorsepower != -1
-                ? (float) (gauge.scaleCubic() * stock.localHorsepower * PowerDisplayType.kWToHp)
-                : getHorsePower(gauge);
+        return getScriptedWatt(gauge, stock) / 1000 * PowerDisplayType.kWToHp;
     }
 
     public float getWatt(Gauge gauge) {
@@ -154,7 +152,7 @@ public abstract class LocomotiveDefinition extends FreightDefinition {
 
     public float getScriptedWatt(Gauge gauge, Locomotive stock) {
         return stock.localWatt != -1
-                ? (float) (gauge.scaleCubic() * stock.localWatt * 100)
+                ? (float) (gauge.scaleCubic() * stock.localWatt)
                 : getWatt(gauge);
     }
 

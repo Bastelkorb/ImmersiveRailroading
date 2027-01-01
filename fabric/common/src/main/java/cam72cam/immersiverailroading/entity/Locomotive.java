@@ -6,6 +6,8 @@ import cam72cam.immersiverailroading.entity.physics.SimulationState;
 import cam72cam.immersiverailroading.items.ItemRadioCtrlCard;
 import cam72cam.immersiverailroading.items.ItemWirelessRemoteControl;
 import cam72cam.immersiverailroading.library.*;
+import cam72cam.immersiverailroading.library.unit.ForceDisplayType;
+import cam72cam.immersiverailroading.library.unit.PowerDisplayType;
 import cam72cam.immersiverailroading.model.part.Control;
 import cam72cam.immersiverailroading.physics.MovementTrack;
 import cam72cam.immersiverailroading.registry.LocomotiveDefinition;
@@ -108,14 +110,11 @@ public abstract class Locomotive extends FreightTank{
 	@TagField("localMaxSpeed")
 	public double localMaxSpeed = -1;
 
+	/** Newton */
 	@TagSync
 	@TagField("localTraction")
 	public double localTraction = -1;
 
-	@TagSync
-	@TagField("localHorsepower")
-	public double localHorsepower = -1;
-	
 	@TagSync
 	@TagField("localPowerMultiplier")
 	public double localPowerMultiplier = -1;
@@ -124,6 +123,7 @@ public abstract class Locomotive extends FreightTank{
 	@TagField("localTractiveEffort")
 	public double localTractiveEffort = -1;
 
+	/** Power, scripts can also set it in horsepower */
 	@TagSync
 	@TagField
 	public double localWatt = -1;
@@ -908,11 +908,13 @@ public abstract class Locomotive extends FreightTank{
 			case "max_speed_kmh":
 				return LuaValue.valueOf(this.localMaxSpeed == -1 ? getDefinition().getMaxSpeed(gauge).metric() : this.localMaxSpeed);
 			case "horsepower":
-				return LuaValue.valueOf(this.localHorsepower == -1 ? getDefinition().getHorsePower(gauge) : this.localHorsepower);
+				return LuaValue.valueOf(this.localWatt == -1 ? getDefinition().getHorsePower(gauge) : this.localWatt / 1000 * PowerDisplayType.kWToHp);
 			case "watt":
 				return LuaValue.valueOf(this.localWatt == -1 ? getDefinition().getWatt(gauge) : this.localWatt);
 			case "traction":
-				return LuaValue.valueOf(this.localTraction == -1 ? getDefinition().getStartingTractionNewtons(gauge) : this.localTraction);
+				return LuaValue.valueOf(getTractionNewtons());
+			case "tractive_effort_lbf":
+				return LuaValue.valueOf(getTractionNewtons() / ForceDisplayType.lbfToNewton);
 			case "power_multiplier":
 			    return LuaValue.valueOf(this.localPowerMultiplier == -1 ? this.getDefinition().getPowerMultiplier() : this.localPowerMultiplier);
 			default:
@@ -920,6 +922,11 @@ public abstract class Locomotive extends FreightTank{
 		}
 	}
 
+	private double getTractionNewtons() {
+		return this.localTraction == -1 ? getDefinition().getStartingTractionNewtons(gauge) : this.localTraction;
+	}
+
+	/** Takes the same names and units as {@link #getPerformance} */
 	public void setPerformance(LuaValue performanceType, LuaValue val) {
 		String type = performanceType.tojstring();
 		double newValue = val.todouble();
@@ -930,11 +937,14 @@ public abstract class Locomotive extends FreightTank{
 			case "watt":
 				this.localWatt = newValue;
 				break;
-			case "tractive_effort_lbf":
+			case "horsepower":
+				this.localWatt = newValue * PowerDisplayType.hpToKW * 1000;
+				break;
+			case "traction":
 				this.localTraction = newValue;
 				break;
-			case "horsepower":
-				this.localHorsepower = newValue;
+			case "tractive_effort_lbf":
+				this.localTraction = newValue * ForceDisplayType.lbfToNewton;
 				break;
 			case "power_multiplier":
 			    this.localPowerMultiplier = newValue;
