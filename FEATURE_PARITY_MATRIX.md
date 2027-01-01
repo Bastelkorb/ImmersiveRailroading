@@ -130,7 +130,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Menüs für Gleise, Pinsel, Maschinen | `gui/` | gleich | Im Spiel getestet | `ClientScenario` (screens, other screens), nur Öffnen und Darstellung | T-21 |
 | Inventare der Fahrzeuge | `gui/container/` | gleich, dritter Sonderplatz für Sand | Im Spiel getestet | `ClientScenario` (inventories), nur Öffnen und Darstellung | T-21 |
 | Anzeigen im Führerstand | `gui/overlay/`, `assets/gui/default` | gleich, mehr Messwerte, Anordnung anders | Im Spiel getestet | `ClientScenario` (riding), Unit-Tests `OverlayValueTest`, `ClampModeTest` | – |
-| Anzeige der direkten Bremse bei Wagen | `assets/gui/default/independent.caml` | gleich, zeigt nur die Handbremse | Fehlerhaft implementiert | Vergleich der Ressourcen | T-07 |
+| Anzeige der direkten Bremse bei Wagen | `assets/gui/default/independent.caml` | gleich, dazu die Handbremse. Wagen nur mit Handbremse: `hand_brake.caml` | Im Spiel getestet | `FeatureTests.overlayShowsTheBrakesOfCars` | T-21 |
 | Alte Namen der Manometer in Paketen | `library/ModelComponentType.java` | gleich, `BRAKE_PRESSURE_X` wird weiter erkannt | Bereits vorhanden | Codevergleich | – |
 | Tasten | `library/KeyTypes.java` | gleich, Abfrage über `mod/input/Keyboard` | Teilweise portiert | `ClientScenario` (controls) schickt nur die Pakete | T-21 |
 | Hebel mit der Maus | `entity/ClientPartDragging.java` | gleich | Build erfolgreich | – | T-21 |

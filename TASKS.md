@@ -25,12 +25,6 @@ Pfade: `spiel/` steht für `fabric/common/src/main/java/cam72cam/immersiverailro
 
 ## Priorität 1: Fehler und Sicherheit
 
-### T-07 Anzeige der direkten Bremse bei Wagen
-- **Art:** anders, die Abweichung stammt aus `lua-steam`.
-- **Problem:** Die Standardanzeige für Wagen zeigt und verstellt nur noch die Handbremse. Acht mitgelieferte Wagen haben zusätzlich eine direkte Bremse (`independent_brake`), die in der Anzeige fehlt.
-- **Dateien:** `res/gui/default/independent.caml` und `.json`, `spiel/registry/EntityRollingStockDefinition.java` (`getDefaultOverlay`).
-- **Zu tun:** Beide Bremsen anzeigen oder je nach Ausstattung wählen. Im Client ansehen.
-
 ### T-08 Dämpfung der Klänge im Fahrzeug umgekehrt
 - **Art:** anders, braucht eine Entscheidung.
 - **Problem:** `sound_dampening_percentage = 0.9` bedeutet in `master` 90 % der Lautstärke, im Port 10 %. Pakete für die Forge-Version klingen dadurch anders. Der Port entspricht der Beschreibung in `base.caml`, `master` dem bisherigen Verhalten. Ohne eigene Angabe bleiben im Port 50 % statt 75 %.
@@ -135,6 +129,7 @@ Die genannten Tests sind in allen 13 Versionen bestanden.
 | T-04 | `IR.setPerformance` rechnet falsch | Watt und PS setzen dieselbe Leistung, der letzte Wert gilt. Zugkraft geht als `traction` (Newton) und `tractive_effort_lbf`, Lesen und Schreiben kennen dieselben Namen | `FeatureTests.scriptsSetPerformance` |
 | T-05 | Dampfloks verbrauchen zu viel Dampf | `LocomotiveSteam.SPECIAL_SLOTS` gilt für Verbrauch, Feuer, Nachschub aus dem Tender und Rauchfarbe | `FeatureTests.steamUseFitsTheFirebox` |
 | T-06 | Alte und neue Klänge der Dampflok gleichzeitig | Abfrage aus `master` übernommen. `EntityRollingStock.createSound` gibt ohne Datei einen stummen Klang zurück, sonst wären Zylinder und Überdruckventil abgestürzt | `FeatureTests.ownSoundsReplaceSteamSounds`, angehört wurde nichts (T-26) |
+| T-07 | Anzeige der direkten Bremse bei Wagen | Wagen mit beiden Bremsen zeigen links die Handbremse (orange), rechts die direkte Bremse, in der Mitte den Bremszylinder. Wagen nur mit Handbremse sehen aus wie bisher (`hand_brake.caml`) | `FeatureTests.overlayShowsTheBrakesOfCars`, Bilder aus dem Client in 1.21.1. Verstellen mit der Maus ungeprüft (T-21) |
 
 ## Blockiert oder nicht relevant
 

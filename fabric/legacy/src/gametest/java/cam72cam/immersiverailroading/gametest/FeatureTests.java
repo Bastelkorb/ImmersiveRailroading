@@ -1,10 +1,17 @@
 package cam72cam.immersiverailroading.gametest;
 
 import cam72cam.immersiverailroading.Config;
+import cam72cam.immersiverailroading.gui.overlay.GuiBuilder;
+import cam72cam.immersiverailroading.gui.overlay.Readouts;
 import cam72cam.immersiverailroading.library.KeyTypes;
 import cam72cam.immersiverailroading.library.Permissions;
 import cam72cam.immersiverailroading.library.unit.PressureDisplayType;
 import cam72cam.immersiverailroading.net.KeyPressPacket;
+import cam72cam.immersiverailroading.registry.CarFreightDefinition;
+import cam72cam.immersiverailroading.registry.DefinitionManager;
+import cam72cam.immersiverailroading.registry.EntityRollingStockDefinition;
+import cam72cam.immersiverailroading.registry.HandCarDefinition;
+import cam72cam.immersiverailroading.registry.LocomotiveDefinition;
 import cam72cam.immersiverailroading.registry.LocomotiveSteamDefinition;
 import cam72cam.immersiverailroading.textfield.TextFieldConfig;
 import cam72cam.immersiverailroading.textfield.library.RGBA;
@@ -53,6 +60,7 @@ import org.luaj.vm2.Globals;
 //import team.reborn.energy.api.EnergyStorage;
 
 import java.io.ByteArrayInputStream;
+import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -608,6 +616,54 @@ public class FeatureTests implements FabricGameTest {
         silent.setVelocity(loco.getVelocity());
         Site.check(!silent.isPlaying(), "Plays nothing");
         silent.stop();
+        helper.succeed();
+    }
+
+    private static List<Readouts> readouts(GuiBuilder overlay) {
+        List<Readouts> found = new ArrayList<>();
+        try {
+            Field readout = GuiBuilder.class.getDeclaredField("readout");
+            Field elements = GuiBuilder.class.getDeclaredField("elements");
+            readout.setAccessible(true);
+            elements.setAccessible(true);
+            if (readout.get(overlay) != null) {
+                found.add((Readouts) readout.get(overlay));
+            }
+            for (Object element : (List<?>) elements.get(overlay)) {
+                found.addAll(readouts((GuiBuilder) element));
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return found;
+    }
+
+    private static void checkBrakes(EntityRollingStockDefinition car) {
+        List<Readouts> readouts = readouts(car.getOverlay());
+        Site.check(readouts.contains(Readouts.INDEPENDENT_BRAKE) == car.hasIndependentBrake(), car.defID + " shows " + readouts);
+        Site.check(readouts.contains(Readouts.HAND_BRAKE) == car.hasHandBrake(), car.defID + " shows " + readouts);
+        Site.check(readouts.contains(Readouts.BRAKE_CYLINDER_PRESSURE), car.defID + " shows " + readouts);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void overlayShowsTheBrakesOfCars(GameTestHelper helper) throws Exception {
+        int independent = 0;
+        int handOnly = 0;
+        for (EntityRollingStockDefinition car : DefinitionManager.getDefinitions()) {
+            if (car instanceof LocomotiveDefinition || car instanceof HandCarDefinition) {
+                continue;
+            }
+            checkBrakes(car);
+            if (car.hasIndependentBrake()) {
+                independent++;
+            } else {
+                handOnly++;
+            }
+        }
+        Site.check(independent >= 8 && handOnly > 0, independent + " cars with an independent brake, " + handOnly + " without");
+
+        DataBlock noHandBrake = JSON.parse(new ByteArrayInputStream("{\"properties\": {\"hand_brake\": false}}".getBytes(StandardCharsets.UTF_8)));
+        checkBrakes(new CarFreightDefinition(StockTests.BOXCAR, new MergedBlocks(DataBlock.load(new Identifier("immersiverailroading", StockTests.BOXCAR)), noHandBrake)));
         helper.succeed();
     }
 }

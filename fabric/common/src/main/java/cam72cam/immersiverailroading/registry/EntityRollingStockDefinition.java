@@ -1326,7 +1326,11 @@ public abstract class EntityRollingStockDefinition {
     }
 
     protected GuiBuilder getDefaultOverlay(DataBlock data) throws IOException {
-        return hasIndependentBrake() || hasHandBrake() ? GuiBuilder.parse(new Identifier(ImmersiveRailroading.MODID, "gui/default/independent.caml")) : null;
+        if (!hasIndependentBrake() && !hasHandBrake()) {
+            return null;
+        }
+        String name = !hasIndependentBrake() ? "hand_brake" : hasHandBrake() ? "independent" : "independent_only";
+        return GuiBuilder.parse(new Identifier(ImmersiveRailroading.MODID, "gui/default/" + name + ".caml"));
     }
     
     public GuiBuilder getOverlay() {
