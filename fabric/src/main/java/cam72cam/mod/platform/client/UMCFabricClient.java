@@ -49,9 +49,22 @@ public class UMCFabricClient implements ClientModInitializer {
         //? if >=1.21.11 {
         /*DrawnParticles.register();
         WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outline) -> {
-            ClientEvents.Hooks.mouseover(context.matrices(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+            float partialTicks = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+            //? if >=26.3 {
+            /^Batches.submit(context.submitNodeCollector(), context.matrices(), pose -> ClientEvents.Hooks.mouseover(pose, partialTicks));
+            ^///?} else
+            ClientEvents.Hooks.mouseover(context.matrices(), partialTicks);
             return true;
         });
+        //? if >=26.3 {
+        /^// MixinRenderGlobal does this in older versions
+        WorldRenderEvents.COLLECT_SUBMITS.register(context -> Batches.submit(context.submitNodeCollector(), context.matrices(), pose -> {
+            float partialTicks = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+            cam72cam.mod.math.Vec3d camera = cam72cam.mod.render.GlobalRender.getCameraPos(partialTicks);
+            cam72cam.mod.render.GlobalRender.renderGlobalFuncs(
+                    new cam72cam.mod.render.opengl.RenderState(pose).translate(-camera.x, -camera.y, -camera.z), partialTicks);
+        }));
+        ^///?}
         *///?} else if >=1.16 {
         WorldRenderEvents.BLOCK_OUTLINE.register((context, outline) -> {
             if (context.matrixStack() != null) {

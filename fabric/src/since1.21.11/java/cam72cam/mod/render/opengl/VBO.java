@@ -36,6 +36,8 @@ public class VBO {
             }
         });
         GuiModels.registerClientEvents();
+        //? if >=26.3
+        /*RenderContext.registerClientEvents();*/
     }
 
     private final Supplier<VertexBuffer> buffer;
@@ -52,6 +54,8 @@ public class VBO {
                 Thread thread = new Thread(runnable);
                 thread.setName("UMC-VertexBufferLoader");
                 thread.setPriority(Thread.MIN_PRIORITY);
+                // Must not keep the game from closing
+                thread.setDaemon(true);
                 return thread;
             });
     private Future<ByteBuffer> loader = null;
@@ -67,16 +71,17 @@ public class VBO {
 
     /** Brings the vertices into the format which the game uses for its entities. The caller has to free the memory. */
     private static ByteBuffer convert(VertexBuffer source) {
-        var format = DefaultVertexFormat.NEW_ENTITY;
+        var format = /*? if >=26.3 {*//*ModelFormats.VERTICES*//*?} else {*/DefaultVertexFormat.NEW_ENTITY/*?}*/;
         int size = format.getVertexSize();
         int count = source.data.length / source.stride;
         ByteBuffer target = MemoryUtil.memCalloc(Math.max(1, Math.multiplyExact(count, size)));
-        int position = format.getOffset(VertexFormatElement.POSITION);
-        int color = format.getOffset(VertexFormatElement.COLOR);
-        int texture = format.getOffset(VertexFormatElement.UV0);
-        int overlay = format.getOffset(VertexFormatElement.UV1);
+        int position = /*? if >=26.3 {*//*format.getElement("Position").offset()*//*?} else {*/format.getOffset(VertexFormatElement.POSITION)/*?}*/;
+        int color = /*? if >=26.3 {*//*format.getElement("Color").offset()*//*?} else {*/format.getOffset(VertexFormatElement.COLOR)/*?}*/;
+        int texture = /*? if >=26.3 {*//*format.getElement("UV0").offset()*//*?} else {*/format.getOffset(VertexFormatElement.UV0)/*?}*/;
+        int overlay = /*? if >=26.3 {*//*format.getElement("UV1").offset()*//*?} else {*/format.getOffset(VertexFormatElement.UV1)/*?}*/;
+        //? if <26.3
         int light = format.getOffset(VertexFormatElement.UV2);
-        int normal = format.getOffset(VertexFormatElement.NORMAL);
+        int normal = /*? if >=26.3 {*//*format.getElement("Normal").offset()*//*?} else {*/format.getOffset(VertexFormatElement.NORMAL)/*?}*/;
         float[] data = source.data;
         for (int i = 0; i < count; i++) {
             int from = i * source.stride;
@@ -92,6 +97,7 @@ public class VBO {
             }
             target.putInt(to + overlay, OverlayTexture.NO_OVERLAY);
             // The light is not part of the model, see RenderContext
+            //? if <26.3
             target.putInt(to + light, RenderContext.FULL_BRIGHT << 16 | RenderContext.FULL_BRIGHT);
             if (source.hasNormals) {
                 float x = data[from + source.normalOffset];

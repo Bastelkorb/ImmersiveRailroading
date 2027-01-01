@@ -212,7 +212,13 @@ public class ItemRender {
                 e.printStackTrace();
             }
         }
-        TextureTarget target = new TextureTarget("UMC sprite", width, height, true);
+        TextureTarget target = new TextureTarget("UMC sprite", width, height, /*? if >=26.3 {*//*com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM, com.mojang.renderpearl.api.GpuFormat.D32_FLOAT*//*?} else {*/true/*?}*/);
+        //? if >=26.3 {
+        /*RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), new org.joml.Vector4f(0), target.getDepthTexture(), 0);
+        try (With ignored = RenderContext.drawOn(target); With with = resetMatrices()) {
+            model.renderCustom(new RenderState().stage(RenderContext.Stage.ITEM_SPRITE_TEX));
+        }
+        *///?} else {
         RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), 0, target.getDepthTexture(), 1);
         GpuTextureView oldColor = RenderSystem.outputColorTextureOverride;
         GpuTextureView oldDepth = RenderSystem.outputDepthTextureOverride;
@@ -224,13 +230,14 @@ public class ItemRender {
             RenderSystem.outputColorTextureOverride = oldColor;
             RenderSystem.outputDepthTextureOverride = oldDepth;
         }
+        //?}
 
         // It takes a moment until the graphics card has got that far
         GpuBuffer copy = RenderSystem.getDevice().createBuffer(() -> "UMC sprite", GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ, 4L * width * height);
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
         encoder.copyTextureToBuffer(target.getColorTexture(), copy, 0, () -> {
             byte[] data = new byte[4 * width * height];
-            try (GpuBuffer.MappedView view = encoder.mapBuffer(copy, true, false)) {
+            try (/*? if >=26.3 {*//*var view = copy.map(true, false)*//*?} else {*/GpuBuffer.MappedView view = encoder.mapBuffer(copy, true, false)/*?}*/) {
                 // The files are the same in all versions, which had the colors in reversed order
                 for (int i = 0; i < data.length; i += 4) {
                     data[i] = view.data().get(i + 2);
@@ -256,6 +263,11 @@ public class ItemRender {
         RenderState state = new RenderState();
         state.model_view().setIdentity();
         state.projection().setIdentity();
+        //? if >=26.3 {
+        /*// What is near has the larger depth
+        boolean positive = RenderSystem.getDevice().getDeviceInfo().isZZeroToOne();
+        state.projection().translate(0, 0, positive ? 0.5 : 0).scale(1, 1, positive ? -0.5 : -1);
+        *///?}
         return RenderContext.apply(state);
     }
 

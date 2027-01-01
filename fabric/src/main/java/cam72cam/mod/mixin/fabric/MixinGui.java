@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(Gui.class)
+@Mixin(/*? if >=26.3 {*//*net.minecraft.client.gui.Hud*//*?} else {*/Gui/*?}*/.class)
 public class MixinGui {
     //? if >=1.21 {
     @Inject(method = "renderHotbarAndDecorations", at = @At("HEAD"))

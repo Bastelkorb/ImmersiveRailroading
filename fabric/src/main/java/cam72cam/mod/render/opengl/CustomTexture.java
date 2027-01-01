@@ -20,6 +20,8 @@ public abstract class CustomTexture implements Texture {
         Thread thread = new Thread(runnable);
         thread.setName("UMC-TextureLoader");
         thread.setPriority(Thread.MIN_PRIORITY);
+        // Must not keep the game from closing
+        thread.setDaemon(true);
         return thread;
     });
 

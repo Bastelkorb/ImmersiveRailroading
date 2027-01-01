@@ -16,7 +16,7 @@ import java.util.List;
 
 /** Particles which draw themselves. The game only knows how to draw pictures and a few of its own. */
 public final class DrawnParticles extends ParticleGroup<DrawnParticles.Drawn> {
-    public static final ParticleRenderType TYPE = new ParticleRenderType(ModCore.MODID + ":drawn");
+    public static final ParticleRenderType TYPE = new ParticleRenderType(ModCore.MODID + ":drawn"/*? if >=26.3 {*//*, "UMC"*//*?}*/);
 
     public abstract static class Drawn extends Particle {
         protected Drawn(ClientLevel level, double x, double y, double z, double xd, double yd, double zd) {

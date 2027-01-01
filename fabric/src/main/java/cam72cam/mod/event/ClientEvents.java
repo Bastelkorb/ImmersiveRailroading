@@ -135,6 +135,14 @@ public class ClientEvents {
 
         /** @return false if the screen must not handle this */
         public static boolean guiMouse(MouseAction action, double x, double y, int button, double scroll) {
+            //? if >=26.3 {
+            /*// The game counts left, middle and right from 1 on now
+            button = switch (button) {
+                case InputConstants.MOUSE_BUTTON_LEFT -> 0;
+                case InputConstants.MOUSE_BUTTON_RIGHT -> 1;
+                default -> button;
+            };
+            *///?}
             MouseGuiEvent event = new MouseGuiEvent(action, (int) x, (int) y, button, scroll);
             return MOUSE_GUI.executeCancellable(h -> h.apply(event));
         }

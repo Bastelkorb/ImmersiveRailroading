@@ -616,7 +616,19 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
         return self.canBePushed();
     }
 
-    //? if >=1.21.11 {
+    //? if >=26.3 {
+    /*/^* The entity decides itself where it is ^/
+    @Override
+    protected net.minecraft.world.entity.InterpolationHandler createInterpolationHandler() {
+        return new net.minecraft.world.entity.InterpolationHandler.NoOpInterpolationHandler() {
+            @Override
+            public boolean interpolateTo(net.minecraft.world.entity.PositionPath position, float yaw, float pitch, boolean hasRotation) {
+                // The position is set if this was not enough
+                return self == null || !self.allowsDefaultMovement();
+            }
+        };
+    }
+    *///?} else if >=1.21.11 {
     /*// Nothing is interpolated without a handler, the position is set with these
     @Override
     public net.minecraft.world.entity.InterpolationHandler getInterpolation() {

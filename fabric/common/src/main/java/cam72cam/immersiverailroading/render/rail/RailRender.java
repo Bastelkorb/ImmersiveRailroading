@@ -24,6 +24,8 @@ public class RailRender {
 				Thread thread = new Thread(runnable);
 				thread.setName("IR-TrackLoader");
 				thread.setPriority(Thread.MIN_PRIORITY);
+				// Must not keep the game from closing
+				thread.setDaemon(true);
 				return thread;
 			});
 

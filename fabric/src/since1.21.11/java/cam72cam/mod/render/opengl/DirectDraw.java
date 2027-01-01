@@ -5,7 +5,6 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -40,7 +39,7 @@ public class DirectDraw {
             // Still being loaded
             return;
         }
-        BufferBuilder builder = Tesselator.getInstance().begin(kind.mode(), kind.format());
+        BufferBuilder builder = RenderContext.begin(kind);
         Matrix4f identity = new Matrix4f();
         for (VertexBuilder vert : verts) {
             vert.draw(builder, identity, kind == RenderContext.Kind.TEXTURED);

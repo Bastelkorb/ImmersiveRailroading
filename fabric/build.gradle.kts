@@ -55,7 +55,7 @@ val absent = listOfNotNull(
     "data_registry.MixinSpriteResourceLoader".takeIf { mc < "1.19.3" },
     "block_replacement.MixinBlockStatePredictionHandler".takeIf { mc < "1.19" },
     "iris_pbr.MixinNewWorldRenderingPipeline".takeIf { mc < "1.18" },
-    "iris_vertices.MixinVertexArrayCache".takeIf { mc < "1.21.11" },
+    "iris_vertices.MixinVertexArrayCache".takeIf { mc < "1.21.11" || mc >= "26.3" },
     // Only 1.18 and newer lose the entities of old chunks
     "entity_data_migration.MixinChunkStorage".takeIf { mc < "1.18" },
     "MixinGameRenderer".takeIf { mc >= "1.18" || mc < "1.17" },
@@ -65,7 +65,7 @@ val absent = listOfNotNull(
     "MixinPersistentEntitiesCallback".takeIf { mc < "1.17" },
     "MixinTransientEntities".takeIf { mc < "1.17" },
     "MixinTransientEntitiesCallback".takeIf { mc < "1.17" },
-    "direct_draw_call.MixinLevelRenderer".takeIf { mc < "1.17" },
+    "direct_draw_call.MixinLevelRenderer".takeIf { mc < "1.17" || mc >= "26.3" },
     "large_entity_collision.MixinLevel".takeIf { mc >= "1.17" },
     "MixinServerLevelEntities".takeIf { mc >= "1.17" },
     "MixinClientLevelEntities".takeIf { mc >= "1.17" },
@@ -80,18 +80,24 @@ val absent = listOfNotNull(
     "data_registry.MixinReloadableServerResources".takeIf { mc >= "1.21.4" },
     "accessor.ARecipeManager".takeIf { mc >= "1.21.4" },
     "data_registry.MixinRecipePreparation".takeIf { mc < "1.21.4" },
+    // Recipes and advancements are registries of their own since 26.3
+    "data_registry.MixinRecipePreparation".takeIf { mc >= "26.3" },
+    "data_registry.MixinAdvancement".takeIf { mc >= "26.3" },
+    "data_registry.MixinRegistryDataLoader".takeIf { mc < "26.3" },
     "data_registry.MixinMappedRegistry".takeIf { mc < "1.21.4" },
-    "direct_draw_call.MixinWeatherRenderer".takeIf { mc < "1.21.4" },
+    "direct_draw_call.MixinWeatherRenderer".takeIf { mc < "1.21.4" || mc >= "26.3" },
     "MixinKeyMappingCategory".takeIf { mc < "1.21.11" },
     // The blocks tell the color of their particles themselves
     "MixinTerrainParticle".takeIf { mc >= "26.1" },
     // Models are added with the events of Fabric, see BlockRender
     "MixinModelBakery".takeIf { mc >= "1.21.11" },
+    // The events of Fabric are enough since the game collects everything before it draws, see UMCFabricClient
+    "global_renderer.MixinRenderGlobal".takeIf { mc >= "26.3" },
 )
 /** Classes which are entirely different in older versions, by the first version that does not need them. The later ones win. */
 val older = listOf("1.17", "1.16", "1.15").filter { mc < it }
 /** Classes which are entirely different from this version on. */
-val newer = listOf("1.21.11").filter { mc >= it }
+val newer = listOf("1.21.11", "26.3").filter { mc >= it }
 /** What only the classes for older versions need. */
 val obsolete = listOf("render/opengl/Shaders", "render/opengl/Vertices", "render/EmittedModel").map { "cam72cam/mod/$it.java" }
 /** Connect our storages to Fabric's transfer API, which does not exist before 1.16. */
@@ -116,7 +122,11 @@ sourceSets.main {
         processed
     }
     if (newer.isNotEmpty()) java.exclude { it.path in obsolete }
-    resources.srcDirs(newer.map { rootProject.file("src/since$it/resources") })
+    if (mc >= "26.3") java.exclude { it.path == "cam72cam/mod/render/opengl/ExtendedVertices.java" }
+    val assets = newer.map { rootProject.file("src/since$it/resources") }
+    val assetOrigin = assets.flatMap { folder -> folder.walk().filter { it.isFile }.map { it.relativeTo(folder).invariantSeparatorsPath to folder } }.toMap()
+    resources.srcDirs(assets)
+    resources.exclude { file -> !file.isDirectory && assetOrigin[file.path]?.let { !file.file.startsWith(it) } == true }
     val origin = folders.flatMap { folder -> folder.walk().filter { it.isFile }.map { it.relativeTo(folder).invariantSeparatorsPath to folder } }.toMap()
     java.srcDirs(folders)
     java.exclude { file -> !file.isDirectory && origin[file.path]?.let { !file.file.startsWith(it) } == true }
@@ -264,7 +274,6 @@ tasks.named<ProcessResources>("processResources") {
     inputs.property("mixinLevel", level)
     // The rules below are not an input on their own
     inputs.file(buildFile)
-    // None of them may be the last one of its list
     if (mc < "1.18") {
         // The game always fills in 16 numbers there, no matter how large the matrix is
         filesMatching("assets/minecraft/shaders/core/umc_core.json") {
@@ -286,6 +295,10 @@ tasks.named<ProcessResources>("processResources") {
     filesMatching("mixins.*.json") {
         filter { it.replace("JAVA_21", level) }
         filter { line -> if (absent.any { "\"$it\"" in line }) "" else line }
+    }
+    doLast {
+        // The last one of a list may be one of them
+        destinationDir.listFiles { file -> file.name.startsWith("mixins.") }!!.forEach { it.writeText(it.readText().replace(Regex(",(\\s*])"), "$1")) }
     }
 }
 
@@ -377,7 +390,11 @@ abstract class TestedClient : ClientProductionRunTask() {
         }
     }
 }
-tasks.withType<TestedClient>().configureEach { crashesAtExit = mc < "1.15" }
+tasks.withType<TestedClient>().configureEach {
+    crashesAtExit = mc < "1.15"
+    // As the launcher does. The game itself often crashes without, as graphics drivers need more of the stack than Java expects.
+    if (mc >= "26.3") jvmArgs.addAll("-XX:StackShadowPages=32", "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED")
+}
 
 tasks.register<TestedClient>("runFinishedJar") {
     mods.from(finishedTests)

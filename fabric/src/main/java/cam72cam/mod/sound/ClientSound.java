@@ -50,10 +50,22 @@ class ClientSound extends AbstractSoundInstance implements TickableSoundInstance
         this.rollingPitch = new ArrayList<>();
     }
 
+    //? if >=26.3 {
+    /*@Override
+    public WeighedSoundEvents getOrResolve(SoundManager handler) {
+        return this.accessor;
+    }
+
+    @Override
+    public WeighedSoundEvents getSoundEvent() {
+        return this.accessor;
+    }
+    *///?} else {
     @Override
     public WeighedSoundEvents resolve(SoundManager handler) {
         return this.accessor;
     }
+    //?}
 
 
     @Override

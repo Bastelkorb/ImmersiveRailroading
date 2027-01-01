@@ -160,6 +160,10 @@ public class RenderContext {
         }
     }
 
+    static BufferBuilder begin(Kind kind) {
+        return Tesselator.getInstance().begin(kind.mode(), kind.format());
+    }
+
     /** Draws and frees the mesh */
     static void drawMesh(RenderState state, Kind kind, MeshData mesh) {
         try (mesh; With ignored = apply(state)) {

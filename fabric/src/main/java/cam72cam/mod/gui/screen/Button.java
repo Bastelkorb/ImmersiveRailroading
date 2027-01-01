@@ -43,7 +43,7 @@ public class Button implements IWidget{
         //? if >=1.21.11 {
         /*@Override
         protected boolean isValidClickButton(net.minecraft.client.input.MouseButtonInfo info) {
-            return info.button() == 1 || info.button() == 0;
+            return info.button() == 1 || info.button() == /^? if >=26.3 {^//^3^//^?} else {^/0/^?}^/;
         }
 
         @Override

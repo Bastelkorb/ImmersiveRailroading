@@ -9,6 +9,7 @@ import net.minecraft.client.KeyMapping;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+//? if <26.3
 import org.lwjgl.glfw.GLFW;
 
 import org.jetbrains.annotations.Nullable;
@@ -173,19 +174,26 @@ public class Keyboard {
     private static boolean isMappingDown(KeyMapping mapping) {
         InputConstants.Key key = KeyBindingHelper.getBoundKeyOf(mapping);
         Minecraft minecraft = Minecraft.getInstance();
-        if (key.getValue() < 0 || minecraft.screen != null || minecraft.player == null) {
+        if (key.getValue() /*? if >=26.3 {*//*<=*//*?} else {*/</*?}*/ 0 || minecraft.screen != null || minecraft.player == null) {
             return false;
         }
         long window = minecraft.getWindow().getWindow();
+        //? if >=26.3 {
+        /*return switch (key.getType()) {
+            case KEYBOARD -> InputConstants.isKeyDown(key.getValue());
+            case MOUSE -> (org.lwjgl.sdl.SDLMouse.SDL_GetMouseState((java.nio.FloatBuffer) null, null) & 1 << key.getValue() - 1) != 0;
+        };
+        *///?} else {
         return switch (key.getType()) {
             case KEYSYM -> GLFW.glfwGetKey(window, key.getValue()) == GLFW.GLFW_PRESS;
             case MOUSE -> GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS;
             case SCANCODE -> mapping.isDown();
         };
+        //?}
     }
 
     public static boolean isKeyDown(KeyCode keyCode) {
-        return GLFW.glfwGetKey(Minecraft.getInstance().getWindow().getWindow(), keyCode.code) == 1;
+        return /*? if >=26.3 {*//*InputConstants.isKeyDown(keyCode.code)*//*?} else {*/GLFW.glfwGetKey(Minecraft.getInstance().getWindow().getWindow(), keyCode.code) == 1/*?}*/;
     }
 
     public static boolean isCtrlKeyDown() {

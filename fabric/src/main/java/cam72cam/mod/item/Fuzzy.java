@@ -52,6 +52,9 @@ public class Fuzzy {
     public static final Fuzzy BRICK_BLOCK = new Fuzzy("brickBlock").add(Blocks.BRICKS);
     public static final Fuzzy COBBLESTONE = new Fuzzy(/*? if >=1.20.5 {*/ConventionalItemTags.COBBLESTONES/*?} else {*//*conventional("cobblestones")*//*?}*/, "cobblestone").add(Blocks.COBBLESTONE);
     public static final Fuzzy CONCRETE = new Fuzzy("concrete")
+            //? if >=26.3 {
+            /*.addAll(Blocks.CONCRETE.asList());
+            *///?} else {
             .add(Blocks.WHITE_CONCRETE)
             .add(Blocks.ORANGE_CONCRETE)
             .add(Blocks.MAGENTA_CONCRETE)
@@ -68,10 +71,14 @@ public class Fuzzy {
             .add(Blocks.GREEN_CONCRETE)
             .add(Blocks.RED_CONCRETE)
             .add(Blocks.BLACK_CONCRETE);
+            //?}
 
 
     public static final Fuzzy DIRT = new Fuzzy( "dirt").add(Items.DIRT);
     public static final Fuzzy HARDENED_CLAY = new Fuzzy("hardened_clay")
+            //? if >=26.3 {
+            /*.addAll(Blocks.DYED_TERRACOTTA.asList());
+            *///?} else {
             .add(Blocks.WHITE_TERRACOTTA)
             .add(Blocks.ORANGE_TERRACOTTA)
             .add(Blocks.MAGENTA_TERRACOTTA)
@@ -88,11 +95,12 @@ public class Fuzzy {
             .add(Blocks.GREEN_TERRACOTTA)
             .add(Blocks.RED_TERRACOTTA)
             .add(Blocks.BLACK_TERRACOTTA);
+            //?}
 
     public static final Fuzzy LOG_WOOD = new Fuzzy(ItemTags.LOGS, "logWood").add(Blocks.OAK_LOG);
     public static final Fuzzy PAPER = new Fuzzy("paper").add(Items.PAPER);
     public static final Fuzzy BOOK = new Fuzzy("book").add(Items.BOOK);
-    public static final Fuzzy WOOL_BLOCK = new Fuzzy(ItemTags.WOOL, "wool").add(Blocks.WHITE_WOOL);
+    public static final Fuzzy WOOL_BLOCK = new Fuzzy(ItemTags.WOOL, "wool").add(/*? if >=26.3 {*//*Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE)*//*?} else {*/Blocks.WHITE_WOOL/*?}*/);
     public static final Fuzzy BUCKET = new Fuzzy("bucket").add(Items.BUCKET);
     public static final Fuzzy EMERALD = new Fuzzy(/*? if >=1.20.5 {*/ConventionalItemTags.EMERALD_GEMS/*?} else if >=1.18.2 {*//*ConventionalItemTags.EMERALDS*//*?} else {*//*conventional("emeralds")*//*?}*/, "gemEmerald").add(Items.EMERALD);
     public static final Fuzzy REDSTONE_TORCH = new Fuzzy("redstoneTorch").add(Blocks.REDSTONE_TORCH);
@@ -217,6 +225,13 @@ public class Fuzzy {
         CommonEvents.Item.TAGS.subscribe(e -> e.registerTag(tag.location(), item));
         return this;
     }
+
+    //? if >=26.3 {
+    /*private Fuzzy addAll(List<Block> blocks) {
+        blocks.forEach(this::add);
+        return this;
+    }
+    *///?}
 
     /** Use to register an item */
     public Fuzzy add(CustomItem item) {

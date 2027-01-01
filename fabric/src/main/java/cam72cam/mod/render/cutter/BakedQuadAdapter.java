@@ -90,7 +90,7 @@ public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplat
                 /*? if >=26.1 {*//*source.materialInfo().sprite()*//*?} else if >=1.21.11 {*//*source.sprite()*//*?} else {*/source.getSprite()/*?}*/,
                 Facing.fromNormal(plane.normal.scale(-1)),
                 /*? if >=26.1 {*//*source.materialInfo().tintIndex()*//*?} else if >=1.21.11 {*//*source.tintIndex()*//*?} else {*/source.getTintIndex()/*?}*/,
-                /*? if >=26.1 {*//*source.materialInfo().shade()*//*?} else if >=1.21.11 {*//*source.shade()*//*?} else if >=1.16 {*/source.isShade()/*?} else {*//*true*//*?}*/,
+                /*? if >=26.3 {*//*source.materialInfo().shadeDirectionOverride() == null*//*?} else if >=26.1 {*//*source.materialInfo().shade()*//*?} else if >=1.21.11 {*//*source.shade()*//*?} else if >=1.16 {*/source.isShade()/*?} else {*//*true*//*?}*/,
                 DefaultVertexFormat.BLOCK,
                 source,
                 quads,

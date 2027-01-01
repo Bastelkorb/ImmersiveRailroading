@@ -208,6 +208,10 @@ public class GUIHelpers {
         RenderState state = new RenderState().stage(RenderContext.Stage.GUI);
         state.model_view().multiply(matrix);
         net.minecraft.world.item.ItemStack internal = stack.internal().copy();
+        //? if >=26.3 {
+        /*GuiModels.collect(state, Batches.usesBlockLight(internal) ? com.mojang.blaze3d.platform.Lighting.Entry.ITEMS_3D
+                                                                  : com.mojang.blaze3d.platform.Lighting.Entry.ITEMS_FLAT, later -> {
+        *///?} else
         GuiModels.collect(state, later -> {
             try (cam72cam.mod.util.With ignored = RenderContext.apply(later)) {
                 PoseStack pose = new PoseStack();

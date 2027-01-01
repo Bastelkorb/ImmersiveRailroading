@@ -3,7 +3,12 @@ package cam72cam.mod.event.platform;
 import cam72cam.mod.item.Fuzzy;
 import com.google.common.collect.ImmutableMap;
 import net.minecraft.advancements.*;
+//? if >=26.3 {
+/*import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.advancements.triggers.*;
+*///?} else {
 import net.minecraft.advancements.critereon.*;
+//?}
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
@@ -22,6 +27,13 @@ public class RegisterAdvancementEvent {
     //? if >=1.21.4 {
     /*private final net.minecraft.core.HolderLookup.Provider registries;
 
+    //? if >=26.3 {
+    /^private final net.minecraft.core.HolderGetter<net.minecraft.world.item.crafting.Recipe<?>> recipes;
+
+    public RegisterAdvancementEvent(ImmutableMap.Builder<ResourceLocation, AdvancementHolder> map, net.minecraft.core.HolderLookup.Provider registries,
+                                    net.minecraft.core.HolderGetter<net.minecraft.world.item.crafting.Recipe<?>> recipes) {
+        this.recipes = recipes;
+    ^///?} else
     public RegisterAdvancementEvent(ImmutableMap.Builder<ResourceLocation, AdvancementHolder> map, net.minecraft.core.HolderLookup.Provider registries) {
         this.registries = registries;
     *///?} else {
@@ -44,7 +56,7 @@ public class RegisterAdvancementEvent {
 
         //? if >=1.20.2 {
         Criterion<RecipeUnlockedTrigger.TriggerInstance> alreadyHasRecipe
-                = new Criterion<>(CriteriaTriggers.RECIPE_UNLOCKED, new RecipeUnlockedTrigger.TriggerInstance(Optional.empty(), recipe));
+                = new Criterion<>(CriteriaTriggers.RECIPE_UNLOCKED, new RecipeUnlockedTrigger.TriggerInstance(Optional.empty(), /*? if >=26.3 {*//*net.minecraft.core.HolderSet.direct(recipes.getOrThrow(recipe))*//*?} else {*/recipe/*?}*/));
         //?} else {
         /*Criterion alreadyHasRecipe = new Criterion(new RecipeUnlockedTrigger.TriggerInstance(/^? if >=1.16 {^/ContextAwarePredicate.ANY, /^?}^/recipe));
         *///?}

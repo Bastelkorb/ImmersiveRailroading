@@ -231,7 +231,9 @@ public class ItemStack {
 
     /** Ticks item will burn in a furnace (Make sure you multiply by count to get total burn time) */
     public int getBurnTime() {
-        //? if >=1.21.4 {
+        //? if >=26.3 {
+        /*return isEmpty() ? 0 : RegistryUtil.burnTime(internal());
+        *///?} else if >=1.21.4 {
         /*net.minecraft.world.level.block.entity.FuelValues fuel = RegistryUtil.fuelValues();
         return fuel == null || isEmpty() ? 0 : fuel.burnDuration(internal());
         *///?} else {

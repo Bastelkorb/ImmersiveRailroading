@@ -35,7 +35,7 @@ public class SpriteSheet {
      * Create new blank sheet and add slots to unallocated
      */
     private void allocateSheet() {
-        int sheetSize = Math.min(1024, RenderSystem.getDevice().getMaxTextureSize());
+        int sheetSize = Math.min(1024, RenderSystem.getDevice()./*? if >=26.3 {*//*getDeviceInfo().limits().maxTextureSize()*//*?} else {*/getMaxTextureSize()/*?}*/);
         GpuTextureView sheet = CustomTexture.create("UMC sprites", sheetSize, sheetSize, TextureFormat.RGBA8,
                                                     GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING);
         for (int uPx = 0; uPx < sheetSize; uPx += spriteSize) {

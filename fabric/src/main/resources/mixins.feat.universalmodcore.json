@@ -15,6 +15,7 @@
     "data_registry.MixinMappedRegistry",
     "data_registry.MixinRecipeManager",
     "data_registry.MixinRecipePreparation",
+    "data_registry.MixinRegistryDataLoader",
     "data_registry.MixinReloadableServerResources",
     "large_entity_collision.MixinEntitySectionStorage",
     "large_entity_collision.MixinLevel",
@@ -22,8 +23,8 @@
   ],
   "client": [
     "data_registry.MixinSpriteResourceLoader",
-    "iris_pbr.MixinNewWorldRenderingPipeline",
     "iris_vertices.MixinVertexArrayCache",
-    "global_renderer.MixinRenderGlobal"
+    "global_renderer.MixinRenderGlobal",
+    "iris_pbr.MixinNewWorldRenderingPipeline"
   ]
 }

@@ -27,6 +27,8 @@ public abstract class CustomTexture implements Texture {
         Thread thread = new Thread(runnable);
         thread.setName("UMC-TextureLoader");
         thread.setPriority(Thread.MIN_PRIORITY);
+        // Must not keep the game from closing
+        thread.setDaemon(true);
         return thread;
     });
     private Future<ByteBuffer> loader = null;
@@ -77,7 +79,7 @@ public abstract class CustomTexture implements Texture {
             source = MemoryUtil.memAlloc(pixels.remaining());
             source.put(pixels.duplicate()).flip();
         }
-        RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture, source, NativeImage.Format.RGBA, 0, 0, x, y, width, height);
+        RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture, source, /*? if <26.3 {*/NativeImage.Format.RGBA, /*?}*/0, 0, x, y, width, height);
         if (source != pixels) {
             MemoryUtil.memFree(source);
         }

@@ -185,7 +185,7 @@ public class ItemPickerGUI {
         @Override
         //? if >=1.21.11 {
         /*public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
-            int keyCode = event.scancode();
+            int keyCode = event./^? if >=26.3 {^//^key()^//^?} else {^/scancode()/^?}^/;
             if (super.keyPressed(event)) {
         *///?} else {
         public boolean keyPressed(int typedChar, int keyCode, int mod) {
@@ -194,7 +194,7 @@ public class ItemPickerGUI {
                 onExit.accept(null);
                 return true;
             }
-            if (keyCode == 1) {
+            if (keyCode == /*? if >=26.3 {*//*com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE*//*?} else {*/1/*?}*/) {
                 onExit.accept(null);
                 return true;
             }

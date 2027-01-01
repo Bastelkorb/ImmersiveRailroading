@@ -17,7 +17,7 @@ public final class Matrices {
     }
 
     public static Matrix4f modelView() {
-        return new Matrix4f(RenderSystem.getModelViewMatrix());
+        return /*? if >=26.3 {*//*RenderSystem.getModelViewMatrixCopy()*//*?} else {*/new Matrix4f(RenderSystem.getModelViewMatrix())/*?}*/;
     }
 
     public static void setModelView(Matrix4f matrix) {

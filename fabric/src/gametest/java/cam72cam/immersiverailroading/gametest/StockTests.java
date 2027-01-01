@@ -141,7 +141,7 @@ public class StockTests implements FabricGameTest {
         stock.internal.discard();
         //? if <1.17
         /*site.level.despawn(stock.internal);*/
-        Entity loaded = EntityType.loadEntityRecursive(data, site.level, /*? if >=1.21.4 {*//*net.minecraft.world.entity.EntitySpawnReason.LOAD, *//*?}*/e -> e);
+        Entity loaded = EntityType.loadEntityRecursive(data, site.level, /*? if >=26.3 {*//*new net.minecraft.world.entity.EntitySpawnRequest(net.minecraft.world.entity.EntitySpawnReason.LOAD, false), *//*?} else if >=1.21.4 {*//*net.minecraft.world.entity.EntitySpawnReason.LOAD, *//*?}*/e -> e);
         Site.check(loaded != null && site.level.addFreshEntity(loaded), "Not loaded");
         T again = site.world.getEntity(loaded.getUUID(), type);
         Site.check(again != null && again != stock, "Not known to the world");

@@ -44,6 +44,8 @@ public class VBO {
                 Thread thread = new Thread(runnable);
                 thread.setName("UMC-VertexBufferLoader");
                 thread.setPriority(Thread.MIN_PRIORITY);
+                // Must not keep the game from closing
+                thread.setDaemon(true);
                 return thread;
             });
     private Future<FloatBuffer> loader = null;

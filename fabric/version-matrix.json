@@ -6,7 +6,7 @@
     "loader_version": "0.20.1",
     "min_loader_version": "0.16.10",
     "gradle": "9.9.4",
-    "loom": "1.17.21"
+    "loom": "1.20.2"
   },
   "compatible_releases": {},
   "targets": [
@@ -313,11 +313,25 @@
       "mappings": "keine nötig (Mojang-Namen im Spiel)",
       "fabric_api": "0.170.0+26.3",
       "min_fabric_api": "0.170.0",
-      "dependencies": {},
-      "status": "in-development",
-      "build": "not-started",
-      "tests": {},
-      "known_issues": []
+      "dependencies": {
+        "energy": "5.0.0",
+        "permissions": "0.7.0",
+        "iris": "1.12.3+26.3-fabric",
+        "sodium": "mc26.3-0.9.4-fabric",
+        "cc_tweaked": "1.122.0",
+        "lambdynlights": "4.13.1+26.3"
+      },
+      "status": "supported",
+      "build": "passed",
+      "tests": {
+        "game_tests": "passed",
+        "client": "passed",
+        "finished_jar": "passed"
+      },
+      "known_issues": [
+        "Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: Minecraft 26.3 stürzt auf manchen Grafikkarten beim Laden ab, auch ohne diese Mod",
+        "Mit der verbesserten Transparenz der Grafikeinstellungen werden durchscheinende Teile unserer Modelle deckend gezeichnet"
+      ]
     },
     {
       "minecraft": "26.4.1",
@@ -330,7 +344,14 @@
       "mappings": "keine nötig (Mojang-Namen im Spiel)",
       "fabric_api": "0.170.1+26.4.1",
       "min_fabric_api": "0.170.1",
-      "dependencies": {},
+      "dependencies": {
+        "energy": "5.0.0",
+        "permissions": "0.7.0",
+        "iris": "1.12.5+26.4.1-fabric",
+        "sodium": "mc26.4-0.9.4-fabric",
+        "cc_tweaked": "1.123.1",
+        "lambdynlights": "4.14.1+26.4"
+      },
       "status": "in-development",
       "build": "not-started",
       "tests": {},

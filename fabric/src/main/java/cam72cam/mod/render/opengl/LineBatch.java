@@ -67,7 +67,7 @@ public final class LineBatch {
 
         //? if >=1.21.11 {
         /*RenderContext.Kind kind = RenderContext.Kind.LINES;
-        BufferBuilder lines = Tesselator.getInstance().begin(kind.mode(), kind.format());
+        BufferBuilder lines = RenderContext.begin(kind);
         for (int i = 0; i < lineCount * 2; i++) {
             int offset = i * 3;
             lines.addVertex(positions[offset], positions[offset + 1], positions[offset + 2]).setColor(colors[i / 2]);

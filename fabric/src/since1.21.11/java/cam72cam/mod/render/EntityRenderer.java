@@ -74,7 +74,7 @@ public class EntityRenderer<T extends ModdedEntity> extends net.minecraft.client
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(T entity) {
+    protected AABB getBoundingBoxForCulling(T entity/*? if >=26.3 {*//*, float partialTicks*//*?}*/) {
         return entity.getBoundingBoxForCulling();
     }
 

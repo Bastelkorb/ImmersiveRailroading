@@ -167,7 +167,7 @@ public class ModCore {
 
         @Override
         public void setup() {
-            MaxTextureSize = /*? if >=1.21.11 {*//*RenderSystem.getDevice().getMaxTextureSize()*//*?} else if >=1.15 {*/RenderSystem.maxSupportedTextureSize()/*?} else {*//*org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL11.GL_MAX_TEXTURE_SIZE)*//*?}*/;
+            MaxTextureSize = /*? if >=26.3 {*//*RenderSystem.getDevice().getDeviceInfo().limits().maxTextureSize()*//*?} else if >=1.21.11 {*//*RenderSystem.getDevice().getMaxTextureSize()*//*?} else if >=1.15 {*/RenderSystem.maxSupportedTextureSize()/*?} else {*//*org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL11.GL_MAX_TEXTURE_SIZE)*//*?}*/;
             ModCore.info("Detected GL_MAX_TEXTURE_SIZE as: %s", MaxTextureSize);
             BuiltinPack.loadClientResources();
             //Wrapper for lang format language files

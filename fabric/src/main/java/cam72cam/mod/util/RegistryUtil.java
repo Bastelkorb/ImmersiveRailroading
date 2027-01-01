@@ -101,8 +101,25 @@ public class RegistryUtil {
     //? if >=1.21.4 {
     /*/^* Content of the item tags which are being loaded, as the registry only knows them once everything is loaded ^/
     public static volatile Map<ResourceLocation, ? extends Collection<? extends Holder<?>>> pendingItemTags = null;
+    *///?}
 
-    /^* What burns for how long depends on the data packs, null while there is no world ^/
+    //? if >=26.3 {
+    /*/^* Depends on the data packs, which clients do not know. All that is certain there is whether something burns. ^/
+    public static int burnTime(net.minecraft.world.item.ItemStack stack) {
+        net.minecraft.world.item.component.CookingFuel fuel = stack.get(net.minecraft.core.component.DataComponents.COOKING_FUEL);
+        if (fuel == null) {
+            return 0;
+        }
+        MinecraftServer server = Platform.currentServer();
+        if (server == null || !server.isSameThread()) {
+            return 1;
+        }
+        net.minecraft.world.level.storage.loot.LootParams params = new net.minecraft.world.level.storage.loot.LootParams.Builder(server.overworld())
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.EMPTY);
+        return fuel.burnTime().get(new net.minecraft.world.level.storage.loot.LootContext.Builder(params).create(java.util.Optional.empty()), 0);
+    }
+    *///?} else if >=1.21.4 {
+    /*/^* What burns for how long depends on the data packs, null while there is no world ^/
     @Nullable
     public static net.minecraft.world.level.block.entity.FuelValues fuelValues() {
         MinecraftServer server = Platform.currentServer();

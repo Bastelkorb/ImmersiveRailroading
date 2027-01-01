@@ -1,13 +1,15 @@
 package cam72cam.mod.resource;
 
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.AbstractPackResources;
 import net.minecraft.server.packs.PackType;
 //? if >=1.19.3 {
+import net.minecraft.server.packs./*? if >=26.3 {*//*AbstractPackMetadataResources*//*?} else {*/AbstractPackResources/*?}*/;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.IoSupplier;
 //?} else {
-/*import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+/*//? if >=1.16
+import net.minecraft.server.packs.AbstractPackResources;
+import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.PackResources;
 
 import java.io.FileNotFoundException;
@@ -30,7 +32,9 @@ import java.io.InputStream;
 import java.util.function.BiConsumer;
 
 /** A resource or data pack whose files are created while the game runs. Hides how the versions of Minecraft ask for them. */
-//? if >=1.19.3 {
+//? if >=26.3 {
+/*abstract class GeneratedPack extends AbstractPackMetadataResources implements PackResources {
+*///?} else if >=1.19.3 {
 abstract class GeneratedPack extends AbstractPackResources {
 //?} else {
 /*abstract class GeneratedPack implements PackResources {

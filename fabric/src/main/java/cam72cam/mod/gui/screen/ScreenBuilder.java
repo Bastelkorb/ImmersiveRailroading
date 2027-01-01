@@ -155,11 +155,11 @@ public class ScreenBuilder extends Screen implements IScreenBuilder {
     //? if >=1.21.11 {
     /*public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
         int typedChar = event.key();
-        int keyCode = event.scancode();
+        int keyCode = event./^? if >=26.3 {^//^key()^//^?} else {^/scancode()/^?}^/;
     *///?} else {
     public boolean keyPressed(int typedChar, int keyCode, int mods) {
     //?}
-        if (typedChar == 256 && this.shouldCloseOnEsc()) {
+        if (typedChar == /*? if >=26.3 {*//*com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE*//*?} else {*/256/*?}*/ && this.shouldCloseOnEsc()) {
             close();
             return true;
         }
@@ -192,7 +192,7 @@ public class ScreenBuilder extends Screen implements IScreenBuilder {
     *///?} else {
     public boolean mouseClicked(double x, double y, int button) {
     //?}
-        Player.Hand hand = button == 0 ? Player.Hand.PRIMARY : Player.Hand.SECONDARY;
+        Player.Hand hand = button == /*? if >=26.3 {*//*1*//*?} else {*/0/*?}*/ ? Player.Hand.PRIMARY : Player.Hand.SECONDARY;
 
         for (AbstractWidget btn : this.buttonMap.keySet()) {
             if (btn.mouseClicked(/*? if >=1.21.11 {*//*event, isDouble*//*?} else {*/x, y, button/*?}*/)) {

@@ -43,6 +43,17 @@ public final class PackSources {
         return new Pack(
                 info,
                 new Pack.ResourcesSupplier() {
+                    //? if >=26.3 {
+                    /*@Override
+                    public net.minecraft.server.packs.PackMetadataResources openMetadata(PackLocationInfo location) {
+                        return pack;
+                    }
+
+                    @Override
+                    public java.util.stream.Stream<PackResources> openResources(PackLocationInfo location, Pack.Metadata metadata) {
+                        return java.util.stream.Stream.of(pack);
+                    }
+                    *///?} else {
                     @Override
                     public PackResources openPrimary(PackLocationInfo location) {
                         return pack;
@@ -52,6 +63,7 @@ public final class PackSources {
                     public PackResources openFull(PackLocationInfo location, Pack.Metadata metadata) {
                         return pack;
                     }
+                    //?}
                 },
                 new Pack.Metadata(Component.literal(""), PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), List.of()),
                 new PackSelectionConfig(true, Pack.Position.TOP, true)

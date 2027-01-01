@@ -122,6 +122,42 @@ stonecutter parameters {
             replace(" BlockEntityType.getKey(", " net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(")
             replace("variant.getComponents()", "variant.getComponentsPatch()")
         }
+        if (current.parsed >= "26.3") string(true) {
+            // The graphics interface has become a library of its own
+            replace("import com.mojang.blaze3d.buffers.", "import com.mojang.renderpearl.api.buffers.")
+            replace("import com.mojang.blaze3d.systems.CommandEncoder;", "import com.mojang.renderpearl.api.commands.CommandEncoder;")
+            replace("import com.mojang.blaze3d.systems.RenderPass;", "import com.mojang.renderpearl.api.commands.RenderPass;")
+            replace("import com.mojang.blaze3d.textures.FilterMode;", "import com.mojang.renderpearl.api.textures.FilterMode;")
+            replace("import com.mojang.blaze3d.textures.Gpu", "import com.mojang.renderpearl.api.textures.Gpu")
+            replace("import com.mojang.blaze3d.textures.TextureFormat;", "import com.mojang.renderpearl.api.GpuFormat;")
+            replace("TextureFormat.RGBA8,", "GpuFormat.RGBA8_UNORM,")
+            replace("TextureFormat format", "GpuFormat format")
+            replace("com.mojang.blaze3d.opengl.", "com.mojang.renderpearl.backend.opengl.")
+            // Screens belong to what is on top of the world
+            replace("Minecraft.getInstance().screen", "Minecraft.getInstance().gui.screen()")
+            replace("minecraft.screen ", "minecraft.gui.screen() ")
+            replace("minecraft.getOverlay()", "minecraft.gui.overlay()")
+            replace("Minecraft.getInstance().setScreen(", "Minecraft.getInstance().gui.setScreen(")
+            replace("minecraft.setScreen(", "minecraft.gui.setScreen(")
+            replace("Minecraft.getInstance().options.hideGui", "Minecraft.getInstance().gui.hud.isHidden()")
+            replace("gameRenderer.getMainCamera()", "gameRenderer.mainCamera()")
+            replace("mc.screen", "mc.gui.screen()")
+            replace("mc.getOverlay()", "mc.gui.overlay()")
+            replace("mc.setScreen(", "mc.gui.setScreen(")
+            replace("mc.getMainRenderTarget()", "mc.gameRenderer.mainRenderTarget()")
+            // Keys are known by where they are
+            replace("GLFW.GLFW_KEY_", "Scancodes.KEY_")
+            replace("InputConstants.Type.KEYSYM", "InputConstants.Type.KEYBOARD")
+        }
+        if (current.parsed >= "26.3" && current.parsed < "26.4") string(true) {
+            replace("import com.mojang.blaze3d.pipeline.RenderPipeline;", "import com.mojang.renderpearl.api.pipeline.RenderPipeline;")
+            replace("import com.mojang.blaze3d.vertex.VertexFormat;", "import com.mojang.renderpearl.api.vertex.VertexFormat;")
+            replace("import com.mojang.blaze3d.vertex.VertexFormatElement;", "import com.mojang.renderpearl.api.vertex.VertexFormatElement;")
+        }
+        if (current.parsed >= "26.4") string(true) {
+            replace("import com.mojang.renderpearl.api.pipeline.RenderPipeline;", "import com.mojang.blaze3d.pipeline.RenderPipeline;")
+            replace("import com.mojang.renderpearl.api.vertex.VertexFormat;", "import com.mojang.blaze3d.vertex.VertexFormat;")
+        }
         if (current.parsed < "1.19") string(true) {
             replace("Component.literal(", "new net.minecraft.network.chat.TextComponent(")
             replace("Component::literal", "net.minecraft.network.chat.TextComponent::new")

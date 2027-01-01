@@ -37,7 +37,7 @@ final class IrisSupport {
             switch (kind) {
                 // These also cast shadows
                 case MODEL -> IrisPipelines.copyPipeline(
-                        pipeline.getBlendFunction().isPresent() ? RenderPipelines.ENTITY_TRANSLUCENT : RenderPipelines.ENTITY_CUTOUT_NO_CULL, pipeline);
+                        /*? if >=26.3 {*//*pipeline.getColorTargetStates().getFirst().blendFunction()*//*?} else {*/pipeline.getBlendFunction()/*?}*/.isPresent() ? RenderPipelines.ENTITY_TRANSLUCENT : RenderPipelines.ENTITY_CUTOUT_NO_CULL, pipeline);
                 case TEXTURED -> IrisApi.getInstance().assignPipeline(pipeline, IrisProgram.TEXTURED);
                 case COLORED, LINES -> IrisApi.getInstance().assignPipeline(pipeline, IrisProgram.BASIC);
             }
