@@ -34,7 +34,7 @@ public class RemoteControlClientPacket extends Packet {
         if (!WirelessRemoteControlServer.isActive(player.getUUID(), loco)) {
             return;
         }
-        if (!player.hasPermission(Permissions.LOCOMOTIVE_CONTROL)) {
+        if (readout == null || !Float.isFinite(value) || !PacketChecks.isRemoteControlling(player, loco) || !player.hasPermission(Permissions.LOCOMOTIVE_CONTROL)) {
             return;
         }
 

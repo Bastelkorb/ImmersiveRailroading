@@ -13,7 +13,14 @@
       "cam72cam.immersiverailroading.gametest.PhysicsTests",
       "cam72cam.immersiverailroading.gametest.FeatureTests",
       "cam72cam.immersiverailroading.gametest.AugmentTests",
-      "cam72cam.immersiverailroading.gametest.ProductionTests"
+      "cam72cam.immersiverailroading.gametest.ProductionTests",
+      "cam72cam.immersiverailroading.gametest.PacketTests",
+      "cam72cam.immersiverailroading.gametest.TextFieldTests",
+      "cam72cam.immersiverailroading.gametest.MovementTests",
+      "cam72cam.immersiverailroading.gametest.EngineTests",
+      "cam72cam.immersiverailroading.gametest.BuildingTests",
+      "cam72cam.immersiverailroading.gametest.ScriptTests",
+      "cam72cam.immersiverailroading.gametest.PermissionTests"
     ],
     "preLaunch": [ "cam72cam.immersiverailroading.gametest.MixinAudit" ],
     "client": [ "cam72cam.immersiverailroading.gametest.ClientScenario" ],

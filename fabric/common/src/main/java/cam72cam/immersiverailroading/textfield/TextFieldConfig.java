@@ -1,6 +1,7 @@
 package cam72cam.immersiverailroading.textfield;
 
 import cam72cam.immersiverailroading.entity.EntityRollingStock;
+import cam72cam.immersiverailroading.entity.EntityScriptableRollingStock;
 import cam72cam.immersiverailroading.font.FontLoader;
 import cam72cam.immersiverailroading.textfield.library.*;
 import cam72cam.mod.resource.Identifier;
@@ -458,8 +459,8 @@ public class TextFieldConfig {
 
     public void markDirty(boolean dirty) {
         this.dirty = dirty;
-        if (stock != null && dirty && stock.getWorld().isServer) {
-            new TextFieldClientPacket(stock, this).sendToObserving(stock);
+        if (stock instanceof EntityScriptableRollingStock && dirty && stock.getWorld().isServer) {
+            ((EntityScriptableRollingStock) stock).onTextFieldChange(this);
             this.dirty = false;
         }
     }
@@ -472,11 +473,43 @@ public class TextFieldConfig {
         this.stock = stock;
     }
 
-    public void copyConfig(TextFieldConfig other) {
-        this.setText(other.getText());
-        this.setAlign(other.getAlign());
-        this.setFullbright(other.isFullbright());
-        this.setVerticalAlign(other.getVerticalAlign());
+    /**
+     * What linked fields have in common. Tells nobody about it
+     *
+     * @return If something is different now
+     */
+    public boolean copyLinked(TextFieldConfig other) {
+        TextFieldConfig before = new TextFieldConfig(this);
+        this.text = other.text;
+        this.align = other.align;
+        this.fullbright = other.fullbright;
+        this.verticalAlign = other.verticalAlign;
+        return !equals(before);
+    }
+
+    /**
+     * Everything that can be changed in the GUI. Size, filter, links and so on stay as the model needs them. Tells nobody about it
+     *
+     * @return If something is different now
+     */
+    public boolean copyChanges(TextFieldConfig other) {
+        boolean changed = copyLinked(other);
+        TextFieldConfig before = new TextFieldConfig(this);
+        this.font = other.font;
+        this.color = other.color;
+        this.gap = other.gap;
+        this.offset = other.offset;
+        this.scale = other.scale;
+        this.global = other.global;
+        return changed || !equals(before);
+    }
+
+    /** Same for a field of another vehicle, which may allow other texts */
+    public boolean copyChanges(TextFieldConfig other, EntityRollingStock stock) {
+        String own = text;
+        TextFieldConfig wanted = new TextFieldConfig(other);
+        wanted.text = own.equals(other.text) || matchesFilter(other.text, stock) ? other.text : own;
+        return copyChanges(wanted);
     }
 
     /**
@@ -494,16 +527,7 @@ public class TextFieldConfig {
             return null;
         }
         TextFieldConfig changed = new TextFieldConfig(this);
-        changed.text = wanted.text;
-        changed.font = wanted.font;
-        changed.align = wanted.align;
-        changed.verticalAlign = wanted.verticalAlign;
-        changed.fullbright = wanted.fullbright;
-        changed.color = wanted.color;
-        changed.gap = wanted.gap;
-        changed.offset = wanted.offset;
-        changed.scale = wanted.scale;
-        changed.global = wanted.global;
+        changed.copyChanges(wanted);
         return changed;
     }
 
@@ -515,9 +539,13 @@ public class TextFieldConfig {
         if (wanted == null || wanted.equals(text)) {
             return wanted != null;
         }
+        return wanted.length() <= 256 && matchesFilter(wanted, stock);
+    }
+
+    private boolean matchesFilter(String wanted, EntityRollingStock stock) {
         Predicate<String> filter = getFilter(stock);
         // The GUI checks what is typed, where a new line still is \n
-        return wanted.length() <= 256 && (filter.test(wanted) || filter.test(wanted.replace("\n", "\\n")));
+        return filter.test(wanted) || filter.test(wanted.replace("\n", "\\n"));
     }
 
     @Override

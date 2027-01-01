@@ -1,6 +1,7 @@
 package cam72cam.immersiverailroading.gametest.framework;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import org.apache.logging.log4j.LogManager;
@@ -14,7 +15,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 /** Runs all tests side by side in the world of a server and writes the same report as Fabric API does since 1.17 */
@@ -62,7 +66,12 @@ public final class GameTestRunner {
     /** @return the number of failed tests, once all of them are finished */
     public static CompletableFuture<Integer> run(MinecraftServer server, ServerLevel level, Class<?>... classes) {
         GameTestRunner runner = new GameTestRunner();
-        for (Class<?> type : classes) {
+        Set<Class<?>> all = new LinkedHashSet<>(Arrays.asList(classes));
+        // As later versions do it
+        for (Object test : FabricLoader.getInstance().getEntrypoints("fabric-gametest", Object.class)) {
+            all.add(test.getClass());
+        }
+        for (Class<?> type : all) {
             for (Method method : type.getDeclaredMethods()) {
                 if (method.isAnnotationPresent(GameTest.class)) {
                     runner.tests.add(new Test(method, new GameTestHelper(level)));

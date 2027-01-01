@@ -157,6 +157,9 @@ public class LocomotiveSteam extends Locomotive {
         float reverser = getReverser();
         if (reverser == 0 || getBoilerPressureBar() == 0 && ConfigBalance.FuelRequired)
             return 0;
+        // Nothing gets into the cylinders below half a bar
+        if (getMaxChestPressure() <= 0)
+            return 0;
         
         double speedPerc = speedPercent(speed);
         float absReverser = getAbsReverser(speedPerc, Math.abs(reverser));
@@ -380,7 +383,7 @@ public class LocomotiveSteam extends Locomotive {
 			
 			float delta = (float) (throttle * maxPressureTick);
 			
-			boilerPressurePSI = MathUtil.clamp(boilerPressurePSI, 0, boilerPressurePSI - delta);
+			boilerPressurePSI = Math.max(0, boilerPressurePSI - delta);
 			waterUsed += delta;
 		}
 		
@@ -413,7 +416,8 @@ public class LocomotiveSteam extends Locomotive {
 			}
 		}
         
-        if (boilerPressurePSI > 0 || !Config.isFuelRequired(gauge)) {
+        // What is left in the cylinders also gets out after the boiler has become empty
+        if (boilerPressurePSI > 0 || getChestPressureBar() > 0 || !Config.isFuelRequired(gauge)) {
             chestPressureCalc();
         }
 	}

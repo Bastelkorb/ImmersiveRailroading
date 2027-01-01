@@ -12,12 +12,14 @@ import cam72cam.immersiverailroading.script.library.LuaSerialization;
 import cam72cam.immersiverailroading.script.modules.*;
 import cam72cam.immersiverailroading.script.sound.SoundConfig;
 import cam72cam.immersiverailroading.textfield.TextFieldConfig;
+import cam72cam.immersiverailroading.textfield.library.TextFieldClientPacket;
 import cam72cam.immersiverailroading.textfield.library.TextFieldMapMapper;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.entity.Player;
 import cam72cam.mod.entity.sync.TagSync;
 import cam72cam.mod.item.ClickResult;
 import cam72cam.mod.resource.Identifier;
+import cam72cam.mod.serialization.TagCompound;
 import cam72cam.mod.serialization.TagField;
 import org.luaj.vm2.Globals;
 import org.luaj.vm2.LuaValue;
@@ -206,32 +208,69 @@ public abstract class EntityScriptableRollingStock extends EntityCoupleableRolli
         return this.textFields;
     }
 
+    /** Sets a field of this vehicle and changes all others that depend on it */
     public void initTextField(TextFieldConfig config) {
+        config.setStock(this);
+        textFields.put(config.getObject(), config);
+        updateDependentTextFields(config, Collections.newSetFromMap(new IdentityHashMap<>()));
+    }
+
+    /** Called on the server whenever a player or a script has changed something */
+    public void onTextFieldChange(TextFieldConfig config) {
+        new TextFieldClientPacket(this, config).sendToObserving(this);
+        if (textFields.get(config.getObject()) == config) {
+            updateDependentTextFields(config, Collections.newSetFromMap(new IdentityHashMap<>()));
+        }
+    }
+
+    /** @param done Fields can be linked to each other, but each of them changes only once */
+    private void updateDependentTextFields(TextFieldConfig config, Set<TextFieldConfig> done) {
+        done.add(config);
+
         if (config.isGlobal()) {
             mapTrain(this, false, stock -> {
                 EntityScriptableRollingStock next = (EntityScriptableRollingStock) stock;
-                next.textFields.computeIfPresent(config.getObject(), (k, v) -> new TextFieldConfig(config));
+                TextFieldConfig same = next.textFields.get(config.getObject());
+                if (same != null && done.add(same)) {
+                    next.updateTextField(same, same.copyChanges(config, next), done);
+                }
             });
         }
 
-        if (config.getLinked() != null && !config.getLinked().isEmpty()) {
+        if (config.getLinked() != null) {
             for (String linkedObject : config.getLinked()) {
-                if (linkedObject.equals(config.getObject())) {
-                    continue;
-                }
-
                 TextFieldConfig linked = textFields.get(linkedObject);
-
-                if (linked == null) {
-                    continue;
+                if (linked != null && done.add(linked)) {
+                    updateTextField(linked, linked.copyLinked(config), done);
                 }
-
-                linked.copyConfig(config);
-                initTextField(linked);
             }
         }
+    }
 
-        textFields.put(config.getObject(), config);
+    private void updateTextField(TextFieldConfig config, boolean changed, Set<TextFieldConfig> done) {
+        config.setStock(this);
+        if (changed) {
+            if (getWorld().isServer) {
+                rememberUniqueText(config);
+                new TextFieldClientPacket(this, config).sendToObserving(this);
+            } else {
+                config.markDirty(true);
+            }
+        }
+        updateDependentTextFields(config, done);
+    }
+
+    public void rememberUniqueText(TextFieldConfig config) {
+        if (config.isUnique()) {
+            getDefinition().inputs.put(getUUID(), Collections.singletonMap(config.getObject(), config.getText()));
+        }
+    }
+
+    @Override
+    public void load(TagCompound data) {
+        super.load(data);
+        // Otherwise nobody would see later changes by scripts
+        textFields.values().forEach(config -> config.setStock(this));
     }
 
     @LuaFunction(module = "")

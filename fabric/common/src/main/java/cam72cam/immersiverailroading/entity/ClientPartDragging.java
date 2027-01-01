@@ -6,6 +6,7 @@ import cam72cam.immersiverailroading.library.ScrollMode;
 import cam72cam.immersiverailroading.model.part.Control;
 import cam72cam.immersiverailroading.model.part.Interactable;
 import cam72cam.immersiverailroading.model.part.Seat;
+import cam72cam.immersiverailroading.net.PacketChecks;
 import cam72cam.mod.MinecraftClient;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.entity.Player;
@@ -104,6 +105,9 @@ public class ClientPartDragging {
         @Override
         protected void handle() {
             EntityRollingStock stock = getWorld().getEntity(stockUUID, EntityRollingStock.class);
+            if (!PacketChecks.isNear(getPlayer(), stock) || !Double.isFinite(newValue)) {
+                return;
+            }
             Control<?> control = stock.getDefinition().getModel().getDraggable().stream().filter(x -> x.part.key.equals(typeKey)).findFirst().orElse(null);
             if (control == null) {
                 ModCore.warn("Unable to find controller %s in stock %s server-side. Do you have mismatched packs?", this.typeKey, stock.defID);
@@ -146,7 +150,7 @@ public class ClientPartDragging {
 
         @Override
         protected void handle() {
-            if (stock != null) {
+            if (PacketChecks.isNear(getPlayer(), stock) && stock.getDefinition().getModel().getSeats().stream().anyMatch(x -> x.part.key.equals(seat))) {
                 stock.onSeatClick(seat, getPlayer());
             }
         }

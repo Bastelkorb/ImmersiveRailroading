@@ -86,6 +86,9 @@ public class ItemSwitchKey extends CustomItem {
 				return ClickResult.PASS;
 			}
 
+			if (!player.hasPermission(Permissions.SWITCH_CONTROL)) {
+				return ClickResult.REJECTED;
+			}
 			return lockSwitch(player, world, player.getHeldItem(hand), tileRail, tileSwitch);
 		}
 

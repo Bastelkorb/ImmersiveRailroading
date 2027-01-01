@@ -1,6 +1,7 @@
 package cam72cam.immersiverailroading.items;
 
 import cam72cam.immersiverailroading.Config;
+import cam72cam.immersiverailroading.IRItems;
 import cam72cam.immersiverailroading.ImmersiveRailroading;
 import cam72cam.immersiverailroading.entity.EntityCoupleableRollingStock;
 import cam72cam.immersiverailroading.entity.EntityRollingStock;
@@ -8,6 +9,8 @@ import cam72cam.immersiverailroading.library.ChatText;
 import cam72cam.immersiverailroading.library.GuiText;
 import cam72cam.immersiverailroading.library.GuiTypes;
 import cam72cam.immersiverailroading.library.PaintBrushMode;
+import cam72cam.immersiverailroading.library.Permissions;
+import cam72cam.immersiverailroading.net.PacketChecks;
 import cam72cam.mod.entity.Player;
 import cam72cam.mod.item.CreativeTab;
 import cam72cam.mod.item.CustomItem;
@@ -82,6 +85,9 @@ public class ItemPaintBrush extends CustomItem {
 
 	public static String nextRandomTexture(EntityRollingStock stock, String current) {
 		List<String> choices = new ArrayList<>(stock.getDefinition().textureNames.keySet());
+		if (choices.isEmpty()) {
+			return current;
+		}
 		if (choices.size() > 1) {
 			choices.remove(current);
 		}
@@ -114,8 +120,11 @@ public class ItemPaintBrush extends CustomItem {
 
 		@Override
 		protected void handle() {
-			if (stock == null) {
+			if (stock == null || mode == null) {
 				ImmersiveRailroading.warn("Invalid paint brush packet!");
+				return;
+			}
+			if (!getPlayer().hasPermission(Permissions.PAINT_BRUSH) || !PacketChecks.isNear(getPlayer(), stock) || !PacketChecks.isHolding(getPlayer(), IRItems.ITEM_PAINT_BRUSH)) {
 				return;
 			}
 			switch (mode) {

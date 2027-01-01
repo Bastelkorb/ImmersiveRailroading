@@ -1,10 +1,16 @@
 package cam72cam.immersiverailroading.net;
 
+import cam72cam.immersiverailroading.IRItems;
 import cam72cam.immersiverailroading.entity.EntityRollingStock;
+import cam72cam.immersiverailroading.items.ItemWirelessRemoteControl;
 import cam72cam.mod.entity.Entity;
 import cam72cam.mod.entity.Player;
+import cam72cam.mod.item.CustomItem;
+import cam72cam.mod.item.ItemStack;
 import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.math.Vec3i;
+
+import java.util.UUID;
 
 /** What the server checks before it does what a client asks for, as the client may be a modified one */
 public class PacketChecks {
@@ -25,5 +31,16 @@ public class PacketChecks {
 			return true;
 		}
 		return player.getPosition().distanceTo(stock.getPosition()) <= stock.getDefinition().getLength(stock.gauge) / 2 + REACH;
+	}
+
+	/** Many packets come from the GUI of an item, which has to be still there */
+	public static boolean isHolding(Player player, CustomItem item) {
+		return player.getHeldItem(Player.Hand.PRIMARY).is(item) || player.getHeldItem(Player.Hand.SECONDARY).is(item);
+	}
+
+	/** The remote control works from any distance, but only for the locomotive that it is linked to */
+	public static boolean isRemoteControlling(Player player, UUID loco) {
+		ItemStack held = player.getHeldItem(Player.Hand.SECONDARY);
+		return loco != null && held.is(IRItems.ITEM_WIRELESS_REMOTECONTROL) && loco.equals(new ItemWirelessRemoteControl.Data(held).linked);
 	}
 }

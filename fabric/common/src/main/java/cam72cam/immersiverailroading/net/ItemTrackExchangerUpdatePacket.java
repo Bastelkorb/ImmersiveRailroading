@@ -1,7 +1,9 @@
 package cam72cam.immersiverailroading.net;
 
+import cam72cam.immersiverailroading.IRItems;
 import cam72cam.immersiverailroading.items.ItemTrackExchanger;
 import cam72cam.immersiverailroading.library.Gauge;
+import cam72cam.immersiverailroading.registry.DefinitionManager;
 import cam72cam.mod.entity.Player;
 import cam72cam.mod.item.ItemStack;
 import cam72cam.mod.net.Packet;
@@ -28,6 +30,9 @@ public class ItemTrackExchangerUpdatePacket extends Packet {
 	@Override
 	public void handle() {
 		ItemStack stack = getPlayer().getHeldItem(Player.Hand.PRIMARY);
+		if (!stack.is(IRItems.ITEM_TRACK_EXCHANGER) || gauge == null || DefinitionManager.getTracks().stream().noneMatch(x -> x.trackID.equals(track))) {
+			return;
+		}
 		ItemTrackExchanger.Data data = new ItemTrackExchanger.Data(stack);
 		data.track = track;
 		data.railBed = railBed;
