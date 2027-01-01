@@ -9,19 +9,19 @@ Geplant sind 13 ausgewählte Versionen, jede mit eigener JAR. Zwischenversionen 
 <!-- targets: written by fabric/tools/versions.py docs -->
 | Minecraft | Loader | Java | Stand | Build | Tests | Bekannte Probleme |
 |---|---|---:|---|---|---|---|
-| 1.12.2 | Legacy Fabric | 8 | unterstützt | baut | Spieltests bestanden, fertige JAR bestanden | Strom und Flüssigkeiten lassen sich nur zwischen Blöcken dieser Mod austauschen, da es für Legacy Fabric keine gemeinsame Schnittstelle mit anderen Mods gibt. Eimer funktionieren.; Flüssigkeiten sind nur Wasser und Lava, da andere Mods für 1.12.2 keine anmelden können. |
-| 1.14.4 | Fabric | 8 | unterstützt | baut | Spieltests bestanden, fertige JAR bestanden, Client bestanden | Tanks anderer Mods werden nicht erkannt, da Fabric vor 1.16 keine gemeinsame Schnittstelle für Flüssigkeiten hat. Eimer und die Tanks dieser Mod funktionieren.; Rechte lassen sich nicht über Rechte-Mods vergeben, es zählt der Operator-Status.; Unter Windows endet das Spiel nach dem Schließen mit dem Fehlercode 0xC0000409. Das passiert auch ohne diese Mod, die Welt ist dann schon gespeichert. |
-| 1.16.5 | Fabric | 8 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
-| 1.17.1 | Fabric | 16 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
-| 1.18.2 | Fabric | 17 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
-| 1.19.4 | Fabric | 17 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
-| 1.20.1 | Fabric | 17 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
-| 1.21.1 | Fabric | 21 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
-| 1.21.4 | Fabric | 21 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
-| 1.21.11 | Fabric | 21 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
-| 26.1 | Fabric | 25 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden | Mit Sodium 0.8.7 und Shadern stürzt das Spiel ab (Fehler in Sodium), ab Sodium 0.8.9 nicht mehr |
-| 26.3 | Fabric | 25 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden | Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: Minecraft 26.3 stürzt auf manchen Grafikkarten beim Laden ab, auch ohne diese Mod |
-| 26.4.1 | Fabric | 25 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden | Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: wie bei 26.3 kann Minecraft auf manchen Grafikkarten beim Laden abstürzen, auch ohne diese Mod |
+| 1.12.2 | Legacy Fabric | 8 | unterstützt | baut | Spieltests bestanden, fertige JAR bestanden, eigener Server bestanden, zwei Clients bestanden | Strom und Flüssigkeiten lassen sich nur zwischen Blöcken dieser Mod austauschen, da es für Legacy Fabric keine gemeinsame Schnittstelle mit anderen Mods gibt. Eimer funktionieren.; Flüssigkeiten sind nur Wasser und Lava, da andere Mods für 1.12.2 keine anmelden können. |
+| 1.14.4 | Fabric | 8 | unterstützt | baut | Spieltests bestanden, fertige JAR bestanden, eigener Server bestanden, zwei Clients bestanden, Client bestanden | Tanks anderer Mods werden nicht erkannt, da Fabric vor 1.16 keine gemeinsame Schnittstelle für Flüssigkeiten hat. Eimer und die Tanks dieser Mod funktionieren.; Rechte lassen sich nicht über Rechte-Mods vergeben, es zählt der Operator-Status.; Unter Windows endet das Spiel nach dem Schließen mit dem Fehlercode 0xC0000409. Das passiert auch ohne diese Mod, die Welt ist dann schon gespeichert. |
+| 1.16.5 | Fabric | 8 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden, eigener Server bestanden, zwei Clients bestanden |  |
+| 1.17.1 | Fabric | 16 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden, eigener Server bestanden, zwei Clients bestanden |  |
+| 1.18.2 | Fabric | 17 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden, eigener Server bestanden, zwei Clients bestanden |  |
+| 1.19.4 | Fabric | 17 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden, eigener Server bestanden, zwei Clients bestanden |  |
+| 1.20.1 | Fabric | 17 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden, eigener Server bestanden, zwei Clients bestanden |  |
+| 1.21.1 | Fabric | 21 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden, eigener Server bestanden, zwei Clients bestanden |  |
+| 1.21.4 | Fabric | 21 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden, eigener Server bestanden, zwei Clients bestanden |  |
+| 1.21.11 | Fabric | 21 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden, eigener Server bestanden, zwei Clients bestanden |  |
+| 26.1 | Fabric | 25 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden, eigener Server bestanden, zwei Clients bestanden | Mit Sodium 0.8.7 und Shadern stürzt das Spiel ab (Fehler in Sodium), ab Sodium 0.8.9 nicht mehr |
+| 26.3 | Fabric | 25 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden, eigener Server bestanden, zwei Clients bestanden | Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: Minecraft 26.3 stürzt auf manchen Grafikkarten beim Laden ab, auch ohne diese Mod |
+| 26.4.1 | Fabric | 25 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden, eigener Server bestanden, zwei Clients bestanden | Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: wie bei 26.3 kann Minecraft auf manchen Grafikkarten beim Laden abstürzen, auch ohne diese Mod |
 <!-- /targets -->
 
 Alles ab hier beschreibt den Stand für 1.21.1, die Version, in der der Port entstanden ist.
