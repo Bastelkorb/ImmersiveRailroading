@@ -78,8 +78,9 @@ public final class GameTestRunner {
                 }
             }
         }
-        ServerTickEvents.END_SERVER_TICK.register(ticked -> {
-            if (ticked == server) {
+        // The event of the server comes only once for all the ticks that a slow server catches up with
+        ServerTickEvents.END_WORLD_TICK.register(ticked -> {
+            if (ticked == level) {
                 runner.tick();
             }
         });
