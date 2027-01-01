@@ -29,8 +29,10 @@ run/
 
 ## Projects
 TrackAPI/
+!/fabric/**/trackapi/
 ImmersiveRailroadingIntegration/
 UniversalModCore/
+!/fabric/**/universalmodcore/
 
 ## Generated
 build.gradle

@@ -12,6 +12,12 @@ REQUIRED = [
     "assets/immersiverailroading/lang/en_us.lang",
     "assets/immersiverailroading/rolling_stock/default/base.caml",
 ]
+# Nothing of the mod is drawn without them
+SHADERS = {
+    (1, 14): [],
+    (1, 17): ["assets/minecraft/shaders/core/umc_core.json"],
+    (1, 21, 11): [f"assets/universalmodcore/shaders/core/model.{kind}" for kind in ("vsh", "fsh")],
+}
 FOREIGN = re.compile(rb"net/minecraftforge/|net/neoforged/|cpw/mods/fml/")
 
 
@@ -22,7 +28,9 @@ def check(path, minecraft, java):
         broken = jar.testzip()
         if broken:
             problems.append(f"damaged entry {broken}")
-        problems += [f"missing {name}" for name in REQUIRED if name not in names]
+        release = tuple(map(int, minecraft.split(".")))
+        shaders = max([since for since in SHADERS if since <= release], default=(1, 14))
+        problems += [f"missing {name}" for name in REQUIRED + SHADERS[shaders] if name not in names]
 
         mod = json.loads(jar.read("fabric.mod.json"))
         if mod["depends"].get("minecraft") != minecraft:

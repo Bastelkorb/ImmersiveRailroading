@@ -70,8 +70,9 @@ public class StandardModel {
                 : new BakedScaledModel(model, transform, plane)
         );
         models.add(pair);
+        // An item is always the whole block
         //? if >=1.17
-        inGuiBlock.put(pair, getRenderFunc(new net.minecraft.world.item.ItemStack(state.getBlock().asItem()), transform));
+        if (plane == null) inGuiBlock.put(pair, getRenderFunc(new net.minecraft.world.item.ItemStack(state.getBlock().asItem()), transform));
         return this;
     }
 
@@ -109,8 +110,9 @@ public class StandardModel {
                 : new BakedScaledModel(model, transform, plane)
         );
         models.add(pair);
+        // An item is always the whole block
         //? if >=1.17
-        inGuiBlock.put(pair, getRenderFunc(bed.internal(), transform));
+        if (plane == null) inGuiBlock.put(pair, getRenderFunc(bed.internal(), transform));
         return this;
     }
 

@@ -150,6 +150,10 @@ def verify(matrix):
             problems.append(f"{name}: {wrapper.relative_to(ROOT).as_posix()} does not use Gradle {row['gradle']}")
     problems += [f"{release}: refers to {target}, which is not a target"
                  for release, target in matrix["compatible_releases"].items() if target not in names]
+    # Git does not tell about them, they would only exist on the computer where they were made
+    ignored = subprocess.run(["git", "ls-files", "--others", "--ignored", "--exclude-standard", "--", "fabric/src", "fabric/common/src", "fabric/legacy/src"],
+                             cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
+    problems += [f"{file} is a source, but .gitignore excludes it" for file in ignored]
     for file, text in ((SUPPORTED, supported_page(matrix)), (PROGRESS, progress_page(matrix))):
         if file.read_text(encoding="utf-8") != text:
             problems.append(f"{file.name} is out of date, run versions.py docs")
