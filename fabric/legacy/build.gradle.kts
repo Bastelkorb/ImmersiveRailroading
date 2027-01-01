@@ -1,7 +1,6 @@
 import groovy.json.JsonSlurper
 import net.fabricmc.loom.task.RemapJarTask
 import net.fabricmc.loom.task.prod.ClientProductionRunTask
-import net.fabricmc.loom.task.prod.ServerProductionRunTask
 
 plugins {
     id("net.fabricmc.fabric-loom-remap") version "1.16.1"
@@ -210,6 +209,11 @@ finished("runFinishedJar", "finished", "true")
 finished("runWalkTest", "walktest", "walk")
 finished("runHillTest", "hilltest", "hill")
 finished("runGlassTest", "glasstest", "glass")
+// Two players for runHostTest, runFinishedServer
+finished("runHostTest", "hosttest", "host")
+for ((scenario, player) in listOf("guest" to "Driver", "watcher" to "Watcher")) {
+    finished("run${scenario.replaceFirstChar { it.uppercase() }}Test", "${scenario}test", scenario).configure { programArgs.addAll("--username", player) }
+}
 finished("runMixinTest", "mixins", "mixins")
 finished("runGalleryTest", "gallerytest", "gallery", "-Dimmersiverailroading.gallery=${findProperty("gallery") ?: ""}")
 val runGametest = finished("runGametest", "gametest", "gametests",
@@ -220,13 +224,26 @@ val cleanGametestWorld = tasks.register<Delete>("cleanGametestWorld") {
 }
 runGametest { dependsOn(cleanGametestWorld) }
 // A dedicated server with the finished JAR. It only starts with an eula.txt in its folder.
-tasks.register<ServerProductionRunTask>("runFinishedServer") {
-    mods.from(remapGametestJar.flatMap { it.archiveFile })
+// The installer that Loom starts for this does not know the game version, so the loader is started directly.
+tasks.register<JavaExec>("runFinishedServer") {
+    val folder = fabric.resolve("run/$minecraft/servertest")
+    val game = gradle.gradleUserHomeDir.resolve("caches/fabric-loom/$minecraft/minecraft-server.jar")
+    val names = configurations.detachedConfiguration(dependencies.create("net.fabricmc:intermediary:$minecraft"))
+    val loader = configurations.detachedConfiguration(dependencies.create("net.fabricmc:fabric-loader:${prop("loader_version")}"))
+    val mods = files(remapGametestJar.flatMap { it.archiveFile }, tasks.named<RemapJarTask>("remapJar").flatMap { it.archiveFile }, configurations["productionRuntimeMods"])
+    inputs.files(mods, names, loader)
     javaLauncher = gameLauncher
-    runDir = fabric.resolve("run/$minecraft/servertest")
-    outputs.upToDateWhen { false }
-    installerVersion = "1.0.1"
-    jvmArgs.add("-Dimmersiverailroading.scenario=server")
+    workingDir = folder
+    mainClass = "net.fabricmc.loader.impl.launch.knot.KnotServer"
+    classpath = files(loader, configurations["loaderLibraries"], names)
+    jvmArgs("-Dfabric.gameJarPath=$game", "-Dimmersiverailroading.scenario=server")
+    args("nogui")
+    doFirst {
+        folder.mkdirs()
+        val list = temporaryDir.resolve("mods")
+        list.writeText(mods.files.filter { it.extension == "jar" && !it.name.startsWith("fabric-loader") }.joinToString("\n") { it.path })
+        jvmArgs("-Dfabric.addMods=@$list")
+    }
 }
 
 val checkServerSide = tasks.register<Exec>("checkServerSide") {
