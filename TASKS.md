@@ -57,7 +57,6 @@ Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: *
 
 | Nr. | Aufgabe | Dateien |
 |---|---|---|
-| T-14 | Steigungen, lange Züge, Zusammenstöße und Bremswege | `spiel/entity/physics/`, neu in `tests/PhysicsTests.java` |
 | T-15 | Dampflok: Fahrt vom kalten Kessel an, Kohle aus dem Tender, Kesselexplosion, Zylinderhähne. Nach T-05 | `spiel/entity/LocomotiveSteam.java`, `tests/ProductionTests.java` |
 | T-16 | Diesellok: Verbrauch, Überhitzung, Mehrfachtraktion, elektrische Antriebe | `spiel/entity/LocomotiveDiesel.java`, `tests/StockTests.java` |
 | T-17 | Drehscheibe und Schiebebühne mit Fahrzeug darauf, Weichen und Drehscheibe über Redstone | `spiel/tile/TileRail.java`, `spiel/track/`, `tests/FeatureTests.java` |
@@ -112,6 +111,7 @@ Die genannten Tests sind in allen 13 Versionen bestanden.
 | T-11 | Alte Einstellung der Bremse übernehmen | `Instant Brake Pressure=true` wird als `Brake Mode=INSTANT` gelesen, wenn `Brake Mode` in der Datei fehlt | Unit-Test `ConfigFileTest` |
 | T-40 | Übrige Netzwerkpakete prüfen | Hebel, Anzeigen, Lackieren, Blaupause, Gleistauscher, Plattenwalze, Tasten und Sitzplatz prüfen Recht, Abstand und leere Werte, Gegenstände müssen in der Hand sein. Die Plattenwalze stellt nur noch her, was ihr Menü anbietet, vorher jeden Gegenstand. Die Funkfernsteuerung geht weiter aus jeder Entfernung, aber nur mit dem verknüpften Gerät in der Hand | `PacketTests.overlayPacketIsChecked`, `leverPacketIsChecked`, `seatPacketIsChecked`, `paintPacketIsChecked`, `itemPacketsAreChecked`, `machinePacketIsChecked`, `remoteControlNeedsItsItem` |
 | T-41 | Verknüpfte und zugweite Textfelder speichern | Der Server ändert dieselben Felder wie der Client und speichert sie. Jedes Fahrzeug hat eigene Kopien. Einzeln aufgestellte Fahrzeuge bekamen die Felder ihrer Bauart gar nicht, jetzt schon. Die Liste schon vergebener Nummern (`def.inputs`) gilt nur bis zum Neustart | `TextFieldTests.linkedFieldsAreStored`, `globalFieldsAreStoredInTheTrain`, `everyVehicleHasItsOwnText` |
+| T-14 | Steigungen, lange Züge, Zusammenstöße | Kein Fehler gefunden. Bremswege: `PhysicsTests` und T-10 | `MovementTests.locomotiveClimbs`, `longTrainStaysTogether` (16 Fahrzeuge), `carsCollide` |
 
 ## Blockiert oder nicht relevant
 

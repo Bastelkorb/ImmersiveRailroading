@@ -76,7 +76,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 |---|---|---|---|---|---|
 | Fahren, Rollen, Bremsen, Stehenbleiben | `entity/physics/` | gleich, andere Werte | Im Spiel getestet | `PhysicsTests.brakesStopTrains`, `carsRollDown`, `StockTests.staysWhereItIs`, Unit-Test `ConsistTest` | – |
 | Gleiche Fahrwerte wie `master` | `registry/LocomotiveDefinition.java`, `library/PhysicalMaterials.java` | gleich; Skalierung mit Spurweite hoch 3, andere Reibwerte, anderer Radschlupf | Teilweise portiert | Codevergleich | T-10 |
-| Steigungen, lange Züge, Zusammenstöße | `entity/physics/Simulation.java`, `Consist.java` | gleich | Build erfolgreich | – | T-14 |
+| Steigungen, lange Züge, Zusammenstöße | `entity/physics/Simulation.java`, `Consist.java` | gleich | Im Spiel getestet | `MovementTests.locomotiveClimbs`, `longTrainStaysTogether`, `carsCollide` | – |
 | Kuppeln | `entity/EntityCoupleableRollingStock.java` | gleich | Im Spiel getestet | `StockTests.locomotiveCouplesToCar` | – |
 | Diesellok | `entity/LocomotiveDiesel.java` | gleich | Im Spiel getestet | `StockTests.dieselDrives`, `ClientScenario` (driving) | – |
 | Verbrauch, Überhitzung, Mehrfachtraktion, elektrische Antriebe | `entity/LocomotiveDiesel.java` | gleich | Build erfolgreich | – | T-16 |
