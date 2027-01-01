@@ -1,7 +1,9 @@
 package cam72cam.immersiverailroading.gametest;
 
+import cam72cam.immersiverailroading.Config;
 import cam72cam.immersiverailroading.library.KeyTypes;
 import cam72cam.immersiverailroading.library.Permissions;
+import cam72cam.immersiverailroading.library.unit.PressureDisplayType;
 import cam72cam.immersiverailroading.net.KeyPressPacket;
 import cam72cam.immersiverailroading.textfield.TextFieldConfig;
 import cam72cam.immersiverailroading.textfield.library.RGBA;
@@ -546,5 +548,33 @@ public class FeatureTests implements FabricGameTest {
         Site.check(Math.abs(power / watt - 1) < 0.001, power + " W instead of " + watt);
         Site.check(Math.abs(horsepower / (watt / 745.7) - 1) < 0.001, horsepower + " hp instead of " + watt / 745.7);
         Site.check(Math.abs(traction / newton - 1) < 0.001, traction + " N instead of " + newton);
+    }
+
+    /** Only the slots for fuel count, not those for water and sand */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void steamUseFitsTheFirebox(GameTestHelper helper) {
+        Site site = new Site(helper, 60, 5);
+        site.track(0, 0, s -> s.length = 50);
+        LocomotiveSteam loco = site.stock(IRItems.ITEM_ROLLING_STOCK, "rolling_stock/locomotives/cooke_mogul.json", LocomotiveSteam.class, 25, 0);
+        helper.runAfterDelay(10, () -> {
+            loco.theTank.fill(new FluidStack(Fluid.WATER, 100000), TransferContext.EXECUTE);
+            loco.setReverser(1);
+            double idle = pressureAfterTick(loco, 0);
+            double driving = pressureAfterTick(loco, 1);
+            // Energy of a ninth of a block of coal, burned in 1600 ticks, and 20 % less for the loss of heat
+            double perSlot = 30000 / 9.0 * 0.958 / 3968 / 1600 * Config.ConfigBalance.locoHeatTimeScale / (loco.getTankCapacity().MilliBuckets() / 1000.0) * 0.8;
+            double slots = (idle - driving) / perSlot;
+            int firebox = loco.getDefinition().getInventorySize(loco.gauge);
+            Site.check(Math.abs(slots - firebox) < 0.1, "Uses steam for " + slots + " slots instead of " + firebox);
+            helper.succeed();
+        });
+    }
+
+    private static double pressureAfterTick(LocomotiveSteam loco, float throttle) {
+        loco.setThrottle(throttle);
+        loco.setBoilerTemperature(100);
+        loco.setBoilerPressureBar(8);
+        loco.onTick();
+        return loco.getBoilerPressureBar() * PressureDisplayType.BarToPsi;
     }
 }

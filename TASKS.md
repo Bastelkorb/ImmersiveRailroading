@@ -25,12 +25,6 @@ Pfade: `spiel/` steht für `fabric/common/src/main/java/cam72cam/immersiverailro
 
 ## Priorität 1: Fehler und Sicherheit
 
-### T-05 Dampfloks verbrauchen zu viel Dampf
-- **Art:** anders, der Fehler stammt aus `lua-steam`.
-- **Problem:** Das Inventar hat jetzt drei Sonderplätze (mit Sand) statt zwei. Die Berechnung des Dampfverbrauchs zieht weiter nur zwei ab und zählt den Sandplatz als Feuerplatz. Der berechnete Verbrauch ist bei 6 Brennstoffplätzen (Cooke Mogul) um ein Sechstel, bei 12 (K4) um ein Zwölftel zu hoch.
-- **Dateien:** `spiel/entity/LocomotiveSteam.java` (Zeile 371, dazu die Schleifen ab Zeile 267 und 295), `spiel/model/part/SteamChimney.java` (Zeile 43, Rauchfarbe).
-- **Zu tun:** Zahl der Sonderplätze als Konstante, an allen Stellen benutzen.
-
 ### T-06 Alte und neue Klänge der Dampflok gleichzeitig
 - **Art:** direkt, aus `master` 3d09420a (#1690).
 - **Problem:** Hat ein Fahrzeug Klänge nach dem neuen System (`sounds.file`), schaltet die Forge-Version Leerlauf, Auspuff, Druck und Zylinderhähne der alten Art ab. Im Port fehlt diese Abfrage bei Dampfloks, bei Dieselloks ist sie da.
@@ -144,6 +138,7 @@ Die genannten Tests sind in allen 13 Versionen bestanden.
 | T-03 | Netzwerkpakete auf dem Server prüfen | `AugmentPacket`, `AugmentFilterChangePacket` und `TextFieldPacket` verlangen das Recht, höchstens 16 Blöcke Abstand und gültige Daten. Ein Skript muss der Server kennen, von einem Textfeld lässt sich nur ändern, was das Menü anbietet. Tasten ohne Fahrzeug werden übergangen, unlesbare Pakete verworfen. Übrige Pakete: T-40, T-41 | `AugmentTests.scriptPacketIsChecked`, `AugmentTests.filterPacketIsChecked`, `FeatureTests.textFieldPacketIsChecked`, `FeatureTests.keyPacketWithoutVehicleIsIgnored` |
 | T-39 | Lua-Skripte können Programme starten | `require` kennt nur noch die eigenen Module des Skripts und die geladenen Bibliotheken. `os` enthält überall nur die Zeitfunktionen, `dofile`, `loadfile`, `package.loadlib` und `package.searchpath` fehlen | `FeatureTests.scriptsCanNotLeaveTheGame`, Unit-Test `LuaContextTest` |
 | T-04 | `IR.setPerformance` rechnet falsch | Watt und PS setzen dieselbe Leistung, der letzte Wert gilt. Zugkraft geht als `traction` (Newton) und `tractive_effort_lbf`, Lesen und Schreiben kennen dieselben Namen | `FeatureTests.scriptsSetPerformance` |
+| T-05 | Dampfloks verbrauchen zu viel Dampf | `LocomotiveSteam.SPECIAL_SLOTS` gilt für Verbrauch, Feuer, Nachschub aus dem Tender und Rauchfarbe | `FeatureTests.steamUseFitsTheFirebox` |
 
 ## Blockiert oder nicht relevant
 
