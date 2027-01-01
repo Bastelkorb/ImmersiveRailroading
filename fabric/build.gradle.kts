@@ -460,6 +460,8 @@ tasks.register<TestedClient>("runShaderTest") {
     outputs.upToDateWhen { false }
     // Only the windows with -Pscenario=glass
     jvmArgs.add("-Dimmersiverailroading.scenario=${findProperty("scenario") ?: "true"}")
+    // Sodium for 1.20.1 refuses the newer LWJGL that Loom takes for the tests
+    jvmArgs.add("-Dsodium.checks.issue2561=false")
 }
 
 // Trains of the previous run would still be there otherwise
