@@ -58,6 +58,31 @@ Untersuchte Entwicklungszweige:
 | `feat/turntable-track` | In der Basis enthalten |
 | `feat/steam-engine-gui` | Nicht übernommen. Der Zweig besteht aus einem Versuch („test: gui with background image“) mit fest eingetragenen Positionen für ein Hintergrundbild; das bisherige Menü bleibt |
 
+## IMMERSIVE_RAILROADING_STABILITY
+
+Stand: 01.01.2027. Dieser Abschnitt hält fest, welche Abnahmekriterien der Stabilisierung belegt sind. Messwerte stammen aus automatischen Läufen im echten Spiel, von Hand hat noch niemand gespielt.
+
+| Kriterium | Stand | Nachweis |
+|---|---|---|
+| Kein Zurücksetzen beim Stehen und Laufen im fahrenden Zug | Im Spiel getestet | `WalkScenario`, Bild für Bild gemessen. Vor dem Umbau des Bodensystems in allen 13 Versionen, danach bisher in 1.21.1 und 26.3 |
+| Kein Sprung bei Aussetzern des Servers (1,5 s) | Im Spiel getestet | `WalkScenario`, „lag of the server“ |
+| Steigung und Kurve | Im Spiel getestet | `WalkScenario`, „hill and curve“ |
+| Offene Türen sind frei, geschlossene halten auf | Im Spiel getestet | `StockTests.openDoorsAreFree` für alle Fahrzeuge, `WalkScenario`, „closed doors“ |
+| Wechsel zwischen gekuppelten Wagen, im Stand und in der Fahrt, hin und zurück | Im Spiel getestet | `WalkScenario`, „next car“ und „through the moving train“, in 1.21.1 und 26.3 |
+| Eigenständiger Server mit zwei Spielern | Im Spiel getestet | `runFinishedServer`, `runGuestTest`, `runWatcherTest` in 1.21.1 und 26.3, vor dem Umbau des Bodensystems (26.3) und danach (1.21.1) |
+| FLOOR, CEIL, `clamp`, `invert`, `toggle` | Build erfolgreich | Rechentests, Anzeige im Spiel über `runClientTest` |
+| Bremsweg, lange Züge, Handbremse am Hang | Im Spiel getestet | `PhysicsTests` in allen 13 Versionen |
+| Glas und Fenster wie in Forge | In Entwicklung | Zweig `fabric/transparent-parts`, T-02 |
+| Fehler aus dem Vergleich mit Forge | In Entwicklung | Zweig `fabric/forge-fixes`, siehe [`TASKS.md`](TASKS.md) |
+
+**Ursache des Zurücksetzens:** Der Server bewegte den Mitfahrer nach den Tasten und schickte das Ergebnis dem Spieler, der inzwischen weiter war. Jetzt bewegt sich der Spieler sofort selbst, der Server rechnet dieselben Schritte mit demselben Code nach und antwortet nur bei einer Abweichung (`RiderMovement`).
+
+**Boden:** wie in Forge. Begehbar ist die `FLOOR`-Fläche des Modells oder das Rechteck aus der Fahrzeugdefinition. Im Weg sind nur der Rand des Bodens und geschlossene Türen, sichtbare Wände und Sitze dagegen nicht. Wer das Ende des Bodens erreicht, kommt bei offenen Durchgangstüren in den gekuppelten Wagen.
+
+**Zu wissen:** `clamp` und `invert` in Anzeigen rechnen jetzt so, wie sie in der JSON stehen. Pakete, die ihre Schwellen auf das alte Verhalten abgestimmt haben, sehen anders aus. Mitgelieferte Fahrzeuge benutzen beides nicht. Fährt ein Drehgestell über das Gleisende hinaus, bleibt der Zug stehen, wie in Forge.
+
+Immersive Engineering beginnt erst, wenn alle Zeilen belegt sind.
+
 ## Übersicht
 
 | System | Status | Geprüft |
@@ -224,6 +249,7 @@ gradlew test             # Unit-Tests der Berechnungen, ohne Spiel
 gradlew runGametest      # Spieltests auf einem Server
 gradlew runClientTest    # Durchlauf im Client, Bilder in run/clienttest/screenshots
 gradlew runGalleryTest   # Bilder aller Fahrzeuge, Lackierungen, Gleisstile und Gegenstände in run/gallery/screenshots
+gradlew runWalkTest      # Laufen im Zug, Türen, Wagenwechsel, Steigung und Kurve, Messwerte in run/<Version>/walktest
 gradlew runHostTest      # gleichzeitig mit runGuestTest: zwei Clients
 gradlew runFinishedJar   # Durchlauf mit der fertigen JAR außerhalb der Entwicklungsumgebung
 gradlew runFinishedServer # eigenständiger Server, dazu runGuestTest und runWatcherTest
@@ -240,6 +266,6 @@ Letztes Ergebnis am 31.12.2026: alle 45 Spieltests und alle Durchläufe ohne Feh
 
 ## Nächste Schritte
 
-1. Bewegung im Zug: Ab 1.21.4 liest der Server die Eingaben der mitfahrenden Spieler wohl nicht mehr (`Player.getMovementInput`), noch nicht im Spiel geprüft
-2. Start eines eigenständigen Servers und Netzwerkspiel in den Versionen außer 1.21.1 testen
+1. Bodensystem in allen Versionen messen, Glas und die Fehler aus dem Vergleich mit Forge zusammenführen, siehe [`TASKS.md`](TASKS.md)
+2. Eigenständigen Server in den Versionen außer 1.21.1 und 26.3 testen
 3. Shader mit Iris nach den letzten Änderungen am Zeichnen erneut testen

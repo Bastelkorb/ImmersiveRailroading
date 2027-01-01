@@ -60,6 +60,7 @@ Die fertige Datei liegt danach in `build/libs/`. `-Pmc=…` lädt nur die genann
 | `gradlew :1.20.1:runGametest` | automatische Spieltests auf einem Server |
 | `gradlew :1.20.1:runClientTest` | Durchlauf in einem echten Client mit Bildschirmfotos |
 | `gradlew :1.20.1:runGalleryTest` | Bilder aller Fahrzeuge, Lackierungen, Gleisstile und Gegenstände, mit `-Pgallery=class_38,br01` nur einzelne Fahrzeuge |
+| `gradlew :1.20.1:runWalkTest` | Laufen im Zug, Türen, Wagenwechsel, Steigung und Kurve |
 | `gradlew :1.20.1:runHostTest` und gleichzeitig `runGuestTest` | Netzwerkspiel mit zwei Clients auf diesem Rechner |
 | `gradlew :1.20.1:runFinishedJar` | derselbe Durchlauf mit der fertigen JAR |
 | `gradlew :1.20.1:runFinishedServer`, dann `runGuestTest` und `runWatcherTest` | eigenständiger Server mit der fertigen JAR und zwei Clients. Nötig sind `eula.txt` und eine `server.properties` in `run/1.20.1/servertest` mit `online-mode=false`, `server-ip=127.0.0.1`, `level-type=minecraft\:flat` und dem `server-port` der Version (25700 plus ihre Stelle in der Projektliste) |
