@@ -1,0 +1,72 @@
+name: Check Forge upstream
+
+# Looks for changes of the Forge version every day and lists them in one issue.
+# It never merges, pushes or commits anything. GitHub runs schedules only from the default branch.
+on:
+  schedule:
+    - cron: '47 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency: check-forge-upstream
+
+env:
+  # The branch that the Fabric project is developed on
+  TARGET: fabric/multiversion
+  LABEL: upstream-sync
+
+# With this shell a step also fails when the first command of a pipe fails
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TARGET }}
+          sparse-checkout: fabric/tools
+          persist-credentials: false
+      - name: Compare with the Forge repository
+        id: compare
+        env:
+          # Only to read the public list of releases without running into the limit for anonymous requests
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          code=0
+          python3 fabric/tools/upstream.py check > "$RUNNER_TEMP/report.md" || code=$?
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          case $code in
+            0) echo "new=false" >> "$GITHUB_OUTPUT" ;;
+            3) echo "new=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$code" ;;
+          esac
+      # The report contains text of strangers. It only ever travels as a file, never as a part of a command.
+      - name: Create or update the issue
+        if: steps.compare.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          report="$RUNNER_TEMP/report.md"
+          if [ "$(gh api "repos/$GH_REPO" --jq .has_issues)" != true ]; then
+            echo "::warning::The Forge version has changed, but issues are switched off in this repository. The report is in the summary of this run."
+            exit 0
+          fi
+          if ! gh label list --limit 500 --json name --jq '.[].name' | grep -Fx -- "$LABEL" > /dev/null; then
+            gh label create "$LABEL" --color 1d76db --description "Neue Änderungen der Forge-Version"
+          fi
+          number=$(gh issue list --state open --label "$LABEL" --limit 1 --json number --jq '.[0].number // empty')
+          if [ -z "$number" ]; then
+            gh issue create --title "Neue Änderungen in der Forge-Version" --label "$LABEL" --body-file "$report"
+          # The first line identifies the state. Leaving the issue alone keeps the boxes that somebody has ticked.
+          elif gh issue view "$number" --json body --jq .body | tr -d '\r' | grep -Fx -- "$(head -n 1 "$report")" > /dev/null; then
+            echo "Issue $number shows this state already"
+          else
+            gh issue edit "$number" --body-file "$report"
+          fi
