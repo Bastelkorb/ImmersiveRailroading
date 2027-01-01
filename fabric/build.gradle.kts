@@ -54,7 +54,7 @@ val absent = listOfNotNull(
     "always_shown_tab.MixinCreativeModeTab".takeIf { mc < "1.19.3" },
     "data_registry.MixinSpriteResourceLoader".takeIf { mc < "1.19.3" },
     "block_replacement.MixinBlockStatePredictionHandler".takeIf { mc < "1.19" },
-    "iris_pbr.MixinNewWorldRenderingPipeline".takeIf { mc < "1.18" },
+    "iris_pbr.MixinNewWorldRenderingPipeline".takeIf { mc < "1.16" || mc >= "1.17" && mc < "1.18" },
     "iris_vertices.MixinVertexArrayCache".takeIf { mc < "1.21.11" || mc >= "26.3" },
     // Only 1.18 and newer lose the entities of old chunks
     "entity_data_migration.MixinChunkStorage".takeIf { mc < "1.18" },

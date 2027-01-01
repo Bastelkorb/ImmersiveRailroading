@@ -134,6 +134,7 @@ public class ServerScenario implements DedicatedServerModInitializer {
             return null;
         });
         Thread.sleep(8000);
+        LOGGER.info("SCENARIO saved at {} with {}", loco.getPosition().x, loco.getCurrentSpeed());
         Files.writeString(saved, call(() -> loco.getUUID() + " " + loco.getPosition().x + " " + loco.getPosition().z));
     }
 
@@ -142,7 +143,7 @@ public class ServerScenario implements DedicatedServerModInitializer {
         waitFor("saved locomotive", 30, () -> find(saved[0]) != null);
         LocomotiveDiesel loco = call(() -> find(saved[0]));
         double moved = Math.abs(loco.getPosition().x - Double.parseDouble(saved[1]));
-        LOGGER.info("SCENARIO after restart at {}, moved {}", loco.getPosition().x, moved);
+        LOGGER.info("SCENARIO after restart at {}, moved {}, speed {}", loco.getPosition().x, moved, loco.getCurrentSpeed());
         check(moved < 1, "Moved " + moved);
     }
 

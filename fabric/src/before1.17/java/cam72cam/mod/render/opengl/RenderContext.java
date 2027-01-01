@@ -24,6 +24,10 @@ public class RenderContext {
     private static FloatBuffer fourFloatBuffer;
     private static IntBuffer fourIntBuffer;
 
+    /** Maps of what is drawn at the moment, Iris asks for them */
+    public static Texture currentNormals;
+    public static Texture currentSpecular;
+
     public static float lastLightX;
     public static float lastLightY;
 
@@ -42,7 +46,7 @@ public class RenderContext {
         List<Runnable> restore = new ArrayList<>();
         boolean shaderActive = ShaderHelper.isShaderPackEnabled();
         if (shaderActive) {
-            selectProgram();
+            IrisSupport.selectProgram();
         }
 
         if (state.model_view != null || state.projection != null) {
@@ -133,7 +137,15 @@ public class RenderContext {
             }
         }
 
-        if (shaderActive) {
+        if (shaderActive && !ShaderHelper.isOptiFineEnabled()) {
+            // Iris has given the texture units to others, for example to the shadows, and binds the maps itself
+            if (state.normals != null || state.specular != null) {
+                Texture oldNormals = currentNormals;
+                Texture oldSpecular = currentSpecular;
+                restore.add(() -> selectMaps(oldNormals, oldSpecular));
+                selectMaps(state.normals != null ? state.normals : oldNormals, state.specular != null ? state.specular : oldSpecular);
+            }
+        } else if (shaderActive) {
 
             if (state.normals != null) {
                 // Normals
@@ -277,13 +289,10 @@ public class RenderContext {
         return () -> restore.forEach(Runnable::run);
     }
 
-    /**
-     * Iris only changes to the program for what is drawn next when the game itself draws. We draw without the game,
-     * everything would go to the target of whatever came before and never be seen. So let the game draw nothing.
-     */
-    private static void selectProgram() {
-        //? if >=1.16
-        com.mojang.blaze3d.platform.GlStateManager._drawArrays(GL11.GL_TRIANGLES, 0, 0);
+    private static void selectMaps(Texture normals, Texture specular) {
+        currentNormals = normals;
+        currentSpecular = specular;
+        IrisSupport.mapsChanged();
     }
 
     private static FloatBuffer fourFloats() {
