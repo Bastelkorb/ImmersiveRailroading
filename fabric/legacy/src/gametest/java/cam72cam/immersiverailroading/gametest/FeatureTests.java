@@ -574,8 +574,12 @@ public class FeatureTests implements FabricGameTest {
         helper.runAfterDelay(10, () -> {
             loco.theTank.fill(new FluidStack(Fluid.WATER, 100000), TransferContext.EXECUTE);
             loco.setReverser(1);
+            // Other tests that run at the same time switch it off
+            boolean fuelRequired = Config.ConfigBalance.FuelRequired;
+            Config.ConfigBalance.FuelRequired = true;
             double idle = pressureAfterTick(loco, 0);
             double driving = pressureAfterTick(loco, 1);
+            Config.ConfigBalance.FuelRequired = fuelRequired;
             // Energy of a ninth of a block of coal, burned in 1600 ticks, and 20 % less for the loss of heat
             double perSlot = 30000 / 9.0 * 0.958 / 3968 / 1600 * Config.ConfigBalance.locoHeatTimeScale / (loco.getTankCapacity().MilliBuckets() / 1000.0) * 0.8;
             double slots = (idle - driving) / perSlot;
