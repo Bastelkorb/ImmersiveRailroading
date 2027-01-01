@@ -24,7 +24,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Technisch blockiert | Eine Voraussetzung fehlt |
 
 - **Forge:** Pfade unter `src/main/java/cam72cam/immersiverailroading/`. **Fabric:** derselbe Pfad unter `fabric/common/src/main/java/cam72cam/immersiverailroading/`. „gleich“ heißt: gleicher Pfad. `mod/` steht für `fabric/src/main/java/cam72cam/mod/`, `assets/` für den Ordner `assets/immersiverailroading` der Ressourcen.
-- **Nachweis:** Namen wie `TrackTests.turn` sind Spieltests in `fabric/src/gametest`. `ClientScenario`, `ServerScenario` und `WalkScenario` sind Durchläufe im echten Client, dahinter steht der Schritt. Für diesen Vergleich wurden keine Tests gestartet, die Ergebnisse stehen in [`PORTING_STATUS.md`](PORTING_STATUS.md) und [`SUPPORTED_VERSIONS.md`](SUPPORTED_VERSIONS.md).
+- **Nachweis:** Namen wie `TrackTests.turn` sind Spieltests in `fabric/src/gametest`. Die Tests der Klassen `PacketTests`, `TextFieldTests`, `MovementTests`, `EngineTests`, `BuildingTests`, `ScriptTests` und `PermissionTests` sind am 01.01.2027 in allen 13 Versionen bestanden. `ClientScenario`, `ServerScenario` und `WalkScenario` sind Durchläufe im echten Client, dahinter steht der Schritt. Für diesen Vergleich wurden keine Tests gestartet, die Ergebnisse stehen in [`PORTING_STATUS.md`](PORTING_STATUS.md) und [`SUPPORTED_VERSIONS.md`](SUPPORTED_VERSIONS.md).
 - **Aufgabe:** Nummer in [`TASKS.md`](TASKS.md).
 
 ## Gleise
