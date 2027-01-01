@@ -141,7 +141,13 @@ public class RemoteOverlay extends GuiBuilder {
         }
 	}
 	
-	private float getValue(RemoteControlData data) {
+    /** As it is drawn: first limited to whole numbers, then inverted */
+    float getValue(RemoteControlData data) {
+        float value = clamp.apply(getUnclampedValue(data));
+        return invert ? 1 - value : value;
+    }
+
+	private float getUnclampedValue(RemoteControlData data) {
         float value = 0;
         if (readout != null) {
         	switch (readout) {
@@ -189,19 +195,6 @@ public class RemoteOverlay extends GuiBuilder {
 				value = 0;
 				break;
 			}
-        }
-
-        switch (clamp) {
-            case FLOOR:
-                value = value < 0.95 ? 0 : 1;
-            case CEIL:
-                value = value < 0.05 ? 0 : 1;
-			default:
-				break;
-        }
-
-        if (invert) {
-            value = 1 - value;
         }
 
         return value;
@@ -346,8 +339,11 @@ public class RemoteOverlay extends GuiBuilder {
         if (target != null && !target.toggle) {
             target.onMouseClick(data);
             
-            float value = target.getValue(data);            
+            float value = target.invert ? 1 - target.getUnclampedValue(data) : target.getUnclampedValue(data);
             value += scroll / -50 * ConfigGraphics.ScrollSpeed;
+            if (target.invert) {
+                value = 1 - value;
+            }
 
             target.sendRemoteControlChange(value);
 
@@ -362,12 +358,7 @@ public class RemoteOverlay extends GuiBuilder {
     public void onMouseRelease(RemoteControlData data) {
         float value = getValue(data);
 
-        if (toggle) {
-            value = 1 - value;
-            if (invert) {
-                value = 1 - value;
-            }
-        }
+        value = getReleasedValue(value, getUnclampedValue(data));
         
         if (readout == Readouts.HORN || readout == Readouts.HORN_LOW || readout == Readouts.WHISTLE) {
             value = 0;

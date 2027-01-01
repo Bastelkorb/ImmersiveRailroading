@@ -114,6 +114,23 @@ public class GuiBuilder {
 
     protected enum ClampMode {
         NONE, FLOOR, CEIL;
+
+        /** Values that were calculated with floats miss whole numbers by less than this */
+        private static final double ROUNDING = 1e-4;
+
+        /** FLOOR is the next whole number below the value, CEIL the one above */
+        public float apply(float value) {
+            switch (this) {
+                case FLOOR:
+                    return (float) Math.floor(value + ROUNDING);
+                case CEIL:
+                    // Without the sum -0.5 would become -0
+                    return (float) Math.ceil(value - ROUNDING) + 0f;
+                default:
+                    return value;
+            }
+        }
+
         public static ClampMode from(String value) {
             if (value != null) {
                 return valueOf(value.toUpperCase(Locale.ROOT));
@@ -302,8 +319,23 @@ public class GuiBuilder {
         }
     }
 
+    /** What the control is set to when the mouse is released, after it has been drawn with the value drawn */
+    float getReleasedValue(float drawn, float current) {
+        if (!toggle) {
+            // Has been set while the mouse was moved. Limits and inversion are only for drawing
+            return current;
+        }
+        return invert ? drawn : 1 - drawn;
+    }
+
+    /** As it is drawn: first limited to whole numbers, then inverted */
+    float getValue(EntityRollingStock stock) {
+        float value = clamp.apply(getUnclampedValue(stock));
+        return invert ? 1 - value : value;
+    }
+
     @SuppressWarnings("incomplete-switch")
-    private float getValue(EntityRollingStock stock) {
+    private float getUnclampedValue(EntityRollingStock stock) {
         float value = 0;
         if (readout != null) {
             value = readout.getValue(stock, temporary_value);
@@ -317,17 +349,6 @@ public class GuiBuilder {
             value = ConfigGraphics.settings.getOrDefault(setting, 0f);
         } else if (texture_variant != null) {
             value = texture_variant.equals(stock.getTexture()) ? 1 : 0;
-        }
-
-        switch (clamp) {
-            case FLOOR:
-                value = value < 0.95 ? 0 : 1;
-            case CEIL:
-                value = value < 0.05 ? 0 : 1;
-        }
-
-        if (invert) {
-            value = 1 - value;
         }
 
         return value;
@@ -595,13 +616,16 @@ public class GuiBuilder {
         if (target != null && !target.toggle) {
             target.onMouseClick(stock);
 
-            float value = target.getValue(stock);
+            float value = target.invert ? 1 - target.getUnclampedValue(stock) : target.getUnclampedValue(stock);
 
             // Same as ClientPartDragging
             if (stock instanceof LocomotiveDiesel && target.readout == Readouts.REVERSER) {
                 value += scroll > 0 ? 0.5 : -0.5;
             } else {
                 value += scroll / -50 * ConfigGraphics.ScrollSpeed;
+            }
+            if (target.invert) {
+                value = 1 - value;
             }
 
             if (target.setting != null) {
@@ -628,12 +652,7 @@ public class GuiBuilder {
             sound.effects(stock, false, value, MinecraftClient.getPlayer().getPosition());
         }
 
-        if (toggle) {
-            value = 1 - value;
-            if (invert) {
-                value = 1 - value;
-            }
-        }
+        value = getReleasedValue(value, getUnclampedValue(stock));
 
         if (readout == Readouts.HORN || readout == Readouts.HORN_LOW || readout == Readouts.WHISTLE) {
             value = 0;
