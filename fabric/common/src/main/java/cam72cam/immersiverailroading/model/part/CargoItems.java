@@ -174,7 +174,7 @@ public class CargoItems {
                                 ModelConfig cfg = new ModelConfig().variant(data.texture);
                                 ModelRenderer renderer = ModelRenderer.getRendererFor(data.def.getModel().model);
                                 try (ModelRenderer.Binding binder = renderer.bind(cfg, s)) {
-                                    ModelState.enqueue(binder, data.def.itemGroups);
+                                    ModelState.enqueue(binder, groups);
                                 }
                             });
                             renderSlot++;
