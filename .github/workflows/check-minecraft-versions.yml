@@ -70,7 +70,7 @@ jobs:
     if: needs.check.outputs.branch != ''
     permissions:
       contents: read
-    uses: ./.github/workflows/build-fabric.yml
+    uses: ./.github/workflows/fabric-build.yml
     with:
       ref: ${{ needs.check.outputs.branch }}
       versions: ${{ needs.check.outputs.version }}

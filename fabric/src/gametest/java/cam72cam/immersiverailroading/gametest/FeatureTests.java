@@ -1,31 +1,54 @@
 package cam72cam.immersiverailroading.gametest;
 
+import cam72cam.immersiverailroading.Config;
 import cam72cam.immersiverailroading.IRItems;
 import cam72cam.immersiverailroading.entity.EntityScriptableRollingStock;
 import cam72cam.immersiverailroading.entity.Freight;
 import cam72cam.immersiverailroading.entity.FreightTank;
 import cam72cam.immersiverailroading.entity.LocomotiveDiesel;
 import cam72cam.immersiverailroading.entity.LocomotiveSteam;
+import cam72cam.immersiverailroading.gui.overlay.GuiBuilder;
+import cam72cam.immersiverailroading.gui.overlay.Readouts;
 import cam72cam.immersiverailroading.items.ItemManual;
+import cam72cam.immersiverailroading.library.KeyTypes;
+import cam72cam.immersiverailroading.library.Permissions;
 import cam72cam.immersiverailroading.library.SwitchState;
 import cam72cam.immersiverailroading.library.TrackItems;
+import cam72cam.immersiverailroading.library.unit.PressureDisplayType;
 import cam72cam.immersiverailroading.multiblock.Multiblock;
 import cam72cam.immersiverailroading.multiblock.MultiblockRegistry;
 import cam72cam.immersiverailroading.multiblock.PlateRollerMultiblock;
+import cam72cam.immersiverailroading.net.KeyPressPacket;
+import cam72cam.immersiverailroading.registry.CarFreightDefinition;
+import cam72cam.immersiverailroading.registry.DefinitionManager;
+import cam72cam.immersiverailroading.registry.EntityRollingStockDefinition;
+import cam72cam.immersiverailroading.registry.HandCarDefinition;
+import cam72cam.immersiverailroading.registry.LocomotiveDefinition;
+import cam72cam.immersiverailroading.registry.LocomotiveSteamDefinition;
+import cam72cam.immersiverailroading.textfield.TextFieldConfig;
+import cam72cam.immersiverailroading.textfield.library.RGBA;
+import cam72cam.immersiverailroading.textfield.library.TextFieldPacket;
 import cam72cam.immersiverailroading.tile.TileMultiblock;
 import cam72cam.immersiverailroading.tile.TileRail;
+import cam72cam.immersiverailroading.util.DataBlock;
 import cam72cam.immersiverailroading.util.IRFuzzy;
+import cam72cam.immersiverailroading.util.JSON;
+import cam72cam.immersiverailroading.util.MergedBlocks;
+import cam72cam.mod.entity.Player;
 import cam72cam.mod.fluid.Fluid;
 import cam72cam.mod.fluid.FluidStack;
 import cam72cam.mod.item.ItemStack;
 import cam72cam.mod.math.Plane;
 import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.math.Vec3i;
+import cam72cam.mod.net.PacketCalls;
 import cam72cam.mod.render.cutter.ClipVertex;
 import cam72cam.mod.render.cutter.MeshPlaneCutter;
 import cam72cam.mod.render.cutter.Polygon;
 import cam72cam.mod.render.cutter.PrimitiveAdapter;
+import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.resource.TransferContext;
+import cam72cam.mod.sound.ISound;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 //? if >=1.16 {
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
@@ -42,6 +65,9 @@ import org.luaj.vm2.Globals;
 //? if >=1.17
 import team.reborn.energy.api.EnergyStorage;
 
+import java.io.ByteArrayInputStream;
+import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -447,5 +473,238 @@ public class FeatureTests implements FabricGameTest {
             }
         });
         return caps[0];
+    }
+
+    /** A modified client can send anything, even for stock that it can not reach */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void textFieldPacketIsChecked(GameTestHelper helper) {
+        Site site = new Site(helper, 100, 5);
+        site.track(0, 0, s -> s.length = 90);
+        LocomotiveDiesel loco = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 25, 0);
+        String name = "TEXTFIELD_TEST";
+        TextFieldConfig original = new TextFieldConfig(name, 64, 8, config -> config.setText("old").setFilter(List.of("old", "new", "100-200")).setLinked(List.of()));
+        loco.textFields.put(name, original);
+        TextFieldConfig wanted = new TextFieldConfig(original).setText("new").setAlign(TextFieldConfig.Align.CENTER).setScale(2).setColor(RGBA.fromHex("#ff0000"));
+        Runnable unchanged = () -> Site.check(loco.textFields.size() == 1 && loco.textFields.get(name).equals(original) && original.getText().equals("old"), "Changed to " + loco.textFields.get(name).getText());
+
+        Player.PermissionAction before = Permissions.LOCOMOTIVE_CONTROL;
+        Permissions.LOCOMOTIVE_CONTROL = Player.registerAction("immersiverailroading.test.operator", "Only for operators", true);
+        try {
+            Site.check(!new Player(site.player).hasPermission(Permissions.LOCOMOTIVE_CONTROL), "Player has the permission");
+            PacketCalls.receive(new TextFieldPacket(loco, wanted), site.player);
+        } finally {
+            Permissions.LOCOMOTIVE_CONTROL = before;
+        }
+        unchanged.run();
+
+        site.move(80, 0);
+        PacketCalls.receive(new TextFieldPacket(loco, wanted), site.player);
+        unchanged.run();
+
+        // None of these may throw anything
+        site.move(25, 0);
+        PacketCalls.receive(new TextFieldPacket(loco, new TextFieldConfig(wanted).setObject("TEXTFIELD_OTHER")), site.player);
+        PacketCalls.receive(new TextFieldPacket(loco, new TextFieldConfig(wanted).setText("forbidden")), site.player);
+        PacketCalls.receive(new TextFieldPacket(loco, new TextFieldConfig(wanted).setFont(new Identifier("minecraft", "textures/font/unknown.png"))), site.player);
+        PacketCalls.receive(new TextFieldPacket(loco, new TextFieldConfig(wanted).setGap(100000)), site.player);
+        PacketCalls.receive(new TextFieldPacket(loco, new TextFieldConfig(wanted).setScale(Float.NaN)), site.player);
+        PacketCalls.receive(new TextFieldPacket(loco, wanted), site.player, data -> data.remove("stock"));
+        PacketCalls.receive(new TextFieldPacket(loco, wanted), site.player, data -> data.remove("config"));
+        PacketCalls.receive(new TextFieldPacket(loco, wanted), site.player, data -> data.set("config", data.get("config").setString("color", "red")));
+        unchanged.run();
+
+        // What belongs to the model stays as it is
+        PacketCalls.receive(new TextFieldPacket(loco, new TextFieldConfig(wanted).setFilter(List.of("anything")).setNumberPlate(true)), site.player);
+        TextFieldConfig changed = loco.textFields.get(name);
+        Site.check(changed.getText().equals("new") && changed.getAlign() == TextFieldConfig.Align.CENTER && changed.getScale() == 2 && changed.getColor().toString().equals("#FF0000"), "Not changed by a player who may do it");
+        Site.check(changed.getFilterAsList().size() == 103 && !changed.isNumberPlate(), "Filter is changed");
+        helper.succeed();
+    }
+
+    /** The player may have left the vehicle before the key arrives */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void keyPacketWithoutVehicleIsIgnored(GameTestHelper helper) {
+        Site site = new Site(helper, 10, 5);
+        PacketCalls.receive(new KeyPressPacket(KeyTypes.THROTTLE_UP, null), site.player);
+        PacketCalls.receive(new KeyPressPacket(null, null), site.player);
+        PacketCalls.receive(new KeyPressPacket(KeyTypes.THROTTLE_UP, java.util.UUID.randomUUID()), site.player);
+        helper.succeed();
+    }
+
+    /** Scripts come with resource packs, so they may not get to files and programs of the computer */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void scriptsCanNotLeaveTheGame(GameTestHelper helper) {
+        Site site = new Site(helper, 60, 5);
+        site.track(0, 0, s -> s.length = 50);
+        LocomotiveDiesel loco = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 25, 0);
+        Globals globals = ((EntityScriptableRollingStock) loco).getGlobals();
+        globals.load("""
+                for _, lib in ipairs({os, require("os"), package.loaded.os}) do
+                    for _, name in ipairs({"execute", "remove", "rename", "exit", "getenv", "tmpname", "setlocale"}) do
+                        assert(lib[name] == nil, "os." .. name)
+                    end
+                    assert(lib.time() > 0 and lib.clock() >= 0 and type(lib.date()) == "string" and lib.difftime(3, 1) == 2)
+                end
+                for _, name in ipairs({"dofile", "loadfile", "io", "luajava", "debug"}) do
+                    assert(_G[name] == nil and package.loaded[name] == nil, name)
+                end
+                assert(package.loadlib == nil and package.searchpath == nil)
+                package.path = "?;?.lua;assets/immersiverailroading/gametest/?.lua"
+                for _, name in ipairs({"io", "luajava", "debug", "track", "org.luaj.vm2.lib.jse.LuajavaLib", "org.luaj.vm2.lib.jse.JseIoLib", "org.luaj.vm2.lib.jse.JseOsLib"}) do
+                    assert(not pcall(require, name), "require " .. name)
+                end
+                package.preload.own = function() return {value = 42} end
+                assert(require("own").value == 42 and require("own") == require("own"))
+                assert(load("return 1 + 1")() == 2)
+                """, "test").call();
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void scriptsSetPerformance(GameTestHelper helper) {
+        Site site = new Site(helper, 60, 5);
+        site.track(0, 0, s -> s.length = 50);
+        LocomotiveDiesel loco = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 25, 0);
+        Globals globals = ((EntityScriptableRollingStock) loco).getGlobals();
+        globals.load("""
+                function near(type, expected)
+                    local value = IR.getPerformance(type)
+                    assert(math.abs(value / expected - 1) < 0.001, type .. " is " .. value .. " instead of " .. expected)
+                end
+                -- Writing what was read changes nothing
+                for _, type in ipairs({"watt", "horsepower", "tractive_effort_lbf", "traction", "max_speed_kmh"}) do
+                    local before = IR.getPerformance(type)
+                    assert(before > 0, type)
+                    IR.setPerformance(type, before)
+                    near(type, before)
+                end
+                """, "test").call();
+        double watt = loco.getDefinition().getWatt(loco.gauge);
+        double newton = loco.getDefinition().getStartingTractionNewtons(loco.gauge);
+        checkPerformance(loco, watt, newton);
+        globals.load("IR.setPerformance('watt', 1000000) near('watt', 1000000) near('horsepower', 1341.02)", "test").call();
+        checkPerformance(loco, 1000000, newton);
+        globals.load("IR.setPerformance('horsepower', 2000) near('horsepower', 2000) near('watt', 1491402)", "test").call();
+        checkPerformance(loco, 1491402, newton);
+        globals.load("IR.setPerformance('tractive_effort_lbf', 50000) near('tractive_effort_lbf', 50000) near('traction', 222411)", "test").call();
+        checkPerformance(loco, 1491402, 222411);
+        globals.load("IR.setPerformance('traction', 100000) near('traction', 100000) near('tractive_effort_lbf', 22480.9)", "test").call();
+        checkPerformance(loco, 1491402, 100000);
+        helper.succeed();
+    }
+
+    private static void checkPerformance(LocomotiveDiesel loco, double watt, double newton) {
+        float power = loco.getDefinition().getScriptedWatt(loco.gauge, loco);
+        float horsepower = loco.getDefinition().getScriptedHorsePower(loco.gauge, loco);
+        float traction = loco.getDefinition().getScriptedStartingTractionNewtons(loco.gauge, loco);
+        Site.check(Math.abs(power / watt - 1) < 0.001, power + " W instead of " + watt);
+        Site.check(Math.abs(horsepower / (watt / 745.7) - 1) < 0.001, horsepower + " hp instead of " + watt / 745.7);
+        Site.check(Math.abs(traction / newton - 1) < 0.001, traction + " N instead of " + newton);
+    }
+
+    /** Only the slots for fuel count, not those for water and sand */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void steamUseFitsTheFirebox(GameTestHelper helper) {
+        Site site = new Site(helper, 60, 5);
+        site.track(0, 0, s -> s.length = 50);
+        LocomotiveSteam loco = site.stock(IRItems.ITEM_ROLLING_STOCK, "rolling_stock/locomotives/cooke_mogul.json", LocomotiveSteam.class, 25, 0);
+        helper.runAfterDelay(10, () -> {
+            loco.theTank.fill(new FluidStack(Fluid.WATER, 100000), TransferContext.EXECUTE);
+            loco.setReverser(1);
+            // Other tests that run at the same time switch it off
+            boolean fuelRequired = Config.ConfigBalance.FuelRequired;
+            Config.ConfigBalance.FuelRequired = true;
+            double idle = pressureAfterTick(loco, 0);
+            double driving = pressureAfterTick(loco, 1);
+            Config.ConfigBalance.FuelRequired = fuelRequired;
+            // Energy of a ninth of a block of coal, burned in 1600 ticks, and 20 % less for the loss of heat
+            double perSlot = 30000 / 9.0 * 0.958 / 3968 / 1600 * Config.ConfigBalance.locoHeatTimeScale / (loco.getTankCapacity().MilliBuckets() / 1000.0) * 0.8;
+            double slots = (idle - driving) / perSlot;
+            int firebox = loco.getDefinition().getInventorySize(loco.gauge);
+            Site.check(Math.abs(slots - firebox) < 0.1, "Uses steam for " + slots + " slots instead of " + firebox);
+            helper.succeed();
+        });
+    }
+
+    private static double pressureAfterTick(LocomotiveSteam loco, float throttle) {
+        loco.setThrottle(throttle);
+        loco.setBoilerTemperature(100);
+        loco.setBoilerPressureBar(8);
+        loco.onTick();
+        return loco.getBoilerPressureBar() * PressureDisplayType.BarToPsi;
+    }
+
+    /** Stock with sounds of its own in "file" does not play the ones of steam locomotives in addition */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void ownSoundsReplaceSteamSounds(GameTestHelper helper) throws Exception {
+        Site site = new Site(helper, 60, 5);
+        site.track(0, 0, s -> s.length = 50);
+        LocomotiveSteam loco = site.stock(IRItems.ITEM_ROLLING_STOCK, "rolling_stock/locomotives/cooke_mogul.json", LocomotiveSteam.class, 25, 0);
+        LocomotiveSteamDefinition plain = loco.getDefinition();
+        Site.check(plain.idle != null && plain.chuff != null && plain.pressure != null && plain.cylinder_drain != null, "Usual sounds are missing");
+
+        DataBlock file = JSON.parse(new ByteArrayInputStream("{\"sounds\": {\"file\": \"immersiverailroading:gametest/sounds.json\"}}".getBytes(StandardCharsets.UTF_8)));
+        LocomotiveSteamDefinition own = new LocomotiveSteamDefinition(plain.defID, new MergedBlocks(DataBlock.load(new Identifier("immersiverailroading", plain.defID)), file));
+        Site.check(own.idle == null && own.chuff == null && own.pressure == null && own.cylinder_drain == null, "Usual sounds are still there");
+        Site.check(own.bell != null, "Bell is gone");
+
+        // What the parts of the model do with a sound that does not exist
+        ISound silent = loco.createSound(own.chuff, false, 40, () -> 1f);
+        silent.setVolume(1);
+        silent.setPitch(1);
+        silent.play(loco.getPosition());
+        silent.setPosition(loco.getPosition());
+        silent.setVelocity(loco.getVelocity());
+        Site.check(!silent.isPlaying(), "Plays nothing");
+        silent.stop();
+        helper.succeed();
+    }
+
+    private static List<Readouts> readouts(GuiBuilder overlay) {
+        List<Readouts> found = new ArrayList<>();
+        try {
+            Field readout = GuiBuilder.class.getDeclaredField("readout");
+            Field elements = GuiBuilder.class.getDeclaredField("elements");
+            readout.setAccessible(true);
+            elements.setAccessible(true);
+            if (readout.get(overlay) != null) {
+                found.add((Readouts) readout.get(overlay));
+            }
+            for (Object element : (List<?>) elements.get(overlay)) {
+                found.addAll(readouts((GuiBuilder) element));
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return found;
+    }
+
+    private static void checkBrakes(EntityRollingStockDefinition car) {
+        List<Readouts> readouts = readouts(car.getOverlay());
+        Site.check(readouts.contains(Readouts.INDEPENDENT_BRAKE) == car.hasIndependentBrake(), car.defID + " shows " + readouts);
+        Site.check(readouts.contains(Readouts.HAND_BRAKE) == car.hasHandBrake(), car.defID + " shows " + readouts);
+        Site.check(readouts.contains(Readouts.BRAKE_CYLINDER_PRESSURE), car.defID + " shows " + readouts);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void overlayShowsTheBrakesOfCars(GameTestHelper helper) throws Exception {
+        int independent = 0;
+        int handOnly = 0;
+        for (EntityRollingStockDefinition car : DefinitionManager.getDefinitions()) {
+            if (car instanceof LocomotiveDefinition || car instanceof HandCarDefinition) {
+                continue;
+            }
+            checkBrakes(car);
+            if (car.hasIndependentBrake()) {
+                independent++;
+            } else {
+                handOnly++;
+            }
+        }
+        Site.check(independent >= 8 && handOnly > 0, independent + " cars with an independent brake, " + handOnly + " without");
+
+        DataBlock noHandBrake = JSON.parse(new ByteArrayInputStream("{\"properties\": {\"hand_brake\": false}}".getBytes(StandardCharsets.UTF_8)));
+        checkBrakes(new CarFreightDefinition(StockTests.BOXCAR, new MergedBlocks(DataBlock.load(new Identifier("immersiverailroading", StockTests.BOXCAR)), noHandBrake)));
+        helper.succeed();
     }
 }

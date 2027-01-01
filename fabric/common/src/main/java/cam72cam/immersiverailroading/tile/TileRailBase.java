@@ -16,8 +16,10 @@ import cam72cam.immersiverailroading.items.ItemTrackBlueprint;
 import cam72cam.immersiverailroading.items.ItemTrackExchanger;
 import cam72cam.immersiverailroading.library.*;
 import cam72cam.immersiverailroading.model.part.Door;
+import cam72cam.immersiverailroading.net.PacketChecks;
 import cam72cam.immersiverailroading.physics.MovementTrack;
 import cam72cam.immersiverailroading.physics.TickPos;
+import cam72cam.immersiverailroading.registry.LuaAugmentDefinition;
 import cam72cam.immersiverailroading.script.LuaContext;
 import cam72cam.immersiverailroading.script.library.ILuaEvent;
 import cam72cam.immersiverailroading.script.library.LuaSerialization;
@@ -745,7 +747,7 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 				this.handleSnowTick();
 			}
 		}
-		if (ConfigBalance.snowMeltRate != 0 && this.snowLayers != 0) {
+		if (ConfigBalance.snowMeltRate != 0 && this.snowLayers > getMinSnowLayers()) {
 			if ((int) (Math.random() * ConfigBalance.snowMeltRate * 10) == 0) {
 				if (!world.isSnowing(pos)) {
 					this.setSnowLayers(this.snowLayers -= 1);
@@ -1418,9 +1420,22 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 
 		@Override
 		protected void handle() {
+			if (selectedScript == null || !getPlayer().hasPermission(Permissions.AUGMENT_TRACK) || !PacketChecks.isNear(getPlayer(), pos)) {
+				return;
+			}
 			TileRailBase te = getWorld().getBlockEntity(pos, TileRailBase.class);
-			te.setSelectedScript(selectedScript);
-			te.loadScript(selectedScript.script, selectedScript.additional);
+			if (te == null || te.getAugment() != Augment.LUA_SCRIPTER) {
+				return;
+			}
+			// Only what the server offers, the additional modules are its own ones as well
+			for (RailAugmentGUI.ScriptDef known : LuaAugmentDefinition.scriptDef) {
+				if (Objects.equals(known.name, selectedScript.name) && Objects.equals(known.script, selectedScript.script)) {
+					te.setSelectedScript(known);
+					te.loadScript(known.script, known.additional);
+					return;
+				}
+			}
+			ImmersiveRailroading.warn("Ignoring the unknown script %s (%s) for the track at %s", selectedScript.name, selectedScript.script, pos);
 		}
 	}
 

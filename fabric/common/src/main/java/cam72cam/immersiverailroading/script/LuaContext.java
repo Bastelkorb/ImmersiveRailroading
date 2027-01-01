@@ -47,6 +47,10 @@ public class LuaContext {
     private Map<String, LuaValue> backingMap;
     private LuaTable tagFieldTable;
 
+    /**
+     * Scripts come with resource packs, so they get neither files nor programs nor Java classes. The libraries of LuaJ
+     * offer them in several places, as they are also registered as modules.
+     */
     private static Globals sandBoxedGlobals() {
         Globals env = new Globals();
         env.load(new JseBaseLib());
@@ -66,6 +70,20 @@ public class LuaContext {
         os.set("difftime", env.get("os").get("difftime"));
 
         env.set("os", os);
+
+        LuaValue packageLib = env.get("package");
+        packageLib.get("loaded").set("os", os);
+
+        // Would read files and resources of all mods. The finder also is what the remaining functions ask for files
+        env.set("dofile", LuaValue.NIL);
+        env.set("loadfile", LuaValue.NIL);
+        env.finder = name -> null;
+
+        // require only knows package.preload, where loadModules puts the modules of the script. The other searchers
+        // look for files and for Java classes, such as the libraries that are left out above
+        packageLib.set("searchers", LuaValue.listOf(new LuaValue[]{packageLib.get("searchers").get(1)}));
+        packageLib.set("loadlib", LuaValue.NIL);
+        packageLib.set("searchpath", LuaValue.NIL);
 
         return env;
     }

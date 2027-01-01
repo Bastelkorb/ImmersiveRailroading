@@ -6,6 +6,7 @@ import cam72cam.mod.config.ConfigFile.Comment;
 import cam72cam.mod.config.ConfigFile.File;
 import cam72cam.mod.config.ConfigFile.Name;
 import cam72cam.mod.config.ConfigFile.Range;
+import cam72cam.mod.config.ConfigFile.Replaces;
 import cam72cam.mod.item.Fuzzy;
 import cam72cam.mod.item.ItemStack;
 
@@ -97,6 +98,7 @@ public class Config {
 
 		@Comment("Change brake mode. Possible: instant (old style), default, realistic")
 		@Name("Brake Mode")
+		@Replaces(value = "Instant Brake Pressure", values = "true=INSTANT")
 		public static BrakeMode brakeMode = BrakeMode.DEFAULT;
 
 		@Comment("Enable coupler slack")

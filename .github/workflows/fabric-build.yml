@@ -4,9 +4,9 @@ name: Build Fabric
 on:
   push:
     branches: ['fabric/**']
-    paths: ['fabric/**', '!fabric/**.md', '.github/workflows/build-fabric.yml']
+    paths: ['fabric/**', '!fabric/**.md', '.github/workflows/fabric-build.yml']
   pull_request:
-    paths: ['fabric/**', '!fabric/**.md', '.github/workflows/build-fabric.yml']
+    paths: ['fabric/**', '!fabric/**.md', '.github/workflows/fabric-build.yml']
   workflow_dispatch:
     inputs:
       versions:
@@ -29,6 +29,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # The default branch has only the workflows. Started from there they take the branch that Fabric is developed on.
+  SOURCE: ${{ inputs.ref || (github.ref_name == 'master' && 'fabric/multiversion') || '' }}
+
 concurrency:
   group: build-${{ github.workflow }}-${{ inputs.ref || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -48,7 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ env.SOURCE }}
           fetch-depth: 0
           filter: blob:none
           sparse-checkout: |
@@ -60,7 +64,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
           BASE: ${{ github.event.pull_request.base.sha }}
-          CALLED: ${{ inputs.ref }}
+          CALLED: ${{ env.SOURCE }}
           SUPPORTED: ${{ inputs.supported && '--supported' || '' }}
           VERSIONS: ${{ inputs.versions }}
         run: |
@@ -94,7 +98,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ env.SOURCE }}
       # The last one runs Gradle. The others compile the mod and run the game.
       - uses: actions/setup-java@v6
         with:

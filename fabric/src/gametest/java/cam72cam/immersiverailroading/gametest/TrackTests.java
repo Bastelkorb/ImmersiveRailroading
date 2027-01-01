@@ -1,5 +1,6 @@
 package cam72cam.immersiverailroading.gametest;
 
+import cam72cam.immersiverailroading.Config;
 import cam72cam.immersiverailroading.library.TrackItems;
 import cam72cam.immersiverailroading.tile.TileRail;
 import cam72cam.immersiverailroading.tile.TileRailBase;
@@ -107,6 +108,37 @@ public class TrackTests implements FabricGameTest {
         TileRail again = site.world.getBlockEntity(new Vec3i(internal.getBlockPos()), TileRail.class);
         Site.check(again != null && again != parent, "Has not been replaced");
         Site.check(again.info.settings.length == 15 && again.info.uniqueID.equals(parent.info.uniqueID), "Differs: " + again.info.uniqueID);
+        helper.succeed();
+    }
+
+    /** The height of the bed counts as snow that never melts */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void onlySnowAboveTheBedMelts(GameTestHelper helper) {
+        Site site = new Site(helper, 30, 5);
+        site.track(0, 0, s -> s.length = 10);
+        int[] changes = {0};
+        TileRailBase rail = new TileRailBase() {
+            @Override
+            public void setSnowLayers(int snowLayers) {
+                changes[0]++;
+                super.setSnowLayers(snowLayers);
+            }
+        };
+        rail.internal = site.rail(5, 1, 0).internal;
+        rail.setBedHeight(0.5f);
+        int before = Config.ConfigBalance.snowMeltRate;
+        Config.ConfigBalance.snowMeltRate = 1;
+        try {
+            rail.setSnowLayers(7);
+            changes[0] = 0;
+            for (int i = 0; i < 1000; i++) {
+                rail.update();
+            }
+        } finally {
+            Config.ConfigBalance.snowMeltRate = before;
+        }
+        Site.check(rail.getSnowLayers() == 4, "Snow is " + rail.getSnowLayers() + " high");
+        Site.check(changes[0] == 3, changes[0] + " changes for 3 layers");
         helper.succeed();
     }
 }

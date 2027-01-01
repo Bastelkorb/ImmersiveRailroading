@@ -23,13 +23,13 @@ defaults:
 
 jobs:
   build:
-    uses: ./.github/workflows/build-fabric.yml
+    uses: ./.github/workflows/fabric-build.yml
     with:
       ref: ${{ inputs.tag || github.ref_name }}
       supported: true
 
   test:
-    uses: ./.github/workflows/test-fabric.yml
+    uses: ./.github/workflows/fabric-test.yml
     with:
       ref: ${{ inputs.tag || github.ref_name }}
       supported: true
@@ -52,6 +52,17 @@ jobs:
           pattern: ImmersiveRailroading-Fabric-*
           path: jars
           merge-multiple: true
+      # Every supported version has to be there, and the names tell the version of the mod and of the game
+      - name: Names
+        run: |
+          cd jars
+          for version in $(python3 ../fabric/tools/versions.py ci --supported | jq -r '.include[].minecraft'); do
+            jar="ImmersiveRailroading-Fabric-$version.jar"
+            [ -f "$jar" ] || { echo "::error::$jar is missing"; exit 1; }
+            mod=$(unzip -p "$jar" fabric.mod.json | jq -r .version)
+            [[ "$mod" =~ ^[0-9A-Za-z.+-]+$ ]] || { echo "::error::$jar has no valid version"; exit 1; }
+            mv "$jar" "ImmersiveRailroading-Fabric-$mod-mc$version.jar"
+          done
       - name: Checksums and notes
         run: |
           cd jars
@@ -61,7 +72,8 @@ jobs:
             echo
             echo "| Minecraft | Java | Datei |"
             echo "|---|---|---|"
-            python3 ../fabric/tools/versions.py ci --supported | jq -r '.include[] | "| \(.minecraft) | \(.java) | ImmersiveRailroading-Fabric-\(.minecraft).jar |"'
+            python3 ../fabric/tools/versions.py ci --supported | jq -r '.include[] | "\(.minecraft) \(.java)"' \
+              | while read -r version java; do echo "| $version | $java | $(ls -- *"-mc$version.jar") |"; done
             echo
             echo "Commit: $(git rev-parse HEAD)"
             echo "Prüfbericht: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

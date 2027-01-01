@@ -51,6 +51,7 @@ chat.immersiverailroading:radio.link=Carte liée à la locomotive
 chat.immersiverailroading:radio.relink=Carte liée à une nouvelle locomotive
 chat.immersiverailroading:radio.unlink=Carte déliée de sa locomotive
 chat.immersiverailroading:radio.nolink=La carte n'a lié aucune locomotive
+chat.immersiverailroading:wireless.remotecontrol.nolink=La télécommande n'est liée à aucune locomotive
 chat.immersiverailroading:radio.cant_link=La locomotive %s ne possède pas l'équipement permettant la radiocommande
 chat.immersiverailroading:brush.no.variants=Ce matériel n'a pas d'autres livrées
 chat.immersiverailroading:brush.next_debug=La livrée de ce véhicule a été définie sur %s via %s

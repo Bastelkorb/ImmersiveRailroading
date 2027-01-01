@@ -25,15 +25,31 @@ Bei Spielen mit Java 8 bis 17 übersetzt der Build mit Java 21 und bringt die fe
 
 ## Abläufe auf GitHub
 
-| Datei | Wann | Was |
+| Datei | Auslöser | Was |
 |---|---|---|
-| `validate-version-matrix.yml` | Änderung an Matrix oder Tabellen | prüft ohne Netz, dass die Matrix vollständig ist und die Tabellen dazu passen |
-| `build-fabric.yml` | Push auf `fabric/**`, Pull Request, von Hand | lässt die Unit-Tests laufen, baut je Version eine JAR, prüft sie mit `check_jar.py` und lässt die Spieltests auf einem Server laufen |
-| `test-fabric.yml` | Push mit Änderungen am Quellcode, von Hand | startet je Version den echten Client, einmal aus dem Quellcode und einmal mit der fertigen JAR, dazu die fertige JAR in jeder Version aus `compatible_releases`, und bewahrt die Bildschirmfotos auf |
-| `release-fabric.yml` | Tag `fabric-v…`, von Hand | baut und testet alle Versionen mit `supported` noch einmal und legt danach einen internen Release-Entwurf mit Prüfsummen an. Ihn sehen nur Personen mit Schreibrechten, bis ihn jemand von Hand veröffentlicht |
+| `fabric-version-matrix.yml` | Änderung an Matrix, Skripten oder Tabellen, Pull Request, von Hand | prüft JSON, Pflichtangaben, Java-Zuordnung, Loader, API, Gradle und die Projektordner, und ob die Tabellen dazu passen |
+| `fabric-build.yml` | Push auf `fabric/**`, Pull Request, von Hand | lässt die Unit-Tests laufen, baut je Version eine JAR, prüft sie mit `check_jar.py` und lässt die Spieltests auf einem Server laufen |
+| `fabric-test.yml` | Push mit Änderungen am Quellcode, Pull Request, von Hand | prüft zuerst alle Ressourcen mit `check_resources.py`, startet dann je Version den echten Client, einmal aus dem Quellcode und einmal mit der fertigen JAR, dazu die fertige JAR in jeder Version aus `compatible_releases`, und bewahrt die Bildschirmfotos auf |
+| `fabric-release.yml` | Tag `fabric-v…`, von Hand | baut und testet alle Versionen mit `supported` noch einmal und legt danach einen internen Release-Entwurf mit Prüfsummen an. Ihn sehen nur Personen mit Schreibrechten, bis ihn jemand von Hand veröffentlicht |
+| `fabric-upstream-check.yml` | täglich, von Hand | sucht neue Änderungen der Forge-Version und hält sie in einem Issue fest, siehe unten |
 | `check-minecraft-versions.yml` | täglich, von Hand | sucht neue Minecraft-Versionen, siehe unten |
-| `check-forge-upstream.yml` | täglich, von Hand | sucht neue Änderungen der Forge-Version und hält sie in einem Issue fest, siehe unten |
 | `update-fabric-dependencies.yml` | wöchentlich, von Hand | hebt Fabric Loader und Fabric API an und öffnet einen Pull Request, wenn danach alles baut und alle Tests bestehen |
+
+Die Abläufe der Forge-Version heißen `main.yml` (Push auf `master`), `branch.yml` (Push auf jeden anderen Zweig, also auch auf `fabric/**`), `pioneer.yml` und `release.yml` (beide von Hand). Sie bleiben unverändert. Änderungen nur am Forge-Code unter `src/` starten keinen Fabric-Ablauf: Der Port hat eigene Kopien der Ressourcen unter `fabric/common` und liest nichts aus `src/`.
+
+### Artefakte und Fehler
+
+- **JARs:** `ImmersiveRailroading-Fabric-<Minecraft>` je Version, 14 Tage. Im Release heißen die Dateien `ImmersiveRailroading-Fabric-<Mod>-mc<Minecraft>.jar`. Fehlt dort eine unterstützte Version, bricht der Release ab.
+- **Bilder und Logs:** `screenshots-<Minecraft>` nach jedem Client-Durchlauf, `logs-<Minecraft>` nach einem fehlgeschlagenen Build.
+- **Fehler:** Die ersten Fehlermeldungen stehen oben auf der Seite des Laufs (`annotate.sh`), fehlgeschlagene Tests zuerst.
+
+### Was noch kein Test prüft
+
+Das Netzwerkspiel mit zwei Clients und der eigenständige Server laufen nur auf einem eigenen Rechner (`runHostTest`, `runFinishedServer`), ebenso der Lauftest im Zug (`runWalkTest`), weil er eine flüssige Bildrate braucht. Klang und Spielgefühl prüft niemand automatisch.
+
+### Sicherheit
+
+Alle Fabric-Abläufe lesen nur. Schreibrechte haben einzig der Release-Entwurf, die beiden Abläufe, die Pull Requests vorbereiten, und das Issue zum Forge-Abgleich. Eigene Schlüssel braucht keiner. Pull Requests aus Forks laufen über `pull_request` ohne Schreibrechte und dürfen den Gradle-Cache nur lesen.
 
 Eine fehlgeschlagene Version bricht die anderen nicht ab. Versionen mit `"build": "failing"` werden gebaut und gezeigt, machen den Gesamtlauf aber nicht rot. JARs gibt es als Artefakt nur, wenn JAR-Prüfung und Spieltests bestanden sind.
 
@@ -68,8 +84,8 @@ Der tägliche Ablauf unterscheidet Patch, neue Unterversion und neue Jahresversi
 
 1. Unter *Actions* müssen Abläufe erlaubt sein. In einem Fork sind sie anfangs abgeschaltet.
 2. Damit die Abläufe Pull Requests öffnen dürfen: *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*. Ohne diese Erlaubnis wird stattdessen ein Issue angelegt, sofern Issues eingeschaltet sind.
-3. Zeitpläne und der Knopf „Run workflow“ funktionieren nur für Dateien, die auch auf dem Standardzweig liegen. Das ist `master`. Dort liegen bisher nur die Abläufe des Forge-Projekts (Stand 01.01.2027), deshalb laufen `check-minecraft-versions.yml`, `update-fabric-dependencies.yml` und `check-forge-upstream.yml` noch nicht nach Zeitplan. Entweder kommen diese Dateien auch nach `master` (mit `build-fabric.yml`, das die beiden ersten aufrufen), oder `fabric/multiversion` wird der Standardzweig. Skripte und Daten lesen die Abläufe in beiden Fällen aus `fabric/multiversion`.
-4. Für das Issue von `check-forge-upstream.yml` müssen Issues eingeschaltet sein: *Settings → General → Features → Issues*. In diesem Repository sind sie abgeschaltet (Stand 01.01.2027).
+3. Zeitpläne und der Knopf „Run workflow“ funktionieren nur für Dateien, die auch auf dem Standardzweig `master` liegen. Dort liegen seit dem 01.01.2027 Kopien aller sieben Fabric-Abläufe, die den Zweig `fabric/multiversion` benutzen. Wer eine dieser Dateien ändert, muss sie auch auf `master` ändern, mit `[skip ci]` in der Nachricht, damit kein Forge-Build startet.
+4. Für das Issue von `fabric-upstream-check.yml` müssen Issues eingeschaltet sein: *Settings → General → Features → Issues*. In diesem Repository sind sie abgeschaltet (Stand 01.01.2027).
 
 Geheime Schlüssel sind nicht nötig. Modrinth und CurseForge sind nicht angebunden.
 

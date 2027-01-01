@@ -22,6 +22,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          # The default branch has only the workflows
+          ref: ${{ github.ref_name == 'master' && 'fabric/multiversion' || '' }}
           sparse-checkout: |
             fabric/tools
             fabric/gradle

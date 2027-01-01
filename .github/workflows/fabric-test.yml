@@ -1,10 +1,13 @@
-name: Test Fabric client
+name: Test Fabric
 
-# Starts the real client for each version, drives through the test scenario and keeps the screenshots.
+# Checks the resources, then starts the real client for each version, drives through the test scenario and keeps the
+# screenshots. Unit tests and the game tests on a server belong to the build, see fabric-build.yml.
 on:
   push:
     branches: ['fabric/**']
-    paths: ['fabric/src/**', 'fabric/common/**', 'fabric/legacy/**', 'fabric/version-matrix.json', '.github/workflows/test-fabric.yml']
+    paths: ['fabric/src/**', 'fabric/common/**', 'fabric/legacy/**', 'fabric/tools/**', 'fabric/version-matrix.json', '.github/workflows/fabric-test.yml']
+  pull_request:
+    paths: ['fabric/src/**', 'fabric/common/**', 'fabric/legacy/**', 'fabric/tools/**', 'fabric/version-matrix.json', '.github/workflows/fabric-test.yml']
   workflow_dispatch:
     inputs:
       versions:
@@ -26,9 +29,13 @@ on:
 permissions:
   contents: read
 
+env:
+  # The default branch has only the workflows. Started from there they take the branch that Fabric is developed on.
+  SOURCE: ${{ inputs.ref || (github.ref_name == 'master' && 'fabric/multiversion') || '' }}
+
 concurrency:
   group: client-${{ github.workflow }}-${{ inputs.ref || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
 
 # With this shell a step also fails when the first command of a pipe fails
 defaults:
@@ -36,7 +43,24 @@ defaults:
     shell: bash
 
 jobs:
+  # Takes seconds and finds mistakes that the game would only show as a pink texture or a missing sound
+  resources:
+    name: Resources and scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SOURCE }}
+      - run: python3 -m compileall -q fabric/tools
+      - run: |
+          python3 fabric/tools/check_resources.py | tee "$RUNNER_TEMP/resources.log"
+      - if: always()
+        run: |
+          { echo "### Resources"; echo '```'; cat "$RUNNER_TEMP/resources.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
   plan:
+    name: Choose versions
+    needs: resources
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
@@ -44,7 +68,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ env.SOURCE }}
           fetch-depth: 0
           filter: blob:none
           sparse-checkout: fabric/tools
@@ -52,12 +76,16 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
-          CALLED: ${{ inputs.ref }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          CALLED: ${{ env.SOURCE }}
           SUPPORTED: ${{ inputs.supported && '--supported' || '' }}
           VERSIONS: ${{ inputs.versions }}
         run: |
           since=""
-          if [ -z "$CALLED" ] && [ "$EVENT" = push ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then since="$BEFORE"; fi
+          if [ -z "$CALLED" ]; then
+            if [ "$EVENT" = pull_request ]; then since="$BASE"; fi
+            if [ "$EVENT" = push ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then since="$BEFORE"; fi
+          fi
           # There is nothing to start as long as a port does not build
           matrix=$(python3 fabric/tools/versions.py ci --since "$since" --only "$VERSIONS" $SUPPORTED | jq -c '.include |= map(select(.unfinished | not))')
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
@@ -82,12 +110,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ env.SOURCE }}
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: ${{ matrix.jdks }}
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
       - name: Virtual screen
         run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libopenal1 libxrandr2 libxcursor1 libxxf86vm1 x11-xserver-utils libegl1 libxi6 libxfixes3 libxss1 mesa-vulkan-drivers libvulkan1
       # Thousands of small files, the server refuses some of them every now and then

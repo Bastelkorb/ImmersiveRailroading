@@ -56,7 +56,7 @@ Diese Änderungen stehen im Verlauf der Basis, ihr Inhalt fehlt aber im Code von
 
 ## Ablauf
 
-1. **Erkennen:** `.github/workflows/check-forge-upstream.yml` startet täglich `python fabric/tools/upstream.py check`. Gibt es etwas Neues, steht es in einem Issue mit dem Label `upstream-sync`. Von Hand geht es mit demselben Aufruf; Endcode 0 heißt „nichts Neues“, 3 heißt „neue Änderungen“, alles andere ist ein Fehler.
+1. **Erkennen:** `.github/workflows/fabric-upstream-check.yml` startet täglich `python fabric/tools/upstream.py check`. Gibt es etwas Neues, steht es in einem Issue mit dem Label `upstream-sync`. Von Hand geht es mit demselben Aufruf; Endcode 0 heißt „nichts Neues“, 3 heißt „neue Änderungen“, alles andere ist ein Fehler.
 2. **Ansehen:** Jeden Commit mit dem Port vergleichen. Der Bericht nennt zu jeder Datei das Gegenstück im Port. Merge-Commits zeigt er nicht einzeln, deshalb auch den Vergleich des ganzen Zweigs öffnen.
 3. **Einordnen:**
    - direkt portierbar
@@ -83,5 +83,5 @@ Ist die Herkunft unklar, bleibt die Datei draußen und die Aufgabe ist „blocki
 ## Grenzen
 
 - Die Plattformschicht (Universal Mod Core) und die Anbindungen an andere Mods kommen aus anderen Repositorys und werden noch nicht beobachtet (T-31).
-- Der tägliche Ablauf läuft erst, wenn er auf dem Standardzweig `master` liegt, und braucht eingeschaltete Issues (T-30, Schritte in [`CI_CD.md`](CI_CD.md)).
+- Der tägliche Ablauf liegt auf dem Standardzweig `master`. Für das Issue müssen Issues eingeschaltet sein (T-30, Schritte in [`CI_CD.md`](CI_CD.md)).
 - Die Automatik erkennt Änderungen, sie beurteilt sie nicht.

@@ -226,7 +226,37 @@ public class EntityRollingStock extends CustomEntity implements ITickable, IClic
 		return 1;
 	}
 
+	/** What stock without this sound plays */
+	private static final ISound SILENCE = new ISound() {
+		@Override
+		public void play(Vec3d pos) { }
+
+		@Override
+		public void stop() { }
+
+		@Override
+		public void setPosition(Vec3d pos) { }
+
+		@Override
+		public void setPitch(float f) { }
+
+		@Override
+		public void setVelocity(Vec3d vel) { }
+
+		@Override
+		public void setVolume(float f) { }
+
+		@Override
+		public boolean isPlaying() {
+			return false;
+		}
+	};
+
+	/** @param oggLocation null for a sound that is never heard */
 	public ISound createSound(Identifier oggLocation, boolean repeats, double attenuationDistance, Supplier<Float> category) {
+		if (oggLocation == null) {
+			return SILENCE;
+		}
 		ISound snd = Audio.newSound(
 				oggLocation, SoundCategory.MASTER,
 				repeats,

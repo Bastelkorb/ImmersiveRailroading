@@ -150,6 +150,15 @@ def verify(matrix):
             problems += [f"{name}: supported, but {test} failed" for test, result in row["tests"].items() if result != "passed"]
         if row["status"] == "blocked" and not row["known_issues"]:
             problems.append(f"{name}: blocked without a reason in known_issues")
+        java = row["java"] or {}
+        if set(java) != {"game", "compile", "gradle"} or not all(isinstance(value, int) for value in java.values()):
+            problems.append(f"{name}: java needs the numbers game, compile and gradle")
+        elif java["compile"] < java["game"]:
+            problems.append(f"{name}: Java {java['compile']} can not compile for Java {java['game']}")
+        # Asks Git, as the folders may be left out of a checkout
+        project = "fabric/legacy" if row["loader"] == "Legacy Fabric" else "fabric"
+        needed_files = [f"{project}/build.gradle.kts", f"{project}/settings.gradle.kts", f"{project}/src/main/resources/fabric.mod.json", f"{project}/src/gametest"]
+        problems += [f"{name}: {file} is missing" for file in needed_files if not git("ls-files", "--", file)]
         wrapper = FABRIC / "gradle/wrapper/gradle-wrapper.properties"
         if row["build"] != "not-started" and f"gradle-{row['gradle']}-" not in wrapper.read_text(encoding="utf-8"):
             problems.append(f"{name}: {wrapper.relative_to(ROOT).as_posix()} does not use Gradle {row['gradle']}")
@@ -267,7 +276,7 @@ def affected(matrix, commit):
             result |= modern
             if path.startswith(("fabric/gradle", "fabric/licenses/")):
                 result |= legacy
-        elif path.startswith(SHARED + ("fabric/", ".github/workflows/build-fabric.yml", ".github/workflows/test-fabric.yml")):
+        elif path.startswith(SHARED + ("fabric/", ".github/workflows/fabric-build.yml", ".github/workflows/fabric-test.yml")):
             result |= modern | legacy
     return result
 

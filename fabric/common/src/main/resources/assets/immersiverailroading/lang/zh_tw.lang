@@ -51,6 +51,7 @@ chat.immersiverailroading:radio.link=遙控卡已經連接到機關車
 chat.immersiverailroading:radio.relink=遙控卡已經連接到新的機關車
 chat.immersiverailroading:radio.unlink=遙控卡與機關車分離
 chat.immersiverailroading:radio.nolink=遙控卡沒有連接的機關車
+chat.immersiverailroading:wireless.remotecontrol.nolink=無線遙控器沒有連接的機關車
 chat.immersiverailroading:radio.cant_link=%s 機關車沒有無線控制裝置
 chat.immersiverailroading:brush.no.variants=該輛車沒有其他塗裝
 chat.immersiverailroading:brush.next_debug=該車輛的塗裝變成 %s，用%s

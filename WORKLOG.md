@@ -8,7 +8,7 @@ Neueste Einträge oben. Offene Aufgaben stehen in [`TASKS.md`](TASKS.md), der St
 | Zweig | Aufgabe | Bereich | Stand |
 |---|---|---|---|
 | `fabric/multiversion` | Bodensystem, Türen, Wagenwechsel, Zusammenführen, Dokumente | `entity/EntityRidableRollingStock`, `registry/EntityRollingStockDefinition`, `util/floor`, `WalkScenario`, `StockTests` | Bodensystem umgebaut |
-| `fabric/feature-parity` | Vergleich mit Forge, Prüfung auf neue Forge-Änderungen | `FEATURE_PARITY_MATRIX.md`, `TASKS.md`, `UPSTREAM_SYNC.md`, `fabric/tools/upstream.py`, `check-forge-upstream.yml` | zusammengeführt (de331c1f) |
+| `fabric/feature-parity` | Vergleich mit Forge, Prüfung auf neue Forge-Änderungen | `FEATURE_PARITY_MATRIX.md`, `TASKS.md`, `UPSTREAM_SYNC.md`, `fabric/tools/upstream.py`, `fabric-upstream-check.yml` | zusammengeführt (de331c1f) |
 | `fabric/transparent-parts` | Glas und Fenster (T-02) | `mod/render`, `model/ModelState` | läuft |
 | `fabric/forge-fixes` | T-03 bis T-07, T-09, T-11, T-29, T-39 | Netzwerkpakete, Lua, Dampflok, Anzeigen, Sprachdateien | läuft |
 

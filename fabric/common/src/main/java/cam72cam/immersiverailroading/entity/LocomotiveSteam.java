@@ -62,6 +62,9 @@ public class LocomotiveSteam extends Locomotive {
 	@TagField("localMaxBoilerPressure")
 	private float localMaxBoilerPressure = -1;
 	
+	/** Slots before those of the firebox: two for containers with water, one for sand */
+	public static final int SPECIAL_SLOTS = 3;
+
 	public LocomotiveSteam() {
 		boilerTemperature = ambientTemperature();
 	}
@@ -264,7 +267,7 @@ public class LocomotiveSteam extends Locomotive {
 
 			if (this.getTickCount() % 20 == 0 && this.isAutoFeedEnabled()) {
 				// Top off stacks
-				for (int slot = 2; slot < this.cargoItems.getSlotCount(); slot ++) {
+				for (int slot = SPECIAL_SLOTS; slot < this.cargoItems.getSlotCount(); slot ++) {
 					if (BurnUtil.getBurnTime(this.cargoItems.get(slot)) != 0) {
 						for (int tenderSlot = 0; tenderSlot < tender.cargoItems.getSlotCount(); tenderSlot ++) {
 							if (this.cargoItems.get(slot).is(tender.cargoItems.get(tenderSlot))) {
@@ -289,10 +292,12 @@ public class LocomotiveSteam extends Locomotive {
 		float boilerPressurePSI = getBoilerPressureBar() * PressureDisplayType.BarToPsi;
 		float waterLevelMB = this.getLiquidAmount();
 		int burningSlots = 0;
+		// Older worlds may have a fire in the slot which is the one for sand now
+		burnTime.keySet().removeIf(slot -> slot < SPECIAL_SLOTS);
 		float waterUsed = 0;
 		
 		if (this.getLiquidAmount() > 0) {
-			for (int slot = 2; slot < this.cargoItems.getSlotCount(); slot ++) {
+			for (int slot = SPECIAL_SLOTS; slot < this.cargoItems.getSlotCount(); slot ++) {
 				int remainingTime = burnTime.getOrDefault(slot, 0);
 				if (remainingTime <= 0) {
 					ItemStack stack = this.cargoItems.get(slot);
@@ -368,7 +373,7 @@ public class LocomotiveSteam extends Locomotive {
 		
 		float throttle = getThrottle() * Math.abs(getReverser());
 		if (throttle != 0 && boilerPressurePSI > 0) {
-			double burnableSlots = this.cargoItems.getSlotCount()-2;
+			double burnableSlots = this.cargoItems.getSlotCount() - SPECIAL_SLOTS;
 			double maxKCalTick = burnableSlots * coalEnergyKCalTick();
 			double maxPressureTick = maxKCalTick / (this.getTankCapacity().MilliBuckets() / 1000.0);
 			maxPressureTick = maxPressureTick * 0.8; // 20% more pressure gen energyCapability to balance heat loss
@@ -446,7 +451,7 @@ public class LocomotiveSteam extends Locomotive {
 
 	@Override
 	public int getInventorySize() {
-		return this.getDefinition().getInventorySize(gauge) + 3;
+		return this.getDefinition().getInventorySize(gauge) + SPECIAL_SLOTS;
 	}
 
 	@Override

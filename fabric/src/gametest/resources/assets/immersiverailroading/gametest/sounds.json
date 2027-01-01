@@ -1,0 +1,5 @@
+{
+  "sounds": [
+    { "name": "test", "file": "immersiverailroading:sounds/steam/default/chuff.ogg" }
+  ]
+}

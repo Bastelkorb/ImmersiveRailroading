@@ -731,7 +731,14 @@ public class ClientScenario implements ClientModInitializer {
                     Entity hit = client(() -> mc.hitResult instanceof EntityHitResult found ? found.getEntity() : null);
                     check(hit != null, "Vehicle can not be clicked");
                     check(hit.getId() == current.internal.getId(), "Clicked " + hit + " instead of " + current.internal + ", in " + mc.player.getVehicle());
-                    client(() -> interact(hit));
+                    // Like a real click. The mod takes over when the game itself finds the middle of the vehicle too far away
+                    client(() -> {
+                        // The number of the button is not the same in all versions
+                        int button = mc.options.keyUse.getDefaultKey().getValue();
+                        boolean vanilla = cam72cam.mod.event.ClientEvents.Hooks.click(button, true);
+                        cam72cam.mod.event.ClientEvents.Hooks.click(button, false);
+                        return vanilla ? interact(hit) : null;
+                    });
                     sleep(1200);
                 }
                 // The passenger car has none
