@@ -67,7 +67,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Zusammenbau aus Einzelteilen | `entity/EntityBuildableRollingStock.java` | gleich | Im Spiel getestet | `BuildingTests.stockIsBuiltFromParts`, `stockIsBuiltFromMaterial` | – |
 | Umlackieren | `items/ItemPaintBrush.java` | gleich, Menü stürzt ohne Fahrzeug nicht mehr ab | Im Spiel getestet | `BuildingTests.brushChangesItsMode`, `PacketTests.paintPacketIsChecked`, Menü: `ClientScenario` (other screens) | – |
 | Handwagen | `entity/HandCar.java` | gleich | Im Spiel getestet | `BuildingTests.handCarNeedsAPassenger`, `StockTests.allStockCanBePlaced` | – |
-| Ganze Züge als Gegenstand | nicht in `master` | `items/ItemMultipleUnit.java`, `registry/UnitDefinition.java` | Build erfolgreich | – | T-20 |
+| Ganze Züge als Gegenstand | nicht in `master` | `items/ItemMultipleUnit.java`, `registry/UnitDefinition.java` | Im Spiel getestet | `BuildingTests.unitItemPlacesTheTrain` | – |
 | Fahrzeuge ferngesteuert geladen halten | `remote_control/` | gleich | Build erfolgreich | – | T-21 |
 
 ## Lokomotiven und Physik

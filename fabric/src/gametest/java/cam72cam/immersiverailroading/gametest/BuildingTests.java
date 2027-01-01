@@ -251,4 +251,78 @@ public class BuildingTests implements FabricGameTest {
             helper.succeed();
         });
     }
+
+    /** One item for a whole train */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
+    public void unitItemPlacesTheTrain(GameTestHelper helper) throws Exception {
+        String name = "rolling_stock/unit/test.json";
+        EntityRollingStockDefinition painted = DefinitionManager.getDefinitions().stream().filter(x -> x.textureNames.size() > 1 && !(x instanceof HandCarDefinition)).findFirst().orElse(null);
+        Site.check(painted != null, "Nothing has more than one texture");
+        String texture = new ArrayList<>(painted.textureNames.keySet()).get(1);
+        UnitDefinition unit = new UnitDefinition(name, JSON.parse(new ByteArrayInputStream(("{\"name\": \"Test train\", \"add_tooltip\": [\"A note\"], \"default_CG\": {\"OWN\": 0.5}, \"consist\": ["
+                + "{\"stock\": \"" + file(StockTests.DIESEL) + "\"},"
+                + "{\"stock\": \"does_not_exist\"},"
+                + "{\"stock\": \"" + file(painted.defID) + "\", \"texture\": \"" + texture + "\"},"
+                + "{\"stock\": \"" + file(StockTests.DIESEL) + "\", \"direction\": \"flipped\"}]}").getBytes(StandardCharsets.UTF_8))));
+        unit.initDefinitions();
+        Site.check(unit.unitList.size() == 3, unit.unitList.size() + " vehicles");
+
+        java.lang.reflect.Field field = DefinitionManager.class.getDeclaredField("units");
+        field.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        Map<String, UnitDefinition> units = (Map<String, UnitDefinition>) field.get(null);
+        ItemMultipleUnit item = (ItemMultipleUnit) IRItems.ITEM_MULTIPLE_UNIT;
+        Site site = new Site(helper, 150, 5);
+        site.track(0, 0, s -> s.length = 70);
+        site.track(70, 0, s -> s.length = 70);
+        List<EntityCoupleableRollingStock> before = site.world.getEntities(EntityCoupleableRollingStock.class);
+        ItemStack stack;
+        units.put(name, unit);
+        try {
+            List<ItemStack> variants = item.getItemVariants(item.getCreativeTabs().get(0));
+            stack = variants.stream().filter(x -> name.equals(new ItemMultipleUnit.Data(x).name)).findFirst().orElse(null);
+            Site.check(stack != null, "Not in the creative inventory");
+            Site.check("Test train".equals(item.getCustomName(stack)) && item.getTooltip(stack).contains("A note"), "Name " + item.getCustomName(stack) + ", " + item.getTooltip(stack));
+            site.move(20, 0);
+            // Without enough track
+            site.move(125, 0);
+            site.use(stack, site.ground.offset(125, 1, 0));
+            // Removed ones are in the list until the next tick
+            Site.check(site.world.getEntities((EntityCoupleableRollingStock stock) -> !stock.isDead() && !before.contains(stock), EntityCoupleableRollingStock.class).isEmpty(), "Only a part of the train is placed");
+            site.move(20, 0);
+            site.use(stack, site.ground.offset(20, 1, 0));
+        } finally {
+            units.remove(name);
+        }
+        List<EntityCoupleableRollingStock> train = new ArrayList<>(site.world.getEntities(EntityCoupleableRollingStock.class));
+        train.removeIf(stock -> stock.isDead() || before.contains(stock) || Math.abs(stock.getPosition().z - site.ground.getZ()) > 5);
+        train.sort(Comparator.comparing(stock -> stock.getPosition().x));
+        Site.check(train.size() == 3, train.size() + " vehicles on the track");
+
+        // Its pack may be gone in the meantime
+        Site.check(item.getTooltip(stack) != null && "".equals(item.getCustomName(stack)), "Unknown train");
+        site.move(5, 0);
+        int count = site.world.getEntities(EntityRollingStock.class).size();
+        site.use(stack, site.ground.offset(5, 1, 0));
+        Site.check(site.world.getEntities(EntityRollingStock.class).size() == count, "Placed an unknown train");
+
+        helper.runAfterDelay(100, () -> {
+            Site.check(train.get(0).getTrain().size() == 3, "Train of " + train.get(0).getTrain().size() + " at " + train.get(0).getPosition().x + ", " + train.get(1).getPosition().x + ", " + train.get(2).getPosition().x);
+            Site.check(train.get(1).getDefinition() == painted && texture.equals(train.get(1).getTexture()), "In the middle: " + train.get(1).getDefinitionID() + " " + train.get(1).getTexture());
+            double turned = Math.abs(train.get(0).getRotationYaw() - train.get(2).getRotationYaw()) % 360;
+            Site.check(Math.abs(turned - 180) < 1, "The last one is turned by " + turned);
+            for (EntityCoupleableRollingStock stock : train) {
+                Site.check(stock.isBuilt() && stock.getControlPosition("OWN") == 0.5f, stock.getDefinitionID() + " has " + stock.getControlPosition("OWN"));
+            }
+            // Both ends are in the same direction of the train
+            LocomotiveDiesel first = (LocomotiveDiesel) train.get(0);
+            first.setReverser(1);
+            Site.check(((LocomotiveDiesel) train.get(2)).getReverser() == -1, "Reverser " + ((LocomotiveDiesel) train.get(2)).getReverser());
+            helper.succeed();
+        });
+    }
+
+    private static String file(String id) {
+        return id.substring(id.lastIndexOf('/') + 1).replace(".json", "");
+    }
 }

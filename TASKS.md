@@ -57,7 +57,6 @@ Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: *
 
 | Nr. | Aufgabe | Dateien |
 |---|---|---|
-| T-20 | Ganze Züge als Gegenstand (`ItemMultipleUnit`). Mitgeliefert ist keiner, der Test braucht eine eigene Definition | `spiel/items/ItemMultipleUnit.java`, `spiel/registry/UnitDefinition.java` |
 | T-21 | Echte Tastendrücke, Hebel mit der Maus, Funkfernsteuerung, Gegenstände in Menüs verschieben | `spiel/entity/ClientPartDragging.java`, `spiel/remote_control/`, `fabric/src/main/java/cam72cam/mod/input/` |
 | T-22 | Iris mit Shaderpaket, Lichter bei Nacht, viele Fahrzeuge gleichzeitig. Nach T-02 | `fabric/src/main/java/cam72cam/mod/mixin/feat/iris_pbr`, `mod/render/Light.java` |
 | T-23 | Ab 26.3 mit „verbesserter Transparenz“ werden durchscheinende Teile deckend gezeichnet. Art: Adapter. Nach T-02 | `fabric/src/since26.3/` |
@@ -112,6 +111,7 @@ Die genannten Tests sind in allen 13 Versionen bestanden.
 | T-17 | Drehscheibe und Schiebebühne mit Fahrzeug, Weichen über Redstone | Kein Fehler gefunden. Drehscheibe und Schiebebühne lassen sich auch in `master` nur mit dem Schraubenschlüssel bewegen, nicht über Redstone | `MovementTests.turntableTurnsStock`, `transferTableMovesStock`, `redstoneSetsSwitches` |
 | T-18 | Flüssigkeit in einen Wagen laden | Kein Fehler gefunden | `MovementTests.waterIsLoaded` |
 | T-19 | Fahrzeug aus Einzelteilen bauen, umlackieren, Handwagen | Aus einer Planke entstanden drei Holzteile, jetzt eines. Derselbe Fehler steckt in `master` | `BuildingTests.stockIsBuiltFromParts`, `stockIsBuiltFromMaterial`, `brushChangesItsMode`, `handCarNeedsAPassenger`, `PacketTests.paintPacketIsChecked` |
+| T-20 | Ganze Züge als Gegenstand | Reicht das Gleis nicht, wird kein Fahrzeug aufgestellt. Vorher blieb der halbe Zug stehen und der Gegenstand erhalten. Umgedrehte Fahrzeuge standen im Fahrzeug davor. Die Beschreibung eines Zuges, dessen Paket fehlt, stürzt nicht mehr ab | `BuildingTests.unitItemPlacesTheTrain` |
 
 ## Blockiert oder nicht relevant
 
