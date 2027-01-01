@@ -249,4 +249,148 @@ public class EngineTests implements FabricGameTest {
             helper.succeed();
         }));
     }
+
+    private static LocomotiveDiesel diesel(Site site, int x) {
+        return site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, x, 0);
+    }
+
+    private static int fuelFor(LocomotiveDiesel loco, float throttle, int ticks) {
+        loco.setThrottle(throttle);
+        int before = loco.getLiquidAmount();
+        for (int i = 0; i < ticks; i++) {
+            loco.onTick();
+        }
+        return before - loco.getLiquidAmount();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void dieselUsesFuel(GameTestHelper helper) {
+        Site site = site(helper, 30);
+        LocomotiveDiesel loco = diesel(site, 15);
+        MovementTests.whenTicking(helper, loco, () -> withFuel(() -> {
+            loco.setTurnedOn(true);
+            loco.setReverser(0);
+            Site.check(!loco.isRunning() && !loco.providesElectricalPower(), "Runs without fuel");
+            loco.theTank.fill(new FluidStack(Fluid.WATER, 1000), TransferContext.EXECUTE);
+            Site.check(loco.getLiquidAmount() == 0, "Takes water");
+            loco.theTank.fill(new FluidStack(Fluid.LAVA, loco.getTankCapacity().MilliBuckets()), TransferContext.EXECUTE);
+            Site.check(loco.getLiquidAmount() == loco.getTankCapacity().MilliBuckets() && loco.isRunning() && loco.providesElectricalPower(), "Does not run with fuel");
+
+            // 100 units each tick at full power, a millibucket holds 2000 of them
+            int ticks = 1000;
+            double scale = ticks * 100 * loco.gauge.scale() / (200 * 10 * loco.getDefinition().getFuelEfficiency() / 100.0 * Config.ConfigBalance.locoDieselFuelEfficiency / 100.0);
+            // Less than it takes to overheat
+            int idle = fuelFor(loco, 0, ticks);
+            Site.check(Math.abs(idle - scale * 0.05) <= 2, "Uses " + idle + " instead of " + scale * 0.05 + " while idle");
+            int full = fuelFor(loco, 1, ticks);
+            Site.check(Math.abs(full - scale * 1.05) <= 2, "Uses " + full + " instead of " + scale * 1.05 + " at full power");
+            loco.setTurnedOn(false);
+            Site.check(fuelFor(loco, 1, 1000) == 0, "Uses fuel although it is off");
+
+            // Stops with an empty tank
+            loco.setTurnedOn(true);
+            loco.theTank.drain(new FluidStack(Fluid.LAVA, loco.getLiquidAmount()), TransferContext.EXECUTE);
+            Site.check(!loco.isRunning() && loco.getAppliedTractiveEffort(Speed.ZERO) == 0, "Runs with an empty tank");
+            helper.succeed();
+        }));
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void dieselOverheats(GameTestHelper helper) {
+        Site site = site(helper, 30);
+        LocomotiveDiesel loco = diesel(site, 15);
+        MovementTests.whenTicking(helper, loco, () -> withFuel(() -> {
+            loco.theTank.fill(new FluidStack(Fluid.LAVA, loco.getTankCapacity().MilliBuckets()), TransferContext.EXECUTE);
+            loco.setTurnedOn(true);
+            loco.setReverser(1);
+            loco.setThrottle(1);
+            Site.check(loco.getEngineTemperature() < 75, "Starts with " + loco.getEngineTemperature());
+            int ticks = 0;
+            while (!loco.isEngineOverheated() && ticks++ < 200000) {
+                boolean cold = loco.getEngineTemperature() <= 75;
+                Site.check((loco.getAppliedTractiveEffort(Speed.ZERO) == 0) == (cold || loco.getRelativeRPM() == 0), "Traction " + loco.getAppliedTractiveEffort(Speed.ZERO) + " at " + loco.getEngineTemperature() + " degrees");
+                loco.onTick();
+            }
+            Site.check(loco.isEngineOverheated() && loco.getEngineTemperature() == 150, "Does not overheat at " + loco.getEngineTemperature());
+            Site.check(!loco.isRunning() && loco.getAppliedTractiveEffort(Speed.ZERO) == 0, "Still runs");
+
+            // It works again below 100 degrees
+            int cooling = 0;
+            while (loco.isEngineOverheated() && cooling++ < 200000) {
+                loco.onTick();
+            }
+            Site.check(loco.isRunning() && loco.getEngineTemperature() < 100 && loco.getEngineTemperature() > 90, "Runs: " + loco.isRunning() + " at " + loco.getEngineTemperature());
+            org.apache.logging.log4j.LogManager.getLogger("EngineTests").info("Overheats after {} s, cools down in {} s", ticks / 20, cooling / 20);
+
+            Config.ConfigBalance.canDieselEnginesOverheat = false;
+            try {
+                loco.setEngineOverheated(true);
+                Site.check(loco.isRunning(), "Overheats although it is switched off");
+            } finally {
+                Config.ConfigBalance.canDieselEnginesOverheat = true;
+            }
+            helper.succeed();
+        }));
+    }
+
+    /** One driver controls all diesel locomotives of a train, also those that look the other way */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void multipleUnitsFollowTheFirst(GameTestHelper helper) {
+        Site site = new Site(helper, 110, 5);
+        site.track(0, 0, s -> s.length = 100);
+        LocomotiveDiesel first = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 75, 0);
+        EntityCoupleableRollingStock car = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.BOXCAR, EntityCoupleableRollingStock.class, 50, 0);
+        LocomotiveDiesel last = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 25, 0);
+        LocomotiveDiesel apart = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 5, 0);
+        TextFieldTests.couple(car, first);
+        // Turned round in the train
+        last.setCoupledUUID(EntityCoupleableRollingStock.CouplerType.BACK, car.getUUID());
+        car.setCoupledUUID(car.getCoupledUUID(EntityCoupleableRollingStock.CouplerType.FRONT) == null ? EntityCoupleableRollingStock.CouplerType.FRONT : EntityCoupleableRollingStock.CouplerType.BACK, last.getUUID());
+        Site.check(first.getTrain().size() == 3 && first.getDefinition().muliUnitCapable, "Train of " + first.getTrain().size());
+
+        Player player = new Player(site.player);
+        first.handleKeyPress(player, KeyTypes.REVERSER_UP, false);
+        first.handleKeyPress(player, KeyTypes.THROTTLE_UP, false);
+        Site.check(first.getReverser() == 1 && first.getThrottle() > 0, "Keys do nothing: " + first.getReverser() + " " + first.getThrottle());
+        Site.check(last.getThrottle() == first.getThrottle() && last.getReverser() == -1, "Last one has " + last.getThrottle() + " " + last.getReverser());
+        first.setTrainBrake(0.5f);
+        Site.check(last.getTrainBrakePos() == first.getTrainBrakePos() && last.getTrainBrakePos() > 0, "Last one brakes with " + last.getTrainBrakePos());
+        Site.check(apart.getThrottle() == 0 && apart.getReverser() == 0, "Another train follows");
+
+        // Each of them has its own engine
+        first.setTurnedOn(true);
+        Site.check(!last.isTurnedOn(), "Turned on as well");
+        last.setThrottle(0);
+        Site.check(first.getThrottle() == 0, "Does not follow the last one");
+        helper.succeed();
+    }
+
+    /** Cars get their light from a running locomotive */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
+    public void locomotivePowersTheTrain(GameTestHelper helper) {
+        Site site = new Site(helper, 100, 5);
+        site.track(0, 0, s -> s.length = 90);
+        LocomotiveDiesel loco = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 30, 0);
+        EntityCoupleableRollingStock car = MovementTests.behind(site, loco, StockTests.BOXCAR, EntityCoupleableRollingStock.class);
+        EntityCoupleableRollingStock apart = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.BOXCAR, EntityCoupleableRollingStock.class, 70, 0);
+        int[] lit = new int[2];
+        helper.runAfterDelay(20, () -> {
+            Site.check(!car.hasElectricalPower(), "Power without an engine");
+            withFuel(() -> loco.theTank.fill(new FluidStack(Fluid.LAVA, loco.getTankCapacity().MilliBuckets()), TransferContext.EXECUTE));
+            loco.setTurnedOn(true);
+        });
+        helper.onEachTick(() -> {
+            lit[0] += car.hasElectricalPower() ? 1 : 0;
+            lit[1] += apart.hasElectricalPower() ? 1 : 0;
+        });
+        helper.runAfterDelay(200, () -> {
+            Site.check(loco.getTrain().size() == 2 && lit[0] > 50, "Power for " + lit[0] + " ticks, train of " + loco.getTrain().size());
+            Site.check(lit[1] == 0, "Power without a connection");
+            loco.setTurnedOn(false);
+        });
+        helper.runAfterDelay(300, () -> {
+            Site.check(!car.hasElectricalPower(), "Power without the engine");
+            helper.succeed();
+        });
+    }
 }

@@ -57,7 +57,6 @@ Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: *
 
 | Nr. | Aufgabe | Dateien |
 |---|---|---|
-| T-16 | Diesellok: Verbrauch, Überhitzung, Mehrfachtraktion, elektrische Antriebe | `spiel/entity/LocomotiveDiesel.java`, `tests/StockTests.java` |
 | T-17 | Drehscheibe und Schiebebühne mit Fahrzeug darauf, Weichen und Drehscheibe über Redstone | `spiel/tile/TileRail.java`, `spiel/track/`, `tests/FeatureTests.java` |
 | T-18 | Flüssigkeit in einen Wagen laden | `spiel/tile/TileRailBase.java`, `tests/AugmentTests.java` |
 | T-19 | Fahrzeug aus Einzelteilen bauen, umlackieren, Handwagen fahren | `spiel/entity/EntityBuildableRollingStock.java`, `spiel/items/ItemPaintBrush.java`, `spiel/entity/HandCar.java` |
@@ -112,6 +111,7 @@ Die genannten Tests sind in allen 13 Versionen bestanden.
 | T-41 | Verknüpfte und zugweite Textfelder speichern | Der Server ändert dieselben Felder wie der Client und speichert sie. Jedes Fahrzeug hat eigene Kopien. Einzeln aufgestellte Fahrzeuge bekamen die Felder ihrer Bauart gar nicht, jetzt schon. Die Liste schon vergebener Nummern (`def.inputs`) gilt nur bis zum Neustart | `TextFieldTests.linkedFieldsAreStored`, `globalFieldsAreStoredInTheTrain`, `everyVehicleHasItsOwnText` |
 | T-14 | Steigungen, lange Züge, Zusammenstöße | Kein Fehler gefunden. Bremswege: `PhysicsTests` und T-10 | `MovementTests.locomotiveClimbs`, `longTrainStaysTogether` (16 Fahrzeuge), `carsCollide` |
 | T-15 | Dampflok vom kalten Kessel an | Unter 0,5 bar war die Zugkraft keine Zahl (`NaN`), jetzt 0. Die Zylinder werden auch ohne Kesseldruck leer. Der Kessel der K4 explodiert mit 20 mB Wasser. Mit 50 mB und mit 20 % Füllung leert ihn vorher das Überdruckventil. Die Formel ist dieselbe wie in `master` | `EngineTests.steamLocomotiveStartsCold`, `steamRunsOut`, `tenderSuppliesCoal`, `boilerExplodes`, `cylinderCocksReleaseSteam` |
+| T-16 | Diesellok: Verbrauch, Überhitzung, Mehrfachtraktion, Strom | Kein Fehler gefunden. Einen eigenen elektrischen Antrieb gibt es nicht, auch nicht in `master`, nur Strom für die Wagen | `EngineTests.dieselUsesFuel`, `dieselOverheats`, `multipleUnitsFollowTheFirst`, `locomotivePowersTheTrain` |
 
 ## Blockiert oder nicht relevant
 

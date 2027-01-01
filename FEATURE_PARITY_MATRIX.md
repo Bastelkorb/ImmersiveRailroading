@@ -79,7 +79,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Steigungen, lange Züge, Zusammenstöße | `entity/physics/Simulation.java`, `Consist.java` | gleich | Im Spiel getestet | `MovementTests.locomotiveClimbs`, `longTrainStaysTogether`, `carsCollide` | – |
 | Kuppeln | `entity/EntityCoupleableRollingStock.java` | gleich | Im Spiel getestet | `StockTests.locomotiveCouplesToCar` | – |
 | Diesellok | `entity/LocomotiveDiesel.java` | gleich | Im Spiel getestet | `StockTests.dieselDrives`, `ClientScenario` (driving) | – |
-| Verbrauch, Überhitzung, Mehrfachtraktion, elektrische Antriebe | `entity/LocomotiveDiesel.java` | gleich | Build erfolgreich | – | T-16 |
+| Verbrauch, Überhitzung, Mehrfachtraktion, elektrische Antriebe | `entity/LocomotiveDiesel.java` | gleich | Im Spiel getestet | `EngineTests.dieselUsesFuel`, `dieselOverheats`, `multipleUnitsFollowTheFirst`, `locomotivePowersTheTrain`. Einen elektrischen Antrieb gibt es in beiden nicht | – |
 | Dampflok: aufheizen, fahren, Wasser aus dem Tender | `entity/LocomotiveSteam.java`, `Tender.java` | gleich | Im Spiel getestet | `FeatureTests.boilerHeatsUp`, `ProductionTests.steamLocomotiveDrives`, `tenderSuppliesLocomotive` | – |
 | Dampfverbrauch | `entity/LocomotiveSteam.java`, 2 Sonderplätze | gleich, 3 Sonderplätze | Im Spiel getestet | `FeatureTests.steamUseFitsTheFirebox` | – |
 | Kohle aus dem Tender, Kesselexplosion, Zylinderhähne | `entity/LocomotiveSteam.java` | gleich | Im Spiel getestet | `EngineTests.steamLocomotiveStartsCold`, `steamRunsOut`, `tenderSuppliesCoal`, `boilerExplodes`, `cylinderCocksReleaseSteam` | – |
