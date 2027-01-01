@@ -51,12 +51,6 @@ Pfade: `spiel/` steht für `fabric/common/src/main/java/cam72cam/immersiverailro
 - **Dateien:** `spiel/entity/physics/SimulationState.java`, `Consist.java`, `spiel/registry/LocomotiveDefinition.java`, `spiel/library/PhysicalMaterials.java`, `spiel/entity/Locomotive.java`.
 - **Zu tun:** Bremsweg, Beschleunigung und Höchstgeschwindigkeit für drei Züge und zwei Spurweiten messen, Abweichungen beschreiben. Erst danach entscheiden, ob es eine Einstellung „wie Forge“ braucht. Hängt mit T-14 zusammen.
 
-### T-11 Alte Einstellung der Bremse übernehmen
-- **Art:** anders.
-- **Problem:** `instantBrakePressure` heißt jetzt `brakeMode`. Wer seine Einstellungsdatei aus der Forge-Version mitbringt, verliert den Wert ohne Hinweis.
-- **Dateien:** `spiel/Config.java`, `fabric/src/main/java/cam72cam/mod/config/`.
-- **Zu tun:** `instantBrakePressure = true` beim Laden als `INSTANT` lesen oder die Änderung in `fabric/README.md` nennen.
-
 ### T-12 Detektor reagiert später
 - **Art:** direkt.
 - **Problem:** Der Port vergisst ein Fahrzeug über dem Gleis erst nach 10 Ticks, um Flackern bei Verzögerungen zu vermeiden. `master` prüft genau. Schnelle Schaltungen mit Redstone können dadurch anders laufen.
@@ -126,6 +120,7 @@ Die genannten Tests sind in allen 13 Versionen bestanden.
 | T-06 | Alte und neue Klänge der Dampflok gleichzeitig | Abfrage aus `master` übernommen. `EntityRollingStock.createSound` gibt ohne Datei einen stummen Klang zurück, sonst wären Zylinder und Überdruckventil abgestürzt | `FeatureTests.ownSoundsReplaceSteamSounds`, angehört wurde nichts (T-26) |
 | T-07 | Anzeige der direkten Bremse bei Wagen | Wagen mit beiden Bremsen zeigen links die Handbremse (orange), rechts die direkte Bremse, in der Mitte den Bremszylinder. Wagen nur mit Handbremse sehen aus wie bisher (`hand_brake.caml`) | `FeatureTests.overlayShowsTheBrakesOfCars`, Bilder aus dem Client in 1.21.1. Verstellen mit der Maus ungeprüft (T-21) |
 | T-09 | Gleise mit Bett schmelzen ständig „Schnee“ | Grenze `getMinSnowLayers()` aus `master` übernommen. Betrifft nur Welten, in denen `snowMeltRate` nicht 0 ist | `TrackTests.onlySnowAboveTheBedMelts` |
+| T-11 | Alte Einstellung der Bremse übernehmen | `Instant Brake Pressure=true` wird als `Brake Mode=INSTANT` gelesen, wenn `Brake Mode` in der Datei fehlt | Unit-Test `ConfigFileTest` |
 
 ## Blockiert oder nicht relevant
 

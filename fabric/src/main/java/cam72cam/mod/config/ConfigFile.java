@@ -137,6 +137,15 @@ public class ConfigFile {
         double max();
     }
 
+    /** An option that this one has replaced, which older files still contain. It only counts if the new one is missing. */
+    @Retention(RetentionPolicy.RUNTIME)
+    public @interface Replaces {
+        /** Name of the old option */
+        String value();
+        /** Old and new value, such as "true=FAST". The option stays as it is for all others. */
+        String[] values();
+    }
+
 
     abstract static class Property {
         protected abstract <A extends Annotation> A getAnnotation(Class<A> cls);
@@ -258,6 +267,20 @@ public class ConfigFile {
             }
         }
 
+        /** @param value Of the option that this one has replaced */
+        void readReplaced(String value) {
+            for (String pair : getAnnotation(Replaces.class).values()) {
+                String[] values = pair.split("=", 2);
+                if (values[0].equals(value)) {
+                    try {
+                        field.set(null, decode(field.getType(), values[1]));
+                    } catch (IllegalAccessException e) {
+                        ModCore.catching(e, "Error reading field " + field);
+                    }
+                }
+            }
+        }
+
         @Override
         protected List<String> write() {
             List<String> lines = new ArrayList<>(getFormattedComment());
@@ -348,6 +371,17 @@ public class ConfigFile {
         @Override
         protected void read(List<String> lines) {
             lines.remove(0);
+            Set<Property> found = new HashSet<>();
+            Map<PropertyField, String> replaced = new HashMap<>();
+            readOptions(lines, found, replaced);
+            replaced.forEach((prop, value) -> {
+                if (!found.contains(prop)) {
+                    prop.readReplaced(value);
+                }
+            });
+        }
+
+        private void readOptions(List<String> lines, Set<Property> found, Map<PropertyField, String> replaced) {
             while (!lines.isEmpty()) {
                 String line = lines.get(0);
 
@@ -369,6 +403,7 @@ public class ConfigFile {
                     }
                 }
                 if (prop != null) {
+                    found.add(prop);
                     prop.read(lines);
                 } else {
                     // Unknown, having to skip
@@ -389,6 +424,13 @@ public class ConfigFile {
                     } else {
                         // Single line
                         lines.remove(0);
+                        String[] option = line.split("=", 2);
+                        for (Property p : properties) {
+                            Replaces old = p.getAnnotation(Replaces.class);
+                            if (old != null && option.length == 2 && key.length() >= 2 && old.value().equals(key.substring(2))) {
+                                replaced.put((PropertyField) p, option[1]);
+                            }
+                        }
                     }
                 }
             }

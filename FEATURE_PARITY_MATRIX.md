@@ -85,7 +85,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Kohle aus dem Tender, Kesselexplosion, Zylinderhähne | `entity/LocomotiveSteam.java` | gleich | Build erfolgreich | – | T-15 |
 | Brennstoffbehälter bleiben erhalten (#1710) | `util/BurnUtil.java` | gleich | Bereits vorhanden | Commit 027ec06e ist in der Basis, Aufruf `BurnUtil.consume` vorhanden | – |
 | Entkuppeln im Rangiermodus | `entity/EntityCoupleableRollingStock.java` | gleich | Bereits vorhanden | Commit 353ebb01 ist in der Basis | – |
-| Bremsart | `Config.java`: `instantBrakePressure` | `Config.java`: `brakeMode` | Teilweise portiert | Alte Einstellung wird nicht übernommen | T-11 |
+| Bremsart | `Config.java`: `instantBrakePressure` | `Config.java`: `brakeMode`, übernimmt die alte Einstellung | Bereits vorhanden | Unit-Test `ConfigFileTest` | – |
 | Handbremse, dynamische Bremse, Sanden, Hauptluftbehälter | nicht in `master` | `entity/Locomotive.java`, `EntityMoveableRollingStock.java` | Build erfolgreich | – | T-10, T-14 |
 | Ruhige Bewegung beim Mitspieler | `entity/physics/chrono/` | gleich, Uhr gleichmäßiger | Im Spiel getestet | `ClientScenario` (sees movement), Unit-Test `ClientChronoStateTest` | – |
 
