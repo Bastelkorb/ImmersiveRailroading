@@ -93,6 +93,15 @@ public class ClientScenario implements ClientModInitializer {
                 case "guest" -> guest();
                 case "watcher" -> watcher();
                 case "gallery" -> gallery();
+                case "walk" -> {
+                    createWorld();
+                    new WalkScenario(this, stock).run();
+                }
+                case "hill" -> {
+                    createWorld();
+                    WalkScenario hill = new WalkScenario(this, stock);
+                    step("hill and curve", hill::hill);
+                }
                 case "gametests" -> gametests();
                 default -> play();
             }
@@ -117,6 +126,13 @@ public class ClientScenario implements ClientModInitializer {
     private void prepare() throws Exception {
         client(() -> {
             mc.options.pauseOnLostFocus = false;
+            // Somebody may be typing when the window opens in front of their work. No keyboard has these keys.
+            int code = 240;
+            for (var key : List.of(mc.options.forwardKey, mc.options.backKey, mc.options.leftKey, mc.options.rightKey, mc.options.jumpKey, mc.options.sneakKey, mc.options.sprintKey,
+                    mc.options.inventoryKey, mc.options.dropKey, mc.options.chatKey, mc.options.commandKey)) {
+                key.setCode(code++);
+            }
+            net.minecraft.client.option.KeyBinding.updateKeysByCode();
             mc.options.field_15878 = net.minecraft.class_3319.NONE;
             mc.options.viewDistance = 8;
             mc.options.setSoundVolume(net.minecraft.client.sound.SoundCategory.MASTER, 0.05f);
@@ -240,6 +256,28 @@ public class ClientScenario implements ClientModInitializer {
             shot("guest_drives");
         });
 
+        if (client(() -> mc.world.playerEntities.stream().anyMatch(player -> player.getGameProfile().getName().equals("Watcher")))) {
+            step("sees passenger walk", () -> {
+                waitFor("passenger", 60, () -> client(() -> passenger() != null));
+                java.util.Set<Long> places = new java.util.TreeSet<>();
+                Vec3d last = client(this::passenger);
+                double jump = 0;
+                long end = System.currentTimeMillis() + 15000;
+                while (System.currentTimeMillis() < end) {
+                    Vec3d now = client(this::passenger);
+                    if (now != null) {
+                        jump = Math.max(jump, now.distanceTo(last));
+                        places.add(Math.round(now.z));
+                        last = now;
+                    }
+                    sleep(50);
+                }
+                LOGGER.info("SCENARIO the passenger has been at {} m, largest jump {}", places, jump);
+                check(places.size() > 4, "The passenger has only been at " + places);
+                check(jump < 0.9, "The passenger jumps by " + jump);
+            });
+        }
+
         step("sees new track", () -> waitFor("track", 30, () -> client(() -> World.get(mc.world).getBlockEntity(new Vec3i(45, Site.GRASS + 1, 12), TileRailBase.class) != null)));
         sleep(3000);
         leaveWorld();
@@ -257,8 +295,28 @@ public class ClientScenario implements ClientModInitializer {
             shot("watcher_sees_driver");
             check(loco.isTurnedOn() && loco.getThrottle() > 0, "Client does not know: on " + loco.isTurnedOn() + ", throttle " + loco.getThrottle());
         });
+        step("walks in the coach", () -> new WalkScenario(this, stock).guest());
+        client(() -> {
+            net.minecraft.client.option.KeyBinding.setKeyPressed(mc.options.sneakKey.getCode(), true);
+            return null;
+        });
+        step("gets off", () -> waitFor("ground", 20, () -> mc.player.getVehicle() == null));
+        client(() -> {
+            net.minecraft.client.option.KeyBinding.setKeyPressed(mc.options.sneakKey.getCode(), false);
+            return null;
+        });
         step("driver leaves", () -> waitFor("empty seat", 90, () -> client(() -> loco.getPassengerCount() == 0)));
         leaveWorld();
+    }
+
+    /** Where the other player is in the coach, as this client knows it */
+    private Vec3d passenger() {
+        for (var player : mc.world.playerEntities) {
+            if (player.getGameProfile().getName().equals("Watcher") && new cam72cam.mod.entity.Player(player).getRiding() instanceof EntityRollingStock coach) {
+                return new Vec3d(player.x, player.y, player.z).subtract(coach.getPosition()).rotateYaw(coach.getRotationYaw());
+            }
+        }
+        return null;
     }
 
     private List<LocomotiveDiesel> guestLocos() {
@@ -394,7 +452,7 @@ public class ClientScenario implements ClientModInitializer {
     private void gametests() throws Exception {
         createWorld();
         failures += cam72cam.immersiverailroading.gametest.framework.GameTestRunner.run(mc.getServer(), mc.getServer().getPlayerManager().getPlayers().get(0).getServerWorld(),
-                RegistryTests.class, TrackTests.class, StockTests.class, FeatureTests.class, AugmentTests.class, ProductionTests.class).get(15, java.util.concurrent.TimeUnit.MINUTES);
+                RegistryTests.class, TrackTests.class, StockTests.class, PhysicsTests.class, FeatureTests.class, AugmentTests.class, ProductionTests.class).get(15, java.util.concurrent.TimeUnit.MINUTES);
     }
 
     private void play() throws Exception {
@@ -786,11 +844,11 @@ public class ClientScenario implements ClientModInitializer {
         }
     }
 
-    private interface Action {
+    interface Action {
         void run() throws Exception;
     }
 
-    private void step(String name, Action action) {
+    void step(String name, Action action) {
         try {
             LOGGER.info("SCENARIO step {}", name);
             action.run();
@@ -800,17 +858,17 @@ public class ClientScenario implements ClientModInitializer {
         }
     }
 
-    private static void check(boolean condition, String message) {
+    static void check(boolean condition, String message) {
         if (!condition) {
             throw new IllegalStateException(message);
         }
     }
 
-    private <T> T client(Supplier<T> action) {
+    <T> T client(Supplier<T> action) {
         return com.google.common.util.concurrent.Futures.getUnchecked(mc.execute(action::get));
     }
 
-    private <T> T server(Function<Site, T> action) {
+    <T> T server(Function<Site, T> action) {
         return com.google.common.util.concurrent.Futures.getUnchecked(mc.getServer().method_10815(() -> {
             ServerPlayerEntity player = mc.getServer().getPlayerManager().getPlayers().get(0);
             // Grass of the flat world
@@ -828,7 +886,7 @@ public class ClientScenario implements ClientModInitializer {
         }));
     }
 
-    private void look(double x, double y, double z, float yaw, float pitch) throws InterruptedException {
+    void look(double x, double y, double z, float yaw, float pitch) throws InterruptedException {
         server(site -> {
             site.player.equipStack(Hand.MAIN_HAND, net.minecraft.item.ItemStack.EMPTY);
             site.player.abilities.flying = true;
@@ -839,7 +897,7 @@ public class ClientScenario implements ClientModInitializer {
         sleep(1500);
     }
 
-    private void shot(String name) throws InterruptedException {
+    void shot(String name) throws InterruptedException {
         client(() -> {
             net.minecraft.client.util.ScreenshotUtils.method_12154(mc.runDirectory, name + ".png", mc.width, mc.height, mc.getFramebuffer());
             return null;
@@ -847,11 +905,11 @@ public class ClientScenario implements ClientModInitializer {
         sleep(300);
     }
 
-    private static void sleep(int millis) throws InterruptedException {
+    static void sleep(int millis) throws InterruptedException {
         Thread.sleep(millis);
     }
 
-    private void waitFor(String what, int seconds, BooleanSupplier condition) throws InterruptedException {
+    void waitFor(String what, int seconds, BooleanSupplier condition) throws InterruptedException {
         long end = System.currentTimeMillis() + seconds * 1000L;
         while (!condition.getAsBoolean()) {
             if (System.currentTimeMillis() > end) {

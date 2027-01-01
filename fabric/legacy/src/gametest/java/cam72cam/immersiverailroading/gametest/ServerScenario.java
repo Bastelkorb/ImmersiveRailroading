@@ -2,6 +2,7 @@ package cam72cam.immersiverailroading.gametest;
 
 import cam72cam.immersiverailroading.Config;
 import cam72cam.immersiverailroading.IRItems;
+import cam72cam.immersiverailroading.entity.EntityCoupleableRollingStock;
 import cam72cam.immersiverailroading.entity.LocomotiveDiesel;
 import cam72cam.mod.world.World;
 import net.fabricmc.api.DedicatedServerModInitializer;
@@ -64,15 +65,37 @@ public class ServerScenario implements DedicatedServerModInitializer {
             Config.ConfigBalance.FuelRequired = false;
             Site.setTime(server.getWorld(0), 6000);
             Site site = site("Driver");
-            site.track(0, 0, s -> s.length = 120);
-            LocomotiveDiesel placed = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 40, 0);
+            site.track(0, 0, s -> s.length = 600);
+            LocomotiveDiesel placed = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 60, 0);
             placed.setTrainBrake(0);
             placed.setIndependentBrake(0);
             placed.setHandBrake(0);
             placed.setReverser(1);
-            put("Watcher", 48, Site.GRASS + 5, -18, 0, 10);
-            put("Driver", placed.getPosition().x, Site.GRASS + 2, -3.5, 0, 0);
+            put("Watcher", 68, Site.GRASS + 5, -18, 0, 10);
             return placed;
+        });
+        EntityCoupleableRollingStock coach = call(() -> site("Driver").stock(IRItems.ITEM_ROLLING_STOCK, "rolling_stock/passenger/p70coach1.json", EntityCoupleableRollingStock.class,
+                (int) (loco.getPosition().x - loco.getDefinition().getLength(loco.gauge) / 2 - Site.definition("rolling_stock/passenger/p70coach1.json").getLength(loco.gauge) / 2 - 2), 0));
+        // Back to the coach, then wait for the driver
+        call(() -> {
+            loco.setTurnedOn(true);
+            loco.setReverser(-1);
+            loco.setThrottle(0.3f);
+            return null;
+        });
+        waitFor("coupler", 60, () -> coach.isCoupled(EntityCoupleableRollingStock.CouplerType.FRONT));
+        call(() -> {
+            loco.setThrottle(0);
+            loco.setTrainBrake(1);
+            return null;
+        });
+        Thread.sleep(3000);
+        call(() -> {
+            loco.setTrainBrake(0);
+            loco.setReverser(1);
+            loco.setTurnedOn(false);
+            put("Driver", loco.getPosition().x, Site.GRASS + 2, -3.5, 0, 0);
+            return null;
         });
         double start = loco.getPosition().x;
         waitFor("driver in the cab", 60, () -> loco.getPassengerCount() == 1);
@@ -83,7 +106,13 @@ public class ServerScenario implements DedicatedServerModInitializer {
             put("Watcher", 48, Site.GRASS + 5, -18, 0, 10);
             return null;
         });
-        waitFor("players leave", 120, () -> server.getCurrentPlayerCount() == 0);
+        call(() -> {
+            player("Watcher").abilities.flying = false;
+            player("Watcher").sendAbilitiesUpdate();
+            player("Watcher").startRiding(coach.internal, true);
+            return null;
+        });
+        waitFor("players leave", 180, () -> server.getCurrentPlayerCount() == 0);
         call(() -> {
             check(loco.internal.isAlive() && loco.getPassengerCount() == 0, "Locomotive is gone or still has a passenger");
             loco.setThrottle(0);

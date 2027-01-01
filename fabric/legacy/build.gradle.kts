@@ -207,6 +207,8 @@ fun finished(task: String, folder: String, scenario: String, vararg arguments: S
     jvmArgs.addAll(*arguments)
 }
 finished("runFinishedJar", "finished", "true")
+finished("runWalkTest", "walktest", "walk")
+finished("runHillTest", "hilltest", "hill")
 finished("runMixinTest", "mixins", "mixins")
 finished("runGalleryTest", "gallerytest", "gallery", "-Dimmersiverailroading.gallery=${findProperty("gallery") ?: ""}")
 val runGametest = finished("runGametest", "gametest", "gametests",

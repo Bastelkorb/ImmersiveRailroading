@@ -169,6 +169,9 @@ loom {
         scenario("guestTest", "Guest Test", "guest", "--username", "Driver")
         // Joins the same game and only looks at it
         scenario("watcherTest", "Watcher Test", "watcher", "--username", "Watcher")
+        // Walks through a moving train and measures every frame
+        scenario("walkTest", "Walk Test", "walk")
+        scenario("hillTest", "Hill Test", "hill")
         // Applies all mixins and ends again, takes a few seconds
         scenario("mixinTest", "Mixin Test", "mixins")
         // Pictures of all stock with every texture, or only of some: -Pgallery=class_38,br01

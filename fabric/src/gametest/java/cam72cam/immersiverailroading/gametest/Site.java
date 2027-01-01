@@ -6,7 +6,6 @@ import cam72cam.immersiverailroading.items.nbt.RailSettings;
 import cam72cam.immersiverailroading.registry.DefinitionManager;
 import cam72cam.immersiverailroading.registry.EntityRollingStockDefinition;
 import cam72cam.immersiverailroading.tile.TileRailBase;
-import cam72cam.immersiverailroading.library.TrackDirection;
 import cam72cam.immersiverailroading.track.BuilderBase;
 import cam72cam.immersiverailroading.track.TrackBase;
 import cam72cam.immersiverailroading.util.PlacementInfo;
@@ -167,7 +166,7 @@ class Site {
         check(result.consumesAction(), "Blueprint: " + result);
         if (rail(x, 1, z) == null) {
             // Tell why
-            PlacementInfo placement = new PlacementInfo(new Vec3d(0.5, 0, 0.5), TrackDirection.NONE, EAST, null);
+            PlacementInfo placement = new PlacementInfo(blueprint, EAST, new Vec3d(0.5, 0, 0.5), true, false);
             BuilderBase builder = new RailInfo(blueprint, placement, null).getBuilder(world, new Vec3i(ground.offset(x, 1, z)));
             for (TrackBase track : builder.getTracksForRender()) {
                 if (!track.canPlaceTrack()) {

@@ -10,6 +10,7 @@
       "cam72cam.immersiverailroading.gametest.RegistryTests",
       "cam72cam.immersiverailroading.gametest.TrackTests",
       "cam72cam.immersiverailroading.gametest.StockTests",
+      "cam72cam.immersiverailroading.gametest.PhysicsTests",
       "cam72cam.immersiverailroading.gametest.FeatureTests",
       "cam72cam.immersiverailroading.gametest.AugmentTests",
       "cam72cam.immersiverailroading.gametest.ProductionTests"
