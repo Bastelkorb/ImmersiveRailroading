@@ -340,14 +340,18 @@ public class ClientScenario implements ClientModInitializer {
                 waitFor("passenger", 60, () -> client(() -> passenger() != null));
                 java.util.Set<Long> places = new java.util.TreeSet<>();
                 Vec3d last = client(this::passenger);
+                long lastTick = client(() -> mc.level.getGameTime());
                 double jump = 0;
                 long end = System.currentTimeMillis() + 15000;
                 while (System.currentTimeMillis() < end) {
                     Vec3d now = client(this::passenger);
+                    long tick = client(() -> mc.level.getGameTime());
                     if (now != null) {
-                        jump = Math.max(jump, now.distanceTo(last));
+                        // What someone walks while this client has been too slow to look is no jump
+                        jump = Math.max(jump, now.distanceTo(last) - 0.22 * Math.max(0, tick - lastTick - 2));
                         places.add(Math.round(now.z));
                         last = now;
+                        lastTick = tick;
                     }
                     sleep(50);
                 }
