@@ -458,7 +458,8 @@ tasks.register<TestedClient>("runShaderTest") {
     javaLauncher = gameLauncher
     runDir = rootProject.file("run/$minecraft/shadertest")
     outputs.upToDateWhen { false }
-    jvmArgs.add("-Dimmersiverailroading.scenario=true")
+    // Only the windows with -Pscenario=glass
+    jvmArgs.add("-Dimmersiverailroading.scenario=${findProperty("scenario") ?: "true"}")
 }
 
 // Trains of the previous run would still be there otherwise
