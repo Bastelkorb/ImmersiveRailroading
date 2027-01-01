@@ -1,0 +1,50 @@
+{
+  "repository": "https://github.com/Jeronimo97/ImmersiveRailroading",
+  "reviewed": "2027-01-01",
+  "base": {
+    "branch": "lua-steam",
+    "commit": "0c4381768f6bcdb9454ba3951a348aa0ff3cc6c5"
+  },
+  "branches": {
+    "feat/braking-sim": "8b88aa7a8c9791d1d0e82c864dd6ed407e3a0804",
+    "feat/steam-engine-gui": "5ef548b171ce4c8d94e9ad21e39c55678fc758a6",
+    "feat/steam-physics": "08fbc07c78d0af965d51b2ee94244402712998b2",
+    "feat/turntable-track": "c739425c8cad5c2db8c3bf68c251556b5819ac2b",
+    "lua-steam": "0c4381768f6bcdb9454ba3951a348aa0ff3cc6c5",
+    "master": "0cf88cce5012ce3e9c64e063bee936c7679e0de8",
+    "original-master": "ccdc1d5b70a7ed05f608555226ffedba369ab3ff",
+    "test/my-features-on-master-stuff-performance": "9d3568d02ba6d145e08668fe773ee5bddd68bc1b",
+    "test/physic-features": "4167643ace510760db57cc7656290df8ea776c95",
+    "testbuild": "e7314cd22cf09dea23a6d12cc662b1a8008134f1",
+    "testing": "8853b84f553a64d645734e01026d4f2dab180331"
+  },
+  "last_tag": "v12",
+  "tags": [
+    "v10",
+    "v21",
+    "v22",
+    "v23",
+    "v34",
+    "v35",
+    "v36",
+    "v38",
+    "v40",
+    "v44",
+    "v46",
+    "v48",
+    "v49",
+    "v50",
+    "v4",
+    "v5",
+    "v6",
+    "v7",
+    "v8",
+    "v9",
+    "v11",
+    "v12"
+  ],
+  "last_release": {
+    "tag": "v12",
+    "published": "2026-12-31T13:24:39Z"
+  }
+}
