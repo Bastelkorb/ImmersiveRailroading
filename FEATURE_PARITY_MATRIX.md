@@ -93,8 +93,8 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 
 | Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
 |---|---|---|---|---|---|
-| Laufen im Wagen (NavMesh) | `util/floor/NavMesh.java` | gleich, die Wände aus der Modellgeometrie sind wieder entfernt | Im Spiel getestet | `StockTests.passengersStayInside`, `WalkScenario` in 1.21.1 und 26.3 | T-01 |
-| Türen, Wechsel in den nächsten Wagen | `entity/EntityRidableRollingStock.java`, `model/part/Door.java` | gleich, Bewegung läuft zuerst beim Spieler und wird vom Server geprüft | Im Spiel getestet | `StockTests.openDoorsAreFree` (alle Fahrzeuge, 1.21.1), `WalkScenario` (closed doors, next car, through the moving train) in 1.21.1 und 26.3 | T-01 |
+| Laufen im Wagen (NavMesh) | `util/floor/NavMesh.java` | gleich, die Wände aus der Modellgeometrie sind wieder entfernt | Im Spiel getestet | `StockTests.passengersStayInside`, `WalkScenario` in allen 13 Versionen | T-01 |
+| Türen, Wechsel in den nächsten Wagen | `entity/EntityRidableRollingStock.java`, `model/part/Door.java` | gleich, Bewegung läuft zuerst beim Spieler und wird vom Server geprüft | Im Spiel getestet | `StockTests.openDoorsAreFree` (alle Fahrzeuge), `WalkScenario` (closed doors, next car, through the moving train) in allen 13 Versionen | T-01 |
 | Bewegung im fahrenden Zug | `entity/EntityRidableRollingStock.java` | gleich, umgebaut | Im Spiel getestet | `WalkScenario` (stand while driving, walk while driving, hill and curve). **In Arbeit** | T-01 |
 | Fahrgäste folgen Neigung und Steigung (#1729) | `entity/EntityRidableRollingStock.java` | gleich | Bereits vorhanden | Commit dc68d6d9 ist in der Basis | T-01 |
 | Ein- und Aussteigen, Sitze | `model/part/Seat.java` | gleich | Im Spiel getestet | `StockTests.passengersStayInside`, `ClientScenario` (riding), `WalkScenario` (get off) | – |
@@ -104,8 +104,8 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
 |---|---|---|---|---|---|
 | Modelle, Texturen, Lackierungen | `model/`, `render/` | gleich, Zeichnen über `mod/render/` | Im Spiel getestet | `ClientScenario` (stock) und Bildergalerie aller 52 Fahrzeuge | – |
-| Glas und durchscheinende Teile | `model/StockModel.java` | gleich | Teilweise portiert | **In Arbeit** (`fabric/transparent-parts`) | T-02 |
-| Durchscheinende Teile ab 26.3 mit verbesserter Transparenz | – | `fabric/src/since26.3/` | Fehlerhaft implementiert | Bekanntes Problem in `SUPPORTED_VERSIONS.md` | T-23 |
+| Glas und durchscheinende Teile | `model/StockModel.java` (Stand f7d91a22, in `master` seit cc332dcb fehlerhaft) | `mod/render/common/TransparentParts.java`, `model/ModelState.java` | Funktional getestet | `GlassScenario` in allen 13 Versionen: außen, innen, schräg, vor Wasser, als Gegenstand | T-22 |
+| Durchscheinende Teile ab 26.3 mit verbesserter Transparenz | – | `mod/render/common/TransparentParts.java` | Funktional getestet | `GlassScenario` in 26.3 und 26.4.1 | – |
 | Räder, Gestänge, Steuerungen, Animationen | `model/part/`, `model/animation/` | gleich | Bereits vorhanden | Codevergleich, Bilder zeigen nur Standbilder | – |
 | Scheinwerfer | `model/part/LightFlare.java` | gleich, Licht über `mod/render/Light.java` | Im Spiel getestet | `ClientScenario` (lights) mit LambDynamicLights | – |
 | Shaderpakete mit Iris | Universal Mod Core | `mod/mixin/feat/iris_pbr` | Build erfolgreich | Nur ohne Shaderpaket gestartet | T-22 |

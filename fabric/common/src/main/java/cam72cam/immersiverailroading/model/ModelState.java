@@ -5,7 +5,6 @@ import cam72cam.immersiverailroading.entity.EntityMoveableRollingStock;
 import cam72cam.immersiverailroading.library.ModelComponentType;
 import cam72cam.immersiverailroading.model.components.ModelComponent;
 import cam72cam.mod.render.common.ModelRenderer;
-import cam72cam.mod.render.opengl.BlendMode;
 import cam72cam.mod.render.opengl.RenderState;
 import util.Matrix4;
 
@@ -244,8 +243,6 @@ public class ModelState {
         }
     }
 
-    private static final BlendMode ALPHA_BLEND = new BlendMode(BlendMode.GL_SRC_ALPHA, BlendMode.GL_ONE_MINUS_SRC_ALPHA);
-
     private static class GroupState {
         Matrix4 matrix = null;
         Float blockLight = null;
@@ -271,6 +268,18 @@ public class ModelState {
             this.blockLight = null;
             this.skyLight = null;
             this.transparent = false;
+        }
+    }
+
+    /** Draws groups of a model that is not part of a vehicle on the track, such as an item */
+    public static void enqueue(ModelRenderer.Binding binding, Collection<String> groups) {
+        Opacity sorted = new Opacity();
+        for (String group : groups) {
+            sorted.add(ModelComponent.isTransparent(group), group);
+        }
+        binding.enqueueOpaque(sorted.opaque);
+        if (!sorted.transparent.isEmpty() && ConfigGraphics.RenderSemiTransparentParts) {
+            binding.enqueueTransparent(sorted.transparent);
         }
     }
 

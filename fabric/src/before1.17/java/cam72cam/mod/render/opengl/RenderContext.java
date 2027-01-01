@@ -30,6 +30,14 @@ public class RenderContext {
     private RenderContext() {
     }
 
+    /** The game leaves out everything that is not at least half opaque while it draws entities, which glass often is */
+    public static With blended() {
+        int function = GL11.glGetInteger(GL11.GL_ALPHA_TEST_FUNC);
+        float reference = GL11.glGetFloat(GL11.GL_ALPHA_TEST_REF);
+        GL11.glAlphaFunc(GL11.GL_GREATER, 1 / 255f);
+        return () -> GL11.glAlphaFunc(function, reference);
+    }
+
     public static With apply(RenderState state) {
         List<Runnable> restore = new ArrayList<>();
 

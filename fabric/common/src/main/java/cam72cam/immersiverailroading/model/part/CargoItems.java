@@ -5,6 +5,7 @@ import cam72cam.immersiverailroading.entity.Freight;
 import cam72cam.immersiverailroading.items.ItemRollingStock;
 import cam72cam.immersiverailroading.items.ItemRollingStockComponent;
 import cam72cam.immersiverailroading.library.ModelComponentType;
+import cam72cam.immersiverailroading.model.ModelState;
 import cam72cam.immersiverailroading.model.components.ComponentProvider;
 import cam72cam.immersiverailroading.model.components.ModelComponent;
 import cam72cam.mod.entity.boundingbox.IBoundingBox;
@@ -145,7 +146,7 @@ public class CargoItems {
                                 ModelConfig cfg = new ModelConfig().variant(data.texture);
                                 ModelRenderer renderer = ModelRenderer.getRendererFor(data.def.getModel().model);
                                 try (ModelRenderer.Binding binder = renderer.bind(cfg, s)) {
-                                    binder.enqueueTransparent(data.def.itemGroups);
+                                    ModelState.enqueue(binder, data.def.itemGroups);
                                 }
                             });
                             renderSlot++;
@@ -173,7 +174,7 @@ public class CargoItems {
                                 ModelConfig cfg = new ModelConfig().variant(data.texture);
                                 ModelRenderer renderer = ModelRenderer.getRendererFor(data.def.getModel().model);
                                 try (ModelRenderer.Binding binder = renderer.bind(cfg, s)) {
-                                    binder.enqueueTransparent(data.def.itemGroups);
+                                    ModelState.enqueue(binder, groups);
                                 }
                             });
                             renderSlot++;

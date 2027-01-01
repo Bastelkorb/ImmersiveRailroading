@@ -172,6 +172,8 @@ loom {
         // Walks through a moving train and measures every frame
         scenario("walkTest", "Walk Test", "walk")
         scenario("hillTest", "Hill Test", "hill")
+        // Windows of vehicles from outside and inside
+        scenario("glassTest", "Glass Test", "glass")
         // Applies all mixins and ends again, takes a few seconds
         scenario("mixinTest", "Mixin Test", "mixins")
         // Pictures of all stock with every texture, or only of some: -Pgallery=class_38,br01

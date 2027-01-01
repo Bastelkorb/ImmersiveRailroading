@@ -113,6 +113,10 @@ public class ClientScenario implements ClientModInitializer {
                     createWorld();
                     new WalkScenario(this, stock).run();
                 }
+                case "glass" -> {
+                    createWorld();
+                    new GlassScenario(this, stock).run();
+                }
                 case "hill" -> {
                     createWorld();
                     WalkScenario hill = new WalkScenario(this, stock);
@@ -306,7 +310,8 @@ public class ClientScenario implements ClientModInitializer {
 
     private void guest() throws Exception {
         join();
-        waitFor("locomotive", 180, () -> !guestLocos().isEmpty() && mc.player.distanceTo(guestLocos().getFirst().internal) < 15);
+        // The server also moves the player next to the track while it builds and couples the train, which is too early to get on
+        waitFor("locomotive", 180, () -> !guestLocos().isEmpty() && mc.player.distanceTo(guestLocos().getFirst().internal) < 15 && Math.abs(new cam72cam.mod.entity.Player(mc.player).getPosition().z + 3.5) < 0.5);
         LocomotiveDiesel loco = guestLocos().getFirst();
         sleep(1500);
 
@@ -733,8 +738,10 @@ public class ClientScenario implements ClientModInitializer {
                     check(hit.getId() == current.internal.getId(), "Clicked " + hit + " instead of " + current.internal + ", in " + mc.player.getVehicle());
                     // Like a real click. The mod takes over when the game itself finds the middle of the vehicle too far away
                     client(() -> {
-                        boolean vanilla = cam72cam.mod.event.ClientEvents.Hooks.click(1, true);
-                        cam72cam.mod.event.ClientEvents.Hooks.click(1, false);
+                        // The number of the button is not the same in all versions
+                        int button = mc.options.keyUse.getDefaultKey().getValue();
+                        boolean vanilla = cam72cam.mod.event.ClientEvents.Hooks.click(button, true);
+                        cam72cam.mod.event.ClientEvents.Hooks.click(button, false);
                         return vanilla ? interact(hit) : null;
                     });
                     sleep(1200);

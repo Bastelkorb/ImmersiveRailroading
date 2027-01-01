@@ -17,11 +17,9 @@ Pfade: `spiel/` steht für `fabric/common/src/main/java/cam72cam/immersiverailro
 | Nr. | Aufgabe | Wo | Hängt ab von |
 |---|---|---|---|
 | T-01 | Bodensystem zurück auf das NavMesh der Forge-Version, dazu Türen, Wagenwechsel und Bewegung im fahrenden Zug | Hauptsitzung, Zweig `fabric/multiversion` | – |
-| T-02 | Glas und durchscheinende Teile | Zweig `fabric/transparent-parts` | – |
 
-**T-01:** `spiel/entity/EntityRidableRollingStock.java`, `spiel/registry/EntityRollingStockDefinition.java`, `spiel/util/floor/`. Die Bewegung im fahrenden Zug ist laut Auftrag in allen 13 Versionen mit `WalkScenario` geprüft. Der Umbau ist fertig und besteht `WalkScenario` in 1.21.1 und 26.3, die übrigen Versionen müssen noch wiederholt werden.
+**T-01:** `spiel/entity/EntityRidableRollingStock.java`, `spiel/registry/EntityRollingStockDefinition.java`, `spiel/util/floor/`. Die Bewegung im fahrenden Zug ist laut Auftrag in allen 13 Versionen mit `WalkScenario` geprüft. Der Umbau ist fertig und besteht `WalkScenario` in allen 13 Versionen (01.01.2027).
 
-**T-02:** Betrifft das Rendering der Modelle in `spiel/model/` und `fabric/src/main/java/cam72cam/mod/render/`. T-22 und T-23 bauen darauf auf.
 
 ## Priorität 1: Fehler und Sicherheit
 
@@ -65,7 +63,6 @@ Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: *
 |---|---|---|
 | T-21 | Echte Tastendrücke, Hebel mit der Maus, Funkfernsteuerung, Gegenstände in Menüs verschieben | `spiel/entity/ClientPartDragging.java`, `spiel/remote_control/`, `fabric/src/main/java/cam72cam/mod/input/` |
 | T-22 | Iris mit Shaderpaket, Lichter bei Nacht, viele Fahrzeuge gleichzeitig. Nach T-02 | `fabric/src/main/java/cam72cam/mod/mixin/feat/iris_pbr`, `mod/render/Light.java` |
-| T-23 | Ab 26.3 mit „verbesserter Transparenz“ werden durchscheinende Teile deckend gezeichnet. Art: Adapter. Nach T-02 | `fabric/src/since26.3/` |
 | T-26 | Klang, Lautstärke und Entfernung anhören. Nach T-06 und T-08 | `spiel/sound/`, `fabric/src/main/java/cam72cam/mod/sound/` |
 | T-27 | Ereignisse an Computer von CC:Tweaked | `fabric/src/main/java/cam72cam/immersiverailroading/thirdparty/ComputerCraft.java` |
 | T-28 | Leitungen und Behälter anderer Mods | `fabric/src/main/java/cam72cam/mod/platform/transfer/` |
@@ -81,7 +78,7 @@ Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: *
 
 ### T-30 Täglichen Abgleich einschalten
 - **Art:** nur Einstellungen, keine Forge-Änderung.
-- **Problem:** Zeitpläne laufen nur vom Standardzweig `master`, dort fehlt der Ablauf. Issues sind im Repository abgeschaltet.
+- **Problem:** Der Ablauf liegt seit dem 01.01.2027 auf `master` und läuft nach Zeitplan. Issues sind im Repository abgeschaltet, deshalb steht der Bericht bisher nur in der Zusammenfassung des Laufs.
 - **Zu tun:** Schritte stehen in [`CI_CD.md`](CI_CD.md) unter „Voraussetzungen“. Das entscheidet, wem das Repository gehört.
 
 ### T-31 Auch Universal Mod Core und IR Integration beobachten
@@ -100,6 +97,9 @@ Die genannten Tests sind in allen 13 Versionen bestanden.
 
 | Nr. | Aufgabe | Ergebnis | Nachweis |
 |---|---|---|---|
+| T-02 | Glas und durchscheinende Teile | `TransparentParts` zeichnet Gruppen mit `ALPHA` im Namen nach allem Deckenden, von hinten nach vorn. Test `runGlassTest` in allen 13 Versionen. Offen sind Shaderpakete (T-22) | `GlassScenario` |
+| T-23 | Verbesserte Transparenz ab 26.3 | Mit T-02 erledigt, `GlassScenario` misst sie in 26.3 und 26.4.1 | `GlassScenario` |
+| T-42 | Geladenes Bauteil zeigte das ganze Fahrzeug | `CargoItems` zeichnet wieder nur die Gruppen des Bauteils. Der Fehler steckt seit cc332dcb auch in `master`. Im Spiel nicht angesehen | – |
 | T-03 | Netzwerkpakete auf dem Server prüfen | `AugmentPacket`, `AugmentFilterChangePacket` und `TextFieldPacket` verlangen das Recht, höchstens 16 Blöcke Abstand und gültige Daten. Ein Skript muss der Server kennen, von einem Textfeld lässt sich nur ändern, was das Menü anbietet. Tasten ohne Fahrzeug werden übergangen, unlesbare Pakete verworfen. Übrige Pakete: T-40 | `AugmentTests.scriptPacketIsChecked`, `AugmentTests.filterPacketIsChecked`, `FeatureTests.textFieldPacketIsChecked`, `FeatureTests.keyPacketWithoutVehicleIsIgnored` |
 | T-39 | Lua-Skripte können Programme starten | `require` kennt nur noch die eigenen Module des Skripts und die geladenen Bibliotheken. `os` enthält überall nur die Zeitfunktionen, `dofile`, `loadfile`, `package.loadlib` und `package.searchpath` fehlen | `FeatureTests.scriptsCanNotLeaveTheGame`, Unit-Test `LuaContextTest` |
 | T-04 | `IR.setPerformance` rechnet falsch | Watt und PS setzen dieselbe Leistung, der letzte Wert gilt. Zugkraft geht als `traction` (Newton) und `tractive_effort_lbf`, Lesen und Schreiben kennen dieselben Namen | `FeatureTests.scriptsSetPerformance` |

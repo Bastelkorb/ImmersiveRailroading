@@ -360,7 +360,7 @@ class WalkScenario {
         });
 
         game.step("next car", () -> {
-            board(1, 6);
+            board(1, 0);
             // All doors on the way
             game.server(site -> {
                 for (int i = 1; i <= 2; i++) {

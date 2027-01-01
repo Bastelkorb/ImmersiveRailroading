@@ -84,7 +84,7 @@ Der tägliche Ablauf unterscheidet Patch, neue Unterversion und neue Jahresversi
 
 1. Unter *Actions* müssen Abläufe erlaubt sein. In einem Fork sind sie anfangs abgeschaltet.
 2. Damit die Abläufe Pull Requests öffnen dürfen: *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*. Ohne diese Erlaubnis wird stattdessen ein Issue angelegt, sofern Issues eingeschaltet sind.
-3. Zeitpläne und der Knopf „Run workflow“ funktionieren nur für Dateien, die auch auf dem Standardzweig liegen. Das ist `master`. Dort liegen bisher nur die Abläufe des Forge-Projekts (Stand 01.01.2027), deshalb laufen `check-minecraft-versions.yml`, `update-fabric-dependencies.yml` und `fabric-upstream-check.yml` noch nicht nach Zeitplan. Entweder kommen diese Dateien auch nach `master` (mit `fabric-build.yml`, das die beiden ersten aufrufen), oder `fabric/multiversion` wird der Standardzweig. Skripte und Daten lesen die Abläufe in beiden Fällen aus `fabric/multiversion`.
+3. Zeitpläne und der Knopf „Run workflow“ funktionieren nur für Dateien, die auch auf dem Standardzweig `master` liegen. Dort liegen seit dem 01.01.2027 Kopien aller sieben Fabric-Abläufe, die den Zweig `fabric/multiversion` benutzen. Wer eine dieser Dateien ändert, muss sie auch auf `master` ändern, mit `[skip ci]` in der Nachricht, damit kein Forge-Build startet.
 4. Für das Issue von `fabric-upstream-check.yml` müssen Issues eingeschaltet sein: *Settings → General → Features → Issues*. In diesem Repository sind sie abgeschaltet (Stand 01.01.2027).
 
 Geheime Schlüssel sind nicht nötig. Modrinth und CurseForge sind nicht angebunden.

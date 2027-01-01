@@ -29,6 +29,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # The default branch has only the workflows. Started from there they take the branch that Fabric is developed on.
+  SOURCE: ${{ inputs.ref || (github.ref_name == 'master' && 'fabric/multiversion') || '' }}
+
 concurrency:
   group: client-${{ github.workflow }}-${{ inputs.ref || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
@@ -46,7 +50,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ env.SOURCE }}
       - run: python3 -m compileall -q fabric/tools
       - run: |
           python3 fabric/tools/check_resources.py | tee "$RUNNER_TEMP/resources.log"
@@ -64,7 +68,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ env.SOURCE }}
           fetch-depth: 0
           filter: blob:none
           sparse-checkout: fabric/tools
@@ -73,7 +77,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
           BASE: ${{ github.event.pull_request.base.sha }}
-          CALLED: ${{ inputs.ref }}
+          CALLED: ${{ env.SOURCE }}
           SUPPORTED: ${{ inputs.supported && '--supported' || '' }}
           VERSIONS: ${{ inputs.versions }}
         run: |
@@ -106,7 +110,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ env.SOURCE }}
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

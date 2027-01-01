@@ -71,6 +71,11 @@ public class ModelComponent {
         }
     }
 
+    /** Whether what is behind the group can be seen through it, see {@link ModelGroupData} */
+    public static boolean isTransparent(String group) {
+        return group.contains("ALPHA") && Arrays.asList(group.split("_")).contains("ALPHA");
+    }
+
     public ModelComponent(ModelComponentType type, ModelPosition pos, Integer id, Model model, Set<String> modelIDs) {
         this.type = type;
         this.pos = pos;

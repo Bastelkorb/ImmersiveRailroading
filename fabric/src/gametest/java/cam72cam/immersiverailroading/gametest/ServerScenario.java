@@ -169,7 +169,7 @@ public class ServerScenario implements DedicatedServerModInitializer {
     }
 
     private <T> T call(Supplier<T> action) {
-        return server.submit(action).join();
+        return java.util.concurrent.CompletableFuture.supplyAsync(action, server).join();
     }
 
     private static void check(boolean condition, String message) {

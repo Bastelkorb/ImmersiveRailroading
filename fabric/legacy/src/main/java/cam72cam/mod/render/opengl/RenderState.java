@@ -166,6 +166,9 @@ public class RenderState {
         this.stage = stage != null ? stage : RenderContext.Stage.NONE;
         return this;
     }
+    public float[] getLightmap() {
+        return this.lightmap;
+    }
     public RenderContext.Stage getStage() {
         return this.stage;
     }

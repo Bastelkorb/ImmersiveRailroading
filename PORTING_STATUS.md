@@ -20,8 +20,8 @@ Geplant sind 13 ausgewählte Versionen, jede mit eigener JAR. Zwischenversionen 
 | 1.21.4 | Fabric | 21 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
 | 1.21.11 | Fabric | 21 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
 | 26.1 | Fabric | 25 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden | Mit Sodium 0.8.7 und Shadern stürzt das Spiel ab (Fehler in Sodium), ab Sodium 0.8.9 nicht mehr |
-| 26.3 | Fabric | 25 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden | Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: Minecraft 26.3 stürzt auf manchen Grafikkarten beim Laden ab, auch ohne diese Mod; Mit der verbesserten Transparenz der Grafikeinstellungen werden durchscheinende Teile unserer Modelle deckend gezeichnet |
-| 26.4.1 | Fabric | 25 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden | Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: wie bei 26.3 kann Minecraft auf manchen Grafikkarten beim Laden abstürzen, auch ohne diese Mod; Mit der verbesserten Transparenz der Grafikeinstellungen werden durchscheinende Teile unserer Modelle deckend gezeichnet |
+| 26.3 | Fabric | 25 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden | Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: Minecraft 26.3 stürzt auf manchen Grafikkarten beim Laden ab, auch ohne diese Mod |
+| 26.4.1 | Fabric | 25 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden | Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: wie bei 26.3 kann Minecraft auf manchen Grafikkarten beim Laden abstürzen, auch ohne diese Mod |
 <!-- /targets -->
 
 Alles ab hier beschreibt den Stand für 1.21.1, die Version, in der der Port entstanden ist.
@@ -64,15 +64,15 @@ Stand: 01.01.2027. Dieser Abschnitt hält fest, welche Abnahmekriterien der Stab
 
 | Kriterium | Stand | Nachweis |
 |---|---|---|
-| Kein Zurücksetzen beim Stehen und Laufen im fahrenden Zug | Im Spiel getestet | `WalkScenario`, Bild für Bild gemessen. Vor dem Umbau des Bodensystems in allen 13 Versionen, danach bisher in 1.21.1 und 26.3 |
+| Kein Zurücksetzen beim Stehen und Laufen im fahrenden Zug | Im Spiel getestet | `WalkScenario`, Bild für Bild gemessen. In allen 13 Versionen, auch nach dem Umbau des Bodensystems |
 | Kein Sprung bei Aussetzern des Servers (1,5 s) | Im Spiel getestet | `WalkScenario`, „lag of the server“ |
 | Steigung und Kurve | Im Spiel getestet | `WalkScenario`, „hill and curve“ |
 | Offene Türen sind frei, geschlossene halten auf | Im Spiel getestet | `StockTests.openDoorsAreFree` für alle Fahrzeuge, `WalkScenario`, „closed doors“ |
-| Wechsel zwischen gekuppelten Wagen, im Stand und in der Fahrt, hin und zurück | Im Spiel getestet | `WalkScenario`, „next car“ und „through the moving train“, in 1.21.1 und 26.3 |
+| Wechsel zwischen gekuppelten Wagen, im Stand und in der Fahrt, hin und zurück | Im Spiel getestet | `WalkScenario`, „next car“ und „through the moving train“, in allen 13 Versionen |
 | Eigenständiger Server mit zwei Spielern | Im Spiel getestet | `runFinishedServer`, `runGuestTest`, `runWatcherTest` in 1.21.1 und 26.3, vor dem Umbau des Bodensystems (26.3) und danach (1.21.1) |
 | FLOOR, CEIL, `clamp`, `invert`, `toggle` | Build erfolgreich | Rechentests, Anzeige im Spiel über `runClientTest` |
 | Bremsweg, lange Züge, Handbremse am Hang | Im Spiel getestet | `PhysicsTests` in allen 13 Versionen |
-| Glas und Fenster wie in Forge | In Entwicklung | Zweig `fabric/transparent-parts`, T-02 |
+| Glas und Fenster wie in Forge | Im Spiel getestet | `runGlassTest` in allen 13 Versionen. Mit Shaderpaketen (Iris) nicht getestet, T-22 |
 | Fehler aus dem Vergleich mit Forge | In Entwicklung | Zweig `fabric/forge-fixes`, siehe [`TASKS.md`](TASKS.md) |
 
 **Ursache des Zurücksetzens:** Der Server bewegte den Mitfahrer nach den Tasten und schickte das Ergebnis dem Spieler, der inzwischen weiter war. Jetzt bewegt sich der Spieler sofort selbst, der Server rechnet dieselben Schritte mit demselben Code nach und antwortet nur bei einer Abweichung (`RiderMovement`).
@@ -266,6 +266,6 @@ Letztes Ergebnis am 31.12.2026: alle 45 Spieltests und alle Durchläufe ohne Feh
 
 ## Nächste Schritte
 
-1. Bodensystem in allen Versionen messen, Glas und die Fehler aus dem Vergleich mit Forge zusammenführen, siehe [`TASKS.md`](TASKS.md)
+1. Die Aufgaben T-14 bis T-28 und T-40, T-41 abschließen, siehe [`TASKS.md`](TASKS.md)
 2. Eigenständigen Server in den Versionen außer 1.21.1 und 26.3 testen
 3. Shader mit Iris nach den letzten Änderungen am Zeichnen erneut testen

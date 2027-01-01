@@ -60,6 +60,7 @@ Die fertige Datei liegt danach in `build/libs/`. `-Pmc=…` lädt nur die genann
 | `gradlew :1.20.1:runGametest` | automatische Spieltests auf einem Server |
 | `gradlew :1.20.1:runClientTest` | Durchlauf in einem echten Client mit Bildschirmfotos |
 | `gradlew :1.20.1:runGalleryTest` | Bilder aller Fahrzeuge, Lackierungen, Gleisstile und Gegenstände, mit `-Pgallery=class_38,br01` nur einzelne Fahrzeuge |
+| `gradlew :1.20.1:runGlassTest` | Scheiben außen, innen und vor Wasser. In 1.14.4 bis 1.19.4 stattdessen `runFinishedJar -Pscenario=glass` |
 | `gradlew :1.20.1:runWalkTest` | Laufen im Zug, Türen, Wagenwechsel, Steigung und Kurve |
 | `gradlew :1.20.1:runHostTest` und gleichzeitig `runGuestTest` | Netzwerkspiel mit zwei Clients auf diesem Rechner |
 | `gradlew :1.20.1:runFinishedJar` | derselbe Durchlauf mit der fertigen JAR |
