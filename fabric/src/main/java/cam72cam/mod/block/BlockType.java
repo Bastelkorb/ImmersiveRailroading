@@ -322,7 +322,7 @@ public abstract class BlockType {
 
         //Blocks liquid movement for now
         //? if >=1.20.2 {
-        public boolean canPlaceLiquid(@Nullable /*? if >=1.21.11 {*//*net.minecraft.world.entity.LivingEntity*//*?} else {*/net.minecraft.world.entity.player.Player/*?}*/ p_295256_, BlockGetter p_54766_, BlockPos p_54767_, BlockState p_54768_, Fluid p_54769_) {
+        public boolean canPlaceLiquid(@Nullable /*? if >=1.21.11 {*//*net.minecraft.world.entity.LivingEntity*//*?} else {*/net.minecraft.world.entity.player.Player/*?}*/ p_295256_, BlockGetter p_54766_, BlockPos p_54767_, BlockState p_54768_, /*? if >=26.4 {*//*FluidState*//*?} else {*/Fluid/*?}*/ p_54769_) {
         //?} else {
         /*public boolean canPlaceLiquid(BlockGetter p_54766_, BlockPos p_54767_, BlockState p_54768_, Fluid p_54769_) {
         *///?}

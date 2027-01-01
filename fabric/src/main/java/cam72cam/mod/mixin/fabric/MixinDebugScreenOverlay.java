@@ -12,9 +12,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 //? if >=1.21.11 {
 /*@Mixin(net.minecraft.client.gui.components.debug.DebugEntrySystemSpecs.class)
 public class MixinDebugScreenOverlay {
+    //? if <26.4 {
     @org.spongepowered.asm.mixin.Shadow
     @org.spongepowered.asm.mixin.Final
     private static net.minecraft.resources.Identifier GROUP;
+    //?}
 
     @Inject(method = "display", at = @At("TAIL"))
     private void addLines(net.minecraft.client.gui.components.debug.DebugScreenDisplayer displayer, net.minecraft.world.level.Level level,
@@ -22,7 +24,7 @@ public class MixinDebugScreenOverlay {
         // What follows the display is added, see GlobalRender
         List<String> lines = new ArrayList<>(List.of("Display: "));
         ClientEvents.Hooks.debugText(lines);
-        displayer.addToGroup(GROUP, lines.subList(1, lines.size()));
+        displayer.addToGroup(/^? if >=26.4 {^//^net.minecraft.client.gui.components.debug.DebugGroups.SYSTEM_SPECS^//^?} else {^/GROUP/^?}^/, lines.subList(1, lines.size()));
     }
 }
 *///?} else {

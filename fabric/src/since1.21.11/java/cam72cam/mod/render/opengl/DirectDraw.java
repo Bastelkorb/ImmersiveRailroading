@@ -1,14 +1,18 @@
 package cam72cam.mod.render.opengl;
 
 import cam72cam.mod.math.Vec3d;
+//? if <26.4
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+//? if >=26.4
+/*import net.minecraft.client.gui.GuiPipeline;*/
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.state.GuiElementRenderState;
+//? if <26.4
 import net.minecraft.client.renderer.RenderPipelines;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -71,13 +75,13 @@ public class DirectDraw {
         ScreenRectangle bounds = new ScreenRectangle(left, top, (int) Math.ceil(maxX) - left, (int) Math.ceil(maxY) - top);
         GuiModels.submit(state, bounds, (scissor, visible) -> new Quads(
                 List.copyOf(verts), pose, color,
-                textured ? RenderPipelines.GUI_TEXTURED : RenderPipelines.GUI,
+                /*? if >=26.4 {*//*textured ? GuiPipeline.TEXTURED : GuiPipeline.DEFAULT*//*?} else {*/textured ? RenderPipelines.GUI_TEXTURED : RenderPipelines.GUI/*?}*/,
                 textured ? TextureSetup.singleTexture(state.texture.getTexView(), state.texture.getSampler()) : TextureSetup.noTexture(),
                 scissor, visible
         ));
     }
 
-    private record Quads(List<VertexBuilder> verts, Matrix4f pose, float[] color, RenderPipeline pipeline, TextureSetup textureSetup,
+    private record Quads(List<VertexBuilder> verts, Matrix4f pose, float[] color, /*? if >=26.4 {*//*GuiPipeline*//*?} else {*/RenderPipeline/*?}*/ pipeline, TextureSetup textureSetup,
                          ScreenRectangle scissorArea, ScreenRectangle bounds) implements GuiElementRenderState {
         @Override
         public void buildVertices(VertexConsumer consumer) {

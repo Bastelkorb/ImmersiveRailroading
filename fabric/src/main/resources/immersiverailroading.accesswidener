@@ -114,3 +114,6 @@ accessible method net/minecraft/world/item/component/CustomData <init> (Lnet/min
 #? if >=26.1 {
 #accessible field net/minecraft/core/Holder$Reference components Lnet/minecraft/core/component/DataComponentMap;
 #?}
+#? if >=26.4 {
+#accessible class com/mojang/renderpearl/backend/opengl/GlTexture
+#?}

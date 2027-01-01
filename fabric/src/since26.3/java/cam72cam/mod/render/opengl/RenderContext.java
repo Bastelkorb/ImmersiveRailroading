@@ -7,6 +7,7 @@ import cam72cam.mod.util.With;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
+//? if <26.4
 import com.mojang.blaze3d.systems.ScissorState;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
@@ -18,7 +19,6 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
-import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
@@ -31,7 +31,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.SubmitRenderPhase;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.ProjectionMatrixBuffer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
 import net.minecraft.client.renderer.feature.FeatureRenderer;
@@ -70,7 +69,10 @@ public class RenderContext {
     /** What is drawn, see {@link #pipeline(Kind, RenderState)} */
     enum Kind {
         /** Triangles with normals, see {@link VBO} */
-        MODEL(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_LIGHT_DIR_SNIPPET)
+        MODEL(RenderPipeline.builder()
+                            .withBindGroupLayout(BindGroupLayouts.GLOBALS).withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS).withBindGroupLayout(BindGroupLayouts.FOG)
+                            .withBindGroupLayout(BindGroupLayouts.LIGHTING)
                             .withVertexShader(id("core/model")).withFragmentShader(id("core/model"))
                             .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2),
               ModelFormats.VERTICES, PrimitiveTopology.TRIANGLES),
@@ -114,7 +116,7 @@ public class RenderContext {
     }
 
     /** Everything that is needed to draw once it is time for it */
-    private record Prepared(Kind kind, CompiledRenderPipeline pipeline, GpuTextureView image, GpuSampler sampler, GpuTextureView lightmap, GpuBufferSlice transforms,
+    private record Prepared(Kind kind, RenderPipeline pipeline, @Nullable RenderState maps, GpuTextureView image, GpuSampler sampler, GpuTextureView lightmap, GpuBufferSlice transforms,
                             @Nullable Scissor scissor, GpuBufferSlice vertices, @Nullable GpuBufferSlice settings, boolean indexed, int first, int count) implements SubmitNode {
         private static final FeatureRendererType<Prepared> TYPE = FeatureRendererType.create("UMC");
 
@@ -124,13 +126,18 @@ public class RenderContext {
         }
 
         private void draw(RenderPass pass) {
-            pass.setPipeline(pipeline);
+            pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline/*? if >=26.4 {*//*, pass.activeSubpass()*//*?}*/));
             if (scissor != null) {
                 pass.enableScissor(scissor.x, scissor.y, scissor.width, scissor.height);
             }
             pass.setUniform("DynamicTransforms", transforms);
             if (kind.textured()) {
                 pass.setUniform("Sampler0", image, sampler);
+            }
+            RenderState oldState = currentState.get();
+            if (maps != null) {
+                // Shader packs ask for the textures that belong to this one, see MixinNewWorldRenderingPipeline
+                currentState.set(maps);
             }
             if (kind == Kind.MODEL) {
                 pass.setUniform("Sampler2", lightmap, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
@@ -146,6 +153,9 @@ public class RenderContext {
                 pass.drawIndexed(count, 1, first, 0, 0);
             } else {
                 pass.draw(count, 1, first, 0);
+            }
+            if (maps != null) {
+                currentState.set(oldState);
             }
             if (scissor != null) {
                 pass.disableScissor();
@@ -352,7 +362,8 @@ public class RenderContext {
         }
         Prepared prepared = new Prepared(
                 kind,
-                RenderSystem.getCompiledPipeline(pipeline(kind, state)),
+                pipeline(kind, state),
+                kind == Kind.MODEL && (state.getNormals() != null || state.getSpecular() != null) ? state.clone() : null,
                 image,
                 kind.textured() ? texture.getSampler() : null,
                 kind == Kind.MODEL ? minecraft.gameRenderer.lightmap() : null,
@@ -366,7 +377,7 @@ public class RenderContext {
             return;
         }
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                () -> "UMC " + kind, screen.getColorTextureView(), Optional.empty(), screen.getDepthTextureView(), OptionalDouble.empty())) {
+                () -> "UMC " + kind, /*? if >=26.4 {*//*net.minecraft.client.renderer.RenderPassLayouts.COLOR_DEPTH, *//*?}*/screen.getColorTextureView(), Optional.empty(), screen.getDepthTextureView(), OptionalDouble.empty())) {
             RenderSystem.bindDefaultUniforms(pass);
             prepared.draw(pass);
         }
@@ -377,6 +388,7 @@ public class RenderContext {
     }
 
     private static @Nullable Scissor scissor(RenderState state, int targetHeight) {
+        //? if <26.4
         ScissorState current = RenderSystem.getScissorStateForRenderTypeDraws();
         Rectangle2D range = state.scissor_range;
         if (state.scissor_test != null && !state.scissor_test) {
@@ -391,6 +403,9 @@ public class RenderContext {
             //We set origin point at Top-Left corner but the game takes Bottom-Left corner, so wraps y
             return new Scissor(x, targetHeight - y - height, Math.max(0, width), Math.max(0, height));
         }
+        //? if >=26.4 {
+        /*return null;
+        *///?} else
         return current.enabled() ? new Scissor(current.x(), current.y(), current.width(), current.height()) : null;
     }
 

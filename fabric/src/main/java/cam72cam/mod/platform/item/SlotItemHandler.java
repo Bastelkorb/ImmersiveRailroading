@@ -15,7 +15,7 @@ public class SlotItemHandler extends Slot {
     /*private final int containerSlot;*/
 
     public SlotItemHandler(IItemHandlerModifiable handler, int index, int x, int y) {
-        super(EMPTY, index, x, y);
+        super(EMPTY, index, x, y/*? if >=26.4 {*//*, Section.CONTAINER*//*?}*/);
         this.handler = handler;
         //? if <1.17
         /*this.containerSlot = index;*/

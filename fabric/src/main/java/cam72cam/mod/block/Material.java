@@ -1,5 +1,10 @@
 package cam72cam.mod.block;
 
+//? if >=26.4 {
+/*import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+*///?} else
 import net.minecraft.world.level.block.SoundType;
 //? if >=1.20
 import net.minecraft.world.level.material.MapColor;
@@ -43,9 +48,9 @@ public enum Material {
     ;
 
     final /*? if >=1.20 {*/MapColor/*?} else {*//*net.minecraft.world.level.material.Material*//*?}*/ internal;
-    final SoundType soundType;
+    final /*? if >=26.4 {*//*ResourceKey<BlockSoundSet>*//*?} else {*/SoundType/*?}*/ soundType;
 
-    Material(/*? if >=1.20 {*/MapColor/*?} else {*//*net.minecraft.world.level.material.Material*//*?}*/ internal, SoundType soundType) {
+    Material(/*? if >=1.20 {*/MapColor/*?} else {*//*net.minecraft.world.level.material.Material*//*?}*/ internal, /*? if >=26.4 {*//*ResourceKey<BlockSoundSet>*//*?} else {*/SoundType/*?}*/ soundType) {
         this.internal = internal;
         this.soundType = soundType;
     }

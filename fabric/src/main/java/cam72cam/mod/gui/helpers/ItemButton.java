@@ -27,7 +27,7 @@ public abstract class ItemButton extends AbstractButton {
 
     @Override
     //? if >=1.21.11 {
-    /*protected void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    /*protected void renderContents(GuiGraphics graphics/^? if <26.4 {^/, int mouseX, int mouseY, float partialTicks/^?}^/) {
         graphics.fill(getX(), getY(), getX() + 32, getY() + 32, 0xFFFFFFFF);
         graphics.pose().pushMatrix().translate(getX(), getY()).scale(2, 2);
         graphics.renderItem(stack.internal(), 0, 0);

@@ -20,6 +20,9 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///?} else
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.ClickEvent;
@@ -86,7 +89,7 @@ public class GUIHelpers {
 
     /** Draw a full image (tex) at coords with given width/height */
     public static void texturedRect(Identifier tex, int x, int y, int width, int height) {
-        draw(() -> graphics.blit(RenderPipelines.GUI_TEXTURED, tex.internal, x, y, 0, 0, width, height, 1, 1, 1, 1));
+        draw(() -> graphics.blit(/*? if >=26.4 {*//*GuiPipeline.TEXTURED*//*?} else {*/RenderPipelines.GUI_TEXTURED/*?}*/, tex.internal, x, y, 0, 0, width, height, 1, 1, 1, 1));
     }
 
     /** Everything on the screen is drawn in the order in which it is collected */
@@ -97,7 +100,7 @@ public class GUIHelpers {
     /** Draw a part of a texture with 256 x 256 pixels at its real size */
     public static void drawTexture(GuiGraphics graphics, net.minecraft.resources.Identifier texture, int x, int y, int u, int v, int width, int height) {
         GuiModels.finish();
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, 256, 256);
+        graphics.blit(/*? if >=26.4 {*//*GuiPipeline.TEXTURED*//*?} else {*/RenderPipelines.GUI_TEXTURED/*?}*/, texture, x, y, u, v, width, height, 256, 256);
     }
 
     /** Draw fluid block at coords */
@@ -123,7 +126,7 @@ public class GUIHelpers {
             graphics.scissorStack.push(area.transformMaxBounds(graphics.pose()));
             for (int offY = 0; offY < height; offY += iH) {
                 for (int offX = 0; offX < width; offX += iW) {
-                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x + offX, y + offY, iW, iH, ARGB.opaque(col));
+                    graphics.blitSprite(/*? if >=26.4 {*//*GuiPipeline.TEXTURED*//*?} else {*/RenderPipelines.GUI_TEXTURED/*?}*/, sprite, x + offX, y + offY, iW, iH, ARGB.opaque(col));
                 }
             }
             graphics.scissorStack.pop();

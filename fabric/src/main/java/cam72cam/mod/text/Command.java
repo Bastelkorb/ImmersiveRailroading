@@ -36,7 +36,12 @@ public abstract class Command implements com.mojang.brigadier.Command<CommandSou
 			ch.register(
 				Commands.literal(command.getPrefix())
 				// Check if player has permission 
+				//? if >=26.4 {
+				/*.requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(
+						new net.minecraft.server.permissions.Permission.HasCommandLevel(net.minecraft.server.permissions.PermissionLevel.byId(command.getRequiredPermissionLevel())))))
+				*///?} else {
 				.requires(source -> /*? if >=1.21.11 {*//*source.permissions().hasPermission(new net.minecraft.server.permissions.Permission.HasCommandLevel(net.minecraft.server.permissions.PermissionLevel.byId(command.getRequiredPermissionLevel())))*//*?} else {*/source.hasPermission(command.getRequiredPermissionLevel())/*?}*/)
+				//?}
 				.then(
 						// Execute command with arguments
 						Commands.argument("arguments", MessageArgument.message()).executes(command)

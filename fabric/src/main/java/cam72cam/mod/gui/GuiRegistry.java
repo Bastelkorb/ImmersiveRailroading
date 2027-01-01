@@ -107,7 +107,8 @@ public class GuiRegistry {
     @Environment(EnvType.CLIENT)
     public static void registerClientEvents() {
         //? if >=1.18 {
-        MenuScreens.register(TYPE, ClientContainerBuilder::new);
+        // Is told by the name of the type since 26.4, which it only has once it is registered
+        CommonEvents.CONTAINER_REGISTRY.post(() -> MenuScreens.register(/*? if >=26.4 {*//*(net.minecraft.core.WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) net.minecraft.client.core.registries.BuiltInClientRegistries.MENU_SCREEN, *//*?}*/TYPE, ClientContainerBuilder::new));
         //?} else if >=1.16 {
         /*net.fabricmc.fabric.api.client.screenhandler.v1.ScreenRegistry.register(TYPE, ClientContainerBuilder::new);
         *///?} else {

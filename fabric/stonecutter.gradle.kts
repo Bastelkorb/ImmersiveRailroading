@@ -157,6 +157,9 @@ stonecutter parameters {
         if (current.parsed >= "26.4") string(true) {
             replace("import com.mojang.renderpearl.api.pipeline.RenderPipeline;", "import com.mojang.blaze3d.pipeline.RenderPipeline;")
             replace("import com.mojang.renderpearl.api.vertex.VertexFormat;", "import com.mojang.blaze3d.vertex.VertexFormat;")
+            replace("import com.mojang.renderpearl.api.vertex.VertexFormatElement;", "import com.mojang.blaze3d.vertex.VertexFormatElement;")
+            // What a block sounds like
+            replace(", SoundType.", ", BlockSoundSets.")
         }
         if (current.parsed < "1.19") string(true) {
             replace("Component.literal(", "new net.minecraft.network.chat.TextComponent(")

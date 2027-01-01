@@ -9,6 +9,10 @@ import cam72cam.mod.platform.client.Batches;
 import cam72cam.mod.render.opengl.RenderContext;
 import cam72cam.mod.render.opengl.RenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
+//? if >=26.4 {
+/*import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+*///?} else
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -28,14 +32,20 @@ public class EntityRenderer<T extends ModdedEntity> extends net.minecraft.client
     public static void registerClientEvents() {
         // Hook in our entity renderer which will dispatch to the IEntityRenderers
         ClientEvents.REGISTER_ENTITY.subscribe(() -> renderers.forEach((cls, renderer) ->
-                EntityRendererRegistry.register(EntityRegistry.type(cls), EntityRenderer::new)));
+                /*? if >=26.4 {*//*EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, *//*?} else {*/EntityRendererRegistry.register(/*?}*/EntityRegistry.type(cls), new EntityRendererProvider<ModdedEntity>() {
+                    // Must not be the same one for all of them, as the registry of the game refuses that
+                    @Override
+                    public EntityRenderer<ModdedEntity> create(Context context) {
+                        return new EntityRenderer<>(context);
+                    }
+                })));
 
         // Don't render seat entities
         ClientEvents.REGISTER_ENTITY.subscribe(() -> registerInvisible(SeatEntity.TYPE, SeatEntity.class));
     }
 
     static <E extends net.minecraft.world.entity.Entity> void registerInvisible(EntityType<E> type, Class<E> cls) {
-        EntityRendererRegistry.register(type, manager -> new net.minecraft.client.renderer.entity.EntityRenderer<E, EntityRenderState>(manager) {
+        /*? if >=26.4 {*//*EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, *//*?} else {*/EntityRendererRegistry.register(/*?}*/type, manager -> new net.minecraft.client.renderer.entity.EntityRenderer<E, EntityRenderState>(manager) {
             @Override
             public EntityRenderState createRenderState() {
                 return new EntityRenderState();

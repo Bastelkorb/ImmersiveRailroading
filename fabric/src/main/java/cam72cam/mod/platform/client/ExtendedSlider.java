@@ -31,7 +31,7 @@ public class ExtendedSlider extends AbstractSliderButton {
     }
 
     private double toFraction(double value) {
-        return maxValue == minValue ? 0 : Mth.clamp((value - minValue) / (maxValue - minValue), 0, 1);
+        return maxValue == minValue ? 0 : Math.max(0, Math.min(1, (value - minValue) / (maxValue - minValue)));
     }
 
     public double getValue() {

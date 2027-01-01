@@ -1,6 +1,6 @@
 package cam72cam.mod.entity;
 
-//? if >=1.16
+//? if >=1.16 && <26.4
 import me.lucko.fabric.api.permissions.v0.Permissions;
 import cam72cam.mod.item.ClickResult;
 import cam72cam.mod.item.IInventory;
@@ -81,7 +81,13 @@ public class Player extends Entity {
         // TODO 1.18.2 true is probably overly permissive
         if (internal instanceof ServerPlayer player) {
             boolean fallback = !action.opRequired || /*? if >=1.21.11 {*//*player.level().getServer().getPlayerList().isOp(player.nameAndId())*//*?} else {*/player.server.getPlayerList().isOp(player.getGameProfile())/*?}*/;
+            //? if >=26.4 {
+            /*// Fabric has permissions of its own now, and the library for them was given up
+            int dot = action.node.indexOf('.');
+            return player.checkPermission(net.minecraft.resources.Identifier.fromNamespaceAndPath(action.node.substring(0, dot), action.node.substring(dot + 1)), fallback);
+            *///?} else {
             return /*? if >=1.16 {*/Permissions.check(player, action.node, fallback)/*?} else {*//*fallback*//*?}*/;
+            //?}
         }
         return true;
     }

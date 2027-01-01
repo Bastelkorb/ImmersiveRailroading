@@ -6,6 +6,10 @@ import net.irisshaders.iris.api.v0.IrisApi;
 import net.irisshaders.iris.api.v0.IrisProgram;
 import net.irisshaders.iris.pipeline.IrisPipelines;
 import net.irisshaders.iris.uniforms.CapturedRenderingState;
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
+*///?} else
 import net.minecraft.client.renderer.RenderPipelines;
 
 /** Tells shader packs what we draw. Does nothing without Iris. */
@@ -36,8 +40,13 @@ final class IrisSupport {
         static void register(RenderPipeline pipeline, RenderContext.Kind kind) {
             switch (kind) {
                 // These also cast shadows
+                //? if >=26.4 {
+                /*case MODEL -> IrisPipelines.copyPipeline(RenderPipelines.entity(new RenderPipelines.EntityParameters(
+                        pipeline.getColorTargetStates().getFirst().blendFunction().isPresent() ? EntityRenderPipelineVariant.TRANSLUCENT : EntityRenderPipelineVariant.CUTOUT, null)), pipeline);
+                *///?} else {
                 case MODEL -> IrisPipelines.copyPipeline(
                         /*? if >=26.3 {*//*pipeline.getColorTargetStates().getFirst().blendFunction()*//*?} else {*/pipeline.getBlendFunction()/*?}*/.isPresent() ? RenderPipelines.ENTITY_TRANSLUCENT : RenderPipelines.ENTITY_CUTOUT_NO_CULL, pipeline);
+                //?}
                 case TEXTURED -> IrisApi.getInstance().assignPipeline(pipeline, IrisProgram.TEXTURED);
                 case COLORED, LINES -> IrisApi.getInstance().assignPipeline(pipeline, IrisProgram.BASIC);
             }

@@ -183,6 +183,8 @@ public abstract class Particle {
             case SAND_DUST -> new BlockParticleOption(vanilla.internal, Blocks.SAND.defaultBlockState());
             case DIRT_DUST -> new BlockParticleOption(vanilla.internal, Blocks.DIRT.defaultBlockState());
             case REDSTONE -> new DustParticleOptions(/*? if >=1.21.4 {*//*0xFFFFFF*//*?} else if >=1.17 {*/new Vector3f(1, 1, 1)/*?} else {*//*1, 1, 1*//*?}*/, 1);
+            //? if >=26.4
+            /*case SNOWBALL_BREAKING, SNOW_SHOVEL -> new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM, net.minecraft.world.item.Items.SNOWBALL);*/
             default -> (ParticleOptions) vanilla.internal;
         };
         net.minecraft.client.particle.Particle particle =
@@ -232,8 +234,8 @@ public abstract class Particle {
         REDSTONE(ParticleTypes.DUST),
         RUNE(ParticleTypes.ENCHANT),
         SAND_DUST(ParticleTypes.BLOCK),
-        SNOWBALL_BREAKING(ParticleTypes.ITEM_SNOWBALL),
-        SNOW_SHOVEL(ParticleTypes.ITEM_SNOWBALL), //Removed in 1.14
+        SNOWBALL_BREAKING(ParticleTypes./*? if >=26.4 {*//*ITEM*//*?} else {*/ITEM_SNOWBALL/*?}*/),
+        SNOW_SHOVEL(ParticleTypes./*? if >=26.4 {*//*ITEM*//*?} else {*/ITEM_SNOWBALL/*?}*/), //Removed in 1.14
         WATER_DRIP(ParticleTypes.DRIPPING_WATER),
         WATER_SPLASH(ParticleTypes.SPLASH)
         ;

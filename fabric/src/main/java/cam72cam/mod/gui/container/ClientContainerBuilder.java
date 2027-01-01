@@ -61,7 +61,11 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
     }
 
     @Override
-    //? if >=1.20 {
+    //? if >=26.4 {
+    /*public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+    *///?} else if >=1.20 {
     protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
     //?} else if >=1.16 {
     /*protected void renderBg(com.mojang.blaze3d.vertex.PoseStack pose, float partialTicks, int mouseX, int mouseY) {
@@ -70,7 +74,9 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
     /*protected void renderBg(float partialTicks, int mouseX, int mouseY) {
         GuiGraphics graphics = GuiGraphics.current();
     *///?}
-        //? if >=26.1
+        //? if >=26.4 {
+        /*super.extractBackground(graphics);
+        *///?} else if >=26.1
         /*super.extractBackground(graphics, mouseX, mouseY, partialTicks);*/
         // The background is drawn before everything else since 1.21.6
         this.graphics = graphics;
@@ -288,7 +294,7 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
 
         //? if >=1.21.11 {
         /*TextureAtlasSprite sprite = minecraft.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.resources.Identifier.tryParse(spriteId));
-        graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, sprite, x, y, 16, 16);
+        graphics.blitSprite(/^? if >=26.4 {^//^net.minecraft.client.gui.GuiPipeline.TEXTURED^//^?} else {^/net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED/^?}^/, sprite, x, y, 16, 16);
         *///?} else {
         TextureAtlasSprite sprite = minecraft./*? if >=1.15 {*/getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply/*?} else {*//*getTextureAtlas().getSprite*//*?}*/(ResourceLocation.tryParse(spriteId));
         //? if >=1.17
@@ -304,7 +310,9 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
 
     //Handle here to avoid wrong label offset
     @Override
-    //? if >=1.20 {
+    //? if >=26.4 {
+    /*protected void extractLabels(GuiGraphicsExtractor graphics) {
+    *///?} else if >=1.20 {
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
     //?} else if >=1.16 {
     /*protected void renderLabels(com.mojang.blaze3d.vertex.PoseStack pose, int mouseX, int mouseY) {
@@ -320,7 +328,11 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
     }
 
     @Override
-    //? if >=1.20 {
+    //? if >=26.4 {
+    /*public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+    *///?} else if >=1.20 {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
     //?} else if >=1.16 {
     /*public void render(com.mojang.blaze3d.vertex.PoseStack pose, int mouseX, int mouseY, float partialTicks) {
@@ -334,7 +346,7 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
         //? if <1.20.2 {
         /*this.renderBackground(graphics);
         *///?}
-        super.render(graphics, mouseX, mouseY, partialTicks);
+        /*? if >=26.4 {*//*super.extractRenderState(graphics)*//*?} else {*/super.render(graphics, mouseX, mouseY, partialTicks)/*?}*/;
         //? if <26.1
         this.renderTooltip(graphics, mouseX, mouseY);
     }

@@ -146,14 +146,14 @@ public class ServerContainerBuilder extends AbstractContainerMenu implements ICo
 
         for (int l = 0; l < 3; ++l) {
             for (int j1 = 0; j1 < stdUiHorizSlots; ++j1) {
-                this.addSlot(new Slot(playerInventory, j1 + l * stdUiHorizSlots + stdUiHorizSlots, normInvOffset + j1 * slotSize, currY));
+                this.addSlot(new Slot(playerInventory, j1 + l * stdUiHorizSlots + stdUiHorizSlots, normInvOffset + j1 * slotSize, currY/*? if >=26.4 {*//*, Slot.Section.INVENTORY*//*?}*/));
             }
             currY += slotSize;
         }
         currY += 4;
 
         for (int i1 = 0; i1 < 9; ++i1) {
-            this.addSlot(new Slot(playerInventory, i1, normInvOffset + i1 * slotSize, currY));
+            this.addSlot(new Slot(playerInventory, i1, normInvOffset + i1 * slotSize, currY/*? if >=26.4 {*//*, Slot.Section.HOTBAR*//*?}*/));
         }
         currY += slotSize;
 

@@ -16,7 +16,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(/*? if >=26.3 {*//*net.minecraft.client.gui.Hud*//*?} else {*/Gui/*?}*/.class)
 public class MixinGui {
-    //? if >=1.21 {
+    //? if >=26.4 {
+    /*@Inject(method = "extractHotbarAndDecorations", at = @At("HEAD"))
+    private void renderOverlay(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        ClientEvents.Hooks.overlay(graphics, graphics.deltaTracker().getGameTimeDeltaPartialTick(true));
+    *///?} else if >=1.21 {
     @Inject(method = "renderHotbarAndDecorations", at = @At("HEAD"))
     private void renderOverlay(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci) {
         ClientEvents.Hooks.overlay(graphics, delta.getGameTimeDeltaPartialTick(true));

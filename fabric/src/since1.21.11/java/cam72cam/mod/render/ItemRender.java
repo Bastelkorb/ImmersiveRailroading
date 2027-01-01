@@ -235,7 +235,7 @@ public class ItemRender {
         // It takes a moment until the graphics card has got that far
         GpuBuffer copy = RenderSystem.getDevice().createBuffer(() -> "UMC sprite", GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ, 4L * width * height);
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-        encoder.copyTextureToBuffer(target.getColorTexture(), copy, 0, () -> {
+        Runnable read = () -> {
             byte[] data = new byte[4 * width * height];
             try (/*? if >=26.3 {*//*var view = copy.map(true, false)*//*?} else {*/GpuBuffer.MappedView view = encoder.mapBuffer(copy, true, false)/*?}*/) {
                 // The files are the same in all versions, which had the colors in reversed order
@@ -256,7 +256,12 @@ public class ItemRender {
                 ModCore.catching(e);
                 sprite.delete();
             }
-        }, 0);
+        };
+        //? if >=26.4 {
+        /*encoder.copyTextureToBuffer(target.getColorTexture(), copy, 0, 0);
+        RenderSystem.queueFencedTask(read);
+        *///?} else
+        encoder.copyTextureToBuffer(target.getColorTexture(), copy, 0, read, 0);
     }
 
     private static With resetMatrices() {
@@ -277,6 +282,9 @@ public class ItemRender {
     private record CustomItemModel(ModelRenderProperties properties) implements ItemModel, SpecialModelRenderer<CustomItemModel.Shown> {
         private static final net.minecraft.resources.Identifier ID = net.minecraft.resources.Identifier.fromNamespaceAndPath(ModCore.MODID, "item");
         static {
+            //? if >=26.4 {
+            /*net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ITEM_MODEL_TYPE, ID, Unbaked.CODEC);
+            *///?} else
             ItemModels.ID_MAPPER.put(ID, Unbaked.CODEC);
         }
         private static final Vector3fc[] EXTENTS = {new Vector3f(0, 0, 0), new Vector3f(1, 1, 1)};

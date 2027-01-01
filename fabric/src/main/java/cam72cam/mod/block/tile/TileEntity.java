@@ -370,10 +370,10 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
     /** Active Synchronization from markDirty */
     @Override
     //? if >=1.20.5 {
-    public final CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+    public final CompoundTag getUpdateTag(/*? if >=26.4 {*//*net.minecraft.core.HolderGetter*//*?} else {*/HolderLookup/*?}*/.Provider provider) {
         return getUpdateTag(false, provider);
     }
-    public final CompoundTag getUpdateTag(boolean writeUpdate, HolderLookup.Provider provider) {
+    public final CompoundTag getUpdateTag(boolean writeUpdate, /*? if >=26.4 {*//*net.minecraft.core.HolderGetter*//*?} else {*/HolderLookup/*?}*/.Provider provider) {
         CompoundTag tag = super.getUpdateTag(provider);
     //?} else {
     /*public final CompoundTag getUpdateTag() {

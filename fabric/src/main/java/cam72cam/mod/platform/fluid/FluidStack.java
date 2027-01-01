@@ -30,7 +30,7 @@ public final class FluidStack {
     }
 
     public FluidStack(Fluid fluid, int amount) {
-        this(FluidVariant.of(fluid instanceof FlowingFluid flowing ? flowing.getSource() : fluid), amount);
+        this(FluidVariant.of(fluid instanceof FlowingFluid flowing ? flowing.getSource()/*? if >=26.4 {*//*.getType()*//*?}*/ : fluid), amount);
     }
 
     public FluidVariant getVariant() {

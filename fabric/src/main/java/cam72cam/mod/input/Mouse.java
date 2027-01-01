@@ -19,6 +19,9 @@ public class Mouse {
      * Checks if the left mouse button is currently pressed.
      */
     public static boolean isLMBDown() {
+        //? if >=26.4 {
+        /*return isDown(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+        *///?} else
         return Minecraft.getInstance().mouseHandler.isLeftPressed();
     }
 
@@ -26,6 +29,9 @@ public class Mouse {
      * Checks if the right mouse button is currently pressed.
      */
     public static boolean isRMBDown() {
+        //? if >=26.4 {
+        /*return isDown(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT);
+        *///?} else
         return Minecraft.getInstance().mouseHandler.isRightPressed();
     }
 
@@ -33,8 +39,19 @@ public class Mouse {
      * Checks if the middle mouse button exists and is currently pressed.
      */
     public static boolean isMMBDown() {
+        //? if >=26.4 {
+        /*return isDown(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_MIDDLE);
+        *///?} else {
         return Minecraft.getInstance().mouseHandler.isMiddlePressed/*? if >=1.17 {*/()/*?}*/;
+        //?}
     }
+
+    //? if >=26.4 {
+    /*/^* The game only remembers the last one ^/
+    private static boolean isDown(int button) {
+        return (org.lwjgl.sdl.SDLMouse.nSDL_GetMouseState(0, 0) & 1 << button - 1) != 0;
+    }
+    *///?}
 
     /**
      * Registers a 3D space dragging handler.

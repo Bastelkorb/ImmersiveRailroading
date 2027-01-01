@@ -44,13 +44,23 @@ class ClientSound extends AbstractSoundInstance implements TickableSoundInstance
                 return soundId;
             }
         };
-        this.accessor = new WeighedSoundEvents(soundId, null); // TODO translation
+        this.accessor = new WeighedSoundEvents(/*? if <26.4 {*/soundId, /*?}*/null); // TODO translation
         this.accessor.addSound(sound);
 
         this.rollingPitch = new ArrayList<>();
     }
 
-    //? if >=26.3 {
+    //? if >=26.4 {
+    /*@Override
+    public boolean resolveAndSelectSound(SoundManager manager) {
+        return true;
+    }
+
+    @Override
+    public WeighedSoundEvents getSoundEvent() {
+        return this.accessor;
+    }
+    *///?} else if >=26.3 {
     /*@Override
     public WeighedSoundEvents getOrResolve(SoundManager handler) {
         return this.accessor;

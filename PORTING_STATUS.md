@@ -21,7 +21,7 @@ Geplant sind 13 ausgewählte Versionen, jede mit eigener JAR. Zwischenversionen 
 | 1.21.11 | Fabric | 21 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
 | 26.1 | Fabric | 25 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden | Mit Sodium 0.8.7 und Shadern stürzt das Spiel ab (Fehler in Sodium), ab Sodium 0.8.9 nicht mehr |
 | 26.3 | Fabric | 25 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden | Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: Minecraft 26.3 stürzt auf manchen Grafikkarten beim Laden ab, auch ohne diese Mod; Mit der verbesserten Transparenz der Grafikeinstellungen werden durchscheinende Teile unserer Modelle deckend gezeichnet |
-| 26.4.1 | Fabric | 25 | in Arbeit | noch nicht begonnen | noch keine |  |
+| 26.4.1 | Fabric | 25 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden | Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: wie bei 26.3 kann Minecraft auf manchen Grafikkarten beim Laden abstürzen, auch ohne diese Mod; Mit der verbesserten Transparenz der Grafikeinstellungen werden durchscheinende Teile unserer Modelle deckend gezeichnet |
 <!-- /targets -->
 
 Alles ab hier beschreibt den Stand für 1.21.1, die Version, in der der Port entstanden ist.
@@ -226,6 +226,7 @@ Letztes Ergebnis am 31.12.2026: alle 45 Spieltests und alle Durchläufe ohne Feh
 
 ## Nächste Schritte
 
-1. Shaderpaket mit Iris
-2. Offene Punkte der einzelnen Systeme testen
-3. Probespielen von Hand
+1. 1.12.2 mit Legacy Fabric als eigenes Teilprojekt
+2. Ältere Versionen nach den gemeinsamen Änderungen erneut im Spiel testen
+3. Start eines eigenständigen Servers testen
+4. Prüfen, welche Zwischenversionen die vorhandenen JARs mit abdecken

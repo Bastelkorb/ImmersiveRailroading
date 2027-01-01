@@ -70,7 +70,7 @@ public class BlockRender {
 
     /** Internal, do not use.  Is fired by UMC directly once all blocks are registered */
     public static void registerClientEvents() {
-        renderers.forEach((type, render) -> BlockEntityRenderers.register(TileEntity.getType(type), context -> new Renderer(render)));
+        renderers.forEach((type, render) -> BlockEntityRenderers.register(/*? if >=26.4 {*//*(net.minecraft.core.WritableRegistry<net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<?, ?>>) net.minecraft.client.core.registries.BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, *//*?}*/TileEntity.getType(type), context -> new Renderer(render)));
     }
 
     private static class State extends BlockEntityRenderState {

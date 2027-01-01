@@ -68,7 +68,11 @@ public class ItemPickerGUI {
         }
 
         @Override
-        //? if >=1.20 {
+        //? if >=26.4 {
+        /*public void extractRenderState(GuiGraphicsExtractor graphics) {
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
+        *///?} else if >=1.20 {
         public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         //?} else if >=1.16 {
         /*public void render(com.mojang.blaze3d.vertex.PoseStack pose, int mouseX, int mouseY, float partialTicks) {
@@ -84,9 +88,9 @@ public class ItemPickerGUI {
             //?} else {
             /*this.renderBackground(graphics);
             *///?}
-            super.render(graphics, mouseX, mouseY, partialTicks);
+            /*? if >=26.4 {*//*super.extractRenderState(graphics)*//*?} else {*/super.render(graphics, mouseX, mouseY, partialTicks)/*?}*/;
 
-            search.render(graphics, mouseX, mouseY, partialTicks);
+            /*? if >=26.4 {*//*search.extractRenderState(graphics)*//*?} else {*/search.render(graphics, mouseX, mouseY, partialTicks)/*?}*/;
 
             for (GuiEventListener button : this.children()) {
                 if (button instanceof ItemButton) {

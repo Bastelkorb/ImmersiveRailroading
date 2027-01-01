@@ -52,7 +52,7 @@ public class Button implements IWidget{
         }
 
         @Override
-        protected void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+        protected void renderContents(GuiGraphics graphics/^? if <26.4 {^/, int mouseX, int mouseY, float partialTicks/^?}^/) {
             this.renderDefaultSprite(graphics);
             this.renderDefaultLabel(graphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE));
         }
@@ -170,12 +170,12 @@ public class Button implements IWidget{
 
     @Override
     public void setVisible(boolean b) {
-        button.visible = b;
+        button./*? if >=26.4 {*//*setVisible(b)*//*?} else {*/visible = b/*?}*/;
     }
 
     @Override
     public boolean isVisible() {
-        return button.visible;
+        return button./*? if >=26.4 {*//*isVisible()*//*?} else {*/visible/*?}*/;
     }
 
     @Override
@@ -244,8 +244,13 @@ public class Button implements IWidget{
 //        return button.isMouseOver(Minecraft.getInstance().mouseHelper.getMouseX(), Minecraft.getInstance().mouseHelper.getMouseY());
         //Re-wrap here as we want inactive button also get processed
         Minecraft mc = Minecraft.getInstance();
+        //? if >=26.4 {
+        /*double mouseX = mc.mouseHandler.getScaledXPos(mc.getWindow());
+        double mouseY = mc.mouseHandler.getScaledYPos(mc.getWindow());
+        *///?} else {
         double mouseX = mc.mouseHandler.xpos() * mc.getWindow().getGuiScaledWidth() / mc.getWindow().getWidth();
         double mouseY = mc.mouseHandler.ypos() * mc.getWindow().getGuiScaledHeight() / mc.getWindow().getHeight();
+        //?}
         //? if >=1.19.3 {
         int x = button.getX();
         int y = button.getY();

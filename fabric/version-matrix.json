@@ -346,16 +346,22 @@
       "min_fabric_api": "0.170.1",
       "dependencies": {
         "energy": "5.0.0",
-        "permissions": "0.7.0",
         "iris": "1.12.5+26.4.1-fabric",
         "sodium": "mc26.4-0.9.4-fabric",
         "cc_tweaked": "1.123.1",
         "lambdynlights": "4.14.1+26.4"
       },
-      "status": "in-development",
-      "build": "not-started",
-      "tests": {},
-      "known_issues": []
+      "status": "supported",
+      "build": "passed",
+      "tests": {
+        "game_tests": "passed",
+        "client": "passed",
+        "finished_jar": "passed"
+      },
+      "known_issues": [
+        "Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: wie bei 26.3 kann Minecraft auf manchen Grafikkarten beim Laden abstürzen, auch ohne diese Mod",
+        "Mit der verbesserten Transparenz der Grafikeinstellungen werden durchscheinende Teile unserer Modelle deckend gezeichnet"
+      ]
     }
   ]
 }
