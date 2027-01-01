@@ -506,8 +506,9 @@ public class CubicCurve {
         Vec3d prevDeriv = derivative(start);
         double prevSpeed = prevDeriv.length();
 
-        for (double i = start + tStep; i <= end; i+=tStep) {
-            Vec3d deriv = derivative(i);
+        // Adding up the steps may end just behind the end, which would leave out the last one
+        for (int i = 1; i <= iter; i++) {
+            Vec3d deriv = derivative(start + i * tStep);
             double speed = deriv.length();
 
             length += (prevSpeed + speed) * tStep / 2.0;

@@ -26,7 +26,7 @@ Bei Spielen mit Java 8 bis 17 übersetzt der Build mit Java 21 und bringt die fe
 | Datei | Wann | Was |
 |---|---|---|
 | `validate-version-matrix.yml` | Änderung an Matrix oder Tabellen | prüft ohne Netz, dass die Matrix vollständig ist und die Tabellen dazu passen |
-| `build-fabric.yml` | Push auf `fabric/**`, Pull Request, von Hand | baut je Version eine JAR, prüft sie mit `check_jar.py` und lässt die Spieltests auf einem Server laufen |
+| `build-fabric.yml` | Push auf `fabric/**`, Pull Request, von Hand | lässt die Unit-Tests laufen, baut je Version eine JAR, prüft sie mit `check_jar.py` und lässt die Spieltests auf einem Server laufen |
 | `test-fabric.yml` | Push mit Änderungen am Quellcode, von Hand | startet je Version den echten Client, einmal aus dem Quellcode und einmal mit der fertigen JAR, und bewahrt die Bildschirmfotos auf |
 | `release-fabric.yml` | Tag `fabric-v…`, von Hand | baut und testet alle Versionen mit `supported` noch einmal und veröffentlicht sie erst danach als GitHub Release mit Prüfsummen |
 | `check-minecraft-versions.yml` | täglich, von Hand | sucht neue Minecraft-Versionen, siehe unten |
@@ -48,6 +48,8 @@ Eine fehlgeschlagene Version bricht die anderen nicht ab. Versionen mit `"build"
 - Dokumentation: nichts
 
 ### Prüfung der JAR
+
+Die Unit-Tests (`fabric/common/src/test`, Aufruf `gradlew :1.21.1:test`) prüfen Berechnungen, die kein laufendes Spiel brauchen: Kurven, Zugkräfte, Geometrie und das Lesen von Zahlen und Ausdrücken. Sie sind für alle Versionen dieselben.
 
 `check_jar.py` prüft Lizenzdateien, Ressourcen, die genaue Minecraft-Version, Java-Version, Startklassen, Mixins und mitgelieferte Bibliotheken. Außerdem darf keine Klasse eine neuere Java-Version verlangen, als das Spiel hat, und keine auf Forge verweisen.
 

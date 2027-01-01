@@ -21,7 +21,12 @@ public class DirectDraw {
             //As IR doesn't use normal() at all I think we could change here to meet 1.19 need
             Shaders.use(textured ? Shaders.positionTexColor() : Shaders.positionColor());
 
-            try (With ctx = RenderContext.apply(state)) {
+            RenderState target = state;
+            if (state.depth_test == null && state.getStage() != RenderContext.Stage.GUI && state.getStage() != RenderContext.Stage.ITEM_IN_GUI) {
+                // Minecraft turns it off whenever it is done with something
+                target = state.clone().depth_test(true);
+            }
+            try (With ctx = RenderContext.apply(target)) {
 //            builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
                 for (VertexBuilder vert : verts) {
                     vert.draw(builder, state, textured);

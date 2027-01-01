@@ -108,7 +108,7 @@ jobs:
         working-directory: fabric
         run: |
           chmod +x gradlew
-          ./gradlew "${TASK}collectJar" $SELECT --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
+          ./gradlew "${TASK}test" "${TASK}collectJar" $SELECT --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
       - name: Check the JAR
         id: check
         run: python3 fabric/tools/check_jar.py "$PROJECT_DIR/build/libs/ImmersiveRailroading-Fabric-$MC.jar" "$MC" "${{ matrix.java }}" | tee "$RUNNER_TEMP/check.log"

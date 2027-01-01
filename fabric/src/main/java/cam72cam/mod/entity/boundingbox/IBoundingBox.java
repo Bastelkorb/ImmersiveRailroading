@@ -1,6 +1,5 @@
 package cam72cam.mod.entity.boundingbox;
 
-import cam72cam.mod.block.tile.TileEntity;
 import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.math.Vec3i;
 import net.minecraft.world.level.block.Block;
@@ -9,7 +8,8 @@ import net.minecraft.world.phys.AABB;
 import java.util.Optional;
 
 public interface IBoundingBox {
-    IBoundingBox INFINITE = new DefaultBoundingBox(TileEntity.INFINITE_EXTENT_AABB);
+    IBoundingBox INFINITE = new DefaultBoundingBox(new AABB(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY,
+            Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY));
     IBoundingBox ORIGIN = new DefaultBoundingBox(new AABB(0,0,0,0,0,0));
     IBoundingBox BLOCK = new DefaultBoundingBox(new AABB(0,0,0,1,1,1));
 

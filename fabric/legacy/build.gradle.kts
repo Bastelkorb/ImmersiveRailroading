@@ -79,6 +79,18 @@ dependencies {
     compileOnly("org.jetbrains:annotations:26.1.0")
 }
 
+// Tests of the calculations, which need no running game. They are the same for all versions.
+sourceSets.test { java.srcDir(fabric.resolve("common/src/test/java")) }
+dependencies {
+    testImplementation(platform("org.junit:junit-bom:5.13.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+tasks.test {
+    useJUnitPlatform()
+    testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+}
+
 java {
     withSourcesJar()
     toolchain { languageVersion = JavaLanguageVersion.of(sourceJava) }

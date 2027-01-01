@@ -162,18 +162,42 @@ public class StandardModel {
 
         //? if >=1.21.11 {
         /*cam72cam.mod.render.opengl.GuiModels.draw(state, later -> RenderContext.drawQuads(later, buffer -> putQuads(later, buffer)));
-        *///?} else {
-        // The shades are part of the vertices before 1.15, there are no normals
-        try (With ctx = RenderContext.apply(state.clone()/*? if <1.15 {*//*.lighting(false)*//*?}*/.texture(Texture.wrap(new Identifier(TextureAtlas.LOCATION_BLOCKS))))) {
+        *///?} else if >=1.17 {
+        // Any shader may be the current one, and it may not know blocks
+        var type = net.minecraft.client.renderer.RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS);
+        type.setupRenderState();
+        try (With ctx = RenderContext.apply(state.clone().texture(Texture.wrap(new Identifier(TextureAtlas.LOCATION_BLOCKS))))) {
+            BufferBuilder buffer = Vertices.begin(Tesselator.getInstance(), VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
+            putQuads(state, buffer);
+            Vertices.drawWithShader(buffer);
+        } finally {
+            type.clearRenderState();
+        }
+        //?} else {
+        /*// The shades are part of the vertices before 1.15, there are no normals
+        try (With ctx = RenderContext.apply(state.clone()/^? if <1.15 {^//^.lighting(false)^//^?}^/.texture(Texture.wrap(new Identifier(TextureAtlas.LOCATION_BLOCKS))))) {
             BufferBuilder worldRenderer = Vertices.begin(Tesselator.getInstance(), VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
 
             putQuads(state, worldRenderer);
             Vertices.draw(worldRenderer);
         }
-        //?}
+        *///?}
+    }
+
+    /** How bright the blocks are, the same as for items where these are drawn instead */
+    private static int light(RenderState state) {
+        //? if >=1.17 {
+        return switch (state.getStage()) {
+            case GUI, ITEM_IN_GUI, OVERLAY -> 15728880;
+            case ITEM_IN_WORLD -> (int) (RenderContext.lastLightY * 65536 + RenderContext.lastLightX);
+            default -> 12 << 4;
+        };
+        //?} else
+        /*return 12 << 4;*/
     }
 
     private void putQuads(RenderState state, BufferBuilder worldRenderer) {
+        int light = light(state);
         for (Pair<BlockState, BakedScaledModel> model : models) {
             if ((state.getStage() == RenderContext.Stage.GUI
                     || state.getStage() == RenderContext.Stage.ITEM_IN_WORLD
@@ -203,11 +227,11 @@ public class StandardModel {
             //? if >=26.1 {
             /*var instance = new com.mojang.blaze3d.vertex.QuadInstance();
             instance.setColor(i | 0xFF000000);
-            instance.setLightCoords(12 << 4);
+            instance.setLightCoords(light);
             instance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
             quads.forEach(quad -> worldRenderer.putBakedQuad(new PoseStack().last(), quad, instance));
             *///?} else if >=1.15 {
-            quads.forEach(quad -> worldRenderer.putBulkData(new PoseStack().last(), quad, f, f1, f2,/*? if >=1.20.5 {*/ 1.0F,/*?}*/ 12 << 4, OverlayTexture.NO_OVERLAY));
+            quads.forEach(quad -> worldRenderer.putBulkData(new PoseStack().last(), quad, f, f1, f2,/*? if >=1.20.5 {*/ 1.0F,/*?}*/ light, OverlayTexture.NO_OVERLAY));
             //?} else {
             /*quads.forEach(quad -> {
                 worldRenderer.putBulkData(quad.getVertices());
@@ -233,7 +257,7 @@ public class StandardModel {
             case GUI, ITEM_IN_GUI, OVERLAY ->
                     inGuiBlock.forEach((k, v) -> v.render(state.clone(), partialTicks, 15728880));
             case ITEM_IN_WORLD -> {
-                    int light = (int) (RenderContext.lastLightY * 65536 + RenderContext.lastLightX);
+                    int light = light(state);
                     inGuiBlock.forEach((k, v) -> v.render(state.clone(), partialTicks, light));
             }
         }
