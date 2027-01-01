@@ -543,6 +543,10 @@ public class ClientScenario implements ClientModInitializer {
                 shot("stock_" + i);
             }
         });
+        if (mode.equals("stock")) {
+            sleep(1000);
+            return;
+        }
 
         step("riding", () -> {
             for (int i : new int[]{0, 2}) {

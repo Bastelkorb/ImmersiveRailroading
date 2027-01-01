@@ -68,6 +68,11 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
     private static final Map<String, Supplier<BlockEntity>> registry = HashBiMap.create();
     private static final Map<String, BlockTypeEntity> blocks = HashBiMap.create();
 
+    //? if <1.21.11 {
+    /** What the client has to draw far beyond the block, such as a whole track. See BlockRender */
+    public static final Set<TileEntity> large = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+    //?}
+
     // Set during initialization
     private final BlockEntity instance;
     public boolean hasTileData;
@@ -276,6 +281,14 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
             ModCore.error("IN UPDATE: %s", tag);
             ModCore.catching(ex);
         }
+        //? if <1.21.11 {
+        if (instance() != null) {
+            IBoundingBox box = instance().getRenderBoundingBox();
+            if (box.max().x - box.min().x > 1) {
+                large.add(this);
+            }
+        }
+        //?}
         BlockState state = level.getBlockState(worldPosition);
         level.sendBlockUpdated(worldPosition, state, state, 3);
     }

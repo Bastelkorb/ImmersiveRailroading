@@ -67,8 +67,35 @@ public class BlockRender {
     private static final List<BakedQuad> EMPTY = Collections.emptyList();
     // BlockEntity type -> BlockEntity Renderer
     private static final Map<Identifier, Function<BlockEntity, StandardModel>> renderers = new HashMap<>();
+    private static int ticks = 0;
+
+    /**
+     * Minecraft only learns about the block entities of a section once the section has been in view. A track would stay
+     * invisible until somebody has looked at its first block, no matter how much of the rest is in view.
+     */
+    private static void showLarge() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            TileEntity.large.clear();
+            return;
+        }
+        if (++ticks % 10 != 0) {
+            return;
+        }
+        List<net.minecraft.world.level.block.entity.BlockEntity> gone = new ArrayList<>();
+        List<net.minecraft.world.level.block.entity.BlockEntity> shown = new ArrayList<>();
+        for (TileEntity te : TileEntity.large) {
+            (te.getLevel() == mc.level && mc.level.getBlockEntity(te.getBlockPos()) == te ? shown : gone).add(te);
+        }
+        gone.forEach(TileEntity.large::remove);
+        if (!gone.isEmpty() || !shown.isEmpty()) {
+            mc.levelRenderer.updateGlobalBlockEntities(gone, shown);
+        }
+    }
+
     /** Internal, do not use.  Is fired by UMC directly once all blocks are registered */
     public static void registerClientEvents() {
+        ClientEvents.TICK.subscribe(BlockRender::showLarge);
         //? if >=1.15 {
         renderers.forEach((type, render) -> {
             /*? if >=1.19.4 {*/BlockEntityRenderers/*?} else if >=1.17 {*//*net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry*//*?} else {*//*net.fabricmc.fabric.api.client.rendereregistry.v1.BlockEntityRendererRegistry.INSTANCE*//*?}*/.register(TileEntity.getType(type), (ted) -> new BlockEntityRenderer<TileEntity>(/*? if <1.17 {*//*ted*//*?}*/) {

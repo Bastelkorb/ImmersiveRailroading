@@ -413,7 +413,8 @@ tasks.register<TestedClient>("runFinishedJar") {
     javaLauncher = gameLauncher
     runDir = rootProject.file("run/$minecraft/finished")
     outputs.upToDateWhen { false }
-    jvmArgs.add("-Dimmersiverailroading.scenario=true")
+    // Only track and stock with -Pscenario=stock
+    jvmArgs.add("-Dimmersiverailroading.scenario=${findProperty("scenario") ?: "true"}")
 }
 // A dedicated server with the finished JAR. It only starts with an eula.txt in its folder.
 tasks.register<ServerProductionRunTask>("runFinishedServer") {

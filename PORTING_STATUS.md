@@ -211,8 +211,9 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 | 1.21.11 bis 26.4.1 | `.gitignore` schloss unter Windows die Shader aus, auf GitHub gebaute JARs hatten keine | behoben, `check_jar.py` und `versions.py verify` melden es |
 | 1.17.1 bis 1.21.4 | Schotter in der Vorschau als ganzer Block oder gar nicht gezeichnet | behoben |
 | 1.17.1 bis 1.21.4 | Rote Sperrmarkierung der Vorschau schien durch Blöcke | behoben |
-| 1.17.1 bis 1.19.4 | Vorschau im Gleistauscher winzig in der Ecke | behoben, in 1.19.4 im Spiel bestätigt |
-| 1.21.1, 1.21.4 | Dunkler Hintergrund des Spiels lag über Schrift und Vorschau unserer Menüs | behoben, in 1.21.1 im Spiel bestätigt |
+| 1.17.1 bis 1.19.4 | Vorschau im Gleistauscher winzig in der Ecke | behoben, in 1.17.1, 1.18.2 und 1.19.4 im Spiel bestätigt |
+| 1.21.1, 1.21.4 | Dunkler Hintergrund des Spiels lag über Schrift und Vorschau unserer Menüs | behoben, in beiden im Spiel bestätigt |
+| 1.14.4 bis 1.21.4 | Langes Gleis blieb unsichtbar, bis sein Anfang einmal im Blickfeld war | behoben, in 1.14.4, 1.16.5, 1.17.1 und 1.21.4 im Spiel bestätigt |
 | alle, auch das Original | Länge von Kurventeilen bis zu 10 % zu kurz, dadurch Neigung und Versatz geteilter Kurven verschoben | behoben, Unit-Test |
 
 ## Tests ausführen
