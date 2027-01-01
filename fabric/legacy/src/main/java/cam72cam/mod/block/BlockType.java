@@ -245,6 +245,13 @@ public abstract class BlockType {
             return 0;
         }
 
+        /** Rail beds look like any other block, grass has transparent parts on its sides */
+        @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
+        @Override
+        public net.minecraft.client.render.RenderLayer getRenderLayerType() {
+            return net.minecraft.client.render.RenderLayer.CUTOUT_MIPPED;
+        }
+
         /*
          * Fence, glass override
          */

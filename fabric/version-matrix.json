@@ -22,7 +22,7 @@
       "fabric_api": "1.13.5+1.12.2",
       "min_fabric_api": "1.13.5",
       "dependencies": {},
-      "status": "in-development",
+      "status": "supported",
       "build": "passed",
       "tests": {
         "game_tests": "passed",

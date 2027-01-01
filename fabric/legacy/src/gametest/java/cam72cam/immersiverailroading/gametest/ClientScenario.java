@@ -549,6 +549,16 @@ public class ClientScenario implements ClientModInitializer {
             sleep(2500);
             shot("blueprint_blocked");
             server(site -> site.level.setAir(site.ground.add(5, 1, -60)));
+            // The bed has to lie along the track
+            server(site -> {
+                ItemStack blueprint = new ItemStack(IRItems.ITEM_TRACK_BLUEPRINT, 1);
+                cam72cam.immersiverailroading.items.nbt.RailSettings.from(blueprint)
+                        .with(settings -> settings.railBed = new ItemStack(new net.minecraft.item.ItemStack(Blocks.GRAVEL))).write(blueprint);
+                site.player.equipStack(Hand.MAIN_HAND, blueprint.internal);
+                return null;
+            });
+            sleep(1500);
+            shot("blueprint_bed");
         });
 
         step("inventories", () -> {

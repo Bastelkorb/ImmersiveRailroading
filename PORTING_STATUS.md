@@ -1,6 +1,6 @@
 # Portierungsstand: Immersive Railroading für Fabric
 
-Stand: 31.12.2026, Branch `fabric/multiversion`, Quellcode unter [`/fabric/`](fabric/). Das Forge-Projekt im Hauptordner ist unverändert.
+Stand: 01.01.2027, Branch `fabric/multiversion`, Quellcode unter [`/fabric/`](fabric/). Das Forge-Projekt im Hauptordner ist unverändert.
 
 ## Minecraft-Versionen
 
@@ -9,7 +9,7 @@ Geplant sind 13 ausgewählte Versionen, jede mit eigener JAR. Zwischenversionen 
 <!-- targets: written by fabric/tools/versions.py docs -->
 | Minecraft | Loader | Java | Stand | Build | Tests | Bekannte Probleme |
 |---|---|---:|---|---|---|---|
-| 1.12.2 | Legacy Fabric | 8 | in Arbeit | baut | Spieltests bestanden, fertige JAR bestanden | Strom und Flüssigkeiten lassen sich nur zwischen Blöcken dieser Mod austauschen, da es für Legacy Fabric keine gemeinsame Schnittstelle mit anderen Mods gibt. Eimer funktionieren.; Flüssigkeiten sind nur Wasser und Lava, da andere Mods für 1.12.2 keine anmelden können. |
+| 1.12.2 | Legacy Fabric | 8 | unterstützt | baut | Spieltests bestanden, fertige JAR bestanden | Strom und Flüssigkeiten lassen sich nur zwischen Blöcken dieser Mod austauschen, da es für Legacy Fabric keine gemeinsame Schnittstelle mit anderen Mods gibt. Eimer funktionieren.; Flüssigkeiten sind nur Wasser und Lava, da andere Mods für 1.12.2 keine anmelden können. |
 | 1.14.4 | Fabric | 8 | unterstützt | baut | Spieltests bestanden, fertige JAR bestanden, Client bestanden | Tanks anderer Mods werden nicht erkannt, da Fabric vor 1.16 keine gemeinsame Schnittstelle für Flüssigkeiten hat. Eimer und die Tanks dieser Mod funktionieren.; Rechte lassen sich nicht über Rechte-Mods vergeben, es zählt der Operator-Status.; Unter Windows endet das Spiel nach dem Schließen mit dem Fehlercode 0xC0000409. Das passiert auch ohne diese Mod, die Welt ist dann schon gespeichert. |
 | 1.16.5 | Fabric | 8 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
 | 1.17.1 | Fabric | 16 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
@@ -108,6 +108,7 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
   - Gleisbett aus Grasblöcken ohne Oberseite. Der Fehler steckt auch im verwendeten Schneidealgorithmus der NeoForge-Vorlage.
   - Bruchpartikel der eigenen Blöcke in Grasfarbe statt metallisch.
   - Bruchpartikel eigener Gegenstände mit der Fehlertextur von Minecraft.
+  - Gleisbett in der Vorschau des Bauplans und im Gleismenü lag ab 1.14.4 komplett auf einem einzigen Block, Gleiserweiterungen saßen im Inventar zu tief (01.01.2027, auch in der Vorlage für Forge ab 1.20.1 enthalten).
 - **Unverändert aus dem Original:** `handcart_1` verweist auf eine fehlende `Texture.png`, das Modell wird von keinem Fahrzeug benutzt. Fensterscheiben haben einzelne deckende Bildpunkte.
 - **Weitere Erweiterungen:** S: Das Kuppelgleis löst und schließt Kupplungen, das Türgleis öffnet und schließt Außentüren per Redstone, die Gleisbremse bremst nur mit Signal, das Lua-Gleis startet sein gespeichertes Skript und steuert Lok und Redstone.
 - **Ohne Funktion wie im Original:** Der Wassertrog (`WATER_TROUGH`) ist dort auskommentiert.
