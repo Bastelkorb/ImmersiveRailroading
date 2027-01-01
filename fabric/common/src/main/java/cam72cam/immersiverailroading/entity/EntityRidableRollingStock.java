@@ -35,10 +35,6 @@ public abstract class EntityRidableRollingStock extends EntityBuildableRollingSt
 	// Hack to remount players if they were seated
 	private final Map<UUID, Vec3d> remount = new HashMap<>();
 
-	/** How far apart the floors of two coupled vehicles can be */
-	private static final double MAX_GAP = 4;
-	private static final double MAX_GAP_HEIGHT = 1;
-
     public float getRidingSoundModifier() {
         return getDefinition().dampeningAmount;
     }
@@ -163,9 +159,10 @@ public abstract class EntityRidableRollingStock extends EntityBuildableRollingSt
 			return;
 		}
 
-		if (this instanceof EntityCoupleableRollingStock && Math.abs(movement.z) > Math.abs(movement.x)) {
+		if (this instanceof EntityCoupleableRollingStock) {
 			CouplerType coupler = movement.z > 0 ? CouplerType.FRONT : CouplerType.BACK;
-			if (getDefinition().isOpenTowards(this, gauge, offset, coupler) && changeCar(source, offset, coupler)) {
+			boolean atEnd = movement.z > 0 ? getDefinition().isAtFront(gauge, offset) : getDefinition().isAtRear(gauge, offset);
+			if (atEnd && Math.abs(movement.z) > 0.05 && changeCar(source, coupler)) {
 				return;
 			}
 		}
@@ -176,7 +173,7 @@ public abstract class EntityRidableRollingStock extends EntityBuildableRollingSt
 	}
 
 	/** Whether the player has gone over to the vehicle that is coupled there */
-	private boolean changeCar(Player source, Vec3d offset, CouplerType coupler) {
+	private boolean changeCar(Player source, CouplerType coupler) {
 		EntityCoupleableRollingStock self = (EntityCoupleableRollingStock) this;
 		if (!self.isCoupled(coupler)) {
 			return false;
@@ -198,15 +195,6 @@ public abstract class EntityRidableRollingStock extends EntityBuildableRollingSt
 			return false;
 		}
 
-		Vec3d world = getPassengerOrientation().apply(offset).rotateYaw(-getRotationYaw()).add(getPosition());
-		Vec3d there = ((EntityRidableRollingStock) coupled).getPassengerOrientation().transpose()
-				.apply(world.subtract(coupled.getPosition()).rotateYaw(coupled.getRotationYaw()));
-		Vec3d place = coupled.getDefinition().getStandingPlace(coupled.gauge, there);
-		double distance = Math.hypot(place.x - there.x, place.z - there.z);
-		CouplerType end = there.z > 0 ? CouplerType.FRONT : CouplerType.BACK;
-		if (distance > MAX_GAP || Math.abs(place.y - there.y) > MAX_GAP_HEIGHT || !coupled.getDefinition().isOpenTowards(coupled, coupled.gauge, place, end)) {
-			return false;
-		}
 		coupled.addPassenger(source);
 		return source.getRiding() == coupled;
 	}

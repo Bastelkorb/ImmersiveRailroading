@@ -41,12 +41,8 @@ public class StockTests implements FabricGameTest {
     public void passengersStayInside(GameTestHelper helper) {
         Site site = new Site(helper, 100, 5);
         site.track(0, 0, s -> s.length = 90);
-        List<String> withoutInterior = new ArrayList<>();
         for (EntityRollingStockDefinition definition : DefinitionManager.getDefinitions()) {
             EntityRollingStock stock = site.stock(IRItems.ITEM_ROLLING_STOCK, definition.defID, EntityRollingStock.class, 45, 0);
-            if (definition.getInterior(stock.gauge) == null) {
-                withoutInterior.add(definition.defID);
-            }
             double length = definition.getLength(stock.gauge);
             java.util.Random random = new java.util.Random(0);
             Vec3d place = definition.getStandingPlace(stock.gauge, Vec3d.ZERO);
@@ -63,8 +59,6 @@ public class StockTests implements FabricGameTest {
             }
             stock.internal.discard();
         }
-        // Their cabs are closed in the models, or only a few centimeters wide
-        Site.check(withoutInterior.size() <= 4, "No room in " + withoutInterior);
         helper.succeed();
     }
 

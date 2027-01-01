@@ -110,7 +110,9 @@ class WalkScenario {
         double spread = 0;
         double back = 0;
         double step = 0;
+        double driven = 0;
         int jumps = 0;
+        long changed = Long.MIN_VALUE;
         double direction = Math.signum(frames.get(frames.size() - 1).x - frames.get(0).x);
         double furthest = Double.NEGATIVE_INFINITY;
         for (int i = 0; i < frames.size(); i++) {
@@ -118,18 +120,24 @@ class WalkScenario {
             furthest = Math.max(furthest, frame.x * direction);
             back = Math.max(back, furthest - frame.x * direction);
             spread = Math.max(spread, frame.local.distanceTo(frames.get(0).local));
-            if (i > 0 && frame.vehicle.equals(frames.get(i - 1).vehicle)) {
+            if (i > 0 && !frame.vehicle.equals(frames.get(i - 1).vehicle)) {
+                changed = frame.time;
+            }
+            // Between two cars is a gap without a floor, the player gets over it within two ticks
+            if (i > 0 && (changed == Long.MIN_VALUE || frame.time - changed > 120_000_000)) {
                 double moved = frame.local.distanceTo(frames.get(i - 1).local);
                 jump = Math.max(jump, moved);
                 // A slow frame shows more of a walk at once
                 jumps += moved > JUMP + 4.5 * (frame.time - frames.get(i - 1).time) / 1e9 ? 1 : 0;
                 step = Math.max(step, Math.abs(frame.x - frames.get(i - 1).x));
+                driven += Math.abs(frame.x - frames.get(i - 1).x);
             }
         }
         LOGGER.info(String.format(Locale.ROOT, "SCENARIO WALK %s: %d frames, player %s to %s, largest jump %.3f m, %d jumps, spread %.3f m, vehicle drove %.1f m, largest step %.3f m, back %.3f m",
                 name, frames.size(), text(frames.get(0).local), text(frames.get(frames.size() - 1).local), jump, jumps, spread,
                 Math.abs(frames.get(frames.size() - 1).x - frames.get(0).x), step, back));
-        return new double[]{jump, spread, back, jumps};
+        double speed = driven / Math.max(0.001, (frames.get(frames.size() - 1).time - frames.get(0).time) / 1e9);
+        return new double[]{jump, spread, back, jumps, speed};
     }
 
     /** For a closer look at what was measured */
@@ -189,15 +197,16 @@ class WalkScenario {
         });
     }
 
+    /** Backwards with a throttle below zero */
     private void drive(int index, float throttle, float brake) {
         game.server(site -> {
             LocomotiveDiesel loco = (LocomotiveDiesel) stock[index];
             loco.setTurnedOn(true);
-            loco.setReverser(1);
+            loco.setReverser(throttle < 0 ? -1 : 1);
             loco.setHandBrake(0);
             loco.setIndependentBrake(0);
             loco.setTrainBrake(brake);
-            loco.setThrottle(throttle);
+            loco.setThrottle(Math.abs(throttle));
             return null;
         });
     }
@@ -372,6 +381,28 @@ class WalkScenario {
             ClientScenario.check(after != null && !after.equals(before), "Still in the same car at " + text(local()));
             ClientScenario.check(after.equals(stock[2].getUUID()), "In the wrong car");
             ClientScenario.check(result[3] == 0, "Jumps of " + result[0]);
+        });
+
+        game.step("through the moving train", () -> {
+            board(1, 6);
+            // The end of the track is not far ahead
+            drive(0, -0.7f, 0);
+            sleep(14000);
+            turn(Site.EAST);
+            forward(true);
+            double[] there = report("next car while driving", record(5000));
+            forward(false);
+            ClientScenario.check(stock[2].getUUID().equals(riding()), "Not in the next car, at " + text(local()));
+            sleep(1000);
+            turn(-Site.EAST);
+            forward(true);
+            double[] back = report("back again while driving", record(8000));
+            forward(false);
+            ClientScenario.check(stock[1].getUUID().equals(riding()), "Not back in the first car, at " + text(local()));
+            ClientScenario.check(there[4] > 2, "The train only drove " + there[4] + " m/s");
+            ClientScenario.check(there[3] + back[3] == 0, "Jumps of " + there[0] + ", " + back[0]);
+            drive(0, 0, 1);
+            sleep(15000);
         });
 
         game.step("get off", () -> {

@@ -11,7 +11,6 @@ import cam72cam.immersiverailroading.textfield.library.RGBA;
 import cam72cam.immersiverailroading.sound.*;
 import cam72cam.immersiverailroading.model.part.Door;
 import cam72cam.immersiverailroading.util.*;
-import cam72cam.immersiverailroading.util.floor.InteriorMap;
 import cam72cam.immersiverailroading.util.floor.NavMesh;
 import cam72cam.immersiverailroading.gui.overlay.GuiBuilder;
 import cam72cam.immersiverailroading.gui.overlay.Readouts;
@@ -39,7 +38,6 @@ import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 import java.io.*;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
@@ -859,96 +857,26 @@ public abstract class EntityRollingStockDefinition {
         return closestPoint.rotateYaw(90);
     }
 
-    /** Parts that move, are only there sometimes, or belong to the running gear */
-    private static final Pattern NOT_SOLID = Pattern.compile("WHEEL|DOOR_\\d|CARGO_|CHIM|EXHAUST|PRESSURE_VALVE|HEADLIGHT|_ROD|CRANK_|LINK_|PARTICLE|FLOOR");
-    /** For each gauge, as players always have the same size. Used by server and client at the same time. */
-    private final Map<Double, Optional<InteriorMap>> interiors = new ConcurrentHashMap<>();
-
-    /**
-     * Where passengers can walk, from the geometry of the model.
-     * @return null if the author made a FLOOR, or there is no room for a player. Then {@link #navMesh} counts.
-     */
-    public InteriorMap getInterior(Gauge gauge) {
-        if (stockModel.floor != null || passengerCompartmentLength == null || passengerCompartmentWidth == null) {
-            return null;
-        }
-        return interiors.computeIfAbsent(gauge.scale(), scale -> {
-            List<String> solid = stockModel.model.groups().stream().filter(group -> !NOT_SOLID.matcher(group).find()).collect(Collectors.toList());
-            if (solid.isEmpty()) {
-                return Optional.empty();
-            }
-            InteriorMap.Builder builder = new InteriorMap.Builder(stockModel.model.minOfGroups(solid).scale(scale), stockModel.model.maxOfGroups(solid).scale(scale));
-            FaceAccessor faces = stockModel.model.getFaceAccessor();
-            for (String group : solid) {
-                for (FaceAccessor face : faces.ofGroup(group)) {
-                    builder.add(face.v0.x() * scale, face.v0.y() * scale, face.v0.z() * scale,
-                            face.v1.x() * scale, face.v1.y() * scale, face.v1.z() * scale,
-                            face.v2.x() * scale, face.v2.y() * scale, face.v2.z() * scale);
-                }
-            }
-            Vec3d center = passengerCenter == null ? Vec3d.ZERO : passengerCenter;
-            return Optional.ofNullable(builder.build(center.scale(scale), passengerCompartmentLength * scale, passengerCompartmentWidth * scale));
-        }).orElse(null);
-    }
-
     /** Closest place where a passenger can stand */
     public Vec3d getStandingPlace(Gauge gauge, Vec3d offset) {
-        InteriorMap interior = getInterior(gauge);
-        if (interior == null) {
-            return correctPassengerBounds(gauge, offset, false, true);
-        }
-        return interior.closest(offset.rotateYaw(-90)).rotateYaw(90);
+        return correctPassengerBounds(gauge, offset, false, true);
     }
 
-    /** Where a passenger gets to when it walks from a place, with walls and closed doors in the way */
+    /** Where a passenger gets to when it walks from a place. Only the edge of the floor and closed doors are in the way. */
     public Vec3d walk(EntityRollingStock stock, Gauge gauge, Vec3d offset, Vec3d movement) {
-        InteriorMap interior = getInterior(gauge);
-        if (interior == null) {
-            offset = offset.add(calculateCorrectedMovement(stock, gauge, offset, movement));
-            return correctPassengerBounds(gauge, offset, false, false);
-        }
-        List<IBoundingBox> doors = getModel().getDoors().stream()
-                .filter(door -> !door.isOpen(stock))
-                .map(door -> IBoundingBox.from(door.part.min.scale(gauge.scale()), door.part.max.scale(gauge.scale()))
-                        .grow(new Vec3d(InteriorMap.RADIUS, 0, InteriorMap.RADIUS)))
-                .collect(Collectors.toList());
-        // From -Z forward to -X forward
-        Vec3d direction = movement.rotateYaw(-90);
-        return interior.walk(offset.rotateYaw(-90), direction.x, direction.z, (from, to) -> {
-            for (IBoundingBox door : doors) {
-                // Somebody who stands there while it closes can still get out
-                if (door.contains(to.add(0, 1, 0)) && !door.contains(from.add(0, 1, 0))) {
-                    return true;
-                }
-            }
-            return false;
-        }).rotateYaw(90);
+        offset = offset.add(calculateCorrectedMovement(stock, gauge, offset, movement));
+        return correctPassengerBounds(gauge, offset, false, false);
     }
 
-    /** Whether somebody could leave the vehicle over this end */
-    public boolean isOpenTowards(EntityRollingStock stock, Gauge gauge, Vec3d offset, CouplerType end) {
-        InteriorMap interior = getInterior(gauge);
-        if (interior == null) {
-            return end == CouplerType.FRONT ? isAtFront(gauge, offset) : isAtRear(gauge, offset);
-        }
-        Vec3d from = offset.rotateYaw(-90);
-        boolean front = end == CouplerType.FRONT;
-        for (Door<?> door : getModel().getDoors()) {
-            Vec3d min = door.part.min.scale(gauge.scale());
-            Vec3d max = door.part.max.scale(gauge.scale());
-            if (!door.isOpen(stock) && from.z > min.z && from.z < max.z && (front ? min.x < from.x : max.x > from.x)) {
-                return false;
-            }
-        }
-        return interior.isOpenTowards(from, front);
-    }
+    /** Somebody who stands at the edge of the floor is there, whatever rounding does to the last digits */
+    private static final double END_TOLERANCE = 0.05;
 
     public boolean isAtFront(Gauge gauge, Vec3d pos) {
-        return pos.z >= (this.passengerCompartmentLength - this.passengerCenter.x) * gauge.scale();
+        return pos.z + END_TOLERANCE >= (this.passengerCompartmentLength - this.passengerCenter.x) * gauge.scale();
     }
 
     public boolean isAtRear(Gauge gauge, Vec3d pos) {
-        return pos.z <= (-this.passengerCompartmentLength - this.passengerCenter.x) * gauge.scale();
+        return pos.z - END_TOLERANCE <= (-this.passengerCompartmentLength - this.passengerCenter.x) * gauge.scale();
     }
 
     public List<ItemComponentType> getItemComponents() {
