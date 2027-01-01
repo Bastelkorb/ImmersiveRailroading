@@ -234,7 +234,7 @@ def variant(text, version):
 
 
 def git(*arguments):
-    return subprocess.run(["git", *arguments], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=False).stdout
+    return subprocess.run(["git", *arguments], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False).stdout
 
 
 def affected(matrix, commit):
