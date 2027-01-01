@@ -16,6 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MixinClientLevelEntities {
     @Inject(method = "addEntity", at = @At("HEAD"), cancellable = true)
     private void onJoin(int id, Entity entity, CallbackInfo ci) {
+        // The own player only gets it afterwards. It would be known by an id that belongs to someone else.
+        entity.setId(id);
         if (!CommonEvents.Hooks.entityJoin((MultiPlayerLevel) (Object) this, entity)) {
             ci.cancel();
         }

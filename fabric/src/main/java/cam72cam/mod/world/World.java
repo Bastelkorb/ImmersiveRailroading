@@ -270,6 +270,8 @@ public class World {
             value.removeIf(inner -> inner.getUUID().equals(entity.getUUID()));
         }
         entityByID.remove(entity.getId());
+        // Its id may have changed since
+        entityByID.values().removeIf(known -> known.internal == entity);
         entityByUUID.remove(entity.getUUID());
         if (entity instanceof ModdedEntity){
             tracker.leave((ModdedEntity) entity);
