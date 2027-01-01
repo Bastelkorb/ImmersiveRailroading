@@ -95,15 +95,7 @@ public class EntityRegistry {
 
     @Environment(EnvType.CLIENT)
     public static void registerClientEvents() {
-        ClientEvents.TICK.subscribe(() -> {
-            if (missingResources != null && !MinecraftClient.getInstance().isInSingleplayer() && MinecraftClient.getInstance().getNetworkHandler() != null) {
-                ModCore.error(missingResources);
-                MinecraftClient.getInstance().getNetworkHandler().getClientConnection().disconnect(PlayerMessage.direct(missingResources).internal);
-                MinecraftClient.getInstance().connect(null);
-                MinecraftClient.getInstance().setScreen(new DisconnectedScreen(new MultiplayerScreen(new TitleScreen()), "disconnect.lost", PlayerMessage.direct(missingResources).internal));
-                missingResources = null;
-            }
-        });
+        ClientEvents.TICK.subscribe(Screens::refuse);
         CommonEvents.World.UNLOAD.subscribe(w -> {
             if (w.isClient) {
                 // Cleanup client side since mc does not call setDead client side...
@@ -111,5 +103,19 @@ public class EntityRegistry {
                 w.method_8514(ModdedEntity.class, e -> true).forEach(ModdedEntity::remove);
             }
         });
+    }
+
+    /** A server drops the method above, but not what is in a lambda of it. That would load screens, which only the client has. */
+    @Environment(EnvType.CLIENT)
+    private static final class Screens {
+        private static void refuse() {
+            if (missingResources != null && !MinecraftClient.getInstance().isInSingleplayer() && MinecraftClient.getInstance().getNetworkHandler() != null) {
+                ModCore.error(missingResources);
+                MinecraftClient.getInstance().getNetworkHandler().getClientConnection().disconnect(PlayerMessage.direct(missingResources).internal);
+                MinecraftClient.getInstance().connect(null);
+                MinecraftClient.getInstance().setScreen(new DisconnectedScreen(new MultiplayerScreen(new TitleScreen()), "disconnect.lost", PlayerMessage.direct(missingResources).internal));
+                missingResources = null;
+            }
+        }
     }
 }

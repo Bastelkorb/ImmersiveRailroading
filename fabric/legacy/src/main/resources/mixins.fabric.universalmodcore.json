@@ -1,6 +1,7 @@
 {
   "required": true,
   "package": "cam72cam.mod.mixin.fabric",
+  "plugin": "cam72cam.mod.platform.ServerNames",
   "minVersion": "0.8.5",
   "compatibilityLevel": "JAVA_21",
   "mixinextras": {
@@ -16,6 +17,7 @@
     "MixinEntityType",
     "MixinHopperBlockEntity",
     "MixinMinecraftServer",
+    "MixinMissingNames",
     "MixinServerChunkProvider",
     "MixinServerPlayerInteractionManager",
     "MixinServerWorld",
