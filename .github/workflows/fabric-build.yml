@@ -4,9 +4,9 @@ name: Build Fabric
 on:
   push:
     branches: ['fabric/**']
-    paths: ['fabric/**', '!fabric/**.md', '.github/workflows/build-fabric.yml']
+    paths: ['fabric/**', '!fabric/**.md', '.github/workflows/fabric-build.yml']
   pull_request:
-    paths: ['fabric/**', '!fabric/**.md', '.github/workflows/build-fabric.yml']
+    paths: ['fabric/**', '!fabric/**.md', '.github/workflows/fabric-build.yml']
   workflow_dispatch:
     inputs:
       versions:

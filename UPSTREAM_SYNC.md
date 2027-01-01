@@ -56,7 +56,7 @@ Diese Änderungen stehen im Verlauf der Basis, ihr Inhalt fehlt aber im Code von
 
 ## Ablauf
 
-1. **Erkennen:** `.github/workflows/check-forge-upstream.yml` startet täglich `python fabric/tools/upstream.py check`. Gibt es etwas Neues, steht es in einem Issue mit dem Label `upstream-sync`. Von Hand geht es mit demselben Aufruf; Endcode 0 heißt „nichts Neues“, 3 heißt „neue Änderungen“, alles andere ist ein Fehler.
+1. **Erkennen:** `.github/workflows/fabric-upstream-check.yml` startet täglich `python fabric/tools/upstream.py check`. Gibt es etwas Neues, steht es in einem Issue mit dem Label `upstream-sync`. Von Hand geht es mit demselben Aufruf; Endcode 0 heißt „nichts Neues“, 3 heißt „neue Änderungen“, alles andere ist ein Fehler.
 2. **Ansehen:** Jeden Commit mit dem Port vergleichen. Der Bericht nennt zu jeder Datei das Gegenstück im Port. Merge-Commits zeigt er nicht einzeln, deshalb auch den Vergleich des ganzen Zweigs öffnen.
 3. **Einordnen:**
    - direkt portierbar

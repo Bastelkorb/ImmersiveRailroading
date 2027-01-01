@@ -51,14 +51,14 @@ jobs:
   build:
     needs: update
     if: needs.update.outputs.branch != ''
-    uses: ./.github/workflows/build-fabric.yml
+    uses: ./.github/workflows/fabric-build.yml
     with:
       ref: ${{ needs.update.outputs.branch }}
 
   test:
     needs: update
     if: needs.update.outputs.branch != ''
-    uses: ./.github/workflows/test-fabric.yml
+    uses: ./.github/workflows/fabric-test.yml
     with:
       ref: ${{ needs.update.outputs.branch }}
 

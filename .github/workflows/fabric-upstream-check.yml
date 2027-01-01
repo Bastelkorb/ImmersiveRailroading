@@ -11,7 +11,7 @@ permissions:
   contents: read
   issues: write
 
-concurrency: check-forge-upstream
+concurrency: fabric-upstream-check
 
 env:
   # The branch that the Fabric project is developed on
