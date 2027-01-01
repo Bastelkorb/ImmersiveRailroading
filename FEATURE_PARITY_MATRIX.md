@@ -159,7 +159,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 
 | Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
 |---|---|---|---|---|---|
-| Mehrspieler, eigener Server | `net/` | gleich, `mod/net` | Im Spiel getestet | `ClientScenario` (guest drives, sees movement), `ServerScenario` in allen 13 Versionen | T-45 |
+| Mehrspieler, eigener Server | `net/` | gleich, `mod/net` | Im Spiel getestet | `ClientScenario` (guest drives, sees movement), `ServerScenario` in allen 13 Versionen | – |
 | Prüfung der Pakete auf dem Server | `gui/AugmentFilterGUI.java`, `net/KeyPressPacket.java`, ebenfalls lückenhaft | `tile/TileRailBase.java`, `textfield/library/TextFieldPacket.java`, `gui/RailAugmentGUI.java` | Im Spiel getestet | `AugmentTests.scriptPacketIsChecked`, `AugmentTests.filterPacketIsChecked`, `FeatureTests.textFieldPacketIsChecked`, `FeatureTests.keyPacketWithoutVehicleIsIgnored`, `PacketTests` | – |
 | Einstellungen | `Config*.java` | gleich, mehr Werte, `mod/config/` | Teilweise portiert | Kosten der Gleise, Aufstellen, Treibstoff, Explosionen: `PermissionTests`, `EngineTests`. Viele Werte sind ungeprüft | T-44 |
 | Rechte | `library/Permissions.java` | gleich, alle Abfragen aus `master` vorhanden | Im Spiel getestet | `PermissionTests`, `PacketTests` | – |

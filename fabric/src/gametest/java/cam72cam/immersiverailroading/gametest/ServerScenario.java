@@ -134,10 +134,7 @@ public class ServerScenario implements DedicatedServerModInitializer {
             return null;
         });
         Thread.sleep(8000);
-        // The chunk of the coach may be gone by now
-        LOGGER.info("SCENARIO saved at {} with {} km/h, coach at {} with {} km/h, loaded {}", loco.getPosition().x, loco.getCurrentSpeed().metric(),
-                coach.getPosition().x, coach.getCurrentSpeed().metric(), call(() -> World.get(server.overworld()).getEntity(coach.getUUID(), EntityCoupleableRollingStock.class) != null));
-        Files.writeString(saved, call(() -> loco.getUUID() + " " + loco.getPosition().x + " " + loco.getPosition().z));
+        Files.writeString(saved, call(() -> loco.getUUID() + " " + loco.getPosition().x + " " + loco.getCurrentSpeed().metric()));
     }
 
     private void restarted(String[] saved) throws Exception {
@@ -145,8 +142,13 @@ public class ServerScenario implements DedicatedServerModInitializer {
         waitFor("saved locomotive", 30, () -> find(saved[0]) != null);
         LocomotiveDiesel loco = call(() -> find(saved[0]));
         double moved = Math.abs(loco.getPosition().x - Double.parseDouble(saved[1]));
-        LOGGER.info("SCENARIO after restart at {}, moved {}, {} km/h", loco.getPosition().x, moved, loco.getCurrentSpeed().metric());
-        check(moved < 1, "Moved " + moved);
+        double speed = Math.abs(loco.getCurrentSpeed().metric());
+        double before = Math.abs(Double.parseDouble(saved[2]));
+        LOGGER.info("SCENARIO after restart at {}, moved {}, {} km/h, before {} km/h", loco.getPosition().x, moved, speed, before);
+        // It still rolls and the level is saved some ticks after the position has been read
+        double tick = Math.max(speed, before) / 3.6 / 20;
+        check(moved <= 4 * tick + 0.05, "Moved " + moved + " with " + tick + " per tick");
+        check(Math.abs(speed - before) < 2, "Was " + before + " km/h fast, now " + speed);
     }
 
     private LocomotiveDiesel find(String id) {

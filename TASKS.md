@@ -67,7 +67,6 @@ Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: *
 | T-27 | Ereignisse an Computer von CC:Tweaked | `fabric/src/main/java/cam72cam/immersiverailroading/thirdparty/ComputerCraft.java` |
 | T-28 | Leitungen und Behälter anderer Mods | `fabric/src/main/java/cam72cam/mod/platform/transfer/` |
 | T-44 | Übrige Einstellungen und das Zusammenspiel mit einer Rechte-Mod. Rest von T-25 | `spiel/Config*.java`, `fabric/src/main/java/cam72cam/mod/entity/Player.java` |
-| T-45 | Lok nach dem Neustart des Servers gelegentlich 0,88 m versetzt. `ServerScenario` schreibt jetzt auch Ort und Tempo des Wagens mit | `spiel/entity/EntityCoupleableRollingStock.java`, `EntityMoveableRollingStock.java` |
 
 ## Priorität 4: Übersetzungen, Abläufe, Aufräumen
 

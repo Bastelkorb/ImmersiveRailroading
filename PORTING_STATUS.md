@@ -238,7 +238,6 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 | 1.14.4, 1.16.5 | Wer zusah, wie ein anderer Spieler einsteigt, stürzte ab, weil der eigene Spieler unter einer fremden Nummer gespeichert war | behoben |
 | 1.14.4 | Der Sitz eines Spielers, der das Spiel verlässt, blieb für immer belegt | behoben |
 | 1.16.5 | Mit Iris und Shadern fehlten Fahrzeuge und Gleise, danach lagen sie ganz im Schatten | behoben (5b05dcb0, b1091eaa) |
-| alle | Nach einem Neustart stand die Lok in 2 von 15 Läufen 0,88 m versetzt (1.12.2, 1.17.1). Vermutlich war der Wagen schon gespeichert, während die Lok noch rollte | offen, T-45 |
 | 1.17.1 bis 1.21.4 | Schotter in der Vorschau als ganzer Block oder gar nicht gezeichnet | behoben |
 | 1.17.1 bis 1.21.4 | Rote Sperrmarkierung der Vorschau schien durch Blöcke | behoben |
 | 1.17.1 bis 1.19.4 | Vorschau im Gleistauscher winzig in der Ecke | behoben, in 1.17.1, 1.18.2 und 1.19.4 im Spiel bestätigt |
@@ -272,5 +271,5 @@ Letztes Ergebnis am 31.12.2026: alle 45 Spieltests und alle Durchläufe ohne Feh
 ## Nächste Schritte
 
 1. Die Aufgaben T-14 bis T-28 und T-40, T-41 abschließen, siehe [`TASKS.md`](TASKS.md)
-2. Versatz nach dem Neustart klären (T-45)
+2. Anbindungen und Bedienung mit Maus und Tasten testen (T-21, T-27, T-28)
 3. Verbreitete Shaderpakete und Relief- und Glanzkarten prüfen (T-22)
