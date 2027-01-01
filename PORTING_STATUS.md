@@ -69,10 +69,10 @@ Stand: 01.01.2027. Dieser Abschnitt hält fest, welche Abnahmekriterien der Stab
 | Steigung und Kurve | Im Spiel getestet | `WalkScenario`, „hill and curve“ |
 | Offene Türen sind frei, geschlossene halten auf | Im Spiel getestet | `StockTests.openDoorsAreFree` für alle Fahrzeuge, `WalkScenario`, „closed doors“ |
 | Wechsel zwischen gekuppelten Wagen, im Stand und in der Fahrt, hin und zurück | Im Spiel getestet | `WalkScenario`, „next car“ und „through the moving train“, in allen 13 Versionen |
-| Eigenständiger Server mit zwei Spielern | Im Spiel getestet | `runFinishedServer`, `runGuestTest`, `runWatcherTest` in 1.21.1 und 26.3, vor dem Umbau des Bodensystems (26.3) und danach (1.21.1) |
+| Eigenständiger Server mit zwei Spielern | Im Spiel getestet | `runFinishedServer`, `runGuestTest`, `runWatcherTest` in allen 13 Versionen am 01.01.2027, dazu ein Neustart mit derselben Welt |
 | FLOOR, CEIL, `clamp`, `invert`, `toggle` | Build erfolgreich | Rechentests, Anzeige im Spiel über `runClientTest` |
 | Bremsweg, lange Züge, Handbremse am Hang | Im Spiel getestet | `PhysicsTests` in allen 13 Versionen |
-| Glas und Fenster wie in Forge | Im Spiel getestet | `runGlassTest` in allen 13 Versionen. Mit Shaderpaketen (Iris) nicht getestet, T-22 |
+| Glas und Fenster wie in Forge | Im Spiel getestet | `runGlassTest` in allen 13 Versionen, mit Iris und einem eigenen Shaderpaket `runShaderTest` in den elf Versionen ab 1.16.5 |
 | Fehler aus dem Vergleich mit Forge | In Entwicklung | Zweig `fabric/forge-fixes`, siehe [`TASKS.md`](TASKS.md) |
 
 **Ursache des Zurücksetzens:** Der Server bewegte den Mitfahrer nach den Tasten und schickte das Ergebnis dem Spieler, der inzwischen weiter war. Jetzt bewegt sich der Spieler sofort selbst, der Server rechnet dieselben Schritte mit demselben Code nach und antwortet nur bei einer Abweichung (`RiderMovement`).
@@ -96,7 +96,7 @@ Immersive Engineering beginnt erst, wenn alle Zeilen belegt sind.
 | Diesellokomotiven | Im Spiel getestet (Grundfunktionen) | S, C |
 | Elektrische Antriebe | Build erfolgreich | – |
 | Führerstand und Bedienung | Teilweise im Spiel getestet | C |
-| Modelle, Rendering, Rauch | Im Spiel getestet (ohne Shader) | C |
+| Modelle, Rendering, Rauch | Im Spiel getestet, auch mit Shadern | C |
 | Menüs und Inventare | Im Spiel getestet (Öffnen und Darstellung) | C |
 | Maschinen (Multiblöcke) | Im Spiel getestet (Bau und Fertigung aller fünf) | S, C |
 | Netzwerk und Mehrspieler | Im Spiel getestet (zwei Clients) | C, M |
@@ -106,7 +106,7 @@ Immersive Engineering beginnt erst, wenn alle Zeilen belegt sind.
 | Ton | Im Spiel getestet (Abspielen, nicht Klang) | C |
 | Konfiguration und Rechte | Build erfolgreich, Menü öffnet sich | C |
 | CC:Tweaked | Im Spiel getestet | S |
-| Iris | Teilweise im Spiel getestet (ohne Shaderpaket) | C |
+| Iris | Im Spiel getestet mit dem Shaderpaket aus `src/gametest/shaderpack`, verbreitete Shaderpakete nicht | C |
 | LambDynamicLights | Im Spiel getestet | C |
 
 ## Systeme im Einzelnen
@@ -183,7 +183,7 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 - **Status:** Im Spiel getestet
 - **Original:** `model/`, `render/`; OBJ-Modelle über `mod/model/obj`
 - **Tests:** C: Fahrzeuge innen und außen, Gleise, Maschinen, Rauch, Gegenstände in Hand und Menü.
-- **Offen:** Shader mit Iris, Lichter bei Nacht, Leistung mit vielen Fahrzeugen.
+- **Offen:** verbreitete Shaderpakete, Lichter bei Nacht, Leistung mit vielen Fahrzeugen.
 
 ### Menüs und Inventare
 - **Status:** Im Spiel getestet
@@ -224,7 +224,7 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 ### Optionale Integrationen
 - **Status:** siehe unten. Keine davon ist zum Spielen nötig. Der gesamte Client-Durchlauf besteht auch mit allen vier Mods zusammen (`-Pintegrations`).
 - **CC:Tweaked 1.116.2:** Im Spiel getestet. Detektor- und Loksteuerungs-Gleis als Peripheriegerät (`thirdparty/ComputerCraft.java`); S: Lokdaten lesen, Fahrregler stellen. Ereignisse an Computer sind ungetestet.
-- **Iris 1.8.8 mit Sodium 0.6.13:** startet und zeigt alles richtig an, aber noch nicht mit einem Shaderpaket geprüft (`mod/mixin/feat/iris_pbr`).
+- **Iris:** mit einem eigenen Shaderpaket in 1.16.5 bis 26.4.1 geprüft (`gradlew runShaderTest -Pintegrations -Pscenario=glass`). Für 1.12.2 und 1.14.4 gibt es kein Iris. Relief- und Glanzkarten (`mod/mixin/feat/iris_pbr`) sind ungeprüft, das Testpaket benutzt sie nicht.
 - **LambDynamicLights 4.8.7:** Im Spiel getestet. C: Der Scheinwerfer einer Diesellok beleuchtet nachts den Boden und erlischt mit dem Schalter im Führerstand (`mod/render/Light.java`). Ohne diese Mod leuchten nur die Lampen selbst. Entfernte Lichter blieben im Original im Speicher; das ist behoben.
 - **Rechte-Mods:** über die Fabric Permissions API
 - **Nicht enthalten:** Immersive Engineering und OpenComputers; die Anbindung des Originals wurde nicht übernommen.
@@ -234,6 +234,11 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 | Versionen | Fehler | Stand |
 |---|---|---|
 | 1.21.11 bis 26.4.1 | `.gitignore` schloss unter Windows die Shader aus, auf GitHub gebaute JARs hatten keine | behoben, `check_jar.py` und `versions.py verify` melden es |
+| 1.12.2, 1.14.4 | Der eigenständige Server stürzte beim Start ab: Klassen des Clients in Lambdas, in 1.12.2 dazu zehn Methoden, deren Namen auf dem Server fehlen | behoben (86f25a10, ecdc54eb) |
+| 1.14.4, 1.16.5 | Wer zusah, wie ein anderer Spieler einsteigt, stürzte ab, weil der eigene Spieler unter einer fremden Nummer gespeichert war | behoben |
+| 1.14.4 | Der Sitz eines Spielers, der das Spiel verlässt, blieb für immer belegt | behoben |
+| 1.16.5 | Mit Iris und Shadern fehlten Fahrzeuge und Gleise, danach lagen sie ganz im Schatten | behoben (5b05dcb0, b1091eaa) |
+| alle | Nach einem Neustart stand die Lok in 2 von 15 Läufen 0,88 m versetzt (1.12.2, 1.17.1). Vermutlich war der Wagen schon gespeichert, während die Lok noch rollte | offen, T-45 |
 | 1.17.1 bis 1.21.4 | Schotter in der Vorschau als ganzer Block oder gar nicht gezeichnet | behoben |
 | 1.17.1 bis 1.21.4 | Rote Sperrmarkierung der Vorschau schien durch Blöcke | behoben |
 | 1.17.1 bis 1.19.4 | Vorschau im Gleistauscher winzig in der Ecke | behoben, in 1.17.1, 1.18.2 und 1.19.4 im Spiel bestätigt |
@@ -267,5 +272,5 @@ Letztes Ergebnis am 31.12.2026: alle 45 Spieltests und alle Durchläufe ohne Feh
 ## Nächste Schritte
 
 1. Die Aufgaben T-14 bis T-28 und T-40, T-41 abschließen, siehe [`TASKS.md`](TASKS.md)
-2. Eigenständigen Server in den Versionen außer 1.21.1 und 26.3 testen
-3. Shader mit Iris nach den letzten Änderungen am Zeichnen erneut testen
+2. Versatz nach dem Neustart klären (T-45)
+3. Verbreitete Shaderpakete und Relief- und Glanzkarten prüfen (T-22)

@@ -134,7 +134,9 @@ public class ServerScenario implements DedicatedServerModInitializer {
             return null;
         });
         Thread.sleep(8000);
-        LOGGER.info("SCENARIO saved at {} with {}", loco.getPosition().x, loco.getCurrentSpeed());
+        // The chunk of the coach may be gone by now
+        LOGGER.info("SCENARIO saved at {} with {} km/h, coach at {} with {} km/h, loaded {}", loco.getPosition().x, loco.getCurrentSpeed().metric(),
+                coach.getPosition().x, coach.getCurrentSpeed().metric(), call(() -> World.get(server.overworld()).getEntity(coach.getUUID(), EntityCoupleableRollingStock.class) != null));
         Files.writeString(saved, call(() -> loco.getUUID() + " " + loco.getPosition().x + " " + loco.getPosition().z));
     }
 
@@ -143,7 +145,7 @@ public class ServerScenario implements DedicatedServerModInitializer {
         waitFor("saved locomotive", 30, () -> find(saved[0]) != null);
         LocomotiveDiesel loco = call(() -> find(saved[0]));
         double moved = Math.abs(loco.getPosition().x - Double.parseDouble(saved[1]));
-        LOGGER.info("SCENARIO after restart at {}, moved {}, speed {}", loco.getPosition().x, moved, loco.getCurrentSpeed());
+        LOGGER.info("SCENARIO after restart at {}, moved {}, {} km/h", loco.getPosition().x, moved, loco.getCurrentSpeed().metric());
         check(moved < 1, "Moved " + moved);
     }
 

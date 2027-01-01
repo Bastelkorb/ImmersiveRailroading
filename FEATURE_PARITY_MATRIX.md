@@ -108,7 +108,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Durchscheinende Teile ab 26.3 mit verbesserter Transparenz | – | `mod/render/common/TransparentParts.java` | Funktional getestet | `GlassScenario` in 26.3 und 26.4.1 | – |
 | Räder, Gestänge, Steuerungen, Animationen | `model/part/`, `model/animation/` | gleich | Bereits vorhanden | Codevergleich, Bilder zeigen nur Standbilder | – |
 | Scheinwerfer | `model/part/LightFlare.java` | gleich, Licht über `mod/render/Light.java` | Im Spiel getestet | `ClientScenario` (lights) mit LambDynamicLights | – |
-| Shaderpakete mit Iris | Universal Mod Core | `mod/mixin/feat/iris_pbr` | Build erfolgreich | Nur ohne Shaderpaket gestartet | T-22 |
+| Shaderpakete mit Iris | Universal Mod Core | `mod/mixin/feat/iris_pbr`, `mod/render/opengl/IrisSupport` | Im Spiel getestet | `runShaderTest` mit eigenem Shaderpaket in 1.16.5 bis 26.4.1. Relief- und Glanzkarten ungeprüft | T-22 |
 | Rauch und Dampf | `render/SmokeParticle.java`, `model/part/SteamChimney.java` | gleich | Im Spiel getestet | `ClientScenario` (driving), Diesel | – |
 | Eigene Partikel, Feuer, Sand | nicht in `master` | `render/CustomParticle.java`, `model/part/CustomParticleEmitter.java` | Build erfolgreich | – | T-22 |
 | Gegenstände in Hand und Menü | `render/item/` | gleich | Im Spiel getestet | `ClientScenario` (items, creative tabs) | – |
@@ -159,7 +159,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 
 | Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
 |---|---|---|---|---|---|
-| Mehrspieler, eigener Server | `net/` | gleich, `mod/net` | Im Spiel getestet | `ClientScenario` (guest drives, sees movement), `ServerScenario` | – |
+| Mehrspieler, eigener Server | `net/` | gleich, `mod/net` | Im Spiel getestet | `ClientScenario` (guest drives, sees movement), `ServerScenario` in allen 13 Versionen | T-45 |
 | Prüfung der Pakete auf dem Server | `gui/AugmentFilterGUI.java`, `net/KeyPressPacket.java`, ebenfalls lückenhaft | `tile/TileRailBase.java`, `textfield/library/TextFieldPacket.java`, `gui/RailAugmentGUI.java` | Im Spiel getestet | `AugmentTests.scriptPacketIsChecked`, `AugmentTests.filterPacketIsChecked`, `FeatureTests.textFieldPacketIsChecked`, `FeatureTests.keyPacketWithoutVehicleIsIgnored`, `PacketTests` | – |
 | Einstellungen | `Config*.java` | gleich, mehr Werte, `mod/config/` | Teilweise portiert | Kosten der Gleise, Aufstellen, Treibstoff, Explosionen: `PermissionTests`, `EngineTests`. Viele Werte sind ungeprüft | T-44 |
 | Rechte | `library/Permissions.java` | gleich, alle Abfragen aus `master` vorhanden | Im Spiel getestet | `PermissionTests`, `PacketTests` | – |

@@ -62,11 +62,12 @@ Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: *
 | Nr. | Aufgabe | Dateien |
 |---|---|---|
 | T-21 | Echte Tastendrücke, Hebel mit der Maus, Funkfernsteuerung, Gegenstände in Menüs verschieben | `spiel/entity/ClientPartDragging.java`, `spiel/remote_control/`, `fabric/src/main/java/cam72cam/mod/input/` |
-| T-22 | Iris mit Shaderpaket, Lichter bei Nacht, viele Fahrzeuge gleichzeitig. Nach T-02 | `fabric/src/main/java/cam72cam/mod/mixin/feat/iris_pbr`, `mod/render/Light.java` |
+| T-22 | Verbreitete Shaderpakete, Relief- und Glanzkarten mit Iris, viele Fahrzeuge gleichzeitig. Fenster, Schatten und Gleise mit eigenem Shaderpaket sind geprüft (`runShaderTest`) | `fabric/src/main/java/cam72cam/mod/mixin/feat/iris_pbr`, `mod/render/Light.java` |
 | T-26 | Klang, Lautstärke und Entfernung anhören. Nach T-06 und T-08 | `spiel/sound/`, `fabric/src/main/java/cam72cam/mod/sound/` |
 | T-27 | Ereignisse an Computer von CC:Tweaked | `fabric/src/main/java/cam72cam/immersiverailroading/thirdparty/ComputerCraft.java` |
 | T-28 | Leitungen und Behälter anderer Mods | `fabric/src/main/java/cam72cam/mod/platform/transfer/` |
 | T-44 | Übrige Einstellungen und das Zusammenspiel mit einer Rechte-Mod. Rest von T-25 | `spiel/Config*.java`, `fabric/src/main/java/cam72cam/mod/entity/Player.java` |
+| T-45 | Lok nach dem Neustart des Servers gelegentlich 0,88 m versetzt. `ServerScenario` schreibt jetzt auch Ort und Tempo des Wagens mit | `spiel/entity/EntityCoupleableRollingStock.java`, `EntityMoveableRollingStock.java` |
 
 ## Priorität 4: Übersetzungen, Abläufe, Aufräumen
 
@@ -97,7 +98,7 @@ Die genannten Unit-Tests und Spieltests sind in allen 13 Versionen bestanden, di
 
 | Nr. | Aufgabe | Ergebnis | Nachweis |
 |---|---|---|---|
-| T-02 | Glas und durchscheinende Teile | `TransparentParts` zeichnet Gruppen mit `ALPHA` im Namen nach allem Deckenden, von hinten nach vorn. Test `runGlassTest` in allen 13 Versionen. Offen sind Shaderpakete (T-22) | `GlassScenario` |
+| T-02 | Glas und durchscheinende Teile | `TransparentParts` zeichnet Gruppen mit `ALPHA` im Namen nach allem Deckenden, von hinten nach vorn. Test `runGlassTest` in allen 13 Versionen. Mit Iris ab 1.16.5 (T-22) | `GlassScenario` |
 | T-23 | Verbesserte Transparenz ab 26.3 | Mit T-02 erledigt, `GlassScenario` misst sie in 26.3 und 26.4.1 | `GlassScenario` |
 | T-42 | Geladenes Bauteil zeigte das ganze Fahrzeug | `CargoItems` zeichnet wieder nur die Gruppen des Bauteils. Der Fehler steckt seit cc332dcb auch in `master`. Im Spiel nicht angesehen | – |
 | T-03 | Netzwerkpakete auf dem Server prüfen | `AugmentPacket`, `AugmentFilterChangePacket` und `TextFieldPacket` verlangen das Recht, höchstens 16 Blöcke Abstand und gültige Daten. Ein Skript muss der Server kennen, von einem Textfeld lässt sich nur ändern, was das Menü anbietet. Tasten ohne Fahrzeug werden übergangen, unlesbare Pakete verworfen. Übrige Pakete: T-40 | `AugmentTests.scriptPacketIsChecked`, `AugmentTests.filterPacketIsChecked`, `FeatureTests.textFieldPacketIsChecked`, `FeatureTests.keyPacketWithoutVehicleIsIgnored` |

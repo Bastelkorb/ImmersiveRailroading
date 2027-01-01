@@ -47,7 +47,8 @@
       "build": "passed",
       "tests": {
         "game_tests": "passed",
-        "finished_jar": "passed"
+        "finished_jar": "passed",
+        "dedicated_server": "passed"
       },
       "known_issues": [
         "Strom und Flüssigkeiten lassen sich nur zwischen Blöcken dieser Mod austauschen, da es für Legacy Fabric keine gemeinsame Schnittstelle mit anderen Mods gibt. Eimer funktionieren.",
@@ -74,6 +75,7 @@
       "tests": {
         "game_tests": "passed",
         "finished_jar": "passed",
+        "dedicated_server": "passed",
         "client": "passed"
       },
       "known_issues": [
@@ -104,7 +106,8 @@
       "tests": {
         "game_tests": "passed",
         "client": "passed",
-        "finished_jar": "passed"
+        "finished_jar": "passed",
+        "dedicated_server": "passed"
       },
       "known_issues": []
     },
@@ -130,7 +133,8 @@
       "tests": {
         "game_tests": "passed",
         "client": "passed",
-        "finished_jar": "passed"
+        "finished_jar": "passed",
+        "dedicated_server": "passed"
       },
       "known_issues": []
     },
@@ -156,7 +160,8 @@
       "tests": {
         "game_tests": "passed",
         "client": "passed",
-        "finished_jar": "passed"
+        "finished_jar": "passed",
+        "dedicated_server": "passed"
       },
       "known_issues": []
     },
@@ -183,7 +188,8 @@
       "tests": {
         "game_tests": "passed",
         "client": "passed",
-        "finished_jar": "passed"
+        "finished_jar": "passed",
+        "dedicated_server": "passed"
       },
       "known_issues": []
     },
@@ -211,7 +217,8 @@
       "tests": {
         "game_tests": "passed",
         "client": "passed",
-        "finished_jar": "passed"
+        "finished_jar": "passed",
+        "dedicated_server": "passed"
       },
       "known_issues": []
     },
@@ -239,7 +246,8 @@
       "tests": {
         "game_tests": "passed",
         "client": "passed",
-        "finished_jar": "passed"
+        "finished_jar": "passed",
+        "dedicated_server": "passed"
       },
       "known_issues": []
     },
@@ -267,7 +275,8 @@
       "tests": {
         "game_tests": "passed",
         "client": "passed",
-        "finished_jar": "passed"
+        "finished_jar": "passed",
+        "dedicated_server": "passed"
       },
       "known_issues": []
     },
@@ -295,7 +304,8 @@
       "tests": {
         "game_tests": "passed",
         "client": "passed",
-        "finished_jar": "passed"
+        "finished_jar": "passed",
+        "dedicated_server": "passed"
       },
       "known_issues": []
     },
@@ -322,7 +332,8 @@
       "tests": {
         "game_tests": "passed",
         "client": "passed",
-        "finished_jar": "passed"
+        "finished_jar": "passed",
+        "dedicated_server": "passed"
       },
       "known_issues": [
         "Mit Sodium 0.8.7 und Shadern stürzt das Spiel ab (Fehler in Sodium), ab Sodium 0.8.9 nicht mehr"
@@ -352,7 +363,8 @@
       "tests": {
         "game_tests": "passed",
         "client": "passed",
-        "finished_jar": "passed"
+        "finished_jar": "passed",
+        "dedicated_server": "passed"
       },
       "known_issues": [
         "Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: Minecraft 26.3 stürzt auf manchen Grafikkarten beim Laden ab, auch ohne diese Mod"
@@ -381,7 +393,8 @@
       "tests": {
         "game_tests": "passed",
         "client": "passed",
-        "finished_jar": "passed"
+        "finished_jar": "passed",
+        "dedicated_server": "passed"
       },
       "known_issues": [
         "Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: wie bei 26.3 kann Minecraft auf manchen Grafikkarten beim Laden abstürzen, auch ohne diese Mod"
