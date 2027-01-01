@@ -26,5 +26,6 @@
     "client": [ "cam72cam.immersiverailroading.gametest.ClientScenario" ],
     "server": [ "cam72cam.immersiverailroading.gametest.ServerScenario" ]
   },
+  "mixins": [ "mixins.gametest.json" ],
   "depends": { "immersiverailroading": "*" }
 }

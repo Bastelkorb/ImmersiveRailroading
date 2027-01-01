@@ -2,6 +2,12 @@
 
 Neueste Einträge oben. Offene Aufgaben stehen in [`TASKS.md`](TASKS.md), der Stand der Funktionen in [`FEATURE_PARITY_MATRIX.md`](FEATURE_PARITY_MATRIX.md).
 
+## 02.01.2027
+- **Funkfernsteuerung:** Der Client merkte sich die Lok beim Verlassen einer Welt. Nach erneutem Beitritt blieb die Fernsteuerung deshalb ohne Wirkung. Behoben.
+- **Tasten in 1.12.2:** Liegen mehrere Funktionen auf derselben Taste, wirkte nur eine davon, etwa beim Lösen der Zugbremse. Jetzt wird die Tastatur wie in den neueren Versionen direkt abgefragt.
+- **Eingaben:** `InputScenario` prüft Tasten, Hebel und Funkfernsteuerung, besteht in allen 13 Versionen und gehört zum Ablauf von `Test Fabric`.
+- **Workflows:** Sie verglichen nur mit dem letzten Push. Ein abgebrochener Lauf wurde so nie nachgeholt, und der nächste war grün, ohne etwas zu testen. Jetzt zählt der letzte erfolgreiche Lauf (b395af61). Verweigerte Downloads von Bibliotheken werden wiederholt.
+
 ## 01.01.2027
 
 ### Arbeitsstränge

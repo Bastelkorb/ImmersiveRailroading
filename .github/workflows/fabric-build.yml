@@ -111,6 +111,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
+      # Servers refuse a download every now and then, which says nothing about the code
+      - name: Dependencies
+        working-directory: fabric
+        run: |
+          chmod +x gradlew
+          for wait in 30 60 120; do
+            if ./gradlew help $SELECT; then exit 0; fi
+            sleep "$wait"
+          done
+          ./gradlew help $SELECT --stacktrace
       - name: Build
         id: build
         working-directory: fabric

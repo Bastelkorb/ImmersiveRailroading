@@ -121,7 +121,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Platten, Schienen, Kessel, Dampfhammer, Gießerei | `multiblock/` | gleich | Im Spiel getestet | `FeatureTests.plateRollerWorks`, `ProductionTests.railsAreRolled`, `boilersAreRolled`, `partsAreHammered`, `steelIsCast` | – |
 | Rezepte und Gruppen gleicher Gegenstände | `items/`, `util/IRFuzzy.java` | gleich, angemeldet über `mod/item/` | Bereits vorhanden | Codevergleich; kein Test prüft jedes Rezept | – |
 | Blöcke und Gegenstände angemeldet | `IRBlocks.java`, `IRItems.java` | gleich, zusätzlich Schreibmaschine und Züge | Im Spiel getestet | `RegistryTests.contentIsRegistered` (Blöcke), `ClientScenario` (creative tabs) | – |
-| Funkfernsteuerung (#1687) | `items/ItemWirelessRemoteControl.java`, `remote_control/` | gleich | Build erfolgreich | – | T-21 |
+| Funkfernsteuerung (#1687) | `items/ItemWirelessRemoteControl.java`, `remote_control/` | gleich. Nach einem Weltwechsel wird die Lok neu angemeldet, in Forge bleibt die Steuerung dann ohne Wirkung | Im Spiel getestet | `InputScenario` (remote control) | |
 
 ## Menüs und Anzeigen
 
@@ -132,8 +132,8 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Anzeigen im Führerstand | `gui/overlay/`, `assets/gui/default` | gleich, mehr Messwerte, Anordnung anders | Im Spiel getestet | `ClientScenario` (riding), Unit-Tests `OverlayValueTest`, `ClampModeTest` | – |
 | Anzeige der direkten Bremse bei Wagen | `assets/gui/default/independent.caml` | gleich, dazu die Handbremse. Wagen nur mit Handbremse: `hand_brake.caml` | Im Spiel getestet | `FeatureTests.overlayShowsTheBrakesOfCars` | T-21 |
 | Alte Namen der Manometer in Paketen | `library/ModelComponentType.java` | gleich, `BRAKE_PRESSURE_X` wird weiter erkannt | Bereits vorhanden | Codevergleich | – |
-| Tasten | `library/KeyTypes.java` | gleich, Abfrage über `mod/input/Keyboard` | Teilweise portiert | `ClientScenario` (controls) schickt nur die Pakete | T-21 |
-| Hebel mit der Maus | `entity/ClientPartDragging.java` | gleich | Build erfolgreich | – | T-21 |
+| Tasten | `library/KeyTypes.java` | gleich, Abfrage über `mod/input/Keyboard` | Im Spiel getestet | `InputScenario` (keys). Ungeprüft: Sand, Totmannschalter, dynamische Bremse | T-21 |
+| Hebel mit der Maus | `entity/ClientPartDragging.java` | gleich | Im Spiel getestet | `InputScenario` (levers): Ziehen und Mausrad | |
 | Textfelder und Schreibmaschine | nicht in `master` | `textfield/`, `font/`, `gui/TextFieldGui.java` | Im Spiel getestet | Speichern, Verknüpfen und Kopieren: `TextFieldTests`. Das Menü: T-21 | T-21 |
 
 ## Klang

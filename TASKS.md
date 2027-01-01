@@ -61,7 +61,7 @@ Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: *
 
 | Nr. | Aufgabe | Dateien |
 |---|---|---|
-| T-21 | Echte Tastendrücke, Hebel mit der Maus, Funkfernsteuerung, Gegenstände in Menüs verschieben | `spiel/entity/ClientPartDragging.java`, `spiel/remote_control/`, `fabric/src/main/java/cam72cam/mod/input/` |
+| T-21 | Gegenstände in Menüs verschieben, Eingaben in Menüs. Tasten, Hebel und Funkfernsteuerung sind geprüft (`runInputTest`) | `spiel/gui/`, `fabric/src/main/java/cam72cam/mod/gui/` |
 | T-22 | Verbreitete Shaderpakete, Relief- und Glanzkarten mit Iris, viele Fahrzeuge gleichzeitig. Fenster, Schatten und Gleise mit eigenem Shaderpaket sind geprüft (`runShaderTest`) | `fabric/src/main/java/cam72cam/mod/mixin/feat/iris_pbr`, `mod/render/Light.java` |
 | T-26 | Klang, Lautstärke und Entfernung anhören. Nach T-06 und T-08 | `spiel/sound/`, `fabric/src/main/java/cam72cam/mod/sound/` |
 | T-27 | Ereignisse an Computer von CC:Tweaked | `fabric/src/main/java/cam72cam/immersiverailroading/thirdparty/ComputerCraft.java` |

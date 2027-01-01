@@ -101,6 +101,10 @@ public class ClientScenario implements ClientModInitializer {
                     createWorld();
                     new GlassScenario(this, stock).run();
                 }
+                case "input" -> {
+                    createWorld();
+                    new InputScenario(this).run();
+                }
                 case "hill" -> {
                     createWorld();
                     WalkScenario hill = new WalkScenario(this, stock);
@@ -118,13 +122,23 @@ public class ClientScenario implements ClientModInitializer {
         mc.submit(mc::scheduleStop);
     }
 
-    private void leaveWorld() {
+    void leaveWorld() {
         client(() -> {
             mc.world.disconnect();
             mc.connect(null);
             mc.setScreen(new TitleScreen());
             return null;
         });
+    }
+
+    /** The same world once more */
+    void openWorld() throws InterruptedException {
+        sleep(1000);
+        client(() -> {
+            mc.startIntegratedServer(world, "scenario", new LevelInfo(0, GameMode.CREATIVE, false, false, LevelGeneratorType.FLAT).enableCommands());
+            return null;
+        });
+        waitFor("world", 60, () -> mc.player != null && mc.currentScreen == null && mc.world != null);
     }
 
     private void prepare() throws Exception {
@@ -145,7 +159,7 @@ public class ClientScenario implements ClientModInitializer {
         waitFor("title screen", 120, () -> mc.currentScreen != null);
     }
 
-    private net.minecraft.util.ActionResult interact(net.minecraft.entity.Entity entity) {
+    net.minecraft.util.ActionResult interact(net.minecraft.entity.Entity entity) {
         return mc.interactionManager.method_12235(mc.player, entity, Hand.MAIN_HAND);
     }
 
@@ -786,19 +800,8 @@ public class ClientScenario implements ClientModInitializer {
             Vec3d before = server(site -> stock[2].getPosition());
             UUID id = stock[2].getUUID();
             look((int) before.x - 8, 5, -45, -25, 10);
-            client(() -> {
-                mc.world.disconnect();
-                mc.connect(null);
-            mc.setScreen(new TitleScreen());
-                return null;
-            });
-            sleep(1000);
-            client(() -> {
-                mc.startIntegratedServer(world, "scenario", new LevelInfo(0, GameMode.CREATIVE, false, false, LevelGeneratorType.FLAT).enableCommands());
-                return null;
-            });
-            waitFor("world or warning", 60, () -> mc.player != null && mc.currentScreen == null);
-            waitFor("world", 60, () -> mc.player != null && mc.currentScreen == null && mc.world != null);
+            leaveWorld();
+            openWorld();
             sleep(4000);
             shot("reloaded");
             EntityRollingStock after = server(site -> site.world.getEntity(id, EntityRollingStock.class));
@@ -806,6 +809,7 @@ public class ClientScenario implements ClientModInitializer {
             check(after.getPosition().distanceTo(before) < 1, "Moved from " + before + " to " + after.getPosition());
             check(client(() -> mc.world.getEntityById(after.internal.getEntityId())) != null, "Not on the client");
         });
+        new InputScenario(this).run();
     }
 
     private static <T> java.util.stream.Stream<T> stream(Iterable<T> all) {

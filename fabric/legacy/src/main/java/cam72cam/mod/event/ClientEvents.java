@@ -140,16 +140,25 @@ public class ClientEvents {
         public static boolean worldMouse() {
             int button = org.lwjgl.input.Mouse.getEventButton();
             int wheel = org.lwjgl.input.Mouse.getEventDWheel();
+            if (button == -1) {
+                return wheel == 0 || scroll(wheel);
+            }
+            return click(button, org.lwjgl.input.Mouse.getEventButtonState());
+        }
+
+        /** False if the game must not handle it */
+        public static boolean scroll(double amount) {
+            return SCROLL.executeCancellable(x -> x.apply(Math.signum(amount)));
+        }
+
+        /** False if the game must not handle it */
+        public static boolean click(int button, boolean pressed) {
             int attackID = MinecraftClient.getInstance().options.attackKey.getCode() + 100;
             int useID = MinecraftClient.getInstance().options.useKey.getCode() + 100;
-
-            if (button == -1) {
-                return wheel == 0 || SCROLL.executeCancellable(x -> x.apply(Math.signum((double) wheel)));
-            }
             if (button != attackID && button != useID) {
                 return true;
             }
-            if (!org.lwjgl.input.Mouse.getEventButtonState()) {
+            if (!pressed) {
                 dragPos = null;
                 return true;
             }

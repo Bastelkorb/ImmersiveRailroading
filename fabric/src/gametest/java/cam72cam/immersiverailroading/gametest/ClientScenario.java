@@ -117,6 +117,10 @@ public class ClientScenario implements ClientModInitializer {
                     createWorld();
                     new GlassScenario(this, stock).run();
                 }
+                case "input" -> {
+                    createWorld();
+                    new InputScenario(this).run();
+                }
                 case "hill" -> {
                     createWorld();
                     WalkScenario hill = new WalkScenario(this, stock);
@@ -135,12 +139,30 @@ public class ClientScenario implements ClientModInitializer {
         mc.execute(mc::stop);
     }
 
-    private void leaveWorld() {
+    void leaveWorld() {
         client(() -> {
             mc.level.disconnect(/*? if >=1.21.11 {*//*net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE*//*?}*/);
             mc./*? if >=1.20.2 {*/disconnect/*?} else {*//*clearLevel*//*?}*/(new TitleScreen()/*? if >=1.21.11 {*//*, false*//*?}*/);
             return null;
         });
+    }
+
+    /** The same world once more */
+    void openWorld() throws InterruptedException {
+        sleep(1000);
+        client(() -> {
+            mc./*? if >=1.20.5 {*/createWorldOpenFlows().openWorld(world, () -> { })/*?} else if >=1.20.3 {*//*createWorldOpenFlows().checkForBackupAndLoad(world, () -> { })*//*?} else if >=1.19 {*//*createWorldOpenFlows().loadLevel(new TitleScreen(), world)*//*?} else if >=1.16 {*//*loadLevel(world)*//*?} else {*//*selectLevel(world, world, null)*//*?}*/;
+            return null;
+        });
+        waitFor("world or warning", 60, () -> mc.screen instanceof BackupConfirmScreen || mc.player != null && mc.screen == null);
+        if (mc.screen instanceof BackupConfirmScreen warning) {
+            // Vanilla does not consider flat worlds as stable
+            client(() -> {
+                ((Button) warning.children().get(1)).onPress(/*? if >=1.21.11 {*//*null*//*?}*/);
+                return null;
+            });
+        }
+        waitFor("world", 60, () -> mc.player != null && mc.screen == null && mc.level != null);
     }
 
     private void prepare() throws Exception {
@@ -168,7 +190,7 @@ public class ClientScenario implements ClientModInitializer {
         waitFor("title screen", 120, () -> mc.getOverlay() == null && mc.screen != null);
     }
 
-    private net.minecraft.world.InteractionResult interact(net.minecraft.world.entity.Entity entity) {
+    net.minecraft.world.InteractionResult interact(net.minecraft.world.entity.Entity entity) {
         return mc.gameMode.interact(mc.player, entity, /*? if >=26.1 {*//*new net.minecraft.world.phys.EntityHitResult(entity), *//*?}*/InteractionHand.MAIN_HAND);
     }
 
@@ -891,25 +913,8 @@ public class ClientScenario implements ClientModInitializer {
             Vec3d before = server(site -> stock[2].getPosition());
             UUID id = stock[2].getUUID();
             look((int) before.x - 8, 5, -45, -25, 10);
-            client(() -> {
-                mc.level.disconnect(/*? if >=1.21.11 {*//*net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE*//*?}*/);
-                mc./*? if >=1.20.2 {*/disconnect/*?} else {*//*clearLevel*//*?}*/(new TitleScreen()/*? if >=1.21.11 {*//*, false*//*?}*/);
-                return null;
-            });
-            sleep(1000);
-            client(() -> {
-                mc./*? if >=1.20.5 {*/createWorldOpenFlows().openWorld(world, () -> { })/*?} else if >=1.20.3 {*//*createWorldOpenFlows().checkForBackupAndLoad(world, () -> { })*//*?} else if >=1.19 {*//*createWorldOpenFlows().loadLevel(new TitleScreen(), world)*//*?} else if >=1.16 {*//*loadLevel(world)*//*?} else {*//*selectLevel(world, world, null)*//*?}*/;
-                return null;
-            });
-            waitFor("world or warning", 60, () -> mc.screen instanceof BackupConfirmScreen || mc.player != null && mc.screen == null);
-            if (mc.screen instanceof BackupConfirmScreen warning) {
-                // Vanilla does not consider flat worlds as stable
-                client(() -> {
-                    ((Button) warning.children().get(1)).onPress(/*? if >=1.21.11 {*//*null*//*?}*/);
-                    return null;
-                });
-            }
-            waitFor("world", 60, () -> mc.player != null && mc.screen == null && mc.level != null);
+            leaveWorld();
+            openWorld();
             //? if >=1.19.3 {
             String experimental = server(site -> site.level.getServer().registryAccess().registries()
                     .filter(entry -> entry.value().registryLifecycle() != com.mojang.serialization.Lifecycle.stable()).map(entry -> entry.key()./*? if >=1.21.11 {*//*identifier*//*?} else {*/location/*?}*/().toString()).toList().toString());
@@ -922,6 +927,7 @@ public class ClientScenario implements ClientModInitializer {
             check(after.getPosition().distanceTo(before) < 1, "Moved from " + before + " to " + after.getPosition());
             check(client(() -> mc.level.getEntity(after.internal.getId())) != null, "Not on the client");
         });
+        new InputScenario(this).run();
     }
 
     private void closeScreen() throws InterruptedException {

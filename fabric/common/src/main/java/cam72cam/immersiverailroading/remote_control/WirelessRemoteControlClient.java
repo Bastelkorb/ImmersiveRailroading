@@ -34,6 +34,9 @@ public class WirelessRemoteControlClient {
 
     public static void onClientTick() {
         if (!MinecraftClient.isReady()) {
+            // The next server does not know yet what this player controls
+            loco = null;
+            clearData();
             return;
         }
         Player player = MinecraftClient.getPlayer();

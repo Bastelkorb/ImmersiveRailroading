@@ -3,6 +3,7 @@ package cam72cam.mod.input;
 import net.legacyfabric.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import cam72cam.mod.event.ClientEvents;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.option.KeyBinding;
 import net.fabricmc.api.EnvType;
@@ -141,10 +142,21 @@ public class Keyboard {
         KeyBinding key = new KeyBinding(name, keyCode.code, category);
         KeyBindingHelper.registerKeyBinding(key);
         ClientEvents.TICK.subscribe(() -> {
-            if (key.isPressed()) {
+            if (isKeyBindingDown(key)) {
                 handler.run();
             }
         });
+    }
+
+    /** Vanilla only knows one binding per key, but several of ours may share a key (ex: all of the brakes) */
+    private static boolean isKeyBindingDown(KeyBinding binding) {
+        int code = binding.getCode();
+        MinecraftClient minecraft = MinecraftClient.getInstance();
+        if (code == org.lwjgl.input.Keyboard.KEY_NONE || minecraft.currentScreen != null || minecraft.player == null) {
+            return false;
+        }
+        // Buttons of the mouse have negative codes, those of other devices do not exist here
+        return code < 0 ? org.lwjgl.input.Mouse.isButtonDown(code + 100) : code < org.lwjgl.input.Keyboard.KEYBOARD_SIZE && org.lwjgl.input.Keyboard.isKeyDown(code);
     }
 
     public static boolean isKeyDown(KeyCode keyCode) {

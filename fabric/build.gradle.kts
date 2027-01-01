@@ -174,6 +174,8 @@ loom {
         scenario("hillTest", "Hill Test", "hill")
         // Windows of vehicles from outside and inside
         scenario("glassTest", "Glass Test", "glass")
+        // Keys, levers and the remote control
+        scenario("inputTest", "Input Test", "input")
         // Applies all mixins and ends again, takes a few seconds
         scenario("mixinTest", "Mixin Test", "mixins")
         // Pictures of all stock with every texture, or only of some: -Pgallery=class_38,br01

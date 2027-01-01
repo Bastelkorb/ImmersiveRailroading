@@ -55,6 +55,8 @@ Eine fehlgeschlagene Version bricht die anderen nicht ab. Versionen mit `"build"
 
 ### Was nach einer Änderung gebaut wird
 
+Die Workflows nehmen bei einem Push den letzten Commit, für den derselbe Workflow erfolgreich war (`fabric/tools/last_tested.sh`). Abgebrochene und fehlgeschlagene Läufe werden so nachgeholt.
+
 `versions.py ci --since COMMIT` vergleicht die geänderten Dateien:
 
 - `fabric/common`: alle Ziele

@@ -176,8 +176,9 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 - **Status:** Teilweise im Spiel getestet
 - **Original:** `library/KeyTypes.java`, `model/part/Control.java`, `entity/ClientPartDragging.java`, `gui/overlay/`
 - **Fabric:** Tasten werden direkt abgefragt (`mod/input/Keyboard`), weil mehrere Funktionen dieselbe Taste nutzen dürfen.
-- **Tests:** C: Anzeigen im Führerstand; Motor, Fahrregler und Hupe über die Netzwerkpakete der Tasten.
-- **Offen:** echte Tastendrücke, Hebel mit der Maus ziehen, Fernbedienungen.
+- **Tests:** C: Anzeigen im Führerstand. Mit `runFinishedJar -Pscenario=input` (1.12.2: `runInputTest`) in allen 13 Versionen: Tasten für Motor, Fahrregler, Richtungswender, Bremsen, Hupe, Glocke und Menü; Hebel mit Maus und Mausrad; Funkfernsteuerung auf 40 m, auch nach erneutem Beitritt.
+- **Grenze des Tests:** Nur die Abfrage der Tastatur selbst wird ersetzt, alles danach läuft wie im Spiel.
+- **Offen:** Sand, Totmannschalter und dynamische Bremse über Tasten.
 
 ### Rendering
 - **Status:** Im Spiel getestet
@@ -271,5 +272,5 @@ Letztes Ergebnis am 31.12.2026: alle 45 Spieltests und alle Durchläufe ohne Feh
 ## Nächste Schritte
 
 1. Die Aufgaben T-14 bis T-28 und T-40, T-41 abschließen, siehe [`TASKS.md`](TASKS.md)
-2. Anbindungen und Bedienung mit Maus und Tasten testen (T-21, T-27, T-28)
+2. Anbindungen an andere Mods und die Bedienung der Menüs testen (T-21, T-27, T-28)
 3. Verbreitete Shaderpakete und Relief- und Glanzkarten prüfen (T-22)
