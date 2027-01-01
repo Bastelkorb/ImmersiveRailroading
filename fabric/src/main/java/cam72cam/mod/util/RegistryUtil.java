@@ -57,7 +57,7 @@ public class RegistryUtil {
         }
         return holders.stream()
                       .filter(Holder::isBound)
-                      .map(holder -> new ItemStack(new net.minecraft.world.item.ItemStack((Item) holder.value())))
+                      .map(holder -> new ItemStack((Item) holder.value()))
                       .toList();
     }
     //?} else {

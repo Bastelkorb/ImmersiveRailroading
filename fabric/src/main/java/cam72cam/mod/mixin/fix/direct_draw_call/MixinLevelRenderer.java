@@ -9,6 +9,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
+//? if <1.21.11
 import net.minecraft.client.renderer.LightTexture;
 //? if >=1.19.3 {
 import org.joml.Matrix4f;
@@ -28,7 +29,7 @@ public class MixinLevelRenderer {
     //Render our ones delayed for better occlusion
     //? if >=1.21.11 {
     /*// The last pass of the frame, method_75413 is its lambda
-    @Inject(method = "method_75413", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderBuffers;bufferSource()Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;"))
+    @Inject(method = /^? if >=26.1 {^//^"lambda$addLateDebugPass$0"^//^?} else {^/"method_75413"/^?}^/, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderBuffers;bufferSource()Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;"))
     private void renderDeferred(CallbackInfo ci) {
         RenderContext.flushDeferred();
     }

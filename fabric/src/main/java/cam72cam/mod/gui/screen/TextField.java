@@ -69,7 +69,22 @@ public class TextField implements IWidget{
 
     /** Validator that can block a string from being entered */
     public void setValidator(Predicate<String> filter) {
+        //? if >=26.1 {
+        /*// Can only be asked afterwards
+        String[] last = {internal.getValue()};
+        internal.setResponder(value -> {
+            if (filter.test(value)) {
+                last[0] = value;
+                return;
+            }
+            int cursor = internal.getCursorPosition() - (value.length() - last[0].length());
+            internal.setValue(last[0]);
+            internal.setCursorPosition(cursor);
+            internal.setHighlightPos(cursor);
+        });
+        *///?} else {
         internal.setFilter(filter);
+        //?}
     }
 
     /** Move cursor to this text field */

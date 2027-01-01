@@ -125,7 +125,7 @@ public class ModCoreCommand extends Command {
 				sender.accept(PlayerMessage.direct(String.format("%s : %s forced", ttype, tickets.get(ttype).size())));
 				if (debug) {
 					for (ChunkPos chunkPos : tickets.get(ttype)) {
-						sender.accept(PlayerMessage.direct(String.format("  x=%s y=%s", chunkPos.x, chunkPos.z)));
+						sender.accept(PlayerMessage.direct(String.format("  x=%s y=%s", chunkPos.getMinBlockX() >> 4, chunkPos.getMinBlockZ() >> 4)));
 					}
 				}
 			}
@@ -184,7 +184,7 @@ public class ModCoreCommand extends Command {
 											   //?}
 											   .map(ChunkHolder::getTickingChunk)
 											   .filter(Objects::nonNull)
-											   .sorted(Comparator.comparingInt((LevelChunk a) -> a.getPos().x * 1000000 + a.getPos().z))
+											   .sorted(Comparator.comparingInt((LevelChunk a) -> (a.getPos().getMinBlockX() >> 4) * 1000000 + (a.getPos().getMinBlockZ() >> 4)))
 											   .toList();
 		long totalTeCount = 0;
 		long totalUmcCount = 0;
@@ -205,12 +205,12 @@ public class ModCoreCommand extends Command {
 																			.toList();
 			int entityCount = chunkEntities.size();
 
-			boolean isChunkLocation = hasChunkLocation && chunk.getPos().x == cx && chunk.getPos().z == cz;
+			boolean isChunkLocation = hasChunkLocation && chunk.getPos().getMinBlockX() >> 4 == cx && chunk.getPos().getMinBlockZ() >> 4 == cz;
 			if (all || isChunkLocation || !hasChunkLocation && (teCount > 0 || entityCount > 0)) {
 				if (list || debug) {
 					sender.accept(PlayerMessage.direct(
 							String.format("x=%s, z=%s: %s tiles (%s UMC), %s entities",
-							chunk.getPos().x, chunk.getPos().z, teCount, umcCount, entityCount)));
+							chunk.getPos().getMinBlockX() >> 4, chunk.getPos().getMinBlockZ() >> 4, teCount, umcCount, entityCount)));
 				}
 				if (debug) {
 					Map<String, Integer> counts = new HashMap<>();

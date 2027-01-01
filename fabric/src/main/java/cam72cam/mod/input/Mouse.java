@@ -125,7 +125,7 @@ public class Mouse {
             if (target != null && getPlayer() != null) {
                 switch (hand) {
                     case PRIMARY:
-                        getPlayer().internal.interactOn(target.internal, hand.internal);
+                        getPlayer().internal.interactOn(target.internal, hand.internal/*? if >=26.1 {*//*, new net.minecraft.world.phys.Vec3(0, target.internal.getBbHeight() / 2, 0)*//*?}*/);
                         break;
                     case SECONDARY:
                         getPlayer().internal.attack(target.internal);

@@ -149,8 +149,13 @@ public class ClientScenario implements ClientModInitializer {
         waitFor("title screen", 120, () -> mc.getOverlay() == null && mc.screen != null);
     }
 
+    private net.minecraft.world.InteractionResult interact(net.minecraft.world.entity.Entity entity) {
+        return mc.gameMode.interact(mc.player, entity, /*? if >=26.1 {*//*new net.minecraft.world.phys.EntityHitResult(entity), *//*?}*/InteractionHand.MAIN_HAND);
+    }
+
     private void createWorld() throws Exception {
         client(() -> {
+            //? if <26.1 {
             GameRules rules = new GameRules(/*? if >=1.21.4 {*//*WorldDataConfiguration.DEFAULT.enabledFeatures()*//*?}*/);
             //? if >=1.21.11 {
             /*rules.set(GameRules.SPAWN_MOBS, false, null);
@@ -161,7 +166,12 @@ public class ClientScenario implements ClientModInitializer {
             rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
             rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
             //?}
-            //? if >=1.19.3 {
+            //?}
+            //? if >=26.1 {
+            /*LevelSettings settings = new LevelSettings("scenario", GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
+            mc.createWorldOpenFlows().createFreshLevel(world, settings, new WorldOptions(0, false, false),
+                    access -> access.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
+            *///?} else if >=1.19.3 {
             LevelSettings settings = new LevelSettings("scenario", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT);
             mc.createWorldOpenFlows().createFreshLevel(world, settings, new WorldOptions(0, false, false),
                     access -> access./*? if >=1.21.4 {*//*lookupOrThrow(Registries.WORLD_PRESET).getOrThrow*//*?} else {*/registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow/*?}*/(WorldPresets.FLAT).value().createWorldDimensions()
@@ -190,6 +200,15 @@ public class ClientScenario implements ClientModInitializer {
             return null;
         });
         waitFor("world", 60, () -> mc.player != null && mc.screen == null && mc.level != null);
+        //? if >=26.1 {
+        /*server(site -> {
+            GameRules rules = site.level.getGameRules();
+            rules.set(GameRules.SPAWN_MOBS, false, site.level.getServer());
+            rules.set(GameRules.ADVANCE_TIME, false, site.level.getServer());
+            rules.set(GameRules.ADVANCE_WEATHER, false, site.level.getServer());
+            return null;
+        });
+        *///?}
         sleep(3000);
     }
 
@@ -197,7 +216,7 @@ public class ClientScenario implements ClientModInitializer {
     private void host() throws Exception {
         createWorld();
         server(site -> {
-            site.level.setDayTime(6000);
+            Site.setTime(site.level, 6000);
             Config.ConfigBalance.FuelRequired = false;
             site.track(0, 0, s -> s.length = 120);
             stock[0] = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 40, 0);
@@ -277,7 +296,7 @@ public class ClientScenario implements ClientModInitializer {
         sleep(1500);
 
         step("ride", () -> {
-            client(() -> mc.gameMode.interact(mc.player, loco.internal, InteractionHand.MAIN_HAND));
+            client(() -> interact(loco.internal));
             waitFor("riding", 10, () -> client(() -> new cam72cam.mod.entity.Player(mc.player).getRiding() == loco));
         });
 
@@ -324,7 +343,12 @@ public class ClientScenario implements ClientModInitializer {
         //? if >=1.21.4 {
         /*var state = new net.minecraft.client.renderer.item.ItemStackRenderState();
         mc.getItemModelResolver().updateForTopItem(state, new net.minecraft.world.item.ItemStack(item), net.minecraft.world.item.ItemDisplayContext.GROUND, /^? if <1.21.11 {^/false, /^?}^/mc.level, null, 0);
+        /^? if >=26.1 {^/
+        /^var material = state.pickParticleMaterial(net.minecraft.util.RandomSource.create());
+        return material == null ? null : material.sprite();
+        ^//^?} else {^/
         return state.pickParticleIcon(net.minecraft.util.RandomSource.create());
+        /^?}^/
         *///?} else {
         return mc.getItemRenderer().getItemModelShaper().getItemModel(item).getParticleIcon();
         //?}
@@ -334,10 +358,15 @@ public class ClientScenario implements ClientModInitializer {
     private void gallery() throws Exception {
         createWorld();
         step("blocks", () -> client(() -> {
+            //? if >=26.1 {
+            /*var models = mc.getModelManager().getBlockStateModelSet();
+            var missing = models.missingModel().particleMaterial().sprite();
+            *///?} else {
             var missing = mc.getModelManager()./*? if >=1.21.11 {*//*getMissingBlockStateModel().particleIcon*//*?} else {*/getMissingModel().getParticleIcon/*?}*/();
+            //?}
             BuiltInRegistries.BLOCK.keySet().stream()
                     .filter(id -> id.getNamespace().equals("immersiverailroading"))
-                    .forEach(id -> check(mc.getBlockRenderer().getBlockModelShaper().getParticleIcon(BuiltInRegistries.BLOCK.get(id).defaultBlockState()) != missing,
+                    .forEach(id -> check(/*? if >=26.1 {*//*models.getParticleMaterial*//*?} else {*/mc.getBlockRenderer().getBlockModelShaper().getParticleIcon/*?}*/(BuiltInRegistries.BLOCK.get(id).defaultBlockState())/*? if >=26.1 {*//*.sprite()*//*?}*/ != missing,
                             "No particle texture for " + id));
             BuiltInRegistries.ITEM.keySet().stream()
                     .filter(id -> id.getNamespace().equals("immersiverailroading"))
@@ -349,7 +378,7 @@ public class ClientScenario implements ClientModInitializer {
             List<String> tracks = cam72cam.immersiverailroading.registry.DefinitionManager.getTrackIDs();
             var beds = List.of(Items.AIR, Items.GRAVEL, Items.GRASS_BLOCK, Items.OAK_PLANKS, Items.PODZOL);
             server(site -> {
-                site.level.setDayTime(6000);
+                Site.setTime(site.level, 6000);
                 for (int i = 0; i < tracks.size() * beds.size(); i++) {
                     int index = i;
                     // Other ground than grass, or a missing face does not show
@@ -372,7 +401,7 @@ public class ClientScenario implements ClientModInitializer {
             }
         });
         server(site -> {
-            site.level.setDayTime(6000);
+            Site.setTime(site.level, 6000);
             Config.ConfigBalance.FuelRequired = false;
             site.track(0, -30, s -> s.length = 120);
             return null;
@@ -465,7 +494,7 @@ public class ClientScenario implements ClientModInitializer {
 
         step("tracks", () -> {
             server(site -> {
-                site.level.setDayTime(6000);
+                Site.setTime(site.level, 6000);
                 int z = 0;
                 for (TrackItems type : TrackItems.values()) {
                     int row = z;
@@ -561,7 +590,7 @@ public class ClientScenario implements ClientModInitializer {
 
         step("lights", () -> {
             double front = server(site -> {
-                site.level.setDayTime(18000);
+                Site.setTime(site.level, 18000);
                 LocomotiveDiesel loco = (LocomotiveDiesel) stock[0];
                 loco.setTurnedOn(true);
                 // The switch in the cab
@@ -578,7 +607,7 @@ public class ClientScenario implements ClientModInitializer {
             sleep(3000);
             shot("night_lights_off");
             server(site -> {
-                site.level.setDayTime(6000);
+                Site.setTime(site.level, 6000);
                 return null;
             });
         });
@@ -621,7 +650,7 @@ public class ClientScenario implements ClientModInitializer {
                 look((int) x, 1, -33, 0, 10);
                 client(() -> {
                     Entity entity = mc.level.getEntity(current.internal.getId());
-                    mc.gameMode.interact(mc.player, entity, InteractionHand.MAIN_HAND);
+                    interact(entity);
                     return null;
                 });
                 sleep(1200);
@@ -630,7 +659,7 @@ public class ClientScenario implements ClientModInitializer {
                     check(mc.hitResult instanceof EntityHitResult, "Vehicle can not be clicked: " + mc.hitResult.getType());
                     Entity hit = ((EntityHitResult) mc.hitResult).getEntity();
                     check(hit.getId() == current.internal.getId(), "Clicked " + hit + " instead of " + current.internal + ", in " + mc.player.getVehicle());
-                    client(() -> mc.gameMode.interact(mc.player, hit, InteractionHand.MAIN_HAND));
+                    client(() -> interact(hit));
                     sleep(1200);
                 }
                 // The passenger car has none
@@ -738,7 +767,7 @@ public class ClientScenario implements ClientModInitializer {
                 sleep(500);
                 client(() -> {
                     if (item == IRItems.ITEM_PAINT_BRUSH) {
-                        mc.gameMode.interact(mc.player, mc.level.getEntity(stock[1].internal.getId()), InteractionHand.MAIN_HAND);
+                        interact(mc.level.getEntity(stock[1].internal.getId()));
                     } else {
                         gui.getValue().open(new cam72cam.mod.entity.Player(mc.player));
                     }

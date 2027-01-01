@@ -105,16 +105,33 @@ public class ItemRender {
         // Hook up Sprite Support (and generation)
         if (model instanceof ISpriteItemModel) {
             ClientEvents.HACKS.subscribe(() -> {
-                List<ItemStack> variants = item.getItemVariants(null);
-                Progress.Bar bar = Progress.push(item.getClass().getSimpleName() + " Icon", variants.size());
-                for (ItemStack stack : variants) {
-                    Identifier id = ((ISpriteItemModel) model).getSpriteKey(stack);
-                    bar.step(id.toString());
-                    createSprite(id, ((ISpriteItemModel) model).getSpriteModel(stack));
+                //? if >=26.1 {
+                /*// The components are only known in a world, but the icons are made before. They only need the custom data
+                net.minecraft.core.Holder.Reference<net.minecraft.world.item.Item> holder = item.internal.builtInRegistryHolder();
+                net.minecraft.core.component.DataComponentMap known = holder.components;
+                if (known == null) {
+                    holder.components = net.minecraft.core.component.DataComponents.COMMON_ITEM_COMPONENTS;
                 }
-                Progress.pop(bar);
+                try {
+                    createSprites(item, (ISpriteItemModel) model);
+                } finally {
+                    holder.components = known;
+                }
+                *///?} else
+                createSprites(item, (ISpriteItemModel) model);
             });
         }
+    }
+
+    private static void createSprites(CustomItem item, ISpriteItemModel model) {
+        List<ItemStack> variants = item.getItemVariants(null);
+        Progress.Bar bar = Progress.push(item.getClass().getSimpleName() + " Icon", variants.size());
+        for (ItemStack stack : variants) {
+            Identifier id = model.getSpriteKey(stack);
+            bar.step(id.toString());
+            createSprite(id, model.getSpriteModel(stack));
+        }
+        Progress.pop(bar);
     }
 
     /** Different contexts in which an item can be rendered */
@@ -245,13 +262,17 @@ public class ItemRender {
     private static final Map<net.minecraft.world.item.Item, CustomModelRenderer> customRenderers = new HashMap<>();
 
     /** Hands the items over to their {@link CustomModelRenderer} */
-    private record CustomItemModel(ModelRenderProperties properties) implements ItemModel, SpecialModelRenderer<net.minecraft.world.item.ItemStack> {
+    private record CustomItemModel(ModelRenderProperties properties) implements ItemModel, SpecialModelRenderer<CustomItemModel.Shown> {
         private static final net.minecraft.resources.Identifier ID = net.minecraft.resources.Identifier.fromNamespaceAndPath(ModCore.MODID, "item");
         static {
             ItemModels.ID_MAPPER.put(ID, Unbaked.CODEC);
         }
         private static final Vector3fc[] EXTENTS = {new Vector3f(0, 0, 0), new Vector3f(1, 1, 1)};
         private static final Vector3fc[] GUI_EXTENTS = {new Vector3f(-0.5f, -0.5f, -0.5f), new Vector3f(1.5f, 1.5f, 1.5f)};
+
+        /** An item and where it is shown */
+        record Shown(net.minecraft.world.item.ItemStack stack, ItemDisplayContext mode) {
+        }
 
         /** Items that look the same */
         private record Look(net.minecraft.world.item.Item item, DataComponentMap components) {
@@ -266,15 +287,15 @@ public class ItemRender {
             state.setAnimated();
             ItemStackRenderState.LayerRenderState layer = state.newLayer();
             layer.setExtents(() -> mode == ItemDisplayContext.GUI ? GUI_EXTENTS : EXTENTS);
-            layer.setupSpecialModel(this, stack);
+            layer.setupSpecialModel(this, new Shown(stack, mode));
             properties.applyToLayer(layer, mode);
         }
 
         @Override
-        public void submit(@Nullable net.minecraft.world.item.ItemStack stack, ItemDisplayContext mode, PoseStack pose, SubmitNodeCollector collector, int light, int overlay, boolean foil, int outline) {
-            CustomModelRenderer renderer = stack == null ? null : customRenderers.get(stack.getItem());
+        public void submit(@Nullable Shown shown, /*? if <26.1 {*/ItemDisplayContext ignored, /*?}*/PoseStack pose, SubmitNodeCollector collector, int light, int overlay, boolean foil, int outline) {
+            CustomModelRenderer renderer = shown == null ? null : customRenderers.get(shown.stack.getItem());
             if (renderer != null) {
-                Batches.submit(collector, pose, matrices -> renderer.render(stack, mode, matrices, light));
+                Batches.submit(collector, pose, matrices -> renderer.render(shown.stack, shown.mode, matrices, light));
             }
         }
 
@@ -286,8 +307,8 @@ public class ItemRender {
         }
 
         @Override
-        public net.minecraft.world.item.ItemStack extractArgument(net.minecraft.world.item.ItemStack stack) {
-            return stack;
+        public Shown extractArgument(net.minecraft.world.item.ItemStack stack) {
+            return new Shown(stack, ItemDisplayContext.NONE);
         }
 
         private record Unbaked(net.minecraft.resources.Identifier base) implements ItemModel.Unbaked {
@@ -304,7 +325,7 @@ public class ItemRender {
             }
 
             @Override
-            public ItemModel bake(ItemModel.BakingContext context) {
+            public ItemModel bake(ItemModel.BakingContext context/*? if >=26.1 {*//*, org.joml.Matrix4fc transformation*//*?}*/) {
                 ModelBaker baker = context.blockModelBaker();
                 ResolvedModel model = baker.getModel(base);
                 return new CustomItemModel(ModelRenderProperties.fromResolvedModel(baker, model, model.getTopTextureSlots()));

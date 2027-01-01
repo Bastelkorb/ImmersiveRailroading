@@ -32,12 +32,13 @@ public final class Batches {
             MultiBufferSource.BufferSource buffers = MultiBufferSource.immediate(new ByteBufferBuilder(64 * 1024));
             return new Collector(nodes, buffers, new FeatureRenderDispatcher(
                     nodes,
-                    minecraft.getBlockRenderer(),
+                    minecraft./*? if >=26.1 {*//*getModelManager*//*?} else {*/getBlockRenderer/*?}*/(),
                     buffers,
                     minecraft.getAtlasManager(),
                     minecraft.renderBuffers().outlineBufferSource(),
                     MultiBufferSource.immediate(new ByteBufferBuilder(1024)),
-                    minecraft.font
+                    minecraft.font/*? if >=26.1 {*//*,
+                    minecraft.gameRenderer.getGameRenderState()*//*?}*/
             ));
         }
     }

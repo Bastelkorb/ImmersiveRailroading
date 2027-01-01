@@ -46,7 +46,7 @@ public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplat
             textures[i] = UVPair.pack(Float.intBitsToFloat(data[base + 4]), Float.intBitsToFloat(data[base + 5]));
         }
         return new BakedQuad(positions[0], positions[1], positions[2], positions[3], textures[0], textures[1], textures[2], textures[3],
-                             source.tintIndex(), direction, source.sprite(), source.shade(), source.lightEmission());
+                             /^? if >=26.1 {^//^direction, source.materialInfo()^//^?} else {^/source.tintIndex(), direction, source.sprite(), source.shade(), source.lightEmission()/^?}^/);
         *///?} else {
         return new BakedQuad(
                 data,
@@ -87,10 +87,10 @@ public class BakedQuadAdapter implements PrimitiveAdapter<BakedQuad, QuadTemplat
         }
 
         return new QuadTemplate(
-                /*? if >=1.21.11 {*//*source.sprite()*//*?} else {*/source.getSprite()/*?}*/,
+                /*? if >=26.1 {*//*source.materialInfo().sprite()*//*?} else if >=1.21.11 {*//*source.sprite()*//*?} else {*/source.getSprite()/*?}*/,
                 Facing.fromNormal(plane.normal.scale(-1)),
-                /*? if >=1.21.11 {*//*source.tintIndex()*//*?} else {*/source.getTintIndex()/*?}*/,
-                /*? if >=1.21.11 {*//*source.shade()*//*?} else if >=1.16 {*/source.isShade()/*?} else {*//*true*//*?}*/,
+                /*? if >=26.1 {*//*source.materialInfo().tintIndex()*//*?} else if >=1.21.11 {*//*source.tintIndex()*//*?} else {*/source.getTintIndex()/*?}*/,
+                /*? if >=26.1 {*//*source.materialInfo().shade()*//*?} else if >=1.21.11 {*//*source.shade()*//*?} else if >=1.16 {*/source.isShade()/*?} else {*//*true*//*?}*/,
                 DefaultVertexFormat.BLOCK,
                 source,
                 quads,

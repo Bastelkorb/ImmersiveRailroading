@@ -30,10 +30,10 @@ import java.util.function.Supplier;
 @Mixin(/*? if >=1.21.11 {*//*SimpleRegionStorage*//*?} else {*/ChunkStorage/*?}*/.class)
 public class MixinChunkStorage {
     //? if >=1.21.11 {
-    /*private static final String UPGRADE = "upgradeChunkTag(Lnet/minecraft/nbt/CompoundTag;ILnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;";
+    /*private static final String UPGRADE = "upgradeChunkTag(Lnet/minecraft/nbt/CompoundTag;ILnet/minecraft/nbt/CompoundTag;" /^? if >=26.1 {^//^+ "I" ^//^?}^/+ ")Lnet/minecraft/nbt/CompoundTag;";
 
     @Inject(method = UPGRADE, at = @At("HEAD"))
-    public void captureEntitiesTag(CompoundTag p_188291_, int version, CompoundTag context, CallbackInfoReturnable<CompoundTag> cir, @Share("tag") LocalRef<ListTag> tag) {
+    public void captureEntitiesTag(CompoundTag p_188291_, int version, CompoundTag context, /^? if >=26.1 {^//^int target, ^//^?}^/CallbackInfoReturnable<CompoundTag> cir, @Share("tag") LocalRef<ListTag> tag) {
     *///?} else {
     @Inject(method = "upgradeChunkTag", at = @At("HEAD"))
     public void captureEntitiesTag(ResourceKey<Level> p_188289_, Supplier<DimensionDataStorage> p_188290_, CompoundTag p_188291_, Optional<ResourceKey<Codec<? extends ChunkGenerator>>> p_188292_,
@@ -45,7 +45,11 @@ public class MixinChunkStorage {
         }
     }
 
-    //? if >=1.19.4 {
+    //? if >=26.1 {
+    /*@Redirect(method = UPGRADE, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/datafix/DataFixTypes;update(Lcom/mojang/datafixers/DataFixer;Lnet/minecraft/nbt/CompoundTag;II)Lnet/minecraft/nbt/CompoundTag;"))
+    public CompoundTag reInject(DataFixTypes instance, DataFixer fixer, CompoundTag chunk, int version, int target, @Share("tag") LocalRef<ListTag> tag) {
+        CompoundTag compoundTag = instance.update(fixer, chunk, version, target);
+    *///?} else if >=1.19.4 {
     @Redirect(method = /*? if >=1.21.11 {*//*UPGRADE*//*?} else {*/"upgradeChunkTag"/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/datafix/DataFixTypes;updateToCurrentVersion(Lcom/mojang/datafixers/DataFixer;Lnet/minecraft/nbt/CompoundTag;I)Lnet/minecraft/nbt/CompoundTag;"))
     public CompoundTag reInject(DataFixTypes instance, DataFixer p_265583_, CompoundTag p_265401_, int p_265111_, @Share("tag") LocalRef<ListTag> tag) {
         CompoundTag compoundTag = instance.updateToCurrentVersion(p_265583_, p_265401_, p_265111_);

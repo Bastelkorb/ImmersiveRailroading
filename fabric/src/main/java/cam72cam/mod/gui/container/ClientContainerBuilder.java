@@ -51,10 +51,12 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
     //private static final RenderState CHEST_TEXTURE = new RenderState().color(1, 1, 1, 1).texture(Texture.wrap(CHEST_GUI_TEXTURE));
 
     public ClientContainerBuilder(ServerContainerBuilder serverContainer, Inventory p_create_2_, Component p_create_3_) {
-        super(serverContainer, serverContainer.playerInventory, Component.literal(""));
+        super(serverContainer, serverContainer.playerInventory, Component.literal("")/*? if >=26.1 {*//*, paddingRight + serverContainer.slotsX * slotSize + paddingLeft, serverContainer.ySize*//*?}*/);
         this.server = serverContainer;
+        //? if <26.1 {
         this.imageWidth = paddingRight + serverContainer.slotsX * slotSize + paddingLeft;
         this.imageHeight = server.ySize;
+        //?}
         this.valid = serverContainer.valid;
     }
 
@@ -68,6 +70,8 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
     /*protected void renderBg(float partialTicks, int mouseX, int mouseY) {
         GuiGraphics graphics = GuiGraphics.current();
     *///?}
+        //? if >=26.1
+        /*super.extractBackground(graphics, mouseX, mouseY, partialTicks);*/
         // The background is drawn before everything else since 1.21.6
         this.graphics = graphics;
         GUIHelpers.graphics = graphics;
@@ -331,6 +335,7 @@ public class ClientContainerBuilder extends AbstractContainerScreen<ServerContai
         /*this.renderBackground(graphics);
         *///?}
         super.render(graphics, mouseX, mouseY, partialTicks);
+        //? if <26.1
         this.renderTooltip(graphics, mouseX, mouseY);
     }
 }

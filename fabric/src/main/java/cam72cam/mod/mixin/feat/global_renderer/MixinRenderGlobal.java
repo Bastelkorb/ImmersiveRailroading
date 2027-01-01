@@ -11,6 +11,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
+//? if <1.21.11
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
 //? if >=1.19.3 {
@@ -39,7 +40,7 @@ public class MixinRenderGlobal {
     //For GlobalRender
     //? if >=1.21.11 {
     /*// Entities and block entities belong to the main pass, method_62214 is its lambda
-    @Inject(method = "method_62214",
+    @Inject(method = /^? if >=26.1 {^//^"lambda$addMainPass$0"^//^?} else {^/"method_62214"/^?}^/,
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;checkPoseStack(Lcom/mojang/blaze3d/vertex/PoseStack;)V", ordinal = 0))
     private void injectRenderGlobal(CallbackInfo ci, @Local PoseStack pose) {
         DeltaTracker delta = net.minecraft.client.Minecraft.getInstance().getDeltaTracker();

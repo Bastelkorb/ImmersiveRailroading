@@ -48,9 +48,11 @@ public class ScreenBuilder extends Screen implements IScreenBuilder {
     @Override
     public void close() {
         this.minecraft.setScreen(null);
+        //? if <26.1 {
         if (this.minecraft.screen == null) {
             this.minecraft.setWindowActive(true);
         }
+        //?}
         screen.onClose();
     }
 /*
@@ -143,7 +145,7 @@ public class ScreenBuilder extends Screen implements IScreenBuilder {
 
     //? if >=1.20.5 {
     @Override
-    protected void renderBlurredBackground(/*? if >=1.21.11 {*//*GuiGraphics graphics*//*?} else if <1.21.4 {*/float p_330683_/*?}*/) {
+    protected void renderBlurredBackground(/*? if >=1.21.11 {*//* GuiGraphics graphics*//*?} else if <1.21.4 {*/float p_330683_/*?}*/) {
         //Do nothing here, this doesn't exist below 1.20.5
         //TODO backport?
     }

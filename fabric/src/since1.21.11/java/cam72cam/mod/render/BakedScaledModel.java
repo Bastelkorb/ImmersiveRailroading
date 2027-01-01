@@ -75,7 +75,12 @@ class BakedScaledModel {
 
     private List<BakedQuad> sourceQuads(Direction side, RandomSource rand) {
         List<BakedQuad> quads = new ArrayList<>();
-        for (BlockModelPart part : source.collectParts(rand)) {
+        //? if >=26.1 {
+        /*List<BlockModelPart> parts = new ArrayList<>();
+        source.collectParts(rand, parts);
+        *///?} else
+        List<BlockModelPart> parts = source.collectParts(rand);
+        for (BlockModelPart part : parts) {
             quads.addAll(part.getQuads(side));
         }
         return quads;
@@ -91,7 +96,7 @@ class BakedScaledModel {
                     mat.transformPosition(quad.position2(), new Vector3f()),
                     mat.transformPosition(quad.position3(), new Vector3f()),
                     quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
-                    quad.tintIndex(), quad.direction(), quad.sprite(), quad.shade(), quad.lightEmission()
+                    /*? if >=26.1 {*//*quad.direction(), quad.materialInfo()*//*?} else {*/quad.tintIndex(), quad.direction(), quad.sprite(), quad.shade(), quad.lightEmission()/*?}*/
             ));
         }
         return result;

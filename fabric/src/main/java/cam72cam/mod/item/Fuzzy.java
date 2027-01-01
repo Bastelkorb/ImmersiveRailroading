@@ -159,7 +159,7 @@ public class Fuzzy {
 
     /** Is the item in this stack matched by this fuzzy? */
     public boolean matches(ItemStack stack) {
-        return enumerate().stream().anyMatch(potential -> potential.internal().getItem() == stack.internal().getItem());
+        return enumerate().stream().anyMatch(potential -> potential.item() == stack.item());
     }
 
     /** Do any items exist in this fuzzy */
@@ -183,7 +183,7 @@ public class Fuzzy {
                 return stacks;
             }
             stacks.addAll(tag.stream()
-                             .map(item -> new ItemStack(new net.minecraft.world.item.ItemStack(item)))
+                             .map(item -> new ItemStack(item.value()))
                              .toList());
             //?} else {
             /*tag.getValues().forEach(item -> stacks.add(new ItemStack(new net.minecraft.world.item.ItemStack(item))));
@@ -213,7 +213,7 @@ public class Fuzzy {
 
     /** Don't use directly (unless in version specific code) */
     public Fuzzy add(Item item) {
-        cache.add(new ItemStack(new net.minecraft.world.item.ItemStack(item)));
+        cache.add(new ItemStack(item));
         CommonEvents.Item.TAGS.subscribe(e -> e.registerTag(tag.location(), item));
         return this;
     }

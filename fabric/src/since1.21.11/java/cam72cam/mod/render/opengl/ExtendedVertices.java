@@ -60,6 +60,9 @@ public final class ExtendedVertices {
             if (element != VertexFormatElement.UV2 && stored.contains(element)) {
                 int offset = stored.getOffset(element);
                 int type = com.mojang.blaze3d.opengl.GlConst.toGl(element.type());
+                //? if >=26.1 {
+                /*boolean normalized = element.normalized();
+                *///?} else
                 boolean normalized = element.usage() == VertexFormatElement.Usage.COLOR || element.usage() == VertexFormatElement.Usage.NORMAL;
                 GL33C.glEnableVertexAttribArray(i);
                 if (normalized || element.type() == VertexFormatElement.Type.FLOAT) {

@@ -103,6 +103,10 @@ public class GUIHelpers {
     /** Draw fluid block at coords */
     public static void drawFluid(Fluid fluid, int x, int y, int width, int height) {
         FluidVariant variant = FluidVariant.of(fluid.internal.getFirst());
+        //? if >=26.1 {
+        /*TextureAtlasSprite sprite = variant.isBlank() ? null : Minecraft.getInstance().getModelManager().getFluidStateModelSet()
+                                                                          .get(variant.getFluid().defaultFluidState()).stillMaterial().sprite();
+        *///?} else
         TextureAtlasSprite sprite = variant.isBlank() ? null : FluidVariantRendering.getSprite(variant);
         if (sprite != null) {
             drawSprite(sprite, FluidVariantRendering.getColor(variant), x, y, width, height);

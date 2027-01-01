@@ -25,13 +25,22 @@ import java.util.function.Supplier;
 public class ItemStack {
     public static final ItemStack EMPTY = new ItemStack(net.minecraft.world.item.ItemStack.EMPTY);
 
-    private final Supplier<net.minecraft.world.item.ItemStack> supplier;
+    /** What {@link #internalLazy} is made of */
+    private final Supplier<net.minecraft.world.item.Item> item;
+    private final int count;
     private net.minecraft.world.item.ItemStack internalLazy;
 
     /** Wrap Minecraft ItemStack.  Do not use directly */
     public ItemStack(net.minecraft.world.item.ItemStack internal) {
         this.internalLazy = internal;
-        this.supplier = null;
+        this.item = null;
+        this.count = 0;
+    }
+
+    /** Of an item that can be registered already but not used yet, as its components are only known with a world (26.1) */
+    public ItemStack(net.minecraft.world.item.Item item) {
+        this.item = () -> item;
+        this.count = 1;
     }
 
     /** Deserialize from tag */
@@ -50,9 +59,8 @@ public class ItemStack {
 
     /** Construct from customItem */
     public ItemStack(CustomItem item, int i) {
-        supplier = () -> item.internal == null ?
-                net.minecraft.world.item.ItemStack.EMPTY : //1.20.1 (-2) This will break things...
-                new net.minecraft.world.item.ItemStack(item.internal, i);
+        this.item = () -> item.internal;
+        this.count = i;
     }
 
     @Deprecated
@@ -62,9 +70,27 @@ public class ItemStack {
 
     public net.minecraft.world.item.ItemStack internal() {
         if (internalLazy == null) {
-            internalLazy = supplier.get();
+            net.minecraft.world.item.Item known = item.get();
+            internalLazy = known == null ?
+                    net.minecraft.world.item.ItemStack.EMPTY : //1.20.1 (-2) This will break things...
+                    new net.minecraft.world.item.ItemStack(known, count);
         }
         return internalLazy;
+    }
+
+    //? if >=26.1 {
+    /*/^* What recipes result in, can be made before the stack itself ^/
+    net.minecraft.world.item.ItemStackTemplate template() {
+        return internalLazy == null
+               ? new net.minecraft.world.item.ItemStackTemplate(item(), count)
+               : net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(internalLazy);
+    }
+    *///?}
+
+    /** Known before the stack itself can be made */
+    public net.minecraft.world.item.Item item() {
+        net.minecraft.world.item.Item known = internalLazy == null ? item.get() : internalLazy.getItem();
+        return known == null ? net.minecraft.world.item.Items.AIR : known;
     }
 
     /**
@@ -166,7 +192,7 @@ public class ItemStack {
 
     /** Is count zero? */
     public boolean isEmpty() {
-        return internal().isEmpty();
+        return internalLazy == null ? count <= 0 || item() == net.minecraft.world.item.Items.AIR : internalLazy.isEmpty();
     }
 
     /** Reduce stack size by i */
@@ -190,7 +216,7 @@ public class ItemStack {
     }
 
     public boolean is(CustomItem item) {
-        return item.internal == this.internal().getItem();
+        return item.internal == item();
     }
 
     /** Is a bucket or similar item */
@@ -248,7 +274,10 @@ public class ItemStack {
      * Think about milk bucket when crafting cakes
      */
     public ItemStack getRemainder() {
-        //? if >=1.18.2 {
+        //? if >=26.1 {
+        /*var template = internal().getCraftingRemainder();
+        net.minecraft.world.item.ItemStack remainder = template == null ? net.minecraft.world.item.ItemStack.EMPTY : template.create();
+        *///?} else if >=1.18.2 {
         net.minecraft.world.item.ItemStack remainder = internal().getRecipeRemainder();
         //?} else {
         /*net.minecraft.world.item.ItemStack remainder = new net.minecraft.world.item.ItemStack(internal().getItem().getCraftingRemainingItem());

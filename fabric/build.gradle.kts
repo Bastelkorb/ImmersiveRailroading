@@ -83,6 +83,8 @@ val absent = listOfNotNull(
     "data_registry.MixinMappedRegistry".takeIf { mc < "1.21.4" },
     "direct_draw_call.MixinWeatherRenderer".takeIf { mc < "1.21.4" },
     "MixinKeyMappingCategory".takeIf { mc < "1.21.11" },
+    // The blocks tell the color of their particles themselves
+    "MixinTerrainParticle".takeIf { mc >= "26.1" },
     // Models are added with the events of Fabric, see BlockRender
     "MixinModelBakery".takeIf { mc >= "1.21.11" },
 )
@@ -103,7 +105,16 @@ sourceSets.main {
     } }
     if (mc < "1.16") java.exclude { it.path in transfer }
     // Graphics without shaders and the like. They take the place of the classes with the same name.
-    val folders = older.map { rootProject.file("src/before$it/java") } + newer.map { rootProject.file("src/since$it/java") }
+    // The latter also have conditions, for the versions after the first one.
+    val folders = older.map { rootProject.file("src/before$it/java") } + newer.map { since ->
+        val folder = rootProject.file("src/since$since/java")
+        val processed = file("build/processed/since$since")
+        processed.deleteRecursively()
+        folder.walk().filter { it.isFile }.forEach {
+            sc.process(it, "build/processed/since$since/${it.relativeTo(folder).invariantSeparatorsPath}")
+        }
+        processed
+    }
     if (newer.isNotEmpty()) java.exclude { it.path in obsolete }
     resources.srcDirs(newer.map { rootProject.file("src/since$it/resources") })
     val origin = folders.flatMap { folder -> folder.walk().filter { it.isFile }.map { it.relativeTo(folder).invariantSeparatorsPath to folder } }.toMap()

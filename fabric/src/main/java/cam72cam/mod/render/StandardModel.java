@@ -184,6 +184,10 @@ public class StandardModel {
 
             List<BakedQuad> quads = new ArrayList<>();
 
+            //? if >=26.1 {
+            /*var tint = Minecraft.getInstance().getBlockColors().getTintSource(model.getLeft(), 0);
+            int i = tint == null ? -1 : tint.color(model.getLeft());
+            *///?} else
             int i = Minecraft.getInstance().getBlockColors().getColor(model.getLeft(), null, null, 0);
             float f = (float)(i >> 16 & 255) / 255.0F;
             float f1 = (float)(i >> 8 & 255) / 255.0F;
@@ -194,7 +198,13 @@ public class StandardModel {
                 quads.addAll(model.getRight().getQuads(null, facing, random));
             }
 
-            //? if >=1.15 {
+            //? if >=26.1 {
+            /*var instance = new com.mojang.blaze3d.vertex.QuadInstance();
+            instance.setColor(i | 0xFF000000);
+            instance.setLightCoords(12 << 4);
+            instance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
+            quads.forEach(quad -> worldRenderer.putBakedQuad(new PoseStack().last(), quad, instance));
+            *///?} else if >=1.15 {
             quads.forEach(quad -> worldRenderer.putBulkData(new PoseStack().last(), quad, f, f1, f2,/*? if >=1.20.5 {*/ 1.0F,/*?}*/ 12 << 4, OverlayTexture.NO_OVERLAY));
             //?} else {
             /*quads.forEach(quad -> {

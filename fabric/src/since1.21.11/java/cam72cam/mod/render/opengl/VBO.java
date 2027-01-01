@@ -7,7 +7,6 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.lwjgl.system.MemoryUtil;
 
@@ -93,7 +92,7 @@ public class VBO {
             }
             target.putInt(to + overlay, OverlayTexture.NO_OVERLAY);
             // The light is not part of the model, see RenderContext
-            target.putInt(to + light, LightTexture.FULL_BRIGHT);
+            target.putInt(to + light, RenderContext.FULL_BRIGHT << 16 | RenderContext.FULL_BRIGHT);
             if (source.hasNormals) {
                 float x = data[from + source.normalOffset];
                 float y = data[from + source.normalOffset + 1];

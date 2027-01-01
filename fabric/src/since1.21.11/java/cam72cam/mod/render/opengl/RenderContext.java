@@ -275,9 +275,22 @@ public class RenderContext {
         return PIPELINES.computeIfAbsent(wanted, key -> {
             RenderPipeline.Builder builder = RenderPipeline.builder(key.kind.snippet)
                     .withLocation(id("pipeline/" + key.kind.name().toLowerCase(java.util.Locale.ROOT) + "_" + PIPELINES.size()))
+                    //? if >=26.1 {
+                    /*// OpenGL never writes without a test
+                    .withDepthStencilState(key.depthTest
+                                           ? new com.mojang.blaze3d.pipeline.DepthStencilState(com.mojang.blaze3d.platform.CompareOp.LESS_THAN_OR_EQUAL, key.depthWrite)
+                                           : new com.mojang.blaze3d.pipeline.DepthStencilState(com.mojang.blaze3d.platform.CompareOp.ALWAYS_PASS, false))
+                    .withColorTargetState(key.blend == null
+                                          ? com.mojang.blaze3d.pipeline.ColorTargetState.DEFAULT
+                                          : new com.mojang.blaze3d.pipeline.ColorTargetState(key.blend))
+                    *///?} else {
                     .withDepthTestFunction(key.depthTest ? DepthTestFunction.LEQUAL_DEPTH_TEST : DepthTestFunction.NO_DEPTH_TEST)
                     .withDepthWrite(key.depthWrite)
+                    //?}
                     .withCull(key.cull);
+            //? if >=26.1 {
+            /*RenderPipeline pipeline = builder.build();
+            *///?} else
             RenderPipeline pipeline = (key.blend == null ? builder.withoutBlend() : builder.withBlend(key.blend)).build();
             IrisSupport.register(pipeline, key.kind);
             return pipeline;

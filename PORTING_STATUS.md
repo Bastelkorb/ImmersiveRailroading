@@ -19,7 +19,7 @@ Geplant sind 13 ausgewählte Versionen, jede mit eigener JAR. Zwischenversionen 
 | 1.21.1 | Fabric | 21 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
 | 1.21.4 | Fabric | 21 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
 | 1.21.11 | Fabric | 21 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden |  |
-| 26.1 | Fabric | 25 | in Arbeit | noch nicht begonnen | noch keine |  |
+| 26.1 | Fabric | 25 | unterstützt | baut | Spieltests bestanden, Client bestanden, fertige JAR bestanden | Mit Sodium 0.8.7 und Shadern stürzt das Spiel ab (Fehler in Sodium), ab Sodium 0.8.9 nicht mehr |
 | 26.3 | Fabric | 25 | in Arbeit | noch nicht begonnen | noch keine |  |
 | 26.4.1 | Fabric | 25 | in Arbeit | noch nicht begonnen | noch keine |  |
 <!-- /targets -->

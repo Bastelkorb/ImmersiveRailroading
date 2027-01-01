@@ -41,7 +41,7 @@ public class Recipes {
                     }
                 }
 
-                ResourceLocation itemName = BuiltInRegistries.ITEM.getKey(item.internal().getItem());
+                ResourceLocation itemName = BuiltInRegistries.ITEM.getKey(item.item());
 
                 int height = ingredients.length / width;
                 //? if >=1.21.4 {
@@ -66,7 +66,13 @@ public class Recipes {
 
                 //?}
 
-                //? if >=1.21.4 {
+                //? if >=26.1 {
+                /*event.registerCraftingRecipe(itemName, new ShapedRecipe(
+                        new net.minecraft.world.item.crafting.Recipe.CommonInfo(true),
+                        new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""),
+                        new ShapedRecipePattern(width, height, input, Optional.empty()),
+                        item.template()), ingredients);
+                *///?} else if >=1.21.4 {
                 /*event.registerCraftingRecipe(itemName, new ShapedRecipe("", CraftingBookCategory.MISC, new ShapedRecipePattern(width, height, input, Optional.empty()), item.internal()), ingredients);
                 *///?} else if >=1.20.3 {
                 ShapedRecipe recipe = new ShapedRecipe("", CraftingBookCategory.MISC, new ShapedRecipePattern(width, height, input, Optional.empty()), item.internal());

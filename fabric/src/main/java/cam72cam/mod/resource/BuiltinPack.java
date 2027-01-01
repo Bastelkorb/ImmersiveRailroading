@@ -294,7 +294,11 @@ public class BuiltinPack {
         @Nullable
         @Override
         public <T> T getMetadataSection(/*? if >=1.21.4 {*//*MetadataSectionType*//*?} else {*/MetadataSectionSerializer/*?}*/<T> p_195760_1_) throws IOException {
+            //? if >=26.1 {
+            /*return net.minecraft.server.packs.resources.ResourceMetadata.fromJsonStream(new ByteArrayInputStream("{}".getBytes())).getSection(p_195760_1_).orElse(null);
+            *///?} else {
             return AbstractPackResources.getMetadataFromStream(p_195760_1_, new ByteArrayInputStream("{}".getBytes())/*? if >=1.21.11 {*//*, location()*//*?}*/);
+            //?}
         }
     }
 

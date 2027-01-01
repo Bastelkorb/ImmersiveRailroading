@@ -50,7 +50,7 @@ public class RegisterItemTagEvent {
 
     public void registerTag(ResourceLocation ident, ItemStack itemStack) {
         List<TagLoader.EntryWithSource> builder = map.getOrDefault(ident, new ArrayList<>());
-        ResourceLocation key = BuiltInRegistries.ITEM.getKey(itemStack.internal().getItem());
+        ResourceLocation key = BuiltInRegistries.ITEM.getKey(itemStack.item());
         builder.add(new TagLoader.EntryWithSource(TagEntry.element(key), "universalmodcore_generated"));
         map.put(ident, builder);
     }
@@ -78,7 +78,7 @@ public class RegisterItemTagEvent {
     }
 
     public void registerTag(ResourceLocation ident, ItemStack itemStack) {
-        registerTag(ident, itemStack.internal().getItem());
+        registerTag(ident, itemStack.item());
     }
     *///?}
 }

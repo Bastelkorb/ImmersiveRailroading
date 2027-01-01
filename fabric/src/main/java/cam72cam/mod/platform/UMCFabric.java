@@ -49,7 +49,7 @@ public class UMCFabric implements ModInitializer {
         ServerWorldEvents.LOAD.register((server, level) -> CommonEvents.Hooks.worldLoad(level));
         ServerWorldEvents.UNLOAD.register((server, level) -> CommonEvents.Hooks.worldUnload(level));
         ServerTickEvents.START_WORLD_TICK.register(CommonEvents.Hooks::worldTick);
-        ServerChunkEvents.CHUNK_LOAD.register((level, chunk) -> CommonEvents.Hooks.chunkLoad(chunk));
+        ServerChunkEvents.CHUNK_LOAD.register((level, chunk/*? if >=26.1 {*//*, generated*//*?}*/) -> CommonEvents.Hooks.chunkLoad(chunk));
 
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> CommonEvents.Hooks.blockBreak(level, pos, player));
         CommandRegistrationCallback.EVENT.register((dispatcher, /*? if >=1.19 {*/context, /*?}*/selection) -> Command.registration(dispatcher));

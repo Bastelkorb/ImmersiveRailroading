@@ -62,7 +62,7 @@ public class ServerScenario implements DedicatedServerModInitializer {
         waitFor("two players", 240, () -> player("Driver") != null && player("Watcher") != null);
         LocomotiveDiesel loco = call(() -> {
             Config.ConfigBalance.FuelRequired = false;
-            server.overworld().setDayTime(6000);
+            Site.setTime(server.overworld(), 6000);
             Site site = site("Driver");
             site.track(0, 0, s -> s.length = 120);
             LocomotiveDiesel placed = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 40, 0);

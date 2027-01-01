@@ -127,8 +127,13 @@ public class BlockRender {
         models.put(block, te -> cls.isInstance(te) ? model.apply(cls.cast(te)) : null);
 
         CommonEvents.Block.REGISTER.post(() -> {
+            // The layer is known by each quad since 26.1
+            //? if >=26.1 {
+            /*BlockColorRegistry.register(List.of(net.minecraft.client.color.block.BlockTintSources.grassBlock()), block.internal);
+            *///?} else {
             ColorProviderRegistry.BLOCK.register((state, worldIn, pos, tintIndex) -> worldIn != null && pos != null ? BiomeColors.getAverageGrassColor(worldIn, pos) : GrassColor.get(0.5D, 1.0D), block.internal);
             BlockRenderLayerMap.putBlock(block.internal, ChunkSectionLayer.CUTOUT);
+            //?}
         });
 
         // This keeps minecraft from complaining, the real model is put in place above
@@ -164,11 +169,24 @@ public class BlockRender {
             // Depends on the block entity
         }
 
+        //? if >=26.1 {
+        /*@Override
+        public net.minecraft.client.resources.model.sprite.Material.Baked particleMaterial() {
+            Block similar = block.defaultMapColor() == MapColor.METAL ? Blocks.IRON_BLOCK : Blocks.STONE;
+            return Minecraft.getInstance().getModelManager().getBlockStateModelSet().getParticleMaterial(similar.defaultBlockState());
+        }
+
+        @Override
+        public int materialFlags() {
+            return 0;
+        }
+        *///?} else {
         @Override
         public TextureAtlasSprite particleIcon() {
             Block similar = block.defaultMapColor() == MapColor.METAL ? Blocks.IRON_BLOCK : Blocks.STONE;
             return Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(similar.defaultBlockState()).particleIcon();
         }
+        //?}
 
         @Override
         public BlockStateModel bake(BlockState state, ModelBaker baker) {

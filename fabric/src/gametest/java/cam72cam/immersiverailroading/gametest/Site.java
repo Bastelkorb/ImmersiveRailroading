@@ -64,6 +64,14 @@ class Site {
         move(0, 0);
     }
 
+    /** Time of the day, 6000 is noon */
+    static void setTime(ServerLevel level, int ticks) {
+        //? if >=26.1 {
+        /*level.clockManager().setTotalTicks(level.registryAccess().getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD), ticks);
+        *///?} else
+        level.setDayTime(ticks);
+    }
+
     //? if <1.20 {
     /*/^* GameTestHelper has this since 1.20 ^/
     private static ServerPlayer mockPlayer(ServerLevel level) {

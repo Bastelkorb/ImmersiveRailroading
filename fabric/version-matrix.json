@@ -284,11 +284,23 @@
       "mappings": "keine nötig (Mojang-Namen im Spiel)",
       "fabric_api": "0.145.1+26.1",
       "min_fabric_api": "0.145.1",
-      "dependencies": {},
-      "status": "in-development",
-      "build": "not-started",
-      "tests": {},
-      "known_issues": []
+      "dependencies": {
+        "energy": "5.0.0",
+        "permissions": "0.7.0",
+        "iris": "1.10.9+26.1-fabric",
+        "sodium": "mc26.1.1-0.8.9-fabric",
+        "lambdynlights": "4.10.0+26.1"
+      },
+      "status": "supported",
+      "build": "passed",
+      "tests": {
+        "game_tests": "passed",
+        "client": "passed",
+        "finished_jar": "passed"
+      },
+      "known_issues": [
+        "Mit Sodium 0.8.7 und Shadern stürzt das Spiel ab (Fehler in Sodium), ab Sodium 0.8.9 nicht mehr"
+      ]
     },
     {
       "minecraft": "26.3",
