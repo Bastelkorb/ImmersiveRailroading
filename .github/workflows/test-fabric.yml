@@ -68,7 +68,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.any == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       max-parallel: 6
@@ -115,6 +115,22 @@ jobs:
         run: |
           chmod +x gradlew
           bash tools/watch_client.sh "$RUNNER_TEMP/finished.log" xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew "${TASK}runFinishedJar" $SELECT --stacktrace
+      # The same JAR in the other releases of Minecraft it is meant for
+      - name: Other releases
+        id: others
+        if: matrix.releases != ''
+        working-directory: fabric
+        run: |
+          ./gradlew "${TASK}collectJar" "${TASK}${{ matrix.java >= 25 && 'gametestJar' || 'remapGametestJar' }}" $SELECT --stacktrace
+          failed=""
+          for release in ${{ matrix.releases }}; do
+            for wait in 30 60 120 0; do
+              if ./gradlew -p compat downloadAssets "-Prelease=$release"; then break; fi
+              sleep "$wait"
+            done
+            bash tools/watch_client.sh "$RUNNER_TEMP/release-$release.log" xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew -p compat runFinishedJar "-Prelease=$release" --stacktrace || failed="$failed $release"
+          done
+          [ -z "$failed" ] || { echo "::error::Minecraft $MC does not work in$failed"; exit 1; }
       - name: Report
         if: always()
         run: |
@@ -124,10 +140,11 @@ jobs:
             echo "|---|---|"
             echo "| Client | ${{ steps.client.outcome }} |"
             echo "| Finished JAR | ${{ steps.finished.outcome }} |"
+            [ -z "${{ matrix.releases }}" ] || echo "| Finished JAR in ${{ matrix.releases }} | ${{ steps.others.outcome }} |"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Errors
         if: failure()
-        run: for log in client finished; do [ ! -f "$RUNNER_TEMP/$log.log" ] || bash fabric/tools/annotate.sh "$RUNNER_TEMP/$log.log"; done
+        run: for log in "$RUNNER_TEMP"/*.log; do [ ! -f "$log" ] || bash fabric/tools/annotate.sh "$log"; done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -136,5 +153,8 @@ jobs:
             fabric/run/${{ matrix.minecraft }}/*/screenshots
             fabric/run/${{ matrix.minecraft }}/*/logs/latest.log
             fabric/run/${{ matrix.minecraft }}/*/crash-reports
+            fabric/run/compat/*/screenshots
+            fabric/run/compat/*/logs/latest.log
+            fabric/run/compat/*/crash-reports
             ${{ runner.temp }}/*.log
           retention-days: 14

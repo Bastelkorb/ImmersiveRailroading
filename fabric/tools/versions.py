@@ -86,11 +86,16 @@ def supported_page(matrix):
         return "\n".join(lines + ["Noch ist keine Version freigegeben.", ""])
     lines += ["| Minecraft | Loader | Java | Fabric API | Build | Tests | Bekannte Probleme |", "|---|---|---:|---|---|---|---|"]
     for row in reversed(rows):
-        also = [release for release, target in matrix["compatible_releases"].items() if target == row["minecraft"]]
+        also = compatible(matrix, row["minecraft"])
         name = row["minecraft"] + (f" (auch geprüft: {', '.join(also)})" if also else "")
         lines.append(f"| {name} | {row['loader']} ab {row['min_loader_version']} | {row['java']['game']} | ab {row['min_fabric_api']} "
                      f"| bestanden | {tests(row)} | {'; '.join(row['known_issues']) or 'keine'} |")
     return "\n".join(lines) + "\n"
+
+
+def compatible(matrix, target):
+    """The other releases of Minecraft the JAR of a target works in."""
+    return [release for release, entry in matrix["compatible_releases"].items() if entry["target"] == target]
 
 
 def tests(row):
@@ -148,8 +153,13 @@ def verify(matrix):
         wrapper = FABRIC / "gradle/wrapper/gradle-wrapper.properties"
         if row["build"] != "not-started" and f"gradle-{row['gradle']}-" not in wrapper.read_text(encoding="utf-8"):
             problems.append(f"{name}: {wrapper.relative_to(ROOT).as_posix()} does not use Gradle {row['gradle']}")
-    problems += [f"{release}: refers to {target}, which is not a target"
-                 for release, target in matrix["compatible_releases"].items() if target not in names]
+    for release, entry in matrix["compatible_releases"].items():
+        if entry["target"] not in names:
+            problems.append(f"{release}: refers to {entry['target']}, which is not a target")
+        if release in names:
+            problems.append(f"{release}: is a target of its own")
+        if not entry["fabric_api"].endswith("+" + release):
+            problems.append(f"{release}: {entry['fabric_api']} is not a Fabric API for it")
     # Git does not tell about them, they would only exist on the computer where they were made
     ignored = subprocess.run(["git", "ls-files", "--others", "--ignored", "--exclude-standard", "--", "fabric/src", "fabric/common/src", "fabric/legacy/src"],
                              cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
@@ -231,6 +241,12 @@ def affected(matrix, commit):
             before = {row["minecraft"]: row for row in targets(previous)} if "targets" in previous else {}
             notes = ("status", "tests", "known_issues")
             strip = lambda row: {key: value for key, value in row.items() if key not in notes} if row else None
+            # A change of a release touches the JAR that is used for it
+            old, new = previous.get("compatible_releases", {}), matrix["compatible_releases"]
+            for release in old.keys() | new.keys():
+                if old.get(release) != new.get(release):
+                    touched = [entry["target"] if isinstance(entry, dict) else entry for entry in (old.get(release), new.get(release)) if entry]
+                    result |= {name for name in touched if name in modern}
             result |= {row["minecraft"] for row in rows if strip(before.get(row["minecraft"])) != strip(row)}
             if previous.get("mod_version") != matrix["mod_version"]:
                 result |= modern | legacy
@@ -269,6 +285,7 @@ def ci(matrix, commit, only, supported):
         "minecraft": row["minecraft"], "java": row["java"]["game"],
         "jdks": "\n".join(str(java) for java in sorted(set(row["java"].values()))),
         "project": "legacy" if row["loader"] == "Legacy Fabric" else "modern",
+        "releases": " ".join(compatible(matrix, row["minecraft"])),
         # A port that is known not to build yet is shown, but does not turn the whole run red
         "unfinished": row["build"] != "passed",
     } for row in rows]}))
@@ -367,7 +384,7 @@ def report(tools, found, matrix):
         if what == "patch":
             lines += [f"Ein eigenes Build-Ziel ist nur nötig, wenn der Stand von {model['minecraft']} hier nicht läuft.", "",
                       f"- [ ] Probelauf mit dem unveränderten Code von {model['minecraft']} ansehen (Ergebnis dieses Ablaufs)",
-                      f"- [ ] Läuft er: `\"{version}\": \"{model['minecraft']}\"` unter `compatible_releases` eintragen und das vorbereitete Ziel wieder entfernen",
+                      f"- [ ] Läuft er: `\"{version}\": {{\"target\": \"{model['minecraft']}\", \"fabric_api\": \"{release['api']}\"}}` unter `compatible_releases` eintragen und das vorbereitete Ziel wieder entfernen",
                       "- [ ] Läuft er nicht: entscheiden, ob die Version ein eigenes Ziel wert ist", ""]
         else:
             lines += ["- [ ] Entscheiden, ob die Version als eigener Stand sinnvoll ist",

@@ -186,7 +186,7 @@ public class BlockRender {
                 *///?} else {
                 public void emitBlockQuads(BlockAndTintGetter blockView, BlockState state, BlockPos pos, Supplier<RandomSource> randomSupplier, net.fabricmc.fabric.api.renderer.v1.render.RenderContext context) {
                 //?}
-                    if (!(/*? if >=1.20.1 {*/blockView.getBlockEntityRenderData(pos)/*?} else {*//*((net.fabricmc.fabric.api.rendering.data.v1.RenderAttachedBlockView) blockView).getBlockEntityRenderAttachment(pos)*//*?}*/ instanceof TileEntity data) || !cls.isInstance(data.instance())) {
+                    if (!(/*? if >=1.20.5 {*/blockView.getBlockEntityRenderData(pos)/*?} else {*//*((net.fabricmc.fabric.api.rendering.data.v1.RenderAttachedBlockView) blockView).getBlockEntityRenderAttachment(pos)*//*?}*/ instanceof TileEntity data) || !cls.isInstance(data.instance())) {
                         return;
                     }
                     StandardModel out = model.apply(cls.cast(data.instance()));

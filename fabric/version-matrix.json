@@ -8,7 +8,28 @@
     "gradle": "9.9.4",
     "loom": "1.20.2"
   },
-  "compatible_releases": {},
+  "compatible_releases": {
+    "1.20": {
+      "target": "1.20.1",
+      "fabric_api": "0.83.0+1.20"
+    },
+    "1.21": {
+      "target": "1.21.1",
+      "fabric_api": "0.102.0+1.21"
+    },
+    "26.1.1": {
+      "target": "26.1",
+      "fabric_api": "0.145.4+26.1.1"
+    },
+    "26.1.2": {
+      "target": "26.1",
+      "fabric_api": "0.155.5+26.1.2"
+    },
+    "26.4": {
+      "target": "26.4.1",
+      "fabric_api": "0.169.4+26.4"
+    }
+  },
   "targets": [
     {
       "minecraft": "1.12.2",
@@ -176,7 +197,7 @@
       },
       "mappings": "Mojang",
       "fabric_api": "0.92.13+1.20.1",
-      "min_fabric_api": "0.92.0",
+      "min_fabric_api": "0.83.0",
       "dependencies": {
         "energy": "3.0.0",
         "permissions": "0.3.1",
@@ -204,7 +225,7 @@
       },
       "mappings": "Mojang",
       "fabric_api": "0.116.19+1.21.1",
-      "min_fabric_api": "0.116.0",
+      "min_fabric_api": "0.102.0",
       "dependencies": {
         "energy": "4.1.0",
         "permissions": "0.3.1",
@@ -348,7 +369,7 @@
       },
       "mappings": "keine nötig (Mojang-Namen im Spiel)",
       "fabric_api": "0.170.1+26.4.1",
-      "min_fabric_api": "0.170.1",
+      "min_fabric_api": "0.169.4",
       "dependencies": {
         "energy": "5.0.0",
         "iris": "1.12.5+26.4.1-fabric",

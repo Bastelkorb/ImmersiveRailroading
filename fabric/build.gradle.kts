@@ -267,7 +267,7 @@ tasks.named<ProcessResources>("processResources") {
     if (mc >= "1.21.11") exclude("assets/immersiverailroading/blockstates/block_rail*.json")
     val values = mapOf(
         "version" to project.version.toString(),
-        "minecraft" to minecraft,
+        "minecraft" to (project.extra["releases"] as List<*>).joinToString("\", \""),
         "java" to gameJava.toString(),
         "loader" to prop("min_loader_version"),
         "fabric_api" to prop("min_fabric_api"),

@@ -14,10 +14,12 @@ Stonecutter bleibt: Alle Fabric-Versionen ab 1.14.4 entstehen aus einem Quellcod
 - `targets`: die Build-Ziele mit Java-Versionen (`game` für das Spiel, `compile` zum Übersetzen, `gradle` für Gradle selbst), Fabric API, Namen der Minecraft-Klassen (`mappings`) und Abhängigkeiten.
 - `status`: `in-development`, `supported` oder `blocked`. `supported` wird von Hand gesetzt, nie von einer Automatik, und die Prüfung lässt es nur zu, wenn Build, Spieltests, Client und fertige JAR bestanden sind.
 - `build` und `tests`: Ergebnis von Build und Tests, getrennt voneinander.
-- `compatible_releases`: weitere Minecraft-Versionen, die nachweislich mit einem vorhandenen Ziel laufen.
+- `compatible_releases`: weitere Minecraft-Versionen, in denen die JAR eines Ziels nachweislich läuft, mit der dort benutzten Fabric API. Die JAR lässt sich genau in ihrer eigenen und diesen Versionen starten.
 - `checked_until`: neueste Minecraft-Version, die schon betrachtet wurde.
 
 Bei Spielen mit Java 8 bis 17 übersetzt der Build mit Java 21 und bringt die fertige JAR danach mit JvmDowngrader auf die Java-Version des Spiels.
+
+**Eine weitere Version mit einer vorhandenen JAR prüfen:** im Ordner `fabric` zuerst `gradlew :26.1:collectJar :26.1:gametestJar` (vor 26.1 `remapGametestJar`), dann `gradlew -p compat runFinishedJar -Ptarget=26.1 -Prelease=26.1.2 -Papi=0.155.5+26.1.2`. Besteht der Durchlauf und stimmen die Bilder in `run/compat`, kommt die Version unter `compatible_releases`.
 
 **Ein Ziel hinzufügen:** Eintrag unter `targets` ergänzen (am einfachsten den nächstliegenden kopieren), `python fabric/tools/versions.py docs` ausführen, Code anpassen, testen.
 
@@ -27,7 +29,7 @@ Bei Spielen mit Java 8 bis 17 übersetzt der Build mit Java 21 und bringt die fe
 |---|---|---|
 | `validate-version-matrix.yml` | Änderung an Matrix oder Tabellen | prüft ohne Netz, dass die Matrix vollständig ist und die Tabellen dazu passen |
 | `build-fabric.yml` | Push auf `fabric/**`, Pull Request, von Hand | lässt die Unit-Tests laufen, baut je Version eine JAR, prüft sie mit `check_jar.py` und lässt die Spieltests auf einem Server laufen |
-| `test-fabric.yml` | Push mit Änderungen am Quellcode, von Hand | startet je Version den echten Client, einmal aus dem Quellcode und einmal mit der fertigen JAR, und bewahrt die Bildschirmfotos auf |
+| `test-fabric.yml` | Push mit Änderungen am Quellcode, von Hand | startet je Version den echten Client, einmal aus dem Quellcode und einmal mit der fertigen JAR, dazu die fertige JAR in jeder Version aus `compatible_releases`, und bewahrt die Bildschirmfotos auf |
 | `release-fabric.yml` | Tag `fabric-v…`, von Hand | baut und testet alle Versionen mit `supported` noch einmal und veröffentlicht sie erst danach als GitHub Release mit Prüfsummen |
 | `check-minecraft-versions.yml` | täglich, von Hand | sucht neue Minecraft-Versionen, siehe unten |
 | `update-fabric-dependencies.yml` | wöchentlich, von Hand | hebt Fabric Loader und Fabric API an und öffnet einen Pull Request, wenn danach alles baut und alle Tests bestehen |
@@ -51,7 +53,7 @@ Eine fehlgeschlagene Version bricht die anderen nicht ab. Versionen mit `"build"
 
 Die Unit-Tests (`fabric/common/src/test`, Aufruf `gradlew :1.21.1:test`) prüfen Berechnungen, die kein laufendes Spiel brauchen: Kurven, Zugkräfte, Geometrie und das Lesen von Zahlen und Ausdrücken. Sie sind für alle Versionen dieselben.
 
-`check_jar.py` prüft Lizenzdateien, Ressourcen, die genaue Minecraft-Version, Java-Version, Startklassen, Mixins und mitgelieferte Bibliotheken. Außerdem darf keine Klasse eine neuere Java-Version verlangen, als das Spiel hat, und keine auf Forge verweisen.
+`check_jar.py` prüft Lizenzdateien, Ressourcen, die Minecraft-Versionen (nur geprüfte), Java-Version, Startklassen, Mixins und mitgelieferte Bibliotheken. Außerdem darf keine Klasse eine neuere Java-Version verlangen, als das Spiel hat, und keine auf Forge verweisen.
 
 ### Neue Minecraft-Versionen
 

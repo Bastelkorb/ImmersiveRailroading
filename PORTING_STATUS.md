@@ -4,7 +4,7 @@ Stand: 01.01.2027, Branch `fabric/multiversion`, Quellcode unter [`/fabric/`](fa
 
 ## Minecraft-Versionen
 
-Geplant sind 13 ausgewählte Versionen, jede mit eigener JAR. Zwischenversionen bekommen nur dann ein eigenes Ziel, wenn es technisch nötig ist oder gewünscht wird.
+Geplant sind 13 ausgewählte Versionen, jede mit eigener JAR. Zwischenversionen bekommen nur dann ein eigenes Ziel, wenn es technisch nötig ist oder gewünscht wird. Die JARs laufen außerdem in 1.20 (mit der JAR für 1.20.1), 1.21 (1.21.1), 26.1.1 und 26.1.2 (26.1) sowie 26.4 (26.4.1). Dort hat die fertige JAR denselben Client-Durchlauf bestanden.
 
 <!-- targets: written by fabric/tools/versions.py docs -->
 | Minecraft | Loader | Java | Stand | Build | Tests | Bekannte Probleme |
@@ -240,6 +240,6 @@ Letztes Ergebnis am 31.12.2026: alle 45 Spieltests und alle Durchläufe ohne Feh
 
 ## Nächste Schritte
 
-1. Prüfen, welche Zwischenversionen die vorhandenen JARs mit abdecken (`fabric/compat`)
+1. Bewegung im Zug: Ab 1.21.4 liest der Server die Eingaben der mitfahrenden Spieler wohl nicht mehr (`Player.getMovementInput`), noch nicht im Spiel geprüft
 2. Start eines eigenständigen Servers und Netzwerkspiel in den Versionen außer 1.21.1 testen
 3. Shader mit Iris nach den letzten Änderungen am Zeichnen erneut testen

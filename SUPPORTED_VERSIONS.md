@@ -6,13 +6,13 @@ Hier stehen nur Versionen, deren JAR gebaut und im Spiel getestet ist. Den Forts
 
 | Minecraft | Loader | Java | Fabric API | Build | Tests | Bekannte Probleme |
 |---|---|---:|---|---|---|---|
-| 26.4.1 | Fabric ab 0.16.10 | 25 | ab 0.170.1 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: wie bei 26.3 kann Minecraft auf manchen Grafikkarten beim Laden abstürzen, auch ohne diese Mod; Mit der verbesserten Transparenz der Grafikeinstellungen werden durchscheinende Teile unserer Modelle deckend gezeichnet |
+| 26.4.1 (auch geprüft: 26.4) | Fabric ab 0.16.10 | 25 | ab 0.169.4 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: wie bei 26.3 kann Minecraft auf manchen Grafikkarten beim Laden abstürzen, auch ohne diese Mod; Mit der verbesserten Transparenz der Grafikeinstellungen werden durchscheinende Teile unserer Modelle deckend gezeichnet |
 | 26.3 | Fabric ab 0.16.10 | 25 | ab 0.170.0 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: Minecraft 26.3 stürzt auf manchen Grafikkarten beim Laden ab, auch ohne diese Mod; Mit der verbesserten Transparenz der Grafikeinstellungen werden durchscheinende Teile unserer Modelle deckend gezeichnet |
-| 26.1 | Fabric ab 0.16.10 | 25 | ab 0.145.1 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | Mit Sodium 0.8.7 und Shadern stürzt das Spiel ab (Fehler in Sodium), ab Sodium 0.8.9 nicht mehr |
+| 26.1 (auch geprüft: 26.1.1, 26.1.2) | Fabric ab 0.16.10 | 25 | ab 0.145.1 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | Mit Sodium 0.8.7 und Shadern stürzt das Spiel ab (Fehler in Sodium), ab Sodium 0.8.9 nicht mehr |
 | 1.21.11 | Fabric ab 0.16.10 | 21 | ab 0.141.7 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
 | 1.21.4 | Fabric ab 0.16.10 | 21 | ab 0.119.4 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
-| 1.21.1 | Fabric ab 0.16.10 | 21 | ab 0.116.0 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
-| 1.20.1 | Fabric ab 0.16.10 | 17 | ab 0.92.0 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
+| 1.21.1 (auch geprüft: 1.21) | Fabric ab 0.16.10 | 21 | ab 0.102.0 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
+| 1.20.1 (auch geprüft: 1.20) | Fabric ab 0.16.10 | 17 | ab 0.83.0 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
 | 1.19.4 | Fabric ab 0.16.10 | 17 | ab 0.87.0 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
 | 1.18.2 | Fabric ab 0.16.10 | 17 | ab 0.77.0 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |
 | 1.17.1 | Fabric ab 0.16.10 | 16 | ab 0.46.1 | bestanden | Spieltests bestanden, Client bestanden, fertige JAR bestanden | keine |

@@ -60,7 +60,7 @@ import java.util.function.Supplier;
  *
  * @see BlockEntity
  */
-public class TileEntity extends net.minecraft.world.level.block.entity.BlockEntity /*? if <1.20.1 {*//*implements net.fabricmc.fabric.api.rendering.data.v1.RenderAttachmentBlockEntity*//*?}*/ {
+public class TileEntity extends net.minecraft.world.level.block.entity.BlockEntity /*? if <1.20.5 {*//*implements net.fabricmc.fabric.api.rendering.data.v1.RenderAttachmentBlockEntity*//*?}*/ {
     public static final AABB INFINITE_EXTENT_AABB = new net.minecraft.world.phys.AABB(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);
 
     private static final Map<String, BlockEntityType<? extends TileEntity>> types = HashBiMap.create();
@@ -614,7 +614,7 @@ public class TileEntity extends net.minecraft.world.level.block.entity.BlockEnti
     /* Render */
     /** Passed to {@link cam72cam.mod.render.BlockRender} while a chunk is rebuilt */
     @Override
-    public final Object /*? if >=1.20.1 {*/getRenderData/*?} else {*//*getRenderAttachmentData*//*?}*/() {
+    public final Object /*? if >=1.20.5 {*/getRenderData/*?} else {*//*getRenderAttachmentData*//*?}*/() {
         return this;
     }
 

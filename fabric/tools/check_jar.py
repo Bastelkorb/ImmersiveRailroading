@@ -2,6 +2,7 @@
 """Checks a finished JAR: check_jar.py FILE MINECRAFT JAVA"""
 import io
 import json
+import pathlib
 import re
 import struct
 import sys
@@ -18,6 +19,7 @@ SHADERS = {
     (1, 17): ["assets/minecraft/shaders/core/umc_core.json"],
     (1, 21, 11): [f"assets/universalmodcore/shaders/core/model.{kind}" for kind in ("vsh", "fsh")],
 }
+MATRIX = pathlib.Path(__file__).resolve().parents[1] / "version-matrix.json"
 FOREIGN = re.compile(rb"net/minecraftforge/|net/neoforged/|cpw/mods/fml/")
 
 
@@ -33,8 +35,12 @@ def check(path, minecraft, java):
         problems += [f"missing {name}" for name in REQUIRED + SHADERS[shaders] if name not in names]
 
         mod = json.loads(jar.read("fabric.mod.json"))
-        if mod["depends"].get("minecraft") != minecraft:
-            problems.append(f"declares Minecraft {mod['depends'].get('minecraft')!r} instead of exactly {minecraft!r}")
+        # Only the releases it has been tested in
+        others = json.loads(MATRIX.read_text(encoding="utf-8"))["compatible_releases"]
+        tested = [minecraft] + [other for other, entry in others.items() if entry["target"] == minecraft]
+        declared = mod["depends"].get("minecraft")
+        if ([declared] if isinstance(declared, str) else declared) != tested:
+            problems.append(f"declares Minecraft {declared!r} instead of exactly {tested!r}")
         if mod["depends"].get("java") != f">={java}":
             problems.append(f"declares Java {mod['depends'].get('java')!r} instead of '>={java}'")
         if "${" in json.dumps(mod):

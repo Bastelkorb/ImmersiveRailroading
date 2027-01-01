@@ -37,7 +37,7 @@ public class Fuzzy {
 
     public static final Fuzzy STONE_SLAB = new Fuzzy("slabStone").add(Items.STONE_SLAB);
     public static final Fuzzy STONE_BRICK = new Fuzzy(ItemTags.STONE_BRICKS, "brickStone").add(Blocks.STONE_BRICKS);
-    public static final Fuzzy SAND = new Fuzzy(/*? if >=1.21.1 {*/ConventionalItemTags.SANDS/*?} else {*//*conventional("sands")*//*?}*/, "sand").add(Blocks.SAND);
+    public static final Fuzzy SAND = new Fuzzy(/*? if >=1.21.4 {*//*ConventionalItemTags.SANDS*//*?} else {*/conventional("sands")/*?}*/, "sand").add(Blocks.SAND);
     public static final Fuzzy PISTON = new Fuzzy("piston").add(Items.PISTON);
 
     public static final Fuzzy GOLD_INGOT = new Fuzzy(/*? if >=1.18.2 {*/ConventionalItemTags.GOLD_INGOTS/*?} else {*//*conventional("gold_ingots")*//*?}*/, "ingotGold").add(Items.GOLD_INGOT);
@@ -48,7 +48,7 @@ public class Fuzzy {
     public static final Fuzzy IRON_BARS = new Fuzzy("barsIron").add(Blocks.IRON_BARS);
 
     public static final Fuzzy NETHER_BRICK = new Fuzzy("brickNether").add(Blocks.NETHER_BRICKS);
-    public static final Fuzzy GRAVEL_BLOCK = new Fuzzy(/*? if >=1.21.1 {*/ConventionalItemTags.GRAVELS/*?} else {*//*conventional("gravels")*//*?}*/, "gravel").add(Blocks.GRAVEL);
+    public static final Fuzzy GRAVEL_BLOCK = new Fuzzy(/*? if >=1.21.4 {*//*ConventionalItemTags.GRAVELS*//*?} else {*/conventional("gravels")/*?}*/, "gravel").add(Blocks.GRAVEL);
     public static final Fuzzy BRICK_BLOCK = new Fuzzy("brickBlock").add(Blocks.BRICKS);
     public static final Fuzzy COBBLESTONE = new Fuzzy(/*? if >=1.20.5 {*/ConventionalItemTags.COBBLESTONES/*?} else {*//*conventional("cobblestones")*//*?}*/, "cobblestone").add(Blocks.COBBLESTONE);
     public static final Fuzzy CONCRETE = new Fuzzy("concrete")
@@ -139,11 +139,12 @@ public class Fuzzy {
     }
 
 
-    //? if <1.21.1 {
-    /*private static TagKey<Item> conventional(String name) {
+    // Fabric API for 1.21 does not have a constant for each of them yet
+    //? if <1.21.4 {
+    private static TagKey<Item> conventional(String name) {
         return Tags.item(ResourceLocation.fromNamespaceAndPath("c", name));
     }
-    *///?}
+    //?}
     /** Create fuzzy with this name */
     private Fuzzy(String ident) {
         this(Tags.item(
