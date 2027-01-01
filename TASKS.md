@@ -95,7 +95,7 @@ Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: *
 
 ### T-30 Täglichen Abgleich einschalten
 - **Art:** nur Einstellungen, keine Forge-Änderung.
-- **Problem:** Zeitpläne laufen nur vom Standardzweig `master`, dort fehlt der Ablauf. Issues sind im Repository abgeschaltet.
+- **Problem:** Der Ablauf liegt seit dem 01.01.2027 auf `master` und läuft nach Zeitplan. Issues sind im Repository abgeschaltet, deshalb steht der Bericht bisher nur in der Zusammenfassung des Laufs.
 - **Zu tun:** Schritte stehen in [`CI_CD.md`](CI_CD.md) unter „Voraussetzungen“. Das entscheidet, wem das Repository gehört.
 
 ### T-31 Auch Universal Mod Core und IR Integration beobachten
