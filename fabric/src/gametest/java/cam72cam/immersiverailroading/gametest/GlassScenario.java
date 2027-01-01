@@ -141,6 +141,7 @@ class GlassScenario {
                 Config.ConfigBalance.FuelRequired = false;
                 LocomotiveDiesel loco = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 20, -30);
                 loco.setTurnedOn(true);
+                loco.setControlPosition("HEADLIGHTS", 1);
                 return stock[3] = loco;
             });
             game.look(-5, 2, -28, -90, 0);
