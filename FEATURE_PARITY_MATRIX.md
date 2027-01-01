@@ -82,7 +82,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Verbrauch, Überhitzung, Mehrfachtraktion, elektrische Antriebe | `entity/LocomotiveDiesel.java` | gleich | Build erfolgreich | – | T-16 |
 | Dampflok: aufheizen, fahren, Wasser aus dem Tender | `entity/LocomotiveSteam.java`, `Tender.java` | gleich | Im Spiel getestet | `FeatureTests.boilerHeatsUp`, `ProductionTests.steamLocomotiveDrives`, `tenderSuppliesLocomotive` | – |
 | Dampfverbrauch | `entity/LocomotiveSteam.java`, 2 Sonderplätze | gleich, 3 Sonderplätze | Im Spiel getestet | `FeatureTests.steamUseFitsTheFirebox` | – |
-| Kohle aus dem Tender, Kesselexplosion, Zylinderhähne | `entity/LocomotiveSteam.java` | gleich | Build erfolgreich | – | T-15 |
+| Kohle aus dem Tender, Kesselexplosion, Zylinderhähne | `entity/LocomotiveSteam.java` | gleich | Im Spiel getestet | `EngineTests.steamLocomotiveStartsCold`, `steamRunsOut`, `tenderSuppliesCoal`, `boilerExplodes`, `cylinderCocksReleaseSteam` | – |
 | Brennstoffbehälter bleiben erhalten (#1710) | `util/BurnUtil.java` | gleich | Bereits vorhanden | Commit 027ec06e ist in der Basis, Aufruf `BurnUtil.consume` vorhanden | – |
 | Entkuppeln im Rangiermodus | `entity/EntityCoupleableRollingStock.java` | gleich | Bereits vorhanden | Commit 353ebb01 ist in der Basis | – |
 | Bremsart | `Config.java`: `instantBrakePressure` | `Config.java`: `brakeMode`, übernimmt die alte Einstellung | Bereits vorhanden | Unit-Test `ConfigFileTest` | – |
@@ -109,7 +109,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Räder, Gestänge, Steuerungen, Animationen | `model/part/`, `model/animation/` | gleich | Bereits vorhanden | Codevergleich, Bilder zeigen nur Standbilder | – |
 | Scheinwerfer | `model/part/LightFlare.java` | gleich, Licht über `mod/render/Light.java` | Im Spiel getestet | `ClientScenario` (lights) mit LambDynamicLights | – |
 | Shaderpakete mit Iris | Universal Mod Core | `mod/mixin/feat/iris_pbr` | Build erfolgreich | Nur ohne Shaderpaket gestartet | T-22 |
-| Rauch und Dampf | `render/SmokeParticle.java`, `model/part/SteamChimney.java` | gleich | Im Spiel getestet | `ClientScenario` (driving), Diesel | T-15 |
+| Rauch und Dampf | `render/SmokeParticle.java`, `model/part/SteamChimney.java` | gleich | Im Spiel getestet | `ClientScenario` (driving), Diesel | – |
 | Eigene Partikel, Feuer, Sand | nicht in `master` | `render/CustomParticle.java`, `model/part/CustomParticleEmitter.java` | Build erfolgreich | – | T-22 |
 | Gegenstände in Hand und Menü | `render/item/` | gleich | Im Spiel getestet | `ClientScenario` (items, creative tabs) | – |
 
