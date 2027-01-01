@@ -1,0 +1,191 @@
+# Vergleich der Forge-Version mit dem Fabric-Port
+
+Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwicklungszweige mit dem Port im Zweig `fabric/feature-parity` (3d84928e).
+
+## Ergebnis
+
+- Der Port beruht auf `lua-steam` (0c438176). Dieser Zweig enthält **alle** Commits von `master`, es fehlt keiner.
+- Trotzdem gibt es Lücken: Beim Zusammenführen in `lua-steam` gingen einzelne Korrekturen aus `master` verloren, und `lua-steam` rechnet an mehreren Stellen bewusst anders.
+- Alle 52 Fahrzeuge, Modelle, Texturen und Klänge aus `master` sind vorhanden. Die Ressourcen des Ports sind gleich denen von `lua-steam`.
+- Der Port kann mehr als `master`: Textfelder, ganze Züge als Gegenstand, Lua-Gleis, Handbremse, Sanden, Kompressor und eine genauere Dampfphysik. Das meiste davon ist noch nicht im Spiel getestet.
+- Die größte Lücke ist der Nachweis: Vieles ist vorhanden, aber nie in einem laufenden Spiel geprüft.
+
+## So ist die Tabelle zu lesen
+
+| Status | Bedeutung |
+|---|---|
+| Bereits vorhanden | Code ist im Port, Verhalten nach Vergleich des Codes gleich. Nicht eigens getestet |
+| Teilweise portiert | Ein Teil fehlt oder verhält sich anders |
+| Noch nicht portiert | Fehlt im Port |
+| Fehlerhaft implementiert | Vorhanden, rechnet oder verhält sich falsch |
+| Build erfolgreich | Wird gebaut, es gibt keinen Test im Spiel |
+| Im Spiel getestet | Der genannte automatische Test ist in einem laufenden Minecraft bestanden |
+| Vollständig abgeschlossen | Auch von Hand gespielt. Wird noch nicht vergeben, weil niemand von Hand gespielt hat |
+| Technisch blockiert | Eine Voraussetzung fehlt |
+
+- **Forge:** Pfade unter `src/main/java/cam72cam/immersiverailroading/`. **Fabric:** derselbe Pfad unter `fabric/common/src/main/java/cam72cam/immersiverailroading/`. „gleich“ heißt: gleicher Pfad. `mod/` steht für `fabric/src/main/java/cam72cam/mod/`, `assets/` für den Ordner `assets/immersiverailroading` der Ressourcen.
+- **Nachweis:** Namen wie `TrackTests.turn` sind Spieltests in `fabric/src/gametest`. `ClientScenario`, `ServerScenario` und `WalkScenario` sind Durchläufe im echten Client, dahinter steht der Schritt. Für diesen Vergleich wurden keine Tests gestartet, die Ergebnisse stehen in [`PORTING_STATUS.md`](PORTING_STATUS.md) und [`SUPPORTED_VERSIONS.md`](SUPPORTED_VERSIONS.md).
+- **Aufgabe:** Nummer in [`TASKS.md`](TASKS.md).
+
+## Gleise
+
+| Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
+|---|---|---|---|---|---|
+| Gerade, Kreuzung, Steigung, Kurve | `track/BuilderStraight.java`, `BuilderSlope.java`, `BuilderTurn.java` | gleich | Im Spiel getestet | `TrackTests.straight`, `crossing`, `slope`, `turn` | – |
+| Kubische Parabel, freie Kurve | `track/BuilderCubicParabola.java`, `CubicCurve.java` | gleich, Länge von Kurventeilen berichtigt | Im Spiel getestet | `TrackTests.cubicParabola`, `custom`, Unit-Test `CubicCurveTest` | – |
+| Weiche legen, umstellen, befahren | `track/BuilderSwitch.java`, `util/SwitchUtil.java` | gleich | Im Spiel getestet | `TrackTests.switches`, `FeatureTests.switchCanBeForced`, `switchLeadsToTheSide` | – |
+| Weiche über Redstone | `util/SwitchUtil.java`, `tile/TileRail.java` | gleich | Build erfolgreich | – | T-17 |
+| Drehscheibe, Schiebebühne | `track/BuilderTurnTable.java`, `BuilderTransferTable.java` | gleich, Grube und Bühne sind getrennte Modellteile | Im Spiel getestet | `TrackTests.turntable`, `transferTable`, `FeatureTests.tablesMove` | – |
+| Drehen und Verschieben mit Fahrzeug, Steuerung über Redstone | `tile/TileRail.java`, `entity/physics/` | gleich | Build erfolgreich | – | T-17 |
+| Abbauen, Speichern, Laden | `tile/TileRailBase.java` | gleich | Im Spiel getestet | `TrackTests.breaksCompletely`, `survivesSaving` | – |
+| Bahnübergang auf dem Boden | `util/TrackSnapUtil.java` | gleich, liegt jetzt auf dem Boden statt darin | Im Spiel getestet | `TrackTests.crossing` | – |
+| Gleisbauplan mit Vorschau und Einrasten | `items/ItemTrackBlueprint.java`, `util/TrackSnapUtil.java`, `render/rail/` | gleich | Im Spiel getestet | `ClientScenario` (tracks) | – |
+| Gleistauscher | `items/ItemTrackExchanger.java` | gleich | Build erfolgreich | Nur das Menü: `ClientScenario` (other screens) | T-21 |
+| Schnee auf Gleisen | `tile/TileRailBase.java` | gleich, Zeile 748 | Fehlerhaft implementiert | Codevergleich: Grenze `getMinSnowLayers()` fehlt | T-09 |
+| Gleisstile und Betten | `registry/TrackDefinition.java`, `render/rail/` | gleich | Im Spiel getestet | `ClientScenario` (track styles), `FeatureTests.cutBlocksAreClosed` | – |
+
+## Gleiserweiterungen
+
+| Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
+|---|---|---|---|---|---|
+| Detektor | `tile/TileRailBase.java` | gleich, vergisst Fahrzeuge erst nach 10 Ticks | Im Spiel getestet | `AugmentTests.detectorGivesRedstone` | T-12 |
+| Loksteuerung | `tile/TileRailBase.java`, `library/LocoControlMode.java` | gleich, zusätzlich Entgleisen | Im Spiel getestet | `AugmentTests.controlTrackSetsThrottle` | – |
+| Gegenstände laden und entladen | `tile/TileRailBase.java` | gleich | Im Spiel getestet | `AugmentTests.itemsAreLoadedAndUnloaded` | – |
+| Flüssigkeit entladen | `tile/TileRailBase.java` | gleich | Im Spiel getestet | `AugmentTests.waterIsUnloaded` | – |
+| Flüssigkeit laden | `tile/TileRailBase.java` | gleich | Build erfolgreich | – | T-18 |
+| Kuppler, Türöffner, Gleisbremse | `tile/TileRailBase.java` | gleich | Im Spiel getestet | `AugmentTests.couplerTrackReleasesCouplers`, `actuatorOpensDoors`, `retarderBrakes` | – |
+| Lua-Gleis | nicht in `master` | `registry/LuaAugmentDefinition.java`, `script/` | Im Spiel getestet | `AugmentTests.scriptControlsTrack` | – |
+| Filter und Einstellungen der Erweiterungen | `gui/AugmentFilterGUI.java` | `gui/RailAugmentGUI.java`, alle Optionen vorhanden | Build erfolgreich | – | T-03, T-21 |
+| Wassertrog | `tile/TileRailBase.java`, auskommentiert | ebenso | Bereits vorhanden | Auch in der Forge-Version ohne Funktion | T-37 |
+
+## Fahrzeuge
+
+| Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
+|---|---|---|---|---|---|
+| Alle mitgelieferten Fahrzeuge aufstellen | `assets/rolling_stock`, `items/ItemRollingStock.java` | gleich | Im Spiel getestet | `StockTests.allStockCanBePlaced`, `RegistryTests.definitionsAreLoaded` | – |
+| Position, Fracht und Tank speichern | `entity/EntityRollingStock.java`, `Freight.java` | gleich | Im Spiel getestet | `StockTests.survivesSaving`, `FeatureTests.cargoSurvivesSaving` | – |
+| Zusammenbau aus Einzelteilen | `entity/EntityBuildableRollingStock.java` | gleich | Build erfolgreich | – | T-19 |
+| Umlackieren | `items/ItemPaintBrush.java` | gleich, Menü stürzt ohne Fahrzeug nicht mehr ab | Build erfolgreich | Nur das Menü: `ClientScenario` (other screens) | T-19 |
+| Handwagen | `entity/HandCar.java` | gleich | Build erfolgreich | Nur Aufstellen: `StockTests.allStockCanBePlaced` | T-19 |
+| Ganze Züge als Gegenstand | nicht in `master` | `items/ItemMultipleUnit.java`, `registry/UnitDefinition.java` | Build erfolgreich | – | T-20 |
+| Fahrzeuge ferngesteuert geladen halten | `remote_control/` | gleich | Build erfolgreich | – | T-21 |
+
+## Lokomotiven und Physik
+
+| Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
+|---|---|---|---|---|---|
+| Fahren, Rollen, Bremsen, Stehenbleiben | `entity/physics/` | gleich, andere Werte | Im Spiel getestet | `PhysicsTests.brakesStopTrains`, `carsRollDown`, `StockTests.staysWhereItIs`, Unit-Test `ConsistTest` | – |
+| Gleiche Fahrwerte wie `master` | `registry/LocomotiveDefinition.java`, `library/PhysicalMaterials.java` | gleich; Skalierung mit Spurweite hoch 3, andere Reibwerte, anderer Radschlupf | Teilweise portiert | Codevergleich | T-10 |
+| Steigungen, lange Züge, Zusammenstöße | `entity/physics/Simulation.java`, `Consist.java` | gleich | Build erfolgreich | – | T-14 |
+| Kuppeln | `entity/EntityCoupleableRollingStock.java` | gleich | Im Spiel getestet | `StockTests.locomotiveCouplesToCar` | – |
+| Diesellok | `entity/LocomotiveDiesel.java` | gleich | Im Spiel getestet | `StockTests.dieselDrives`, `ClientScenario` (driving) | – |
+| Verbrauch, Überhitzung, Mehrfachtraktion, elektrische Antriebe | `entity/LocomotiveDiesel.java` | gleich | Build erfolgreich | – | T-16 |
+| Dampflok: aufheizen, fahren, Wasser aus dem Tender | `entity/LocomotiveSteam.java`, `Tender.java` | gleich | Im Spiel getestet | `FeatureTests.boilerHeatsUp`, `ProductionTests.steamLocomotiveDrives`, `tenderSuppliesLocomotive` | – |
+| Dampfverbrauch | `entity/LocomotiveSteam.java`, 2 Sonderplätze | gleich, 3 Sonderplätze, Formel nicht angepasst | Fehlerhaft implementiert | Codevergleich | T-05 |
+| Kohle aus dem Tender, Kesselexplosion, Zylinderhähne | `entity/LocomotiveSteam.java` | gleich | Build erfolgreich | – | T-15 |
+| Brennstoffbehälter bleiben erhalten (#1710) | `util/BurnUtil.java` | gleich | Bereits vorhanden | Commit 027ec06e ist in der Basis, Aufruf `BurnUtil.consume` vorhanden | – |
+| Entkuppeln im Rangiermodus | `entity/EntityCoupleableRollingStock.java` | gleich | Bereits vorhanden | Commit 353ebb01 ist in der Basis | – |
+| Bremsart | `Config.java`: `instantBrakePressure` | `Config.java`: `brakeMode` | Teilweise portiert | Alte Einstellung wird nicht übernommen | T-11 |
+| Handbremse, dynamische Bremse, Sanden, Hauptluftbehälter | nicht in `master` | `entity/Locomotive.java`, `EntityMoveableRollingStock.java` | Build erfolgreich | – | T-10, T-14 |
+| Ruhige Bewegung beim Mitspieler | `entity/physics/chrono/` | gleich, Uhr gleichmäßiger | Im Spiel getestet | `ClientScenario` (sees movement), Unit-Test `ClientChronoStateTest` | – |
+
+## Boden, Türen, Sitze
+
+| Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
+|---|---|---|---|---|---|
+| Laufen im Wagen (NavMesh) | `util/floor/NavMesh.java` | `util/floor/`, bisher eigene Lösung aus der Modellgeometrie | Teilweise portiert | **In Arbeit** (Hauptsitzung): Rückkehr zum NavMesh | T-01 |
+| Türen, Wechsel in den nächsten Wagen | `entity/EntityRidableRollingStock.java`, `model/part/Door.java` | gleich, umgebaut | Im Spiel getestet | `WalkScenario` (closed doors, next car), nach dem Umbau erneut nötig. **In Arbeit** | T-01 |
+| Bewegung im fahrenden Zug | `entity/EntityRidableRollingStock.java` | gleich, umgebaut | Im Spiel getestet | `WalkScenario` (stand while driving, walk while driving, hill and curve). **In Arbeit** | T-01 |
+| Fahrgäste folgen Neigung und Steigung (#1729) | `entity/EntityRidableRollingStock.java` | gleich | Bereits vorhanden | Commit dc68d6d9 ist in der Basis | T-01 |
+| Ein- und Aussteigen, Sitze | `model/part/Seat.java` | gleich | Im Spiel getestet | `StockTests.passengersStayInside`, `ClientScenario` (riding), `WalkScenario` (get off) | – |
+
+## Darstellung
+
+| Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
+|---|---|---|---|---|---|
+| Modelle, Texturen, Lackierungen | `model/`, `render/` | gleich, Zeichnen über `mod/render/` | Im Spiel getestet | `ClientScenario` (stock) und Bildergalerie aller 52 Fahrzeuge | – |
+| Glas und durchscheinende Teile | `model/StockModel.java` | gleich | Teilweise portiert | **In Arbeit** (`fabric/transparent-parts`) | T-02 |
+| Durchscheinende Teile ab 26.3 mit verbesserter Transparenz | – | `fabric/src/since26.3/` | Fehlerhaft implementiert | Bekanntes Problem in `SUPPORTED_VERSIONS.md` | T-23 |
+| Räder, Gestänge, Steuerungen, Animationen | `model/part/`, `model/animation/` | gleich | Bereits vorhanden | Codevergleich, Bilder zeigen nur Standbilder | – |
+| Scheinwerfer | `model/part/LightFlare.java` | gleich, Licht über `mod/render/Light.java` | Im Spiel getestet | `ClientScenario` (lights) mit LambDynamicLights | – |
+| Shaderpakete mit Iris | Universal Mod Core | `mod/mixin/feat/iris_pbr` | Build erfolgreich | Nur ohne Shaderpaket gestartet | T-22 |
+| Rauch und Dampf | `render/SmokeParticle.java`, `model/part/SteamChimney.java` | gleich | Im Spiel getestet | `ClientScenario` (driving), Diesel | T-05 |
+| Eigene Partikel, Feuer, Sand | nicht in `master` | `render/CustomParticle.java`, `model/part/CustomParticleEmitter.java` | Build erfolgreich | – | T-22 |
+| Gegenstände in Hand und Menü | `render/item/` | gleich | Im Spiel getestet | `ClientScenario` (items, creative tabs) | – |
+
+## Maschinen und Gegenstände
+
+| Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
+|---|---|---|---|---|---|
+| Alle fünf Maschinen bauen und abbauen | `multiblock/`, `tile/TileMultiblock.java` | gleich | Im Spiel getestet | `FeatureTests.allMachinesCanBeBuilt` | – |
+| Platten, Schienen, Kessel, Dampfhammer, Gießerei | `multiblock/` | gleich | Im Spiel getestet | `FeatureTests.plateRollerWorks`, `ProductionTests.railsAreRolled`, `boilersAreRolled`, `partsAreHammered`, `steelIsCast` | – |
+| Rezepte und Gruppen gleicher Gegenstände | `items/`, `util/IRFuzzy.java` | gleich, angemeldet über `mod/item/` | Bereits vorhanden | Codevergleich; kein Test prüft jedes Rezept | – |
+| Blöcke und Gegenstände angemeldet | `IRBlocks.java`, `IRItems.java` | gleich, zusätzlich Schreibmaschine und Züge | Im Spiel getestet | `RegistryTests.contentIsRegistered` (Blöcke), `ClientScenario` (creative tabs) | – |
+| Funkfernsteuerung (#1687) | `items/ItemWirelessRemoteControl.java`, `remote_control/` | gleich | Build erfolgreich | – | T-21 |
+
+## Menüs und Anzeigen
+
+| Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
+|---|---|---|---|---|---|
+| Menüs für Gleise, Pinsel, Maschinen | `gui/` | gleich | Im Spiel getestet | `ClientScenario` (screens, other screens), nur Öffnen und Darstellung | T-21 |
+| Inventare der Fahrzeuge | `gui/container/` | gleich, dritter Sonderplatz für Sand | Im Spiel getestet | `ClientScenario` (inventories), nur Öffnen und Darstellung | T-21 |
+| Anzeigen im Führerstand | `gui/overlay/`, `assets/gui/default` | gleich, mehr Messwerte, Anordnung anders | Im Spiel getestet | `ClientScenario` (riding), Unit-Tests `OverlayValueTest`, `ClampModeTest` | – |
+| Anzeige der direkten Bremse bei Wagen | `assets/gui/default/independent.caml` | gleich, zeigt nur die Handbremse | Fehlerhaft implementiert | Vergleich der Ressourcen | T-07 |
+| Alte Namen der Manometer in Paketen | `library/ModelComponentType.java` | gleich, `BRAKE_PRESSURE_X` wird weiter erkannt | Bereits vorhanden | Codevergleich | – |
+| Tasten | `library/KeyTypes.java` | gleich, Abfrage über `mod/input/Keyboard` | Teilweise portiert | `ClientScenario` (controls) schickt nur die Pakete | T-21 |
+| Hebel mit der Maus | `entity/ClientPartDragging.java` | gleich | Build erfolgreich | – | T-21 |
+| Textfelder und Schreibmaschine | nicht in `master` | `textfield/`, `font/`, `gui/TextFieldGui.java` | Build erfolgreich | – | T-24 |
+
+## Klang
+
+| Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
+|---|---|---|---|---|---|
+| Motor, Hupe, Räder | `sound/`, `model/part/PartSound.java` | gleich | Im Spiel getestet | `ClientScenario` (controls), nur das Abspielen | T-26 |
+| Neues Klangsystem bei Dampfloks (#1690) | `registry/LocomotiveSteamDefinition.java` | gleich, Abfrage `hasCustom` fehlt | Fehlerhaft implementiert | Codevergleich | T-06 |
+| Neues Klangsystem bei Dieselloks | `registry/LocomotiveDieselDefinition.java` | gleich | Bereits vorhanden | Codevergleich | T-26 |
+| Dämpfung im Fahrzeug | `registry/EntityRollingStockDefinition.java` | gleich, Wert umgekehrt gedeutet | Fehlerhaft implementiert | Codevergleich | T-08 |
+
+## Lua
+
+| Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
+|---|---|---|---|---|---|
+| Fahrzeuge steuern, beschriebene Namen (#1696) | `lua/`, `util/LuaSerialization.java` | `script/`, Schnittstelle nachgebildet | Im Spiel getestet | `FeatureTests.scriptsControlStock`, `documentedLuaWorks` | – |
+| `IR.getBoilerPressure()` ohne Einheit | liefert PSI | `script/`, liefert Anteil 0 bis 1 | Teilweise portiert | `FeatureTests.documentedLuaWorks` prüft die Abweichung | T-13 |
+| `IR.setPerformance` | nicht in dieser Form | `entity/Locomotive.java`, `registry/LocomotiveDefinition.java` | Fehlerhaft implementiert | Codevergleich | T-04 |
+| Absicherung gegen fremde Skripte | `entity/EntityScriptableRollingStock.java`, keine | `script/LuaContext.java`, lässt sich umgehen | Fehlerhaft implementiert | Nachgestellt mit LuaJ 3.0.1 außerhalb des Spiels | T-39 |
+| Textfelder, Klänge, Ereignisse, Welt | `lua/EventModule.java`, `WorldModule.java` | `script/modules/`, `script/sound/` | Teilweise portiert | Ereignisse im Skript und Licht: `FeatureTests.documentedLuaWorks` | T-24 |
+
+## Netzwerk, Einstellungen, Rechte
+
+| Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
+|---|---|---|---|---|---|
+| Mehrspieler, eigener Server | `net/` | gleich, `mod/net` | Im Spiel getestet | `ClientScenario` (guest drives, sees movement), `ServerScenario` | – |
+| Prüfung der Pakete auf dem Server | `gui/AugmentFilterGUI.java`, `net/KeyPressPacket.java`, ebenfalls lückenhaft | `tile/TileRailBase.java`, `textfield/library/TextFieldPacket.java`, `gui/RailAugmentGUI.java` | Fehlerhaft implementiert | Codevergleich | T-03 |
+| Einstellungen | `Config*.java` | gleich, mehr Werte, `mod/config/` | Build erfolgreich | Nur das Menü: `ClientScenario` (other screens) | T-25 |
+| Rechte | `library/Permissions.java` | gleich, alle Abfragen aus `master` vorhanden | Build erfolgreich | – | T-25 |
+| Befehle `reload`, `debug`, `cargoFill` | `IRCommand.java` | gleich | Build erfolgreich | – (der Schritt „reload“ im `ClientScenario` lädt nur die Welt neu) | T-25 |
+
+## Anbindungen an andere Mods
+
+Die Anbindungen der Forge-Version liegen im eigenen Repository `TeamOpenIndustry/ImmersiveRailroadingIntegration`. Verglichen wurde mit dessen Zweigen `1.21.1-neoforge` (78a9fc8) und `1.12.2-forge` (b8c0399).
+
+| Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
+|---|---|---|---|---|---|
+| Track API | `thirdparty/trackapi/` | `fabric/src/main/java/cam72cam/immersiverailroading/thirdparty/trackapi/` | Bereits vorhanden | Gleicher Code | – |
+| CC:Tweaked | `thirdparty/ComputerCraft.java` | ebenso unter `fabric/src/main` | Im Spiel getestet | `AugmentTests.computersUseTracks` in Versionen, für die CC:Tweaked eingetragen ist | – |
+| Ereignisse an Computer | `thirdparty/ComputerCraft.java` | ebenso | Build erfolgreich | – | T-27 |
+| Immersive Engineering | `thirdparty/ImmersiveEngineering.java` | fehlt, Ersatzblöcke greifen | Technisch blockiert | Auf Modrinth nur für Forge und NeoForge | T-33 |
+| OpenComputers | `thirdparty/opencomputers/` (1.12.2) | fehlt, Anleitung ist noch dabei | Technisch blockiert | Auf Modrinth nur für Forge bis 1.12.2 | T-34, T-32 |
+| Railcraft, IGW-Mod | `thirdparty/Railcraft.java`, `IGWMod.java` (1.12.2) | fehlt | Technisch blockiert | Forge-Mods für 1.12.2, für Fabric nicht relevant | T-36 |
+| Leitungen, Behälter, Strom anderer Mods | Forge-Schnittstellen | `mod/platform/transfer/` | Teilweise portiert | Gegenstände von oben einsetzen: `FeatureTests.plateRollerWorks`. Mit anderen Mods ungeprüft, in 1.12.2 und 1.14.4 eingeschränkt | T-28, T-35 |
+| Rechte-Mods | Forge-Schnittstelle | Fabric Permissions API | Build erfolgreich | – | T-25, T-35 |
+
+## Ressourcen
+
+| Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
+|---|---|---|---|---|---|
+| Fahrzeugdefinitionen: 20 Loks, 14 Güterwagen, 3 Personenwagen, 11 Tender, 3 Kesselwagen, 1 Handwagen | `assets/rolling_stock` | gleich, Gewichte einiger Loks und Werte für Dampf geändert | Im Spiel getestet | `StockTests.allStockCanBePlaced` | T-10 |
+| Modelle, Texturen, Klänge | `assets/models`, `assets/sounds` | gleich, dazu Schreibmaschine, Schriften, Bremsklänge | Bereits vorhanden | `diff -rq`: keine Datei aus `master` fehlt | – |
+| Sprachen | `assets/lang` (7) | gleich | Teilweise portiert | Vergleich der Schlüssel | T-29 |
+| Ressourcenpakete mit eigenen Fahrzeugen | `registry/DefinitionManager.java` | gleich | Bereits vorhanden | Codevergleich, kein fremdes Paket ausprobiert | – |
+| Handbuch | `assets/wiki` | gleich | Bereits vorhanden | Gleiche Dateien | T-32 |
