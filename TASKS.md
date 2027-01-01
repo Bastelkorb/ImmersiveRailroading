@@ -17,11 +17,9 @@ Pfade: `spiel/` steht für `fabric/common/src/main/java/cam72cam/immersiverailro
 | Nr. | Aufgabe | Wo | Hängt ab von |
 |---|---|---|---|
 | T-01 | Bodensystem zurück auf das NavMesh der Forge-Version, dazu Türen, Wagenwechsel und Bewegung im fahrenden Zug | Hauptsitzung, Zweig `fabric/multiversion` | – |
-| T-02 | Glas und durchscheinende Teile | Zweig `fabric/transparent-parts` | – |
 
 **T-01:** `spiel/entity/EntityRidableRollingStock.java`, `spiel/registry/EntityRollingStockDefinition.java`, `spiel/util/floor/`. Die Bewegung im fahrenden Zug ist laut Auftrag in allen 13 Versionen mit `WalkScenario` geprüft. Der Umbau ist fertig und besteht `WalkScenario` in allen 13 Versionen (01.01.2027).
 
-**T-02:** Betrifft das Rendering der Modelle in `spiel/model/` und `fabric/src/main/java/cam72cam/mod/render/`. T-22 und T-23 bauen darauf auf.
 
 ## Priorität 1: Fehler und Sicherheit
 
@@ -78,7 +76,6 @@ Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: *
 | T-20 | Ganze Züge als Gegenstand (`ItemMultipleUnit`). Mitgeliefert ist keiner, der Test braucht eine eigene Definition | `spiel/items/ItemMultipleUnit.java`, `spiel/registry/UnitDefinition.java` |
 | T-21 | Echte Tastendrücke, Hebel mit der Maus, Funkfernsteuerung, Gegenstände in Menüs verschieben | `spiel/entity/ClientPartDragging.java`, `spiel/remote_control/`, `fabric/src/main/java/cam72cam/mod/input/` |
 | T-22 | Iris mit Shaderpaket, Lichter bei Nacht, viele Fahrzeuge gleichzeitig. Nach T-02 | `fabric/src/main/java/cam72cam/mod/mixin/feat/iris_pbr`, `mod/render/Light.java` |
-| T-23 | Ab 26.3 mit „verbesserter Transparenz“ werden durchscheinende Teile deckend gezeichnet. Art: Adapter. Nach T-02 | `fabric/src/since26.3/` |
 | T-24 | Lua: Textfelder, eigene Klänge, Ereignisse, Zugriff auf die Welt | `spiel/script/`, `spiel/textfield/`, `tests/FeatureTests.java` |
 | T-25 | Einstellungen und Rechte: Wirkung und Verbote prüfen. Mit T-03 | `spiel/Config*.java`, `spiel/library/Permissions.java` |
 | T-26 | Klang, Lautstärke und Entfernung anhören. Nach T-06 und T-08 | `spiel/sound/`, `fabric/src/main/java/cam72cam/mod/sound/` |
@@ -114,6 +111,9 @@ Die genannten Tests sind in allen 13 Versionen bestanden.
 
 | Nr. | Aufgabe | Ergebnis | Nachweis |
 |---|---|---|---|
+| T-02 | Glas und durchscheinende Teile | `TransparentParts` zeichnet Gruppen mit `ALPHA` im Namen nach allem Deckenden, von hinten nach vorn. Test `runGlassTest` in allen 13 Versionen. Offen sind Shaderpakete (T-22) |
+| T-23 | Verbesserte Transparenz ab 26.3 | Mit T-02 erledigt, `GlassScenario` misst sie in 26.3 und 26.4.1 |
+| T-42 | Geladenes Bauteil zeigte das ganze Fahrzeug | `CargoItems` zeichnet wieder nur die Gruppen des Bauteils. Der Fehler steckt seit cc332dcb auch in `master`. Im Spiel nicht angesehen |
 | T-03 | Netzwerkpakete auf dem Server prüfen | `AugmentPacket`, `AugmentFilterChangePacket` und `TextFieldPacket` verlangen das Recht, höchstens 16 Blöcke Abstand und gültige Daten. Ein Skript muss der Server kennen, von einem Textfeld lässt sich nur ändern, was das Menü anbietet. Tasten ohne Fahrzeug werden übergangen, unlesbare Pakete verworfen. Übrige Pakete: T-40, T-41 | `AugmentTests.scriptPacketIsChecked`, `AugmentTests.filterPacketIsChecked`, `FeatureTests.textFieldPacketIsChecked`, `FeatureTests.keyPacketWithoutVehicleIsIgnored` |
 | T-39 | Lua-Skripte können Programme starten | `require` kennt nur noch die eigenen Module des Skripts und die geladenen Bibliotheken. `os` enthält überall nur die Zeitfunktionen, `dofile`, `loadfile`, `package.loadlib` und `package.searchpath` fehlen | `FeatureTests.scriptsCanNotLeaveTheGame`, Unit-Test `LuaContextTest` |
 | T-04 | `IR.setPerformance` rechnet falsch | Watt und PS setzen dieselbe Leistung, der letzte Wert gilt. Zugkraft geht als `traction` (Newton) und `tractive_effort_lbf`, Lesen und Schreiben kennen dieselben Namen | `FeatureTests.scriptsSetPerformance` |
