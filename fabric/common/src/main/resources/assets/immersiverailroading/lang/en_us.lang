@@ -80,6 +80,7 @@ chat.immersiverailroading:wireless.remotecontrol.link=Wireless Remotecontrol lin
 chat.immersiverailroading:wireless.remotecontrol.relink=Wireless Remotecontrol relinked!
 chat.immersiverailroading:wireless.remotecontrol.unlink=Wireless Remotecontrol unlinked!
 chat.immersiverailroading:wireless.remotecontrol.cantlink=Locomotive does not have Wireless control equipment!
+chat.immersiverailroading:wireless.remotecontrol.nolink=Wireless Remotecontrol has no linked locomotive!
 
 gui.immersiverailroading:label.brake=Brake
 gui.immersiverailroading:label.throttle=Throttle

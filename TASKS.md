@@ -89,8 +89,9 @@ Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: *
 
 ### T-29 Fehlende Übersetzungen
 - **Art:** anders, eigene Texte nötig.
-- **Problem:** Gegenüber `en_us` (429 Texte) fehlen: Deutsch 69, Französisch 95, Japanisch 93, Russisch 93, vereinfachtes Chinesisch 30, traditionelles Chinesisch 95. In `master` sind es 66, 73, 73, 73, 8 und 73 von 406. Der Text `chat.immersiverailroading:wireless.remotecontrol.nolink` fehlt in allen Sprachen.
-- **Dateien:** `res/lang/*.lang`, `spiel/library/ChatText.java`. Deutsch zuerst.
+- **Erledigt:** Deutsch ist vollständig, der Unit-Test `LanguageTest` achtet darauf. Der Text `chat.immersiverailroading:wireless.remotecontrol.nolink` steht jetzt in allen sieben Sprachen. Nur die deutschen und englischen Texte sind sprachlich geprüft.
+- **Problem:** Gegenüber `en_us` (430 Texte) fehlen noch: Französisch 95, Japanisch 93, Russisch 93, vereinfachtes Chinesisch 30, traditionelles Chinesisch 95.
+- **Dateien:** `res/lang/*.lang`.
 
 ### T-30 Täglichen Abgleich einschalten
 - **Art:** nur Einstellungen, keine Forge-Änderung.

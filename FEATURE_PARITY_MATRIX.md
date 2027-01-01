@@ -186,6 +186,6 @@ Die Anbindungen der Forge-Version liegen im eigenen Repository `TeamOpenIndustry
 |---|---|---|---|---|---|
 | Fahrzeugdefinitionen: 20 Loks, 14 Güterwagen, 3 Personenwagen, 11 Tender, 3 Kesselwagen, 1 Handwagen | `assets/rolling_stock` | gleich, Gewichte einiger Loks und Werte für Dampf geändert | Im Spiel getestet | `StockTests.allStockCanBePlaced` | T-10 |
 | Modelle, Texturen, Klänge | `assets/models`, `assets/sounds` | gleich, dazu Schreibmaschine, Schriften, Bremsklänge | Bereits vorhanden | `diff -rq`: keine Datei aus `master` fehlt | – |
-| Sprachen | `assets/lang` (7) | gleich | Teilweise portiert | Vergleich der Schlüssel | T-29 |
+| Sprachen | `assets/lang` (7) | gleich | Teilweise portiert | Deutsch vollständig: Unit-Test `LanguageTest`. In fünf Sprachen fehlen noch Texte | T-29 |
 | Ressourcenpakete mit eigenen Fahrzeugen | `registry/DefinitionManager.java` | gleich | Bereits vorhanden | Codevergleich, kein fremdes Paket ausprobiert | – |
 | Handbuch | `assets/wiki` | gleich | Bereits vorhanden | Gleiche Dateien | T-32 |
