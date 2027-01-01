@@ -34,9 +34,9 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Gerade, Kreuzung, Steigung, Kurve | `track/BuilderStraight.java`, `BuilderSlope.java`, `BuilderTurn.java` | gleich | Im Spiel getestet | `TrackTests.straight`, `crossing`, `slope`, `turn` | – |
 | Kubische Parabel, freie Kurve | `track/BuilderCubicParabola.java`, `CubicCurve.java` | gleich, Länge von Kurventeilen berichtigt | Im Spiel getestet | `TrackTests.cubicParabola`, `custom`, Unit-Test `CubicCurveTest` | – |
 | Weiche legen, umstellen, befahren | `track/BuilderSwitch.java`, `util/SwitchUtil.java` | gleich | Im Spiel getestet | `TrackTests.switches`, `FeatureTests.switchCanBeForced`, `switchLeadsToTheSide` | – |
-| Weiche über Redstone | `util/SwitchUtil.java`, `tile/TileRail.java` | gleich | Build erfolgreich | – | T-17 |
+| Weiche über Redstone | `util/SwitchUtil.java`, `tile/TileRail.java` | gleich | Im Spiel getestet | `MovementTests.redstoneSetsSwitches` | – |
 | Drehscheibe, Schiebebühne | `track/BuilderTurnTable.java`, `BuilderTransferTable.java` | gleich, Grube und Bühne sind getrennte Modellteile | Im Spiel getestet | `TrackTests.turntable`, `transferTable`, `FeatureTests.tablesMove` | – |
-| Drehen und Verschieben mit Fahrzeug, Steuerung über Redstone | `tile/TileRail.java`, `entity/physics/` | gleich | Build erfolgreich | – | T-17 |
+| Drehen und Verschieben mit Fahrzeug, Steuerung über Redstone | `tile/TileRail.java`, `entity/physics/` | gleich | Im Spiel getestet | `MovementTests.turntableTurnsStock`, `transferTableMovesStock`. Über Redstone geht es in beiden nicht | – |
 | Abbauen, Speichern, Laden | `tile/TileRailBase.java` | gleich | Im Spiel getestet | `TrackTests.breaksCompletely`, `survivesSaving` | – |
 | Bahnübergang auf dem Boden | `util/TrackSnapUtil.java` | gleich, liegt jetzt auf dem Boden statt darin | Im Spiel getestet | `TrackTests.crossing` | – |
 | Gleisbauplan mit Vorschau und Einrasten | `items/ItemTrackBlueprint.java`, `util/TrackSnapUtil.java`, `render/rail/` | gleich | Im Spiel getestet | `ClientScenario` (tracks) | – |

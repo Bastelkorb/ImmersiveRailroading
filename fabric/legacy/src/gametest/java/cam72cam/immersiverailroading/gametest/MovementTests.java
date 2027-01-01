@@ -228,4 +228,130 @@ public class MovementTests implements FabricGameTest {
             helper.succeed();
         });
     }
+
+    private static TileRail table(Site site, TrackItems type, int x, int length) {
+        site.track(x, 0, s -> {
+            s.type = type;
+            s.length = length;
+            s.railBedFill = new ItemStack(new net.minecraft.item.ItemStack(net.minecraft.block.Blocks.DIRT));
+            s.transfertableEntryCount = 4;
+            s.transfertableEntrySpacing = 5;
+        });
+        for (BlockPos pos : BlockPos.iterate(site.ground.add(x - 2, 0, -40), site.ground.add(x + 50, 3, 40))) {
+            TileRail table = site.world.getBlockEntity(new Vec3i(pos), TileRail.class);
+            if (table != null && table.info.settings.type == type) {
+                return table;
+            }
+        }
+        throw Site.failure("No " + type);
+    }
+
+    /** Turns a locomotive, which then leaves with the other end first */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 1500)
+    public void turntableTurnsStock(GameTestHelper helper) {
+        Site site = new Site(helper, 90, 30);
+        site.track(0, 0, s -> s.length = 40);
+        TileRail table = table(site, TrackItems.TURNTABLE, 40, 14);
+        Vec3d center = new Vec3d(table.getPos()).add(0.5, 0, 0.5);
+        LocomotiveDiesel loco = centered(site, StockTests.DIESEL, LocomotiveDiesel.class, center.x - site.ground.getX(), 0);
+        // StockTests.drive can not be used later on
+        Config.ConfigBalance.FuelRequired = false;
+        double[] yaw = new double[1];
+        boolean[] leaving = new boolean[1];
+        helper.runAfterDelay(20, () -> {
+            Site.check(Math.abs(loco.getPosition().x - center.x) < 2, "Stands at " + loco.getPosition().x + " instead of " + center.x);
+            yaw[0] = loco.getRotationYaw();
+            table.setTurnTablePosition(90);
+        });
+        helper.runAfterDelay(320, () -> {
+            double turned = Math.abs(((loco.getRotationYaw() - yaw[0]) % 180 + 180) % 180 - 90);
+            Site.check(table.info.tablePos == 90 || table.info.tablePos == 270, "Table at " + table.info.tablePos);
+            Site.check(turned < 1, "Turned from " + yaw[0] + " to " + loco.getRotationYaw());
+            Site.check(Math.abs(loco.getPosition().x - center.x) < 0.1 && Math.abs(loco.getPosition().z - center.z) < 6, "Not on the table: " + loco.getPosition() + ", center " + center);
+            // The shorter way would be back
+            table.setTurnTablePosition(table.info.tablePos == 90 ? 180 : 0);
+        });
+        helper.runAfterDelay(620, () -> {
+            double turned = Math.abs(((loco.getRotationYaw() - yaw[0]) % 180 + 180) % 180);
+            Site.check(Math.min(turned, 180 - turned) < 1 && Math.abs(loco.getPosition().z - center.z) < 0.1, "At " + loco.getPosition() + ", yaw " + loco.getRotationYaw());
+            loco.setTurnedOn(true);
+            loco.setHandBrake(0);
+            loco.setTrainBrake(0);
+            loco.setIndependentBrake(0);
+            boolean west = Math.cos(Math.toRadians(loco.getRotationYaw() - yaw[0])) < 0;
+            loco.setReverser(west ? 1 : -1);
+            loco.setThrottle(0.4f);
+            leaving[0] = true;
+        });
+        helper.succeedWhen(() -> Site.check(leaving[0] && at(site, loco) < 30, "Does not leave the table: " + loco.getPosition()));
+    }
+
+    /** Moves a car to another track */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 1500)
+    public void transferTableMovesStock(GameTestHelper helper) {
+        Site site = new Site(helper, 90, 40);
+        TileRail table = table(site, TrackItems.TRANSFERTABLE, 40, 24);
+        LocomotiveDiesel loco = centered(site, StockTests.DIESEL, LocomotiveDiesel.class, 52, 0);
+        // StockTests.drive can not be used later on
+        Config.ConfigBalance.FuelRequired = false;
+        boolean[] leaving = new boolean[1];
+        double x = loco.getPosition().x;
+        double z = loco.getPosition().z;
+        helper.runAfterDelay(20, () -> {
+            // Two tracks further, whichever side that is
+            for (int side : new int[]{-10, 10}) {
+                if (site.rail(52, 2, side) != null || site.rail(52, 1, side) != null) {
+                    site.use(new ItemStack(IRItems.ITEM_LARGE_WRENCH, 1), site.ground.add(52, site.rail(52, 2, side) != null ? 2 : 1, side));
+                }
+            }
+        });
+        helper.runAfterDelay(500, () -> {
+            double moved = Math.abs(loco.getPosition().z - z);
+            Site.check(table.info.tablePos == 10, "Table at " + table.info.tablePos);
+            Site.check(Math.abs(moved - 10) < 0.1 && Math.abs(loco.getPosition().x - x) < 0.2, "Moved " + moved + " to the side, " + (loco.getPosition().x - x) + " along the track");
+            site.track(0, (int) Math.round(loco.getPosition().z - z), s -> s.length = 40);
+            loco.setTurnedOn(true);
+            loco.setTrainBrake(0);
+            loco.setIndependentBrake(0);
+            loco.setHandBrake(0);
+            loco.setReverser(-1);
+            loco.setThrottle(0.4f);
+            leaving[0] = true;
+        });
+        helper.succeedWhen(() -> {
+            Site.check(leaving[0] && at(site, loco) < 30, "Does not leave the table: " + loco.getPosition());
+            Site.check(Math.abs(Math.abs(loco.getPosition().z - z) - 10) < 0.1, "On another track: " + loco.getPosition());
+        });
+    }
+
+    /** A signal next to the start of the switch sends trains to the side */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 600)
+    public void redstoneSetsSwitches(GameTestHelper helper) {
+        for (boolean powered : new boolean[]{false, true}) {
+            Site site = new Site(helper, 140, 60);
+            site.track(0, 0, s -> s.length = 40);
+            site.track(40, 0, s -> {
+                s.type = TrackItems.SWITCH;
+                s.length = 40;
+                s.degrees = 45;
+            });
+            if (powered) {
+                site.level.setBlockState(site.ground.add(40, 0, 0), Blocks.REDSTONE_BLOCK.getDefaultState());
+            }
+            LocomotiveDiesel loco = diesel(site, 10, 0);
+            StockTests.drive(helper, loco, 0.6f);
+            double z = loco.getPosition().z;
+            helper.onEachTick(() -> {
+                if (at(site, loco) > 62) {
+                    stop(loco);
+                }
+            });
+            helper.runAfterDelay(500, () -> {
+                double side = Math.abs(loco.getPosition().z - z);
+                Site.check(at(site, loco) > 55, "Powered " + powered + ": only at " + at(site, loco));
+                Site.check(powered ? side > 1 : side < 0.1, "Powered " + powered + ": " + side + " m to the side");
+            });
+        }
+        helper.runAfterDelay(501, helper::succeed);
+    }
 }
