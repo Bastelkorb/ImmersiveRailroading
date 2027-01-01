@@ -747,7 +747,7 @@ public class TileRailBase extends BlockEntityTrackTickable implements IRedstoneP
 				this.handleSnowTick();
 			}
 		}
-		if (ConfigBalance.snowMeltRate != 0 && this.snowLayers != 0) {
+		if (ConfigBalance.snowMeltRate != 0 && this.snowLayers > getMinSnowLayers()) {
 			if ((int) (Math.random() * ConfigBalance.snowMeltRate * 10) == 0) {
 				if (!world.isSnowing(pos)) {
 					this.setSnowLayers(this.snowLayers -= 1);

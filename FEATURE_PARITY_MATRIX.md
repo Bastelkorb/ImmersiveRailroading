@@ -41,7 +41,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Bahnübergang auf dem Boden | `util/TrackSnapUtil.java` | gleich, liegt jetzt auf dem Boden statt darin | Im Spiel getestet | `TrackTests.crossing` | – |
 | Gleisbauplan mit Vorschau und Einrasten | `items/ItemTrackBlueprint.java`, `util/TrackSnapUtil.java`, `render/rail/` | gleich | Im Spiel getestet | `ClientScenario` (tracks) | – |
 | Gleistauscher | `items/ItemTrackExchanger.java` | gleich | Build erfolgreich | Nur das Menü: `ClientScenario` (other screens) | T-21 |
-| Schnee auf Gleisen | `tile/TileRailBase.java` | gleich, Zeile 748 | Fehlerhaft implementiert | Codevergleich: Grenze `getMinSnowLayers()` fehlt | T-09 |
+| Schnee auf Gleisen | `tile/TileRailBase.java` | gleich | Im Spiel getestet | `TrackTests.onlySnowAboveTheBedMelts` | – |
 | Gleisstile und Betten | `registry/TrackDefinition.java`, `render/rail/` | gleich | Im Spiel getestet | `ClientScenario` (track styles), `FeatureTests.cutBlocksAreClosed` | – |
 
 ## Gleiserweiterungen

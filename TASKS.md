@@ -31,11 +31,6 @@ Pfade: `spiel/` steht für `fabric/common/src/main/java/cam72cam/immersiverailro
 - **Dateien:** `spiel/registry/EntityRollingStockDefinition.java` (Zeile 521), `res/rolling_stock/default/base.caml`.
 - **Zu tun:** Empfehlung: Verhalten von `master` übernehmen, damit vorhandene Pakete gleich klingen, und die Beschreibung berichtigen.
 
-### T-09 Gleise mit Bett schmelzen ständig „Schnee“
-- **Art:** direkt, aus `master`.
-- **Problem:** Die Forge-Version vergleicht mit `getMinSnowLayers()`, der Port mit 0. Gleise mit hohem Bett melden dadurch immer wieder Änderungen, obwohl sich nichts ändert. Das kostet Rechenzeit und Netzwerk.
-- **Dateien:** `spiel/tile/TileRailBase.java` (Zeile 748), Vorlage `forge/tile/TileRailBase.java` (Zeile 634).
-
 ### T-40 Übrige Netzwerkpakete prüfen
 - **Art:** anders. `master` prüft diese Pakete ebenso wenig.
 - **Problem:** Bei der Arbeit an T-03 aufgefallen, nicht im Spiel nachgestellt. Auf dem Server fehlen Abfragen von Recht oder Entfernung oder der Schutz vor leeren Werten.
@@ -130,6 +125,7 @@ Die genannten Tests sind in allen 13 Versionen bestanden.
 | T-05 | Dampfloks verbrauchen zu viel Dampf | `LocomotiveSteam.SPECIAL_SLOTS` gilt für Verbrauch, Feuer, Nachschub aus dem Tender und Rauchfarbe | `FeatureTests.steamUseFitsTheFirebox` |
 | T-06 | Alte und neue Klänge der Dampflok gleichzeitig | Abfrage aus `master` übernommen. `EntityRollingStock.createSound` gibt ohne Datei einen stummen Klang zurück, sonst wären Zylinder und Überdruckventil abgestürzt | `FeatureTests.ownSoundsReplaceSteamSounds`, angehört wurde nichts (T-26) |
 | T-07 | Anzeige der direkten Bremse bei Wagen | Wagen mit beiden Bremsen zeigen links die Handbremse (orange), rechts die direkte Bremse, in der Mitte den Bremszylinder. Wagen nur mit Handbremse sehen aus wie bisher (`hand_brake.caml`) | `FeatureTests.overlayShowsTheBrakesOfCars`, Bilder aus dem Client in 1.21.1. Verstellen mit der Maus ungeprüft (T-21) |
+| T-09 | Gleise mit Bett schmelzen ständig „Schnee“ | Grenze `getMinSnowLayers()` aus `master` übernommen. Betrifft nur Welten, in denen `snowMeltRate` nicht 0 ist | `TrackTests.onlySnowAboveTheBedMelts` |
 
 ## Blockiert oder nicht relevant
 
