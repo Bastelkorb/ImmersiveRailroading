@@ -1,6 +1,10 @@
 package cam72cam.mod.entity;
 
+import cam72cam.mod.MinecraftClient;
 import cam72cam.mod.ModCore;
+import cam72cam.mod.event.ClientEvents;
+import cam72cam.mod.math.Vec3d;
+import cam72cam.mod.platform.Platform;
 import cam72cam.mod.serialization.TagCompound;
 import cam72cam.mod.world.World;
 import cam72cam.mod.platform.SpawnDataEntity;
@@ -118,11 +122,42 @@ public class SeatEntity extends Entity implements SpawnDataEntity {
         return 0;
     }
 
+    static {
+        World.onTick(SeatEntity::ticker);
+        if (Platform.isClient()) {
+            ClientEvents.TICK_POST.subscribe(() -> {
+                if (MinecraftClient.isReady()) {
+                    ticker(MinecraftClient.getPlayer().getWorld());
+                }
+            });
+        }
+    }
+
+    /** All entities have been moved when this is called, so that riders are not one tick behind or ahead */
+    private static void ticker(World world) {
+        for (cam72cam.mod.entity.Entity entity : world.getEntities(e -> e.internal instanceof SeatEntity, cam72cam.mod.entity.Entity.class)) {
+            SeatEntity seat = (SeatEntity) entity.internal;
+            if (seat.lastUpdateTick != seat.ticks && !seat.getPassengerList().isEmpty()) {
+                seat.lastUpdateTick = seat.ticks;
+                cam72cam.mod.entity.Entity linked = seat.getParent();
+                if (linked != null) {
+                    ((ModdedEntity) linked.internal).updateSeat(seat);
+                }
+            }
+        }
+    }
+
+    private int lastUpdateTick = -1;
+
+    /** Called by the game while it ticks the seat. It would use the position of the seat, which is the middle of the entity. */
     @Override
     public final void updatePassengerPosition(net.minecraft.entity.Entity passenger) {
-        cam72cam.mod.entity.Entity linked = World.get(world).getEntity(parent, cam72cam.mod.entity.Entity.class);
-        if (linked != null && linked.internal instanceof ModdedEntity) {
-            ((ModdedEntity) linked.internal).updateSeat(this);
+        cam72cam.mod.entity.Entity linked = getParent();
+        Vec3d pos = linked == null ? null : ((ModdedEntity) linked.internal).calculateRiderWorldPosition(World.get(world).getEntity(passenger));
+        if (pos == null) {
+            super.updatePassengerPosition(passenger);
+        } else {
+            passenger.updatePosition(pos.x, pos.y, pos.z);
         }
     }
 

@@ -32,6 +32,16 @@ public class MinecraftClient {
         return playerCache;
     }
 
+    /**
+     * Where the player wants to walk, relative to the direction it looks to, for one tick. The game does not let
+     * passengers sprint, so this looks at the key.
+     */
+    public static Vec3d getWalkingInput() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        boolean sprinting = player.isSprinting() || Minecraft.getInstance().options.keySprint.isDown() && player.zza > 0;
+        return new Vec3d(player.xxa, 0, player.zza).scale(sprinting ? 0.4 : 0.2);
+    }
+
     /** Hooks into the GUI profiler */
     public static void startProfiler(String section) {
         Minecraft.getInstance().getProfiler().push(section);

@@ -18,6 +18,7 @@ import org.apache.logging.log4j.Logger;
 
 import cam72cam.mod.config.ConfigFile;
 import cam72cam.mod.entity.ModdedEntity;
+import cam72cam.mod.entity.RiderMovement;
 import cam72cam.mod.entity.sync.EntitySync;
 import cam72cam.mod.input.Mouse;
 import cam72cam.mod.net.Packet;
@@ -252,6 +253,7 @@ public class ModCore {
                     Packet.register(EntitySync.EntitySyncPacket::new, PacketDirection.ServerToClient);
                     Packet.register(ModdedEntity.PassengerPositionsPacket::new, PacketDirection.ServerToClient);
                     Packet.register(ModdedEntity.PassengerSeatPacket::new, PacketDirection.ServerToClient);
+                    RiderMovement.register();
                     Packet.register(Mouse.MousePressPacket::new, PacketDirection.ClientToServer);
                     Command.register(new ModCoreCommand());
                     Light.register();

@@ -20,6 +20,7 @@ public class UMCFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientTickEvents.START_CLIENT_TICK.register(client -> ClientEvents.Hooks.tick());
+        ClientTickEvents.END_CLIENT_TICK.register(client -> ClientEvents.Hooks.tickPost());
         HudRenderCallback.EVENT.register((client, partialTicks) -> ClientEvents.Hooks.overlay(partialTicks));
 
         ClientPlayNetworking.registerGlobalReceiver(SpawnEntityPacket.CHANNEL, (client, handler, buffer, sender) -> {

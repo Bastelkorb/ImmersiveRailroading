@@ -74,6 +74,7 @@ public class ClientEvents {
     }
 
     public static final Event<Runnable> TICK = new Event<>();
+    public static final Event<Runnable> TICK_POST = new Event<>();
     public static final Event<Function<Player.Hand, Boolean>> DRAG = new Event<>();
     public static final Event<Function<Double, Boolean>> SCROLL = new Event<>();
     public static final Event<Function<Player.Hand, Boolean>> CLICK = new Event<>();
@@ -97,6 +98,10 @@ public class ClientEvents {
 
         public static void tick() {
             TICK.execute(Runnable::run);
+        }
+
+        public static void tickPost() {
+            TICK_POST.execute(Runnable::run);
         }
 
         /**

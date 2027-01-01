@@ -35,10 +35,9 @@ public abstract class EntityRidableRollingStock extends EntityBuildableRollingSt
 	// Hack to remount players if they were seated
 	private final Map<UUID, Vec3d> remount = new HashMap<>();
 
-	// Floor position in the unrotated passenger frame. UMC stores the rotated
-	// offset, so keeping this separate avoids feeding pitch/roll back into the
-	// next tick's floor query.
-	private final Map<UUID, Vec3d> standingFloorOffsets = new HashMap<>();
+	/** How far apart the floors of two coupled vehicles can be */
+	private static final double MAX_GAP = 4;
+	private static final double MAX_GAP_HEIGHT = 1;
 
     public float getRidingSoundModifier() {
         return getDefinition().dampeningAmount;
@@ -93,22 +92,14 @@ public abstract class EntityRidableRollingStock extends EntityBuildableRollingSt
 			}
 		}
 
-		Vec3d seat = getSeatPosition(passenger.getUUID());
-		if (seat != null) {
-			standingFloorOffsets.remove(passenger.getUUID());
-			return seat;
-		}
-
-		Matrix3 orientation = getPassengerOrientation();
+		// Offsets are on the floor of a level vehicle, see getPassengerPosition
+		off = getPassengerOrientation().transpose().apply(off);
 
 		if (passenger.isVillager()) {
 			int wiggle = 10;
 			off = off.add((Math.random()-0.5) * wiggle, 0, (Math.random()-0.5) * wiggle);
 		}
-		off = this.getDefinition().correctPassengerBounds(gauge, off, shouldRiderSit(passenger), true);
-		standingFloorOffsets.put(passenger.getUUID(), off);
-
-		return orientation.apply(off);
+		return getDefinition().getStandingPlace(gauge, off);
 	}
 
 	@Override
@@ -127,27 +118,21 @@ public abstract class EntityRidableRollingStock extends EntityBuildableRollingSt
 
 	@Override
 	public Vec3d onPassengerUpdate(Entity passenger, Vec3d offset) {
+		return offset;
+	}
+
+	@Override
+	public Vec3d getPassengerPosition(Entity passenger, Vec3d offset) {
 		Vec3d seat = getSeatPosition(passenger.getUUID());
-		if (seat != null) {
-			standingFloorOffsets.remove(passenger.getUUID());
-			return seat;
-		}
+		return seat != null ? seat : getPassengerOrientation().apply(offset);
+	}
 
-		Matrix3 orientation = getPassengerOrientation();
-		UUID passengerId = passenger.getUUID();
-		Vec3d floorOffset = standingFloorOffsets.get(passengerId);
-		if (floorOffset == null) {
-			// Only needed for offsets saved before the anchor was introduced.
-			floorOffset = orientation.copy().transpose().apply(offset);
+	@Override
+	public Vec3d movePassenger(Entity passenger, Vec3d offset, Vec3d movement) {
+		if (seatedPassengers.containsValue(passenger.getUUID())) {
+			return offset;
 		}
-
-		if (passenger.isPlayer()) {
-			floorOffset = playerMovement(passenger.asPlayer(), floorOffset);
-		}
-
-		floorOffset = this.getDefinition().correctPassengerBounds(gauge, floorOffset, shouldRiderSit(passenger), false);
-		standingFloorOffsets.put(passengerId, floorOffset);
-		return orientation.apply(floorOffset);
+		return getDefinition().walk(this, gauge, offset, movement);
 	}
 
 	private Matrix3 getPassengerOrientation() {
@@ -166,60 +151,64 @@ public abstract class EntityRidableRollingStock extends EntityBuildableRollingSt
 		            .isPresent();
 	}
 
-	protected Vec3d playerMovement(Player source, Vec3d offset) {
-		Vec3d movement = source.getMovementInput();
-        /*
-        if (sprinting) {
-            movement = movement.scale(3);
-        }
-        */
-		if (movement.length() < 0.1) {
-			return offset;
+	@Override
+	public void onPassengerMoved(Entity passenger, Vec3d offset, Vec3d movement) {
+		if (!passenger.isPlayer() || movement.length() < 0.05 || seatedPassengers.containsValue(passenger.getUUID())) {
+			return;
+		}
+		Player source = passenger.asPlayer();
+		Vec3d next = getDefinition().walk(this, gauge, offset, movement);
+		if (next.subtract(offset).dotProduct(movement) > 0.5 * movement.dotProduct(movement)) {
+			// There is nothing in the way
+			return;
 		}
 
-		movement = new Vec3d(movement.x, 0, movement.z).rotateYaw(this.getRotationYaw() - source.getRotationYawHead());
-
-		Vec3d other = getDefinition().calculateCorrectedMovement(this, this.gauge, offset, movement);
-		offset = offset.add(other);
-
-        if (this instanceof EntityCoupleableRollingStock couplable) {
-            boolean atFront = this.getDefinition().isAtFront(gauge, offset);
-			boolean atBack = this.getDefinition().isAtRear(gauge, offset);
-			// TODO config for strict doors
-			boolean atDoor = isNearestConnectingDoorOpen(source);
-
-			atFront &= atDoor;
-			atBack &= atDoor;
-
-			for (CouplerType coupler : CouplerType.values()) {
-				boolean atCoupler = coupler == CouplerType.FRONT ? atFront : atBack;
-				if (atCoupler && couplable.isCoupled(coupler)) {
-					EntityCoupleableRollingStock coupled = ((EntityCoupleableRollingStock) this).getCoupled(coupler);
-					if (coupled != null) {
-						if (((EntityRidableRollingStock)coupled).isNearestConnectingDoorOpen(source)) {
-							coupled.addPassenger(source);
-						}
-					} else if (this.getTickCount() > 20) {
-						ImmersiveRailroading.info(
-								"Tried to move between cars (%s, %s), but %s was not found",
-								this.getUUID(),
-								couplable.getCoupledUUID(coupler),
-								couplable.getCoupledUUID(coupler)
-						);
-					}
-					return offset;
-				}
+		if (this instanceof EntityCoupleableRollingStock && Math.abs(movement.z) > Math.abs(movement.x)) {
+			CouplerType coupler = movement.z > 0 ? CouplerType.FRONT : CouplerType.BACK;
+			if (getDefinition().isOpenTowards(this, gauge, offset, coupler) && changeCar(source, offset, coupler)) {
+				return;
 			}
-        }
-
-        if (getDefinition().getModel().getDoors().stream().anyMatch(x -> x.isAtOpenDoor(source, this, Door.Types.EXTERNAL))
-			&& getWorld().isServer
-			&& !this.getDefinition().correctPassengerBounds(gauge, offset, shouldRiderSit(source), false).equals(offset)
-		) {
-        	this.removePassenger(source);
 		}
 
-		return offset;
+		if (getDefinition().getModel().getDoors().stream().anyMatch(x -> x.isAtOpenDoor(source, this, Door.Types.EXTERNAL))) {
+			this.removePassenger(source);
+		}
+	}
+
+	/** Whether the player has gone over to the vehicle that is coupled there */
+	private boolean changeCar(Player source, Vec3d offset, CouplerType coupler) {
+		EntityCoupleableRollingStock self = (EntityCoupleableRollingStock) this;
+		if (!self.isCoupled(coupler)) {
+			return false;
+		}
+		EntityCoupleableRollingStock coupled = self.getCoupled(coupler);
+		if (coupled == null) {
+			if (this.getTickCount() > 20) {
+				ImmersiveRailroading.info(
+						"Tried to move between cars (%s, %s), but %s was not found",
+						this.getUUID(),
+						self.getCoupledUUID(coupler),
+						self.getCoupledUUID(coupler)
+				);
+			}
+			return false;
+		}
+		// TODO config for strict doors
+		if (!isNearestConnectingDoorOpen(source) || !((EntityRidableRollingStock) coupled).isNearestConnectingDoorOpen(source)) {
+			return false;
+		}
+
+		Vec3d world = getPassengerOrientation().apply(offset).rotateYaw(-getRotationYaw()).add(getPosition());
+		Vec3d there = ((EntityRidableRollingStock) coupled).getPassengerOrientation().transpose()
+				.apply(world.subtract(coupled.getPosition()).rotateYaw(coupled.getRotationYaw()));
+		Vec3d place = coupled.getDefinition().getStandingPlace(coupled.gauge, there);
+		double distance = Math.hypot(place.x - there.x, place.z - there.z);
+		CouplerType end = there.z > 0 ? CouplerType.FRONT : CouplerType.BACK;
+		if (distance > MAX_GAP || Math.abs(place.y - there.y) > MAX_GAP_HEIGHT || !coupled.getDefinition().isOpenTowards(coupled, coupled.gauge, place, end)) {
+			return false;
+		}
+		coupled.addPassenger(source);
+		return source.getRiding() == coupled;
 	}
 
 	@Override
@@ -255,8 +244,6 @@ public abstract class EntityRidableRollingStock extends EntityBuildableRollingSt
 
 		//TODO calculate better dismount offset
 		Matrix3 orientation = getPassengerOrientation();
-		Vec3d floorOffset = standingFloorOffsets.remove(passenger.getUUID());
-		offset = floorOffset != null ? floorOffset : orientation.copy().transpose().apply(offset);
 		offset = new Vec3d(Math.copySign(getDefinition().getWidth(gauge)/2 + 1, offset.x), 0, offset.z);
 
 		if (getWorld().isServer && passenger.isVillager() && payingPassengerPositions.containsKey(passenger.getUUID())) {
@@ -286,7 +273,6 @@ public abstract class EntityRidableRollingStock extends EntityBuildableRollingSt
 			return;
 		}
 
-		standingFloorOffsets.remove(player.getUUID());
 		seatedPassengers.put(seat, player.getUUID());
 	}
 

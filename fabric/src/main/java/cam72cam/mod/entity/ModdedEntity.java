@@ -2,6 +2,7 @@ package cam72cam.mod.entity;
 
 import cam72cam.mod.platform.Nbt;
 import cam72cam.mod.platform.SpawnDataEntity;
+import cam72cam.mod.MinecraftClient;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.entity.boundingbox.BoundingBox;
 import cam72cam.mod.entity.boundingbox.IBoundingBox;
@@ -67,6 +68,8 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
     Pair<String, TagCompound> refusedToJoin = null;
 
     private final List<Runnable> deferredTasks = new ArrayList<>();
+
+    private final RiderMovement riderMovement = new RiderMovement(this);
 
     /** Standard forge constructor */
     public ModdedEntity(EntityType type, Level world, Supplier<CustomEntity> ctr) {
@@ -381,7 +384,7 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
         //This should work without pitch applied now
         //TODO Pitch and roll
         if (passengerPositions.containsKey(entity.getUUID())) {
-            return calculatePassengerPosition(passengerPositions.get(entity.getUUID()));
+            return calculatePassengerPosition(iRidable.getPassengerPosition(entity, passengerPositions.get(entity.getUUID())));
         }
         return null;
     }
@@ -456,11 +459,14 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
                 return;
             }
             passengerPositions.put(passenger.getUUID(), offset);
+        } else if (offset != null && MinecraftClient.isReady() && passenger.internal == MinecraftClient.getPlayer().internal) {
+            offset = riderMovement.clientTick(passenger, offset, MinecraftClient.getWalkingInput());
+            passengerPositions.put(passenger.getUUID(), offset);
         }
 
         if (offset == null) return;
 
-        Vec3d pos = calculatePassengerPosition(offset);
+        Vec3d pos = calculatePassengerPosition(iRidable.getPassengerPosition(passenger, offset));
         Vec3d motion = new Vec3d(getDeltaMovement());
 
         //TODO 1.14.4 Do we still need this?
@@ -504,6 +510,7 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
             offset = other.internal.iRidable.getMountOffset(entity, offset);
             other.internal.passengerPositions.put(entity.getUUID(), offset);
             this.passengerPositions.remove(entity.getUUID());
+            this.riderMovement.forget(entity.getUUID());
             if (!level().isClientSide()) {
                 new PassengerSeatPacket(other, entity).sendToObserving(self);
                 new PassengerPositionsPacket(this).sendToObserving(self);
@@ -535,8 +542,25 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
                 passenger.setPosition(pos);
             }
             passengerPositions.remove(passenger.getUUID());
+            riderMovement.forget(passenger.getUUID());
         }
         seats.remove(seat);
+    }
+
+    IRidable getRidable() {
+        return iRidable;
+    }
+
+    RiderMovement getRiderMovement() {
+        return riderMovement;
+    }
+
+    Vec3d getRiderOffset(UUID rider) {
+        return passengerPositions.get(rider);
+    }
+
+    void setRiderOffset(UUID rider, Vec3d offset) {
+        passengerPositions.put(rider, offset);
     }
 
     /** @see CustomEntity#removePassenger */
@@ -708,6 +732,11 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
         public void handle() {
             if (target != null && target.internal instanceof ModdedEntity) {
                 ModdedEntity target = (ModdedEntity) this.target.internal;
+                target.passengerPositions.forEach((rider, offset) -> {
+                    if (target.riderMovement.isPredicted(rider)) {
+                        this.passengerPositions.computeIfPresent(rider, (id, older) -> offset);
+                    }
+                });
                 target.passengerPositions = this.passengerPositions;
             }
         }

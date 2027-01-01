@@ -1,5 +1,6 @@
 package cam72cam.mod.entity;
 
+import cam72cam.mod.MinecraftClient;
 import cam72cam.mod.ModCore;
 import cam72cam.mod.entity.boundingbox.BoundingBox;
 import cam72cam.mod.entity.boundingbox.IBoundingBox;
@@ -315,6 +316,29 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
         return iRidable.canFitPassenger(self.getWorld().getEntity(passenger));
     }
 
+    Vec3d calculateRiderWorldPosition(cam72cam.mod.entity.Entity entity) {
+        Vec3d offset = passengerPositions.get(entity.getUUID());
+        return offset == null ? null : calculatePassengerPosition(iRidable.getPassengerPosition(entity, offset));
+    }
+
+    private final RiderMovement riderMovement = new RiderMovement(this);
+
+    IRidable getRidable() {
+        return iRidable;
+    }
+
+    RiderMovement getRiderMovement() {
+        return riderMovement;
+    }
+
+    Vec3d getRiderOffset(UUID rider) {
+        return passengerPositions.get(rider);
+    }
+
+    void setRiderOffset(UUID rider, Vec3d offset) {
+        passengerPositions.put(rider, offset);
+    }
+
     /** Passenger offset from entity center rotated by entity yaw */
     private Vec3d calculatePassengerOffset(cam72cam.mod.entity.Entity passenger) {
         return passenger.getPosition().subtract(self.getPosition()).rotateYaw(self.getRotationYaw());
@@ -383,16 +407,15 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
                 return;
             }
             passengerPositions.put(passenger.getUUID(), offset);
+        } else if (offset != null && MinecraftClient.isReady() && passenger.internal == MinecraftClient.getPlayer().internal) {
+            offset = riderMovement.clientTick(passenger, offset, MinecraftClient.getWalkingInput());
+            passengerPositions.put(passenger.getUUID(), offset);
         }
 
         if (offset == null) return;
 
-        Vec3d pos = calculatePassengerPosition(offset);
+        Vec3d pos = calculatePassengerPosition(iRidable.getPassengerPosition(passenger, offset));
         Vec3d motion = new Vec3d(velocityX, velocityY, velocityZ);
-
-        if (world.loadedEntities.indexOf(seat) < world.loadedEntities.indexOf(passenger.internal)) {
-            pos = pos.add(motion);
-        }
 
         passenger.setPosition(pos);
         if (!world.isClient) {
@@ -420,8 +443,14 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
             this.seats.remove(seat);
             seat.moveTo(other.internal);
             other.internal.seats.add(seat);
-            other.internal.passengerPositions.remove(entity.getUUID());
+            Vec3d realPos = calculateRiderWorldPosition(entity);
+            if (realPos == null) {
+                realPos = entity.getPosition();
+            }
+            Vec3d offset = realPos.subtract(other.getPosition()).rotateYaw(other.getRotationYaw());
+            other.internal.passengerPositions.put(entity.getUUID(), other.internal.iRidable.getMountOffset(entity, offset));
             this.passengerPositions.remove(entity.getUUID());
+            this.riderMovement.forget(entity.getUUID());
             if (!world.isClient) {
                 new PassengerSeatPacket(other, entity).sendToObserving(self);
                 new PassengerPositionsPacket(this).sendToObserving(self);
@@ -453,6 +482,7 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
                 passenger.setPosition(pos);
             }
             passengerPositions.remove(passenger.getUUID());
+            riderMovement.forget(passenger.getUUID());
         }
         seats.remove(seat);
     }
@@ -578,6 +608,11 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
         public void handle() {
             if (target != null && target.internal instanceof ModdedEntity) {
                 ModdedEntity target = (ModdedEntity) this.target.internal;
+                target.passengerPositions.forEach((rider, offset) -> {
+                    if (target.riderMovement.isPredicted(rider)) {
+                        this.passengerPositions.computeIfPresent(rider, (id, older) -> offset);
+                    }
+                });
                 target.passengerPositions = this.passengerPositions;
             }
         }

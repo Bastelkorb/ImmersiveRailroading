@@ -36,7 +36,9 @@ public class SeatEntity extends Entity implements SpawnDataEntity {
                 .alwaysUpdateVelocity(false)
                 //?}
                 .clientTrackingRange(512)
-                .updateInterval(20)
+                // The entity moves its seats on both sides, a position from the server would be outdated. Before 1.19
+                // the server needs it itself, as it looks at the last one it has sent to find out who sees the seat.
+                .updateInterval(/*? if >=1.19 {*/Integer.MAX_VALUE/*?} else {*//*20*//*?}*/)
                 .fireImmune()
 //                .setCustomClientFactory((msg, world) -> new SeatEntity(BuiltInRegistries.ENTITY_TYPE.byId(msg.getTypeId()), world))
                 .build(/*? if >=1.21.4 {*//*net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, SeatEntity.ID)*//*?} else {*/SeatEntity.ID.toString()/*?}*/);
@@ -188,6 +190,28 @@ public class SeatEntity extends Entity implements SpawnDataEntity {
     /*public double /^? if >=1.16 {^/getPassengersRidingOffset/^?} else {^//^getRideHeight^//^?}^/() {
         return 0;
     *///?}
+    }
+
+    /**
+     * Also called by the game itself, each time the seat is ticked and for some packets. It would use the position of
+     * the seat, which is the middle of the entity.
+     */
+    @Override
+    //? if >=1.20 {
+    protected void positionRider(Entity rider, Entity.MoveFunction move) {
+    //?} else {
+    /*public void positionRider(Entity rider) {
+    *///?}
+        cam72cam.mod.entity.Entity linked = getParent();
+        cam72cam.mod.math.Vec3d pos = linked == null ? null : ((ModdedEntity) linked.internal).calculateRiderWorldPosition(World.get(level()).getEntity(rider));
+        if (pos == null) {
+            super.positionRider(rider/*? if >=1.20 {*/, move/*?}*/);
+        } else {
+            //? if >=1.20 {
+            move.accept(rider, pos.x, pos.y, pos.z);
+            //?} else
+            /*rider.setPos(pos.x, pos.y, pos.z);*/
+        }
     }
 
     int lastUpdateTick = -1;
