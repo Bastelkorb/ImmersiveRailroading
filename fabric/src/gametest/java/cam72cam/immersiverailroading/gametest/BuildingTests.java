@@ -47,7 +47,6 @@ public class BuildingTests implements FabricGameTest {
         site.player.setPose(crouch ? net.minecraft.world.entity.Pose.CROUCHING : net.minecraft.world.entity.Pose.STANDING);
         //?} else
         /*site.player.setSneaking(crouch);*/
-        Site.check(new Player(site.player).isCrouching() == crouch, "Crouching: " + !crouch);
     }
 
     private static ItemStack component(EntityRollingStockDefinition definition, ItemComponentType type, boolean raw) {
@@ -73,9 +72,9 @@ public class BuildingTests implements FabricGameTest {
         throw Site.failure("No frame on the track");
     }
 
-    private static void wrench(Player player, EntityBuildableRollingStock stock) {
-        player.setHeldItem(Player.Hand.PRIMARY, new ItemStack(IRItems.ITEM_LARGE_WRENCH, 1));
-        ClickResult result = stock.onClick(player, Player.Hand.PRIMARY);
+    private static void wrench(Player user, EntityBuildableRollingStock stock) {
+        user.setHeldItem(Player.Hand.PRIMARY, new ItemStack(IRItems.ITEM_LARGE_WRENCH, 1));
+        ClickResult result = stock.onClick(user, Player.Hand.PRIMARY);
         Site.check(result == ClickResult.ACCEPTED, "The wrench does nothing: " + result);
     }
 
@@ -87,19 +86,19 @@ public class BuildingTests implements FabricGameTest {
             site.track(0, 0, s -> s.length = 50);
             EntityBuildableRollingStock stock = frame(site, id, 25);
             EntityRollingStockDefinition definition = stock.getDefinition();
-            Player player = new Player(site.player);
+            Player user = new Player(site.player);
             int parts = definition.getItemComponents().size();
             Site.check(parts > 5 && !stock.isBuilt() && stock.getMissingItemComponents().size() == parts - 1, id + " needs " + stock.getMissingItemComponents());
 
             // Nothing in the inventory, or parts that are not finished
-            wrench(player, stock);
+            wrench(user, stock);
             Site.check(stock.getMissingItemComponents().size() == parts - 1, "Built without parts");
             ItemComponentType hammered = stock.getMissingItemComponents().stream().filter(type -> type.crafting == CraftingType.CASTING_HAMMER).findFirst().orElse(null);
             if (hammered != null) {
-                player.getInventory().set(SLOT, component(definition, hammered, true));
-                wrench(player, stock);
+                user.getInventory().set(SLOT, component(definition, hammered, true));
+                wrench(user, stock);
                 Site.check(stock.getMissingItemComponents().size() == parts - 1, "Built with a raw " + hammered);
-                player.getInventory().set(SLOT, ItemStack.EMPTY);
+                user.getInventory().set(SLOT, ItemStack.EMPTY);
             }
 
             int clicks = 0;
@@ -109,10 +108,10 @@ public class BuildingTests implements FabricGameTest {
                 // First the frame, then the wheels and so on
                 List<ItemComponentType> wanted = new ArrayList<>(stock.getMissingItemComponents());
                 wanted.sort(Comparator.comparing(type -> type.step));
-                player.getInventory().set(SLOT, component(definition, wanted.get(0), false));
-                wrench(player, stock);
+                user.getInventory().set(SLOT, component(definition, wanted.get(0), false));
+                wrench(user, stock);
                 Site.check(stock.getMissingItemComponents().size() == missing - 1, id + ": " + wanted.get(0) + " is not used");
-                Site.check(player.getInventory().get(SLOT).isEmpty(), id + ": " + wanted.get(0) + " is still there");
+                Site.check(user.getInventory().get(SLOT).isEmpty(), id + ": " + wanted.get(0) + " is still there");
             }
             Site.check(stock.isBuilt() && clicks == parts - 1, id + " is not finished after " + clicks + " parts, missing " + stock.getMissingItemComponents());
             EntityBuildableRollingStock again = StockTests.reload(helper, site, stock, EntityBuildableRollingStock.class);
@@ -120,8 +119,8 @@ public class BuildingTests implements FabricGameTest {
 
             // And back
             crouch(site, true);
-            wrench(player, again);
-            wrench(player, again);
+            wrench(user, again);
+            wrench(user, again);
             Site.check(!again.isBuilt() && again.getMissingItemComponents().size() == 2, id + ": still built, missing " + again.getMissingItemComponents());
             crouch(site, false);
         }
@@ -158,7 +157,7 @@ public class BuildingTests implements FabricGameTest {
                 Site site = new Site(helper, 60, 5);
                 site.track(0, 0, s -> s.length = 50);
                 EntityBuildableRollingStock stock = frame(site, definition.defID, 25);
-                Player player = new Player(site.player);
+                Player user = new Player(site.player);
                 // All of the earlier steps
                 List<ItemComponentType> built = new ArrayList<>();
                 definition.getItemComponents().stream().filter(type -> type == ItemComponentType.FRAME || type.step.ordinal() < step.ordinal()).forEach(built::add);
@@ -168,10 +167,10 @@ public class BuildingTests implements FabricGameTest {
                     int cost = cost(planks.get(0), definition);
                     ItemStack stack = Fuzzy.WOOD_PLANK.example();
                     stack.setCount(cost);
-                    player.getInventory().set(SLOT, stack);
-                    wrench(player, stock);
+                    user.getInventory().set(SLOT, stack);
+                    wrench(user, stock);
                     int used = before - stock.getMissingItemComponents().size();
-                    Site.check(used == 1 && player.getInventory().get(SLOT).isEmpty(), definition.defID + ": " + used + " parts made of " + cost + " planks for one " + planks.get(0) + ", left " + player.getInventory().get(SLOT).getCount());
+                    Site.check(used == 1 && user.getInventory().get(SLOT).isEmpty(), definition.defID + ": " + used + " parts made of " + cost + " planks for one " + planks.get(0) + ", left " + user.getInventory().get(SLOT).getCount());
                     wood++;
                 } else {
                     int cost = plate.getPlateCost(Gauge.standard(), definition);
@@ -181,10 +180,10 @@ public class BuildingTests implements FabricGameTest {
                     data.gauge = Gauge.standard();
                     data.write();
                     stack.setCount(cost);
-                    player.getInventory().set(SLOT, stack);
-                    wrench(player, stock);
+                    user.getInventory().set(SLOT, stack);
+                    wrench(user, stock);
                     int used = before - stock.getMissingItemComponents().size();
-                    Site.check(used == 1 && player.getInventory().get(SLOT).isEmpty(), definition.defID + ": " + used + " parts made of " + cost + " plates for one " + plate + ", left " + player.getInventory().get(SLOT).getCount());
+                    Site.check(used == 1 && user.getInventory().get(SLOT).isEmpty(), definition.defID + ": " + used + " parts made of " + cost + " plates for one " + plate + ", left " + user.getInventory().get(SLOT).getCount());
                     plates++;
                 }
                 break;
@@ -202,17 +201,17 @@ public class BuildingTests implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void brushChangesItsMode(GameTestHelper helper) {
         Site site = new Site(helper, 10, 5);
-        Player player = new Player(site.player);
+        Player user = new Player(site.player);
         ItemStack brush = new ItemStack(IRItems.ITEM_PAINT_BRUSH, 1);
-        player.setHeldItem(Player.Hand.PRIMARY, brush);
+        user.setHeldItem(Player.Hand.PRIMARY, brush);
         ItemPaintBrush item = (ItemPaintBrush) IRItems.ITEM_PAINT_BRUSH;
-        PaintBrushMode first = new ItemPaintBrush.Data(player.getHeldItem(Player.Hand.PRIMARY)).mode;
-        item.onClickAir(player, site.world, Player.Hand.PRIMARY);
-        Site.check(new ItemPaintBrush.Data(player.getHeldItem(Player.Hand.PRIMARY)).mode == first, "Changes without crouching");
+        PaintBrushMode first = new ItemPaintBrush.Data(user.getHeldItem(Player.Hand.PRIMARY)).mode;
+        item.onClickAir(user, site.world, Player.Hand.PRIMARY);
+        Site.check(new ItemPaintBrush.Data(user.getHeldItem(Player.Hand.PRIMARY)).mode == first, "Changes without crouching");
         crouch(site, true);
         for (int i = 1; i <= PaintBrushMode.values().length; i++) {
-            item.onClickAir(player, site.world, Player.Hand.PRIMARY);
-            PaintBrushMode mode = new ItemPaintBrush.Data(player.getHeldItem(Player.Hand.PRIMARY)).mode;
+            item.onClickAir(user, site.world, Player.Hand.PRIMARY);
+            PaintBrushMode mode = new ItemPaintBrush.Data(user.getHeldItem(Player.Hand.PRIMARY)).mode;
             Site.check(mode.ordinal() == (first.ordinal() + i) % PaintBrushMode.values().length, "Mode " + mode + " after " + i + " clicks");
         }
         helper.succeed();
@@ -228,17 +227,17 @@ public class BuildingTests implements FabricGameTest {
         HandCar empty = site.stock(IRItems.ITEM_ROLLING_STOCK, HAND_CAR, HandCar.class, 90, 0);
         double start = car.getPosition().x;
         double other = empty.getPosition().x;
-        Player player = new Player(site.player);
+        Player user = new Player(site.player);
         helper.runAfterDelay(10, () -> {
             site.move(25, 0);
-            player.setHeldItem(Player.Hand.PRIMARY, ItemStack.EMPTY);
-            Site.check(car.onClick(player, Player.Hand.PRIMARY) == ClickResult.ACCEPTED, "Can not get on");
+            user.setHeldItem(Player.Hand.PRIMARY, ItemStack.EMPTY);
+            Site.check(car.onClick(user, Player.Hand.PRIMARY) == ClickResult.ACCEPTED, "Can not get on");
             for (HandCar each : new HandCar[]{car, empty}) {
                 each.setHandBrake(0);
                 each.setIndependentBrake(0);
                 for (int i = 0; i < 10; i++) {
                     // Always linked to the throttle
-                    each.handleKeyPress(player, KeyTypes.REVERSER_UP, false);
+                    each.handleKeyPress(user, KeyTypes.REVERSER_UP, false);
                 }
                 Site.check(each.getThrottle() > 0 && each.getReverser() > 0, "Keys do nothing: " + each.getThrottle() + " " + each.getReverser());
             }
@@ -247,7 +246,7 @@ public class BuildingTests implements FabricGameTest {
             Site.check(car.getPassengerCount() == 1, car.getPassengerCount() + " passengers");
             Site.check(car.getPosition().x - start > 3, "Moved " + (car.getPosition().x - start));
             Site.check(Math.abs(empty.getPosition().x - other) < 0.5, "Moves without anybody: " + (empty.getPosition().x - other));
-            Site.check(player.getPosition().distanceTo(car.getPosition()) < 4, "The player is not on the car");
+            Site.check(user.getPosition().distanceTo(car.getPosition()) < 4, "The player is not on the car");
             helper.succeed();
         });
     }

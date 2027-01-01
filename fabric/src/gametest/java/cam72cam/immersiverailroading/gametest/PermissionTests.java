@@ -234,11 +234,12 @@ public class PermissionTests implements FabricGameTest {
             Site.check(definition != null, "No stock for " + (animal ? "animals" : "villagers"));
             Site site = site(helper);
             EntityCoupleableRollingStock car = site.stock(IRItems.ITEM_ROLLING_STOCK, definition.defID, EntityCoupleableRollingStock.class, 25, 0);
+            cam72cam.mod.math.Vec3d position = new Player(site.player).getPosition();
             net.minecraft.world.entity.Mob passenger = animal
                     ? new /*? if >=1.21.11 {*//*net.minecraft.world.entity.animal.cow.Cow*//*?} else {*/net.minecraft.world.entity.animal.Cow/*?}*/(/*? if >=26.3 {*//*net.minecraft.world.entity.EntityTypes*//*?} else {*/EntityType/*?}*/.COW, site.level)
                     : new /*? if >=1.21.11 {*//*net.minecraft.world.entity.npc.villager.Villager*//*?} else {*/net.minecraft.world.entity.npc.Villager/*?}*/(/*? if >=26.3 {*//*net.minecraft.world.entity.EntityTypes*//*?} else {*/EntityType/*?}*/.VILLAGER, site.level);
             site.move(25, 0);
-            passenger.setPos(site.player.getX(), site.player.getY(), site.player.getZ());
+            passenger.setPos(position.x, position.y, position.z);
             site.level.addFreshEntity(passenger);
             if (animal) {
                 passenger.setLeashedTo(site.player, true);

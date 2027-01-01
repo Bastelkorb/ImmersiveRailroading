@@ -233,9 +233,10 @@ public class PermissionTests implements FabricGameTest {
             Site.check(definition != null, "No stock for " + (animal ? "animals" : "villagers"));
             Site site = site(helper);
             EntityCoupleableRollingStock car = site.stock(IRItems.ITEM_ROLLING_STOCK, definition.defID, EntityCoupleableRollingStock.class, 25, 0);
+            cam72cam.mod.math.Vec3d position = new Player(site.player).getPosition();
             net.minecraft.entity.mob.MobEntity passenger = animal ? new net.minecraft.entity.passive.CowEntity(site.level) : new net.minecraft.entity.passive.VillagerEntity(site.level);
             site.move(25, 0);
-            passenger.updatePosition(site.player.x, site.player.y, site.player.z);
+            passenger.updatePosition(position.x, position.y, position.z);
             site.level.spawnEntity(passenger);
             if (animal) {
                 passenger.attachLeash(site.player, true);
