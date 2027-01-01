@@ -1,0 +1,84 @@
+name: Release Fabric
+
+# A tag such as fabric-v1.12.0 collects the JARs of all versions that are marked as supported in fabric/version-matrix.json
+# and that pass all tests once more. The release stays a draft: only people with write access to the repository see it,
+# until somebody publishes it by hand.
+on:
+  push:
+    tags: ['fabric-v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to release'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# With this shell a step also fails when the first command of a pipe fails
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    uses: ./.github/workflows/fabric-build.yml
+    with:
+      ref: ${{ inputs.tag || github.ref_name }}
+      supported: true
+
+  test:
+    uses: ./.github/workflows/fabric-test.yml
+    with:
+      ref: ${{ inputs.tag || github.ref_name }}
+      supported: true
+
+  release:
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+          sparse-checkout: fabric/tools
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: ImmersiveRailroading-Fabric-*
+          path: jars
+          merge-multiple: true
+      # Every supported version has to be there, and the names tell the version of the mod and of the game
+      - name: Names
+        run: |
+          cd jars
+          for version in $(python3 ../fabric/tools/versions.py ci --supported | jq -r '.include[].minecraft'); do
+            jar="ImmersiveRailroading-Fabric-$version.jar"
+            [ -f "$jar" ] || { echo "::error::$jar is missing"; exit 1; }
+            mod=$(unzip -p "$jar" fabric.mod.json | jq -r .version)
+            [[ "$mod" =~ ^[0-9A-Za-z.+-]+$ ]] || { echo "::error::$jar has no valid version"; exit 1; }
+            mv "$jar" "ImmersiveRailroading-Fabric-$mod-mc$version.jar"
+          done
+      - name: Checksums and notes
+        run: |
+          cd jars
+          sha256sum *.jar > SHA256SUMS.txt
+          {
+            echo "Für jede Minecraft-Version gibt es eine eigene JAR. Benötigt werden Fabric Loader und Fabric API für dieselbe Version."
+            echo
+            echo "| Minecraft | Java | Datei |"
+            echo "|---|---|---|"
+            python3 ../fabric/tools/versions.py ci --supported | jq -r '.include[] | "\(.minecraft) \(.java)"' \
+              | while read -r version java; do echo "| $version | $java | $(ls -- *"-mc$version.jar") |"; done
+            echo
+            echo "Commit: $(git rev-parse HEAD)"
+            echo "Prüfbericht: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > ../notes.md
+      - name: Internal draft
+        run: |
+          case "$TAG" in *alpha*|*beta*|*rc*) kind=--prerelease ;; *) kind= ;; esac
+          gh release create "$TAG" --draft jars/*.jar jars/SHA256SUMS.txt --title "Immersive Railroading Fabric ${TAG#fabric-v}" --notes-file notes.md $kind --verify-tag

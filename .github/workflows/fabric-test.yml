@@ -1,0 +1,190 @@
+name: Test Fabric
+
+# Checks the resources, then starts the real client for each version, drives through the test scenario and keeps the
+# screenshots. Unit tests and the game tests on a server belong to the build, see fabric-build.yml.
+on:
+  push:
+    branches: ['fabric/**']
+    paths: ['fabric/src/**', 'fabric/common/**', 'fabric/legacy/**', 'fabric/tools/**', 'fabric/version-matrix.json', '.github/workflows/fabric-test.yml']
+  pull_request:
+    paths: ['fabric/src/**', 'fabric/common/**', 'fabric/legacy/**', 'fabric/tools/**', 'fabric/version-matrix.json', '.github/workflows/fabric-test.yml']
+  workflow_dispatch:
+    inputs:
+      versions:
+        description: 'Minecraft versions, separated by commas (empty: all)'
+        type: string
+        default: ''
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ''
+      supported:
+        type: boolean
+        default: false
+      versions:
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  # The default branch has only the workflows. Started from there they take the branch that Fabric is developed on.
+  SOURCE: ${{ inputs.ref || (github.ref_name == 'master' && 'fabric/multiversion') || '' }}
+
+concurrency:
+  group: client-${{ github.workflow }}-${{ inputs.ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
+
+# With this shell a step also fails when the first command of a pipe fails
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Takes seconds and finds mistakes that the game would only show as a pink texture or a missing sound
+  resources:
+    name: Resources and scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SOURCE }}
+      - run: python3 -m compileall -q fabric/tools
+      - run: |
+          python3 fabric/tools/check_resources.py | tee "$RUNNER_TEMP/resources.log"
+      - if: always()
+        run: |
+          { echo "### Resources"; echo '```'; cat "$RUNNER_TEMP/resources.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  plan:
+    name: Choose versions
+    needs: resources
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+      any: ${{ steps.matrix.outputs.any }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SOURCE }}
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: fabric/tools
+      - id: matrix
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          CALLED: ${{ env.SOURCE }}
+          SUPPORTED: ${{ inputs.supported && '--supported' || '' }}
+          VERSIONS: ${{ inputs.versions }}
+        run: |
+          since=""
+          if [ -z "$CALLED" ]; then
+            if [ "$EVENT" = pull_request ]; then since="$BASE"; fi
+            if [ "$EVENT" = push ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then since="$BEFORE"; fi
+          fi
+          # There is nothing to start as long as a port does not build
+          matrix=$(python3 fabric/tools/versions.py ci --since "$since" --only "$VERSIONS" $SUPPORTED | jq -c '.include |= map(select(.unfinished | not))')
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "any=$(echo "$matrix" | jq '.include | length > 0')" >> "$GITHUB_OUTPUT"
+
+  client:
+    name: Minecraft ${{ matrix.minecraft }}
+    needs: plan
+    if: needs.plan.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      MC: ${{ matrix.minecraft }}
+      SELECT: ${{ matrix.project == 'legacy' && '-p legacy' || format('-Pmc={0}', matrix.minecraft) }}
+      TASK: ${{ matrix.project == 'legacy' && ':' || format(':{0}:', matrix.minecraft) }}
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      ALSOFT_DRIVERS: 'null'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SOURCE }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.jdks }}
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Virtual screen
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libopenal1 libxrandr2 libxcursor1 libxxf86vm1 x11-xserver-utils libegl1 libxi6 libxfixes3 libxss1 mesa-vulkan-drivers libvulkan1
+      # Thousands of small files, the server refuses some of them every now and then
+      - name: Assets
+        working-directory: fabric
+        run: |
+          chmod +x gradlew
+          for wait in 30 60 120; do
+            if ./gradlew "${TASK}downloadAssets" $SELECT; then exit 0; fi
+            sleep "$wait"
+          done
+          ./gradlew "${TASK}downloadAssets" $SELECT --stacktrace
+      # The libraries of older versions are unstable on the Java version of the sources, the finished JAR has to do there
+      - name: Client scenario
+        id: client
+        if: matrix.java != 8
+        working-directory: fabric
+        run: |
+          chmod +x gradlew
+          bash tools/watch_client.sh "$RUNNER_TEMP/client.log" xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew "${TASK}runClientTest" $SELECT --stacktrace
+      # The same with the JAR that players get, on the Java version of the game
+      - name: Finished JAR
+        id: finished
+        working-directory: fabric
+        run: |
+          chmod +x gradlew
+          bash tools/watch_client.sh "$RUNNER_TEMP/finished.log" xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew "${TASK}runFinishedJar" $SELECT --stacktrace
+      # The same JAR in the other releases of Minecraft it is meant for
+      - name: Other releases
+        id: others
+        if: matrix.releases != ''
+        working-directory: fabric
+        run: |
+          ./gradlew "${TASK}collectJar" "${TASK}${{ matrix.java >= 25 && 'gametestJar' || 'remapGametestJar' }}" $SELECT --stacktrace
+          failed=""
+          for release in ${{ matrix.releases }}; do
+            for wait in 30 60 120 0; do
+              if ./gradlew -p compat downloadAssets "-Prelease=$release"; then break; fi
+              sleep "$wait"
+            done
+            bash tools/watch_client.sh "$RUNNER_TEMP/release-$release.log" xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew -p compat runFinishedJar "-Prelease=$release" --stacktrace || failed="$failed $release"
+          done
+          [ -z "$failed" ] || { echo "::error::Minecraft $MC does not work in$failed"; exit 1; }
+      - name: Report
+        if: always()
+        run: |
+          {
+            echo "### Minecraft $MC"
+            echo "| Test | Result |"
+            echo "|---|---|"
+            echo "| Client | ${{ steps.client.outcome }} |"
+            echo "| Finished JAR | ${{ steps.finished.outcome }} |"
+            [ -z "${{ matrix.releases }}" ] || echo "| Finished JAR in ${{ matrix.releases }} | ${{ steps.others.outcome }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Errors
+        if: failure()
+        run: for log in "$RUNNER_TEMP"/*.log; do [ ! -f "$log" ] || bash fabric/tools/annotate.sh "$log"; done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots-${{ matrix.minecraft }}
+          path: |
+            fabric/run/${{ matrix.minecraft }}/*/screenshots
+            fabric/run/${{ matrix.minecraft }}/*/logs/latest.log
+            fabric/run/${{ matrix.minecraft }}/*/crash-reports
+            fabric/run/compat/*/screenshots
+            fabric/run/compat/*/logs/latest.log
+            fabric/run/compat/*/crash-reports
+            ${{ runner.temp }}/*.log
+          retention-days: 14

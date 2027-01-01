@@ -1,0 +1,34 @@
+name: Validate version matrix
+
+on:
+  push:
+    branches: ['fabric/**']
+    paths: ['fabric/version-matrix.json', 'fabric/tools/**', 'fabric/**/gradle-wrapper.properties', 'SUPPORTED_VERSIONS.md', 'PORTING_STATUS.md', '.github/workflows/*fabric*']
+  pull_request:
+    paths: ['fabric/version-matrix.json', 'fabric/tools/**', 'fabric/**/gradle-wrapper.properties', 'SUPPORTED_VERSIONS.md', 'PORTING_STATUS.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# With this shell a step also fails when the first command of a pipe fails
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The default branch has only the workflows
+          ref: ${{ github.ref_name == 'master' && 'fabric/multiversion' || '' }}
+          sparse-checkout: |
+            fabric/tools
+            fabric/gradle
+      - run: python3 fabric/tools/versions.py verify
+      - run: python3 fabric/tools/versions.py ci | jq .
+      - name: Newer releases
+        continue-on-error: true
+        run: python3 fabric/tools/versions.py new >> "$GITHUB_STEP_SUMMARY"
