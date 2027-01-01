@@ -393,6 +393,18 @@ abstract class TestedClient : ClientProductionRunTask() {
     @get:Input
     abstract val crashesAtExit: Property<Boolean>
 
+    /** With a shader mod the class path can get too long for Windows, Java 9 and later read it from a file */
+    override fun configureClasspath(exec: ExecSpec) {
+        if (javaLauncher.get().metadata.languageVersion.asInt() < 9) {
+            super.configureClasspath(exec)
+            return
+        }
+        val arguments = temporaryDir.resolve("classpath")
+        val path = streamClasspath().map { it.absolutePath }.toList().joinToString(File.pathSeparator)
+        arguments.writeText("-cp\n\"" + path.replace("\\", "\\\\") + "\"\n")
+        exec.args("@" + arguments.absolutePath)
+    }
+
     override fun run() {
         val log = runDir.file("logs/latest.log").get().asFile
         log.delete()
