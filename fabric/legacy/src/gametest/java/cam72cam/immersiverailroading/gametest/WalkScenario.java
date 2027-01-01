@@ -50,6 +50,8 @@ class WalkScenario {
         /** Of the vehicle in the world */
         double x;
         float yaw;
+        /** Where the player looks to */
+        float look;
         /** What time it is for the stock on the client, in ticks */
         double clock;
     }
@@ -78,6 +80,7 @@ class WalkScenario {
         frame.local = player.subtract(at).rotateYaw(riding.getRotationYaw(partial));
         frame.x = at.x;
         frame.yaw = riding.getRotationYaw(partial);
+        frame.look = new Player(mc.player).getRotationYawHead();
         frame.clock = ChronoState.getState(riding.getWorld()) == null ? 0 : ChronoState.getState(riding.getWorld()).getTickID();
         frames.add(frame);
     }
@@ -118,7 +121,8 @@ class WalkScenario {
             if (i > 0 && frame.vehicle.equals(frames.get(i - 1).vehicle)) {
                 double moved = frame.local.distanceTo(frames.get(i - 1).local);
                 jump = Math.max(jump, moved);
-                jumps += moved > JUMP ? 1 : 0;
+                // A slow frame shows more of a walk at once
+                jumps += moved > JUMP + 4.5 * (frame.time - frames.get(i - 1).time) / 1e9 ? 1 : 0;
                 step = Math.max(step, Math.abs(frame.x - frames.get(i - 1).x));
             }
         }
@@ -130,9 +134,9 @@ class WalkScenario {
 
     /** For a closer look at what was measured */
     private void dump(String name, List<Frame> frames) {
-        StringBuilder out = new StringBuilder("ms,vehicle_x,yaw,clock,right,up,front\n");
+        StringBuilder out = new StringBuilder("ms,vehicle_x,yaw,clock,right,up,front,look\n");
         for (Frame frame : frames) {
-            out.append(String.format(Locale.ROOT, "%.2f,%.4f,%.4f,%.3f,%.4f,%.4f,%.4f\n", (frame.time - frames.get(0).time) / 1e6, frame.x, frame.yaw, frame.clock, frame.local.x, frame.local.y, frame.local.z));
+            out.append(String.format(Locale.ROOT, "%.2f,%.4f,%.4f,%.3f,%.4f,%.4f,%.4f,%.1f\n", (frame.time - frames.get(0).time) / 1e6, frame.x, frame.yaw, frame.clock, frame.local.x, frame.local.y, frame.local.z, frame.look));
         }
         try {
             java.nio.file.Files.writeString(mc.runDirectory.toPath().resolve("walk " + name + ".csv"), out);

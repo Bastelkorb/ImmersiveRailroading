@@ -329,6 +329,7 @@ public class ClientScenario implements ClientModInitializer {
             shot("guest_drives");
         });
 
+        step("sees new track", () -> waitFor("track", 30, () -> client(() -> World.get(mc.level).getBlockEntity(new Vec3i(45, Site.GRASS + 1, 12), TileRailBase.class) != null)));
         if (client(() -> mc.level.players().stream().anyMatch(player -> player.getScoreboardName().equals("Watcher")))) {
             step("sees passenger walk", () -> {
                 waitFor("passenger", 60, () -> client(() -> passenger() != null));
@@ -351,7 +352,6 @@ public class ClientScenario implements ClientModInitializer {
             });
         }
 
-        step("sees new track", () -> waitFor("track", 30, () -> client(() -> World.get(mc.level).getBlockEntity(new Vec3i(45, Site.GRASS + 1, 12), TileRailBase.class) != null)));
         sleep(3000);
         leaveWorld();
     }

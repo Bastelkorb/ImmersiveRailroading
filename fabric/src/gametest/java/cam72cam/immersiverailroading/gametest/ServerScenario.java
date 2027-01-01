@@ -61,6 +61,12 @@ public class ServerScenario implements DedicatedServerModInitializer {
     private void play(Path saved) throws Exception {
         LOGGER.info("SCENARIO waiting for players");
         waitFor("two players", 240, () -> player("Driver") != null && player("Watcher") != null);
+        // The stock needs loaded chunks around it
+        call(() -> {
+            put("Driver", 60, Site.GRASS + 2, -40, 0, 0);
+            return null;
+        });
+        Thread.sleep(8000);
         LocomotiveDiesel loco = call(() -> {
             Config.ConfigBalance.FuelRequired = false;
             Site.setTime(server.overworld(), 6000);
@@ -99,11 +105,16 @@ public class ServerScenario implements DedicatedServerModInitializer {
         });
         double start = loco.getPosition().x;
         waitFor("driver in the cab", 60, () -> loco.getPassengerCount() == 1);
+        for (int i = 0; i < 8; i++) {
+            Thread.sleep(500);
+            LOGGER.info("SCENARIO locomotive on: {}, throttle {}, reverser {}, brakes {} {} {}, emergency {}, at {}", loco.isTurnedOn(), loco.getThrottle(), loco.getReverser(),
+                    loco.getBrakePressure(), loco.getIndependentBrake(), loco.getHandBrake(), loco.getEmergency(), loco.getPosition().x);
+        }
         waitFor("movement", 60, () -> loco.getPosition().x - start > 10);
         LOGGER.info("SCENARIO driven from {} to {}", start, loco.getPosition().x);
         call(() -> {
             site("Watcher").track(40, 12, s -> s.length = 20);
-            put("Watcher", 48, Site.GRASS + 5, -18, 0, 10);
+            put("Watcher", coach.getPosition().x, coach.getPosition().y + 1, coach.getPosition().z, 0, 10);
             return null;
         });
         call(() -> {
@@ -113,8 +124,10 @@ public class ServerScenario implements DedicatedServerModInitializer {
             return null;
         });
         waitFor("players leave", 180, () -> server.getPlayerCount() == 0);
+        // The seat goes away some ticks later
+        waitFor("empty seats", 10, () -> loco.getPassengerCount() == 0);
         call(() -> {
-            check(loco.internal.isAlive() && loco.getPassengerCount() == 0, "Locomotive is gone or still has a passenger");
+            check(loco.internal.isAlive() && loco.getPassengerCount() == 0, "Locomotive is gone or still has a passenger at " + loco.getPosition() + ": " + loco.getPassengerCount());
             loco.setThrottle(0);
             loco.setTrainBrake(1);
             server.overworld().setChunkForced(loco.getBlockPosition().internal().getX() >> 4, 0, true);
