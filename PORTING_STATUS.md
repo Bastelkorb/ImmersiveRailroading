@@ -64,11 +64,11 @@ Stand: 01.01.2027. Dieser Abschnitt hält fest, welche Abnahmekriterien der Stab
 
 | Kriterium | Stand | Nachweis |
 |---|---|---|
-| Kein Zurücksetzen beim Stehen und Laufen im fahrenden Zug | Im Spiel getestet | `WalkScenario`, Bild für Bild gemessen. Vor dem Umbau des Bodensystems in allen 13 Versionen, danach bisher in 1.21.1 und 26.3 |
+| Kein Zurücksetzen beim Stehen und Laufen im fahrenden Zug | Im Spiel getestet | `WalkScenario`, Bild für Bild gemessen. In allen 13 Versionen, auch nach dem Umbau des Bodensystems |
 | Kein Sprung bei Aussetzern des Servers (1,5 s) | Im Spiel getestet | `WalkScenario`, „lag of the server“ |
 | Steigung und Kurve | Im Spiel getestet | `WalkScenario`, „hill and curve“ |
 | Offene Türen sind frei, geschlossene halten auf | Im Spiel getestet | `StockTests.openDoorsAreFree` für alle Fahrzeuge, `WalkScenario`, „closed doors“ |
-| Wechsel zwischen gekuppelten Wagen, im Stand und in der Fahrt, hin und zurück | Im Spiel getestet | `WalkScenario`, „next car“ und „through the moving train“, in 1.21.1 und 26.3 |
+| Wechsel zwischen gekuppelten Wagen, im Stand und in der Fahrt, hin und zurück | Im Spiel getestet | `WalkScenario`, „next car“ und „through the moving train“, in allen 13 Versionen |
 | Eigenständiger Server mit zwei Spielern | Im Spiel getestet | `runFinishedServer`, `runGuestTest`, `runWatcherTest` in 1.21.1 und 26.3, vor dem Umbau des Bodensystems (26.3) und danach (1.21.1) |
 | FLOOR, CEIL, `clamp`, `invert`, `toggle` | Build erfolgreich | Rechentests, Anzeige im Spiel über `runClientTest` |
 | Bremsweg, lange Züge, Handbremse am Hang | Im Spiel getestet | `PhysicsTests` in allen 13 Versionen |
@@ -266,6 +266,6 @@ Letztes Ergebnis am 31.12.2026: alle 45 Spieltests und alle Durchläufe ohne Feh
 
 ## Nächste Schritte
 
-1. Bodensystem in allen Versionen messen, Glas und die Fehler aus dem Vergleich mit Forge zusammenführen, siehe [`TASKS.md`](TASKS.md)
+1. Glas und die Fehler aus dem Vergleich mit Forge zusammenführen, siehe [`TASKS.md`](TASKS.md)
 2. Eigenständigen Server in den Versionen außer 1.21.1 und 26.3 testen
 3. Shader mit Iris nach den letzten Änderungen am Zeichnen erneut testen

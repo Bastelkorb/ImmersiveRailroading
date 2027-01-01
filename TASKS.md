@@ -19,7 +19,7 @@ Pfade: `spiel/` steht für `fabric/common/src/main/java/cam72cam/immersiverailro
 | T-01 | Bodensystem zurück auf das NavMesh der Forge-Version, dazu Türen, Wagenwechsel und Bewegung im fahrenden Zug | Hauptsitzung, Zweig `fabric/multiversion` | – |
 | T-02 | Glas und durchscheinende Teile | Zweig `fabric/transparent-parts` | – |
 
-**T-01:** `spiel/entity/EntityRidableRollingStock.java`, `spiel/registry/EntityRollingStockDefinition.java`, `spiel/util/floor/`. Die Bewegung im fahrenden Zug ist laut Auftrag in allen 13 Versionen mit `WalkScenario` geprüft. Der Umbau ist fertig und besteht `WalkScenario` in 1.21.1 und 26.3, die übrigen Versionen müssen noch wiederholt werden.
+**T-01:** `spiel/entity/EntityRidableRollingStock.java`, `spiel/registry/EntityRollingStockDefinition.java`, `spiel/util/floor/`. Die Bewegung im fahrenden Zug ist laut Auftrag in allen 13 Versionen mit `WalkScenario` geprüft. Der Umbau ist fertig und besteht `WalkScenario` in allen 13 Versionen (01.01.2027).
 
 **T-02:** Betrifft das Rendering der Modelle in `spiel/model/` und `fabric/src/main/java/cam72cam/mod/render/`. T-22 und T-23 bauen darauf auf.
 
