@@ -1,4 +1,4 @@
 {
   "comment": "Legacy JSON wrapper",
-  "import": "immersiverailroading:gui/steam.caml"
+  "import": "immersiverailroading:gui/default/steam.caml"
 }

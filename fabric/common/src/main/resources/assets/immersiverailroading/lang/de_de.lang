@@ -176,7 +176,6 @@ immersiverailroading:plate.boiler=Kesselplatte
 track.immersiverailroading:class.straight=Gerade
 track.immersiverailroading:class.crossing=Kreuzung
 track.immersiverailroading:class.slope=Steigung
-track.immersiverailroading:class.turn=Kurve
 track.immersiverailroading:class.turn_v2=Bogen
 track.immersiverailroading:class.turn=Bogen (alt)
 track.immersiverailroading:class.cubicparabola=Übergangsbogen
