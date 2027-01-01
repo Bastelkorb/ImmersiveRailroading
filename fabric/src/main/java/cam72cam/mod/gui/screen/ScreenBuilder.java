@@ -134,6 +134,11 @@ public class ScreenBuilder extends Screen implements IScreenBuilder {
             btn.onUpdate();
         }
 
+        //? if >=1.20.5 && <1.21.11 {
+        // Minecraft would draw it together with the buttons, and so on top of everything the screen draws
+        super.renderBackground(graphics, mouseX, mouseY, partialTicks);
+        graphics.flush();
+        //?}
         screen.draw(this, new RenderState(graphics.pose()).depth_test(true).stage(RenderContext.Stage.GUI));
 
         // draw buttons
@@ -146,6 +151,13 @@ public class ScreenBuilder extends Screen implements IScreenBuilder {
 
         GUIHelpers.runDelayed(mouseX, mouseY);
     }
+
+    //? if >=1.20.5 && <1.21.11 {
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+        // Is already there, see render
+    }
+    //?}
 
     //? if >=1.20.5 {
     @Override

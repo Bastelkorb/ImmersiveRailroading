@@ -212,6 +212,7 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 | 1.17.1 bis 1.21.4 | Schotter in der Vorschau als ganzer Block oder gar nicht gezeichnet | behoben |
 | 1.17.1 bis 1.21.4 | Rote Sperrmarkierung der Vorschau schien durch Blöcke | behoben |
 | 1.17.1 bis 1.19.4 | Vorschau im Gleistauscher winzig in der Ecke | behoben, in 1.19.4 im Spiel bestätigt |
+| 1.21.1, 1.21.4 | Dunkler Hintergrund des Spiels lag über Schrift und Vorschau unserer Menüs | behoben, in 1.21.1 im Spiel bestätigt |
 | alle, auch das Original | Länge von Kurventeilen bis zu 10 % zu kurz, dadurch Neigung und Versatz geteilter Kurven verschoben | behoben, Unit-Test |
 
 ## Tests ausführen

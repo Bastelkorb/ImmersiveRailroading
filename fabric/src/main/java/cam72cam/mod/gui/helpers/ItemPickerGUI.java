@@ -81,11 +81,8 @@ public class ItemPickerGUI {
         /*public void render(int mouseX, int mouseY, float partialTicks) {
             GuiGraphics graphics = GuiGraphics.current();
         *///?}
-            //? if >=1.21.11 {
-            /*// The background is already there
-            *///?} else if >=1.20.2 {
-            this.renderBackground(graphics, mouseX, mouseY, partialTicks);
-            //?} else {
+            // Minecraft draws the background itself since 1.20.2
+            //? if <1.20.2 {
             /*this.renderBackground(graphics);
             *///?}
             /*? if >=26.4 {*//*super.extractRenderState(graphics)*//*?} else {*/super.render(graphics, mouseX, mouseY, partialTicks)/*?}*/;
