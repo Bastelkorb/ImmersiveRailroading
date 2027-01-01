@@ -113,6 +113,10 @@ public class ClientScenario implements ClientModInitializer {
                     createWorld();
                     new WalkScenario(this, stock).run();
                 }
+                case "glass" -> {
+                    createWorld();
+                    new GlassScenario(this, stock).run();
+                }
                 case "hill" -> {
                     createWorld();
                     WalkScenario hill = new WalkScenario(this, stock);
