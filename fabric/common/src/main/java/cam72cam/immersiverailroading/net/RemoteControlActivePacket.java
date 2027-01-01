@@ -2,6 +2,7 @@ package cam72cam.immersiverailroading.net;
 
 import java.util.UUID;
 
+import cam72cam.immersiverailroading.library.Permissions;
 import cam72cam.immersiverailroading.remote_control.WirelessRemoteControlServer;
 import cam72cam.mod.entity.Player;
 import cam72cam.mod.net.Packet;
@@ -22,7 +23,9 @@ public class RemoteControlActivePacket extends Packet {
 	@Override
 	protected void handle() {
 		Player player = getPlayer();
-		WirelessRemoteControlServer.setActive(player.getUUID(), loco);
+		// Keeps the locomotive loaded and sends its state
+		boolean allowed = PacketChecks.isRemoteControlling(player, loco) && player.hasPermission(Permissions.LOCOMOTIVE_CONTROL);
+		WirelessRemoteControlServer.setActive(player.getUUID(), allowed ? loco : null);
 	}
 
 }

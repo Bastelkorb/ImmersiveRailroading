@@ -31,12 +31,6 @@ Pfade: `spiel/` steht für `fabric/common/src/main/java/cam72cam/immersiverailro
 - **Dateien:** `spiel/registry/EntityRollingStockDefinition.java` (Zeile 521), `res/rolling_stock/default/base.caml`.
 - **Zu tun:** Empfehlung: Verhalten von `master` übernehmen, damit vorhandene Pakete gleich klingen, und die Beschreibung berichtigen.
 
-### T-40 Übrige Netzwerkpakete prüfen
-- **Art:** anders. `master` prüft diese Pakete ebenso wenig.
-- **Problem:** Bei der Arbeit an T-03 aufgefallen, nicht im Spiel nachgestellt. Auf dem Server fehlen Abfragen von Recht oder Entfernung oder der Schutz vor leeren Werten.
-- **Dateien:** `ControlChangePacket` in `spiel/gui/overlay/GuiBuilder.java` (dort steht „TODO permissions!“), `DragPacket` in `spiel/entity/ClientPartDragging.java`, `PaintBrushPacket` in `spiel/items/ItemPaintBrush.java`, `spiel/net/ItemRailUpdatePacket.java`, `ItemTrackExchangerUpdatePacket.java`, `MultiblockSelectCraftPacket.java`.
-- **Zu tun:** Wie bei T-03 mit `spiel/net/PacketChecks.java` prüfen, Tests mit `PacketCalls`.
-
 ### T-41 Verknüpfte und zugweite Textfelder speichern
 - **Art:** anders, Textfelder gibt es in `master` nicht.
 - **Problem:** Ist ein Textfeld auf „Global“ gestellt oder mit anderen verknüpft, ändert nur der Client die übrigen Felder. Der Server speichert allein das bearbeitete. Nach dem Neuladen stehen in den anderen vermutlich wieder die alten Texte (nach dem Code, nicht nachgestellt).
@@ -114,7 +108,7 @@ Die genannten Tests sind in allen 13 Versionen bestanden.
 
 | Nr. | Aufgabe | Ergebnis | Nachweis |
 |---|---|---|---|
-| T-03 | Netzwerkpakete auf dem Server prüfen | `AugmentPacket`, `AugmentFilterChangePacket` und `TextFieldPacket` verlangen das Recht, höchstens 16 Blöcke Abstand und gültige Daten. Ein Skript muss der Server kennen, von einem Textfeld lässt sich nur ändern, was das Menü anbietet. Tasten ohne Fahrzeug werden übergangen, unlesbare Pakete verworfen. Übrige Pakete: T-40, T-41 | `AugmentTests.scriptPacketIsChecked`, `AugmentTests.filterPacketIsChecked`, `FeatureTests.textFieldPacketIsChecked`, `FeatureTests.keyPacketWithoutVehicleIsIgnored` |
+| T-03 | Netzwerkpakete auf dem Server prüfen | `AugmentPacket`, `AugmentFilterChangePacket` und `TextFieldPacket` verlangen das Recht, höchstens 16 Blöcke Abstand und gültige Daten. Ein Skript muss der Server kennen, von einem Textfeld lässt sich nur ändern, was das Menü anbietet. Tasten ohne Fahrzeug werden übergangen, unlesbare Pakete verworfen. Übrige Pakete: T-40 | `AugmentTests.scriptPacketIsChecked`, `AugmentTests.filterPacketIsChecked`, `FeatureTests.textFieldPacketIsChecked`, `FeatureTests.keyPacketWithoutVehicleIsIgnored` |
 | T-39 | Lua-Skripte können Programme starten | `require` kennt nur noch die eigenen Module des Skripts und die geladenen Bibliotheken. `os` enthält überall nur die Zeitfunktionen, `dofile`, `loadfile`, `package.loadlib` und `package.searchpath` fehlen | `FeatureTests.scriptsCanNotLeaveTheGame`, Unit-Test `LuaContextTest` |
 | T-04 | `IR.setPerformance` rechnet falsch | Watt und PS setzen dieselbe Leistung, der letzte Wert gilt. Zugkraft geht als `traction` (Newton) und `tractive_effort_lbf`, Lesen und Schreiben kennen dieselben Namen | `FeatureTests.scriptsSetPerformance` |
 | T-05 | Dampfloks verbrauchen zu viel Dampf | `LocomotiveSteam.SPECIAL_SLOTS` gilt für Verbrauch, Feuer, Nachschub aus dem Tender und Rauchfarbe | `FeatureTests.steamUseFitsTheFirebox` |
@@ -122,6 +116,7 @@ Die genannten Tests sind in allen 13 Versionen bestanden.
 | T-07 | Anzeige der direkten Bremse bei Wagen | Wagen mit beiden Bremsen zeigen links die Handbremse (orange), rechts die direkte Bremse, in der Mitte den Bremszylinder. Wagen nur mit Handbremse sehen aus wie bisher (`hand_brake.caml`) | `FeatureTests.overlayShowsTheBrakesOfCars`, Bilder aus dem Client in 1.21.1. Verstellen mit der Maus ungeprüft (T-21) |
 | T-09 | Gleise mit Bett schmelzen ständig „Schnee“ | Grenze `getMinSnowLayers()` aus `master` übernommen. Betrifft nur Welten, in denen `snowMeltRate` nicht 0 ist | `TrackTests.onlySnowAboveTheBedMelts` |
 | T-11 | Alte Einstellung der Bremse übernehmen | `Instant Brake Pressure=true` wird als `Brake Mode=INSTANT` gelesen, wenn `Brake Mode` in der Datei fehlt | Unit-Test `ConfigFileTest` |
+| T-40 | Übrige Netzwerkpakete prüfen | Hebel, Anzeigen, Lackieren, Blaupause, Gleistauscher, Plattenwalze, Tasten und Sitzplatz prüfen Recht, Abstand und leere Werte, Gegenstände müssen in der Hand sein. Die Plattenwalze stellt nur noch her, was ihr Menü anbietet, vorher jeden Gegenstand. Die Funkfernsteuerung geht weiter aus jeder Entfernung, aber nur mit dem verknüpften Gerät in der Hand | `PacketTests.overlayPacketIsChecked`, `leverPacketIsChecked`, `seatPacketIsChecked`, `paintPacketIsChecked`, `itemPacketsAreChecked`, `machinePacketIsChecked`, `remoteControlNeedsItsItem` |
 
 ## Blockiert oder nicht relevant
 

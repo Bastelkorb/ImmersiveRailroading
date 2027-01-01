@@ -160,7 +160,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
 |---|---|---|---|---|---|
 | Mehrspieler, eigener Server | `net/` | gleich, `mod/net` | Im Spiel getestet | `ClientScenario` (guest drives, sees movement), `ServerScenario` | – |
-| Prüfung der Pakete auf dem Server | `gui/AugmentFilterGUI.java`, `net/KeyPressPacket.java`, ebenfalls lückenhaft | `tile/TileRailBase.java`, `textfield/library/TextFieldPacket.java`, `gui/RailAugmentGUI.java` | Teilweise portiert | Gleise, Textfelder und Tasten geprüft: `AugmentTests.scriptPacketIsChecked`, `AugmentTests.filterPacketIsChecked`, `FeatureTests.textFieldPacketIsChecked`, `FeatureTests.keyPacketWithoutVehicleIsIgnored`. Andere Pakete sind noch offen | T-40 |
+| Prüfung der Pakete auf dem Server | `gui/AugmentFilterGUI.java`, `net/KeyPressPacket.java`, ebenfalls lückenhaft | `tile/TileRailBase.java`, `textfield/library/TextFieldPacket.java`, `gui/RailAugmentGUI.java` | Im Spiel getestet | `AugmentTests.scriptPacketIsChecked`, `AugmentTests.filterPacketIsChecked`, `FeatureTests.textFieldPacketIsChecked`, `FeatureTests.keyPacketWithoutVehicleIsIgnored`, `PacketTests` | – |
 | Einstellungen | `Config*.java` | gleich, mehr Werte, `mod/config/` | Build erfolgreich | Nur das Menü: `ClientScenario` (other screens) | T-25 |
 | Rechte | `library/Permissions.java` | gleich, alle Abfragen aus `master` vorhanden | Build erfolgreich | – | T-25 |
 | Befehle `reload`, `debug`, `cargoFill` | `IRCommand.java` | gleich | Build erfolgreich | – (der Schritt „reload“ im `ClientScenario` lädt nur die Welt neu) | T-25 |

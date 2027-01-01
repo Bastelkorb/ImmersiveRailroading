@@ -1,5 +1,6 @@
 package cam72cam.immersiverailroading.library;
 
+import cam72cam.immersiverailroading.util.MathUtil;
 import cam72cam.mod.text.TextUtil;
 
 import java.util.Locale;
@@ -28,5 +29,9 @@ public enum PlateType {
 				return 1;
 		}
 		return 0;
+	}
+
+	public int platesPerBlock(Gauge gauge) {
+		return MathUtil.clamp((int) Math.floor(platesPerBlock() / gauge.scale()), 1, 64);
 	}
 }
