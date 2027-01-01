@@ -88,12 +88,20 @@ public class Entity {
         return 0f;
     }
 
+    /**
+     * Between the last and this tick. The game has a method for it, but the order of its arguments has changed in
+     * 1.21.11 and it takes them either way.
+     */
+    static float between(float last, float current, float partialTicks) {
+        return last + (current - last) * Math.max(0, Math.min(1, partialTicks));
+    }
+
     public float getRotationYaw(float partialTicks) {
-        return (float) Mth.clampedLerp(internal.yRotO, internal.getYRot(), partialTicks);
+        return between(internal.yRotO, internal.getYRot(), partialTicks);
     }
 
     public float getRotationPitch(float partialTicks) {
-        return (float) Mth.clampedLerp(internal.xRotO, internal.getXRot(), partialTicks);
+        return between(internal.xRotO, internal.getXRot(), partialTicks);
     }
 
     /**

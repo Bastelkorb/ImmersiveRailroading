@@ -2,7 +2,6 @@ package cam72cam.mod.entity;
 
 import cam72cam.mod.entity.sync.EntitySync;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.util.Mth;
 
 import java.util.List;
 
@@ -97,7 +96,7 @@ public class CustomEntity extends Entity {
 
     @Override
     public float getRotationRoll(float partialTicks) {
-        return (float) Mth.clampedLerp(getPrevRotationRoll(), getRotationRoll(), partialTicks);
+        return between(getPrevRotationRoll(), getRotationRoll(), partialTicks);
     }
 
     @Override

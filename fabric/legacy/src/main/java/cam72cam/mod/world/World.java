@@ -440,8 +440,10 @@ public class World {
 
         sampleSize = Math.min(sampleSize, ttl.length);
         double ttus = 0;
+        // A ring buffer, the last finished tick is the one before the current
+        int last = internal.getServer().getTicks() - 1;
         for (int i = 0; i < sampleSize; i++) {
-            ttus += ttl[ttl.length - 1 - i] / (double) sampleSize;
+            ttus += ttl[Math.floorMod(last - i, ttl.length)] / (double) sampleSize;
         }
 
         if (ttus == 0) {

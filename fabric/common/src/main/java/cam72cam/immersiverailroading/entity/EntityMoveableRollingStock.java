@@ -179,7 +179,7 @@ public abstract class EntityMoveableRollingStock extends EntityRidableRollingSto
                 List<Integer> newIds = newPositions.stream().map(p -> p.tickID).collect(Collectors.toList());
                 positions.removeAll(positions.stream()
                         // old OR far in the future OR to be replaced
-                        .filter(p -> p.tickID < tickID - 30 || p.tickID > tickID + 60 || newIds.contains(p.tickID))
+                        .filter(p -> p.tickID < tickID - 30 || p.tickID > tickID + 100 || newIds.contains(p.tickID))
                         .collect(Collectors.toList())
                 );
             }
