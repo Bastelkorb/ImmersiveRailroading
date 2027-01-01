@@ -575,7 +575,8 @@ public class ModdedEntity extends Entity implements SpawnDataEntity {
     }
 
     public int getPassengerCount() {
-        return seats.size();
+        // Who leaves the game takes the seat along. It stays in the list until this entity ticks again.
+        return (int) seats.stream().filter(Entity::isAlive).count();
     }
 
     /* ICollision NOTE: set width/height if implementing LivingEntity */

@@ -240,6 +240,12 @@ public class SeatEntity extends Entity implements SpawnDataEntity {
                 //TODO Does this have bug on dedicated server?
                 ((ModdedEntity) linked.internal).removeSeat(this);
             }
+            //? if <1.16 {
+            /*else {
+                // The game takes the seat out of the level, but does not mark it. The entity would keep it forever.
+                removed = true;
+            }
+            *///?}
         }
         super.removePassenger(passenger);
     }
