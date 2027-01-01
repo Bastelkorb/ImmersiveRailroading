@@ -82,7 +82,11 @@ public class GuiGraphics {
     }
 
     public void renderItem(ItemStack stack, int x, int y) {
-        Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(/^? if >=1.19.4 {^/pose, /^?}^/stack, x, y);
+        //? if >=1.17 {
+        Matrices.keepModelView(() -> Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(/^? if >=1.19.4 {^/pose, /^?}^/stack, x, y));
+        //?} else {
+        /^Minecraft.getInstance().getItemRenderer().renderAndDecorateItem(stack, x, y);
+        ^///?}
     }
 
     public void renderTooltip(Font font, ItemStack stack, int x, int y) {

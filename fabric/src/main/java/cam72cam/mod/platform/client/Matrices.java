@@ -108,6 +108,20 @@ public final class Matrices {
     }
     //?}
 
+    //? if >=1.17 && <1.20 {
+    /*/^* Some methods of Minecraft start with its own stack, and forget what has been set otherwise ^/
+    public static void keepModelView(Runnable draw) {
+        PoseStack stack = RenderSystem.getModelViewStack();
+        stack.pushPose();
+        set(stack.last().pose(), modelView());
+        try {
+            draw.run();
+        } finally {
+            stack.popPose();
+        }
+    }
+    *///?}
+
     public static Matrix4f pose(PoseStack stack) {
         return /*? if >=1.15 {*/copy(stack.last().pose())/*?} else {*//*stack.pose()*//*?}*/;
     }

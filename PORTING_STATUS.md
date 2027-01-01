@@ -204,10 +204,21 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 - **Rechte-Mods:** über die Fabric Permissions API
 - **Nicht enthalten:** Immersive Engineering und OpenComputers; die Anbindung des Originals wurde nicht übernommen.
 
+## Zuletzt gefundene Fehler
+
+| Versionen | Fehler | Stand |
+|---|---|---|
+| 1.21.11 bis 26.4.1 | `.gitignore` schloss unter Windows die Shader aus, auf GitHub gebaute JARs hatten keine | behoben, `check_jar.py` und `versions.py verify` melden es |
+| 1.17.1 bis 1.21.4 | Schotter in der Vorschau als ganzer Block oder gar nicht gezeichnet | behoben |
+| 1.17.1 bis 1.21.4 | Rote Sperrmarkierung der Vorschau schien durch Blöcke | behoben |
+| 1.17.1 bis 1.19.4 | Vorschau im Gleistauscher winzig in der Ecke | behoben, in 1.19.4 im Spiel bestätigt |
+| alle, auch das Original | Länge von Kurventeilen bis zu 10 % zu kurz, dadurch Neigung und Versatz geteilter Kurven verschoben | behoben, Unit-Test |
+
 ## Tests ausführen
 
 ```
 cd fabric
+gradlew test             # Unit-Tests der Berechnungen, ohne Spiel
 gradlew runGametest      # Spieltests auf einem Server
 gradlew runClientTest    # Durchlauf im Client, Bilder in run/clienttest/screenshots
 gradlew runGalleryTest   # Bilder aller Fahrzeuge, Lackierungen, Gleisstile und Gegenstände in run/gallery/screenshots
@@ -227,7 +238,6 @@ Letztes Ergebnis am 31.12.2026: alle 45 Spieltests und alle Durchläufe ohne Feh
 
 ## Nächste Schritte
 
-1. 1.12.2 mit Legacy Fabric als eigenes Teilprojekt
-2. Ältere Versionen nach den gemeinsamen Änderungen erneut im Spiel testen
-3. Start eines eigenständigen Servers testen
-4. Prüfen, welche Zwischenversionen die vorhandenen JARs mit abdecken
+1. Prüfen, welche Zwischenversionen die vorhandenen JARs mit abdecken (`fabric/compat`)
+2. Start eines eigenständigen Servers und Netzwerkspiel in den Versionen außer 1.21.1 testen
+3. Shader mit Iris nach den letzten Änderungen am Zeichnen erneut testen
