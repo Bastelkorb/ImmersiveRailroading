@@ -355,8 +355,7 @@
         "finished_jar": "passed"
       },
       "known_issues": [
-        "Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: Minecraft 26.3 stürzt auf manchen Grafikkarten beim Laden ab, auch ohne diese Mod",
-        "Mit der verbesserten Transparenz der Grafikeinstellungen werden durchscheinende Teile unserer Modelle deckend gezeichnet"
+        "Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: Minecraft 26.3 stürzt auf manchen Grafikkarten beim Laden ab, auch ohne diese Mod"
       ]
     },
     {
@@ -385,8 +384,7 @@
         "finished_jar": "passed"
       },
       "known_issues": [
-        "Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: wie bei 26.3 kann Minecraft auf manchen Grafikkarten beim Laden abstürzen, auch ohne diese Mod",
-        "Mit der verbesserten Transparenz der Grafikeinstellungen werden durchscheinende Teile unserer Modelle deckend gezeichnet"
+        "Startprogramme ohne die Java-Option -XX:StackShadowPages=32 des offiziellen Launchers: wie bei 26.3 kann Minecraft auf manchen Grafikkarten beim Laden abstürzen, auch ohne diese Mod"
       ]
     }
   ]

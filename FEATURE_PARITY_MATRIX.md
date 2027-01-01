@@ -104,8 +104,8 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
 |---|---|---|---|---|---|
 | Modelle, Texturen, Lackierungen | `model/`, `render/` | gleich, Zeichnen über `mod/render/` | Im Spiel getestet | `ClientScenario` (stock) und Bildergalerie aller 52 Fahrzeuge | – |
-| Glas und durchscheinende Teile | `model/StockModel.java` | gleich | Teilweise portiert | **In Arbeit** (`fabric/transparent-parts`) | T-02 |
-| Durchscheinende Teile ab 26.3 mit verbesserter Transparenz | – | `fabric/src/since26.3/` | Fehlerhaft implementiert | Bekanntes Problem in `SUPPORTED_VERSIONS.md` | T-23 |
+| Glas und durchscheinende Teile | `model/StockModel.java` (Stand f7d91a22, in `master` seit cc332dcb fehlerhaft) | `mod/render/common/TransparentParts.java`, `model/ModelState.java` | Funktional getestet | `GlassScenario` in allen 13 Versionen: außen, innen, schräg, vor Wasser, als Gegenstand | T-22 |
+| Durchscheinende Teile ab 26.3 mit verbesserter Transparenz | – | `mod/render/common/TransparentParts.java` | Funktional getestet | `GlassScenario` in 26.3 und 26.4.1 | – |
 | Räder, Gestänge, Steuerungen, Animationen | `model/part/`, `model/animation/` | gleich | Bereits vorhanden | Codevergleich, Bilder zeigen nur Standbilder | – |
 | Scheinwerfer | `model/part/LightFlare.java` | gleich, Licht über `mod/render/Light.java` | Im Spiel getestet | `ClientScenario` (lights) mit LambDynamicLights | – |
 | Shaderpakete mit Iris | Universal Mod Core | `mod/mixin/feat/iris_pbr` | Build erfolgreich | Nur ohne Shaderpaket gestartet | T-22 |

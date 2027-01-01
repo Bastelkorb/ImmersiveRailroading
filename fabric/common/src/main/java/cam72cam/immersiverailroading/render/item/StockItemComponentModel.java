@@ -3,6 +3,7 @@ package cam72cam.immersiverailroading.render.item;
 import cam72cam.immersiverailroading.ImmersiveRailroading;
 import cam72cam.immersiverailroading.items.ItemRollingStockComponent;
 import cam72cam.immersiverailroading.library.ModelComponentType;
+import cam72cam.immersiverailroading.model.ModelState;
 import cam72cam.immersiverailroading.model.StockModel;
 import cam72cam.immersiverailroading.model.components.ModelComponent;
 import cam72cam.mod.item.ItemStack;
@@ -66,7 +67,7 @@ public class StockItemComponentModel implements ItemRender.IItemModel {
                 .translate(-center.x, -center.y, -center.z);
 
         try (ModelRenderer.Binding vbo = ModelRenderer.getRendererFor(stockModel.model).bind(state)) {
-            vbo.enqueueOpaque(groups);
+            ModelState.enqueue(vbo, groups);
         }
     }
 }

@@ -4,6 +4,8 @@ import cam72cam.mod.model.mesh.Model;
 import cam72cam.mod.model.mesh.ModelGroup;
 import cam72cam.mod.model.mesh.VAOLayout;
 import cam72cam.mod.model.util.VertexBuffer;
+import cam72cam.mod.render.ShaderHelper;
+import cam72cam.mod.render.opengl.RenderContext;
 import cam72cam.mod.render.opengl.RenderState;
 import cam72cam.mod.render.opengl.VBO;
 import cam72cam.mod.util.With;
@@ -73,8 +75,12 @@ public class ModelRenderer extends VBO {
     }
 
     public class Binding extends VBO.Binding {
+        private final RenderState bound;
+        private final TransparentParts.Collector transparent = new TransparentParts.Collector();
+
         protected Binding(RenderState state, boolean wait) {
             super(state, wait);
+            this.bound = state;
         }
 
         /**
@@ -102,12 +108,31 @@ public class ModelRenderer extends VBO {
         }
 
         /**
-         * Enqueue a (set of) transparent part to the batch.
+         * Enqueue a (set of) transparent part to the batch. They are drawn after everything opaque, see {@link TransparentParts}
          * @param groups Group names to draw
-         * @param mod    Temporary render-state modifier applied while drawing
+         * @param mod    Temporary render-state modifier, is applied right away
          */
         public void enqueueTransparent(Collection<String> groups, Consumer<RenderState> mod) {
-            draw(groups, mod);
+            Model model = modelRef.get();
+            if (!isLoaded() || model == null) {
+                return;
+            }
+            if (ShaderHelper.isShadowPass()) {
+                // They cast shadows like everything else
+                enqueueOpaque(groups, mod);
+                return;
+            }
+            RenderState state = bound.clone();
+            mod.accept(state);
+            if (state.getLightmap() == null) {
+                // Is still set for this entity, but no longer once it is time to draw. Both being 1 would mean that it glows.
+                state.lightmap((RenderContext.lastLightX + 1) / 240, (RenderContext.lastLightY + 1) / 240);
+            }
+            List<ModelGroup> parts = new ArrayList<>();
+            for (String name : groups) {
+                parts.add(model.getGroups().get(name));
+            }
+            transparent.add(ModelRenderer.this, state, parts);
         }
 
         /**
@@ -115,14 +140,23 @@ public class ModelRenderer extends VBO {
          * @param groups Group names to draw
          */
         public void enqueueTransparent(Collection<String> groups) {
-            draw(groups);
+            enqueueTransparent(groups, state -> {});
         }
 
         /**
          * Enqueue the entire model as transparent to the batch.
          */
         public void enqueueTransparent() {
-            draw();
+            Model model = modelRef.get();
+            if (model != null) {
+                enqueueTransparent(model.getGroups().keySet());
+            }
+        }
+
+        @Override
+        public void restore() {
+            super.restore();
+            transparent.finish();
         }
 
         /**
@@ -175,6 +209,23 @@ public class ModelRenderer extends VBO {
             }
         }
 
+        private void drawInOrder(List<ModelGroup> groups) {
+            int start = -1;
+            int stop = -1;
+            for (ModelGroup info : groups) {
+                if (info.faceStart != stop) {
+                    if (start != -1) {
+                        GL11.glDrawArrays(GL11.GL_TRIANGLES, start * 3, (stop - start) * 3);
+                    }
+                    start = info.faceStart;
+                }
+                stop = info.faceEnd + 1;
+            }
+            if (start != -1) {
+                GL11.glDrawArrays(GL11.GL_TRIANGLES, start * 3, (stop - start) * 3);
+            }
+        }
+
         /**
          * @deprecated Kept for legacy compatibility, per-batch rendering will be implemented in upcoming UMC versions
          */
@@ -182,6 +233,15 @@ public class ModelRenderer extends VBO {
         @Deprecated
         public void draw() {
             super.draw();
+        }
+    }
+
+    /** Draws the groups one after the other. Has to be given everything that matters, including the textures. */
+    void drawInOrder(RenderState state, List<ModelGroup> groups) {
+        try (With ignored = RenderContext.blended(); cam72cam.mod.render.common.ModelRenderer.Binding binding = new cam72cam.mod.render.common.ModelRenderer.Binding(state, false)) {
+            if (binding.isLoaded()) {
+                binding.drawInOrder(groups);
+            }
         }
     }
 

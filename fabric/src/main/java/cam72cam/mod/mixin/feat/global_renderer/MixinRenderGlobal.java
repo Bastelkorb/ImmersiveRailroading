@@ -2,6 +2,7 @@ package cam72cam.mod.mixin.feat.global_renderer;
 
 import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.render.GlobalRender;
+import cam72cam.mod.render.common.TransparentParts;
 import cam72cam.mod.render.opengl.RenderContext;
 import cam72cam.mod.render.opengl.RenderState;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -35,6 +36,12 @@ public class MixinRenderGlobal {
         GlobalRender.renderGlobalFuncs(new RenderState().translate(-pos.x, -pos.y, -pos.z), partialTicks);
         RenderType.cutoutMipped().clearRenderState();
         com.mojang.blaze3d.platform.Lighting.turnOn();
+        TransparentParts.end(Vec3d.ZERO);
+    }
+
+    @Inject(method = "renderEntities", at = @At("HEAD"))
+    private void beginTransparentParts(CallbackInfo ci) {
+        TransparentParts.begin();
     }
     *///?} else {
     //For GlobalRender
@@ -74,6 +81,34 @@ public class MixinRenderGlobal {
         GlobalRender.renderGlobalFuncs(state.clone(), partialTicks);
         //? if <1.21.11
         RenderType.cutoutMipped().clearRenderState();
+    }
+
+    @Inject(method = "renderLevel", at = @At("HEAD"))
+    private void beginTransparentParts(CallbackInfo ci) {
+        TransparentParts.begin();
+    }
+
+    // Everything that hides something has been drawn, translucent blocks come next
+    //? if >=1.21.11 {
+    /*@Inject(method = /^? if >=26.1 {^//^"lambda$addMainPass$0"^//^?} else {^/"method_62214"/^?}^/,
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;checkPoseStack(Lcom/mojang/blaze3d/vertex/PoseStack;)V", ordinal = /^? if >=26.1 {^//^1^//^?} else {^/2/^?}^/))
+    *///?} else {
+    @Inject(method = /*? if >=1.21.4 {*//*"method_62214"*//*?} else {*/"renderLevel"/*?}*/,
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;endBatch()V", ordinal = 0, shift = At.Shift.AFTER))
+    //?}
+    private void drawTransparentParts(CallbackInfo ci) {
+        //? if <1.17 {
+        /*if (TransparentParts.isWaiting()) {
+            // The last entity may still be missing
+            net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
+            RenderType.cutout().setupRenderState();
+            com.mojang.blaze3d.platform.Lighting.turnBackOn();
+            TransparentParts.end(Vec3d.ZERO);
+            com.mojang.blaze3d.platform.Lighting.turnOff();
+            RenderType.cutout().clearRenderState();
+        }
+        *///?}
+        TransparentParts.end(Vec3d.ZERO);
     }
     //?}
 }

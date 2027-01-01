@@ -1,6 +1,7 @@
 package cam72cam.mod.render.opengl;
 
 import cam72cam.mod.math.Vec3d;
+import cam72cam.mod.render.common.TransparentParts;
 import cam72cam.mod.util.With;
 import org.lwjgl.opengl.GL11;
 
@@ -11,6 +12,13 @@ public class DirectDraw {
     private final List<VertexBuilder> verts = new ArrayList<>();
 
     public void draw(RenderState state) {
+        RenderState later = state.clone();
+        if (!TransparentParts.defer(later, () -> drawNow(later))) {
+            drawNow(state);
+        }
+    }
+
+    private void drawNow(RenderState state) {
         try (With ctx = RenderContext.apply(state)) {
             GL11.glBegin(GL11.GL_QUADS);
             for (VertexBuilder vert : verts) {
