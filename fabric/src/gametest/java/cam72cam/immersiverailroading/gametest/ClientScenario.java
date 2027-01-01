@@ -306,7 +306,8 @@ public class ClientScenario implements ClientModInitializer {
 
     private void guest() throws Exception {
         join();
-        waitFor("locomotive", 180, () -> !guestLocos().isEmpty() && mc.player.distanceTo(guestLocos().getFirst().internal) < 15);
+        // The server also moves the player next to the track while it builds and couples the train, which is too early to get on
+        waitFor("locomotive", 180, () -> !guestLocos().isEmpty() && mc.player.distanceTo(guestLocos().getFirst().internal) < 15 && Math.abs(mc.player.getZ() + 3.5) < 0.5);
         LocomotiveDiesel loco = guestLocos().getFirst();
         sleep(1500);
 
