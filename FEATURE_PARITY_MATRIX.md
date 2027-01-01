@@ -64,9 +64,9 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 |---|---|---|---|---|---|
 | Alle mitgelieferten Fahrzeuge aufstellen | `assets/rolling_stock`, `items/ItemRollingStock.java` | gleich | Im Spiel getestet | `StockTests.allStockCanBePlaced`, `RegistryTests.definitionsAreLoaded` | – |
 | Position, Fracht und Tank speichern | `entity/EntityRollingStock.java`, `Freight.java` | gleich | Im Spiel getestet | `StockTests.survivesSaving`, `FeatureTests.cargoSurvivesSaving` | – |
-| Zusammenbau aus Einzelteilen | `entity/EntityBuildableRollingStock.java` | gleich | Build erfolgreich | – | T-19 |
-| Umlackieren | `items/ItemPaintBrush.java` | gleich, Menü stürzt ohne Fahrzeug nicht mehr ab | Build erfolgreich | Nur das Menü: `ClientScenario` (other screens) | T-19 |
-| Handwagen | `entity/HandCar.java` | gleich | Build erfolgreich | Nur Aufstellen: `StockTests.allStockCanBePlaced` | T-19 |
+| Zusammenbau aus Einzelteilen | `entity/EntityBuildableRollingStock.java` | gleich | Im Spiel getestet | `BuildingTests.stockIsBuiltFromParts`, `stockIsBuiltFromMaterial` | – |
+| Umlackieren | `items/ItemPaintBrush.java` | gleich, Menü stürzt ohne Fahrzeug nicht mehr ab | Im Spiel getestet | `BuildingTests.brushChangesItsMode`, `PacketTests.paintPacketIsChecked`, Menü: `ClientScenario` (other screens) | – |
+| Handwagen | `entity/HandCar.java` | gleich | Im Spiel getestet | `BuildingTests.handCarNeedsAPassenger`, `StockTests.allStockCanBePlaced` | – |
 | Ganze Züge als Gegenstand | nicht in `master` | `items/ItemMultipleUnit.java`, `registry/UnitDefinition.java` | Build erfolgreich | – | T-20 |
 | Fahrzeuge ferngesteuert geladen halten | `remote_control/` | gleich | Build erfolgreich | – | T-21 |
 

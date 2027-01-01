@@ -17,7 +17,8 @@
       "cam72cam.immersiverailroading.gametest.PacketTests",
       "cam72cam.immersiverailroading.gametest.TextFieldTests",
       "cam72cam.immersiverailroading.gametest.MovementTests",
-      "cam72cam.immersiverailroading.gametest.EngineTests"
+      "cam72cam.immersiverailroading.gametest.EngineTests",
+      "cam72cam.immersiverailroading.gametest.BuildingTests"
     ],
     "preLaunch": [ "cam72cam.immersiverailroading.gametest.MixinAudit" ],
     "client": [ "cam72cam.immersiverailroading.gametest.ClientScenario" ],

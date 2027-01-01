@@ -57,7 +57,6 @@ Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: *
 
 | Nr. | Aufgabe | Dateien |
 |---|---|---|
-| T-19 | Fahrzeug aus Einzelteilen bauen, umlackieren, Handwagen fahren | `spiel/entity/EntityBuildableRollingStock.java`, `spiel/items/ItemPaintBrush.java`, `spiel/entity/HandCar.java` |
 | T-20 | Ganze Züge als Gegenstand (`ItemMultipleUnit`). Mitgeliefert ist keiner, der Test braucht eine eigene Definition | `spiel/items/ItemMultipleUnit.java`, `spiel/registry/UnitDefinition.java` |
 | T-21 | Echte Tastendrücke, Hebel mit der Maus, Funkfernsteuerung, Gegenstände in Menüs verschieben | `spiel/entity/ClientPartDragging.java`, `spiel/remote_control/`, `fabric/src/main/java/cam72cam/mod/input/` |
 | T-22 | Iris mit Shaderpaket, Lichter bei Nacht, viele Fahrzeuge gleichzeitig. Nach T-02 | `fabric/src/main/java/cam72cam/mod/mixin/feat/iris_pbr`, `mod/render/Light.java` |
@@ -112,6 +111,7 @@ Die genannten Tests sind in allen 13 Versionen bestanden.
 | T-16 | Diesellok: Verbrauch, Überhitzung, Mehrfachtraktion, Strom | Kein Fehler gefunden. Einen eigenen elektrischen Antrieb gibt es nicht, auch nicht in `master`, nur Strom für die Wagen | `EngineTests.dieselUsesFuel`, `dieselOverheats`, `multipleUnitsFollowTheFirst`, `locomotivePowersTheTrain` |
 | T-17 | Drehscheibe und Schiebebühne mit Fahrzeug, Weichen über Redstone | Kein Fehler gefunden. Drehscheibe und Schiebebühne lassen sich auch in `master` nur mit dem Schraubenschlüssel bewegen, nicht über Redstone | `MovementTests.turntableTurnsStock`, `transferTableMovesStock`, `redstoneSetsSwitches` |
 | T-18 | Flüssigkeit in einen Wagen laden | Kein Fehler gefunden | `MovementTests.waterIsLoaded` |
+| T-19 | Fahrzeug aus Einzelteilen bauen, umlackieren, Handwagen | Aus einer Planke entstanden drei Holzteile, jetzt eines. Derselbe Fehler steckt in `master` | `BuildingTests.stockIsBuiltFromParts`, `stockIsBuiltFromMaterial`, `brushChangesItsMode`, `handCarNeedsAPassenger`, `PacketTests.paintPacketIsChecked` |
 
 ## Blockiert oder nicht relevant
 

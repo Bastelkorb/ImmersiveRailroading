@@ -157,7 +157,7 @@ public class EntityBuildableRollingStock extends EntityRollingStock implements I
 			ItemStack found = player.getInventory().get(i);
 			if (found.is(IRItems.ITEM_ROLLING_STOCK_COMPONENT)) {
 				ItemRollingStockComponent.Data data = new ItemRollingStockComponent.Data(found);
-				if (data.def.equals(this.getDefinition())) {
+				if (this.getDefinition().equals(data.def)) {
 					if ((player.isCreative() || data.gauge == this.gauge) && !data.requiresHammering()) {
 						if (toAdd.contains(data.componentType)) {
 							addComponent(data.componentType);
@@ -220,6 +220,8 @@ public class EntityBuildableRollingStock extends EntityRollingStock implements I
 				}
 				
 				addComponent(type);
+				// One part for each click, the wood has not been counted again
+				return;
 			}
 		}
 		
@@ -395,7 +397,7 @@ public class EntityBuildableRollingStock extends EntityRollingStock implements I
 		}
 
 		if (this.isDead() && shouldDropItems(type, amount)) {
-			if(!Config.ConfigDebug.stockDropInCreativeMode && source.isPlayer() && source.asPlayer().isCreative()){
+			if(!Config.ConfigDebug.stockDropInCreativeMode && source != null && source.isPlayer() && source.asPlayer().isCreative()){
 				return;
 			}
 
@@ -415,8 +417,6 @@ public class EntityBuildableRollingStock extends EntityRollingStock implements I
 					data.gauge = gauge;
 					data.componentType = component;
 					data.write();
-					System.out.println(component);
-					System.out.println(item.getTagCompound());
 					getWorld().dropItem(item, source != null ? source.getBlockPosition() : getBlockPosition());
 				}
 			}
