@@ -17,12 +17,16 @@ import cam72cam.immersiverailroading.multiblock.Multiblock;
 import cam72cam.immersiverailroading.multiblock.MultiblockRegistry;
 import cam72cam.immersiverailroading.multiblock.PlateRollerMultiblock;
 import cam72cam.immersiverailroading.net.KeyPressPacket;
+import cam72cam.immersiverailroading.registry.LocomotiveSteamDefinition;
 import cam72cam.immersiverailroading.textfield.TextFieldConfig;
 import cam72cam.immersiverailroading.textfield.library.RGBA;
 import cam72cam.immersiverailroading.textfield.library.TextFieldPacket;
 import cam72cam.immersiverailroading.tile.TileMultiblock;
 import cam72cam.immersiverailroading.tile.TileRail;
+import cam72cam.immersiverailroading.util.DataBlock;
 import cam72cam.immersiverailroading.util.IRFuzzy;
+import cam72cam.immersiverailroading.util.JSON;
+import cam72cam.immersiverailroading.util.MergedBlocks;
 import cam72cam.mod.entity.Player;
 import cam72cam.mod.fluid.Fluid;
 import cam72cam.mod.fluid.FluidStack;
@@ -37,6 +41,7 @@ import cam72cam.mod.render.cutter.Polygon;
 import cam72cam.mod.render.cutter.PrimitiveAdapter;
 import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.resource.TransferContext;
+import cam72cam.mod.sound.ISound;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 //? if >=1.16 {
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
@@ -53,6 +58,8 @@ import org.luaj.vm2.Globals;
 //? if >=1.17
 import team.reborn.energy.api.EnergyStorage;
 
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -613,5 +620,31 @@ public class FeatureTests implements FabricGameTest {
         loco.setBoilerPressureBar(8);
         loco.onTick();
         return loco.getBoilerPressureBar() * PressureDisplayType.BarToPsi;
+    }
+
+    /** Stock with sounds of its own in "file" does not play the ones of steam locomotives in addition */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void ownSoundsReplaceSteamSounds(GameTestHelper helper) throws Exception {
+        Site site = new Site(helper, 60, 5);
+        site.track(0, 0, s -> s.length = 50);
+        LocomotiveSteam loco = site.stock(IRItems.ITEM_ROLLING_STOCK, "rolling_stock/locomotives/cooke_mogul.json", LocomotiveSteam.class, 25, 0);
+        LocomotiveSteamDefinition plain = loco.getDefinition();
+        Site.check(plain.idle != null && plain.chuff != null && plain.pressure != null && plain.cylinder_drain != null, "Usual sounds are missing");
+
+        DataBlock file = JSON.parse(new ByteArrayInputStream("{\"sounds\": {\"file\": \"immersiverailroading:gametest/sounds.json\"}}".getBytes(StandardCharsets.UTF_8)));
+        LocomotiveSteamDefinition own = new LocomotiveSteamDefinition(plain.defID, new MergedBlocks(DataBlock.load(new Identifier("immersiverailroading", plain.defID)), file));
+        Site.check(own.idle == null && own.chuff == null && own.pressure == null && own.cylinder_drain == null, "Usual sounds are still there");
+        Site.check(own.bell != null, "Bell is gone");
+
+        // What the parts of the model do with a sound that does not exist
+        ISound silent = loco.createSound(own.chuff, false, 40, () -> 1f);
+        silent.setVolume(1);
+        silent.setPitch(1);
+        silent.play(loco.getPosition());
+        silent.setPosition(loco.getPosition());
+        silent.setVelocity(loco.getVelocity());
+        Site.check(!silent.isPlaying(), "Plays nothing");
+        silent.stop();
+        helper.succeed();
     }
 }

@@ -141,7 +141,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
 |---|---|---|---|---|---|
 | Motor, Hupe, Räder | `sound/`, `model/part/PartSound.java` | gleich | Im Spiel getestet | `ClientScenario` (controls), nur das Abspielen | T-26 |
-| Neues Klangsystem bei Dampfloks (#1690) | `registry/LocomotiveSteamDefinition.java` | gleich, Abfrage `hasCustom` fehlt | Fehlerhaft implementiert | Codevergleich | T-06 |
+| Neues Klangsystem bei Dampfloks (#1690) | `registry/LocomotiveSteamDefinition.java` | gleich | Im Spiel getestet | `FeatureTests.ownSoundsReplaceSteamSounds`, nicht angehört | T-26 |
 | Neues Klangsystem bei Dieselloks | `registry/LocomotiveDieselDefinition.java` | gleich | Bereits vorhanden | Codevergleich | T-26 |
 | Dämpfung im Fahrzeug | `registry/EntityRollingStockDefinition.java` | gleich, Wert umgekehrt gedeutet | Fehlerhaft implementiert | Codevergleich | T-08 |
 

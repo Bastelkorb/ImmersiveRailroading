@@ -25,11 +25,6 @@ Pfade: `spiel/` steht für `fabric/common/src/main/java/cam72cam/immersiverailro
 
 ## Priorität 1: Fehler und Sicherheit
 
-### T-06 Alte und neue Klänge der Dampflok gleichzeitig
-- **Art:** direkt, aus `master` 3d09420a (#1690).
-- **Problem:** Hat ein Fahrzeug Klänge nach dem neuen System (`sounds.file`), schaltet die Forge-Version Leerlauf, Auspuff, Druck und Zylinderhähne der alten Art ab. Im Port fehlt diese Abfrage bei Dampfloks, bei Dieselloks ist sie da.
-- **Dateien:** `spiel/registry/LocomotiveSteamDefinition.java` (ab Zeile 76), Vorlage `forge/registry/LocomotiveSteamDefinition.java` (ab Zeile 71). Danach prüfen, dass die Nutzer der Klänge mit `null` umgehen.
-
 ### T-07 Anzeige der direkten Bremse bei Wagen
 - **Art:** anders, die Abweichung stammt aus `lua-steam`.
 - **Problem:** Die Standardanzeige für Wagen zeigt und verstellt nur noch die Handbremse. Acht mitgelieferte Wagen haben zusätzlich eine direkte Bremse (`independent_brake`), die in der Anzeige fehlt.
@@ -139,6 +134,7 @@ Die genannten Tests sind in allen 13 Versionen bestanden.
 | T-39 | Lua-Skripte können Programme starten | `require` kennt nur noch die eigenen Module des Skripts und die geladenen Bibliotheken. `os` enthält überall nur die Zeitfunktionen, `dofile`, `loadfile`, `package.loadlib` und `package.searchpath` fehlen | `FeatureTests.scriptsCanNotLeaveTheGame`, Unit-Test `LuaContextTest` |
 | T-04 | `IR.setPerformance` rechnet falsch | Watt und PS setzen dieselbe Leistung, der letzte Wert gilt. Zugkraft geht als `traction` (Newton) und `tractive_effort_lbf`, Lesen und Schreiben kennen dieselben Namen | `FeatureTests.scriptsSetPerformance` |
 | T-05 | Dampfloks verbrauchen zu viel Dampf | `LocomotiveSteam.SPECIAL_SLOTS` gilt für Verbrauch, Feuer, Nachschub aus dem Tender und Rauchfarbe | `FeatureTests.steamUseFitsTheFirebox` |
+| T-06 | Alte und neue Klänge der Dampflok gleichzeitig | Abfrage aus `master` übernommen. `EntityRollingStock.createSound` gibt ohne Datei einen stummen Klang zurück, sonst wären Zylinder und Überdruckventil abgestürzt | `FeatureTests.ownSoundsReplaceSteamSounds`, angehört wurde nichts (T-26) |
 
 ## Blockiert oder nicht relevant
 
