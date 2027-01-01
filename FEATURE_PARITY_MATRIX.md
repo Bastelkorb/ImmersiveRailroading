@@ -134,7 +134,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Alte Namen der Manometer in Paketen | `library/ModelComponentType.java` | gleich, `BRAKE_PRESSURE_X` wird weiter erkannt | Bereits vorhanden | Codevergleich | – |
 | Tasten | `library/KeyTypes.java` | gleich, Abfrage über `mod/input/Keyboard` | Teilweise portiert | `ClientScenario` (controls) schickt nur die Pakete | T-21 |
 | Hebel mit der Maus | `entity/ClientPartDragging.java` | gleich | Build erfolgreich | – | T-21 |
-| Textfelder und Schreibmaschine | nicht in `master` | `textfield/`, `font/`, `gui/TextFieldGui.java` | Build erfolgreich | – | T-24 |
+| Textfelder und Schreibmaschine | nicht in `master` | `textfield/`, `font/`, `gui/TextFieldGui.java` | Im Spiel getestet | Speichern, Verknüpfen und Kopieren: `TextFieldTests`. Das Menü: T-21 | T-21 |
 
 ## Klang
 

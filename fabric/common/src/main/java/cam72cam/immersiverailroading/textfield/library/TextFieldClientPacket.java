@@ -21,14 +21,12 @@ public class TextFieldClientPacket extends Packet {
 
     @Override
     protected void handle() {
-        if (!(stock instanceof EntityScriptableRollingStock)) {
+        if (!(stock instanceof EntityScriptableRollingStock) || config == null) {
             return;
         }
 
-        EntityScriptableRollingStock scriptableRollingStock = (EntityScriptableRollingStock) stock;
-
         config.markDirty(true);
-
-        scriptableRollingStock.initTextField(config);
+        // The server also sends all fields that depend on this one
+        ((EntityScriptableRollingStock) stock).textFields.put(config.getObject(), config);
     }
 }

@@ -9,8 +9,6 @@ import cam72cam.immersiverailroading.textfield.TextFieldConfig;
 import cam72cam.mod.net.Packet;
 import cam72cam.mod.serialization.TagField;
 
-import java.util.Collections;
-
 public class TextFieldPacket extends Packet {
     @TagField
     private EntityRollingStock stock;
@@ -41,17 +39,19 @@ public class TextFieldPacket extends Packet {
         TextFieldConfig changed = current.withChanges(config, stock);
         if (changed == null) {
             ImmersiveRailroading.warn("Ignoring invalid values for %s of %s", config.getObject(), stock.getDefinitionID());
-            // The client has already changed its own copy
-            new TextFieldClientPacket(stock, current).sendToPlayer(getPlayer());
-            return;
+        } else {
+            // Scripts keep the object
+            current.copyChanges(changed);
+            scriptableStock.rememberUniqueText(current);
+            scriptableStock.initTextField(current);
+            current.markDirty(true);
         }
 
-        if (changed.isUnique()) {
-            stock.getDefinition().inputs.put(stock.getUUID(), Collections.singletonMap(changed.getObject(), changed.getText()));
-        }
-        scriptableStock.textFields.put(changed.getObject(), changed);
-        // Tells everybody around
-        changed.setStock(stock);
-        changed.markDirty(true);
+        // The client has already changed its own copies while the player was typing, also those of other vehicles
+        scriptableStock.mapTrain(scriptableStock, false, car -> {
+            for (TextFieldConfig field : ((EntityScriptableRollingStock) car).textFields.values()) {
+                new TextFieldClientPacket(car, field).sendToPlayer(getPlayer());
+            }
+        });
     }
 }

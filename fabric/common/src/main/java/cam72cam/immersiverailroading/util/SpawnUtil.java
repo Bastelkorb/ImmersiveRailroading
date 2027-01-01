@@ -113,7 +113,7 @@ public class SpawnUtil {
 				((EntityBuildableRollingStock)stock).setComponents(list);
 			}
 
-
+			initTextFields(stock, def);
 			worldIn.spawnEntity(stock);
 		}
 		if (!player.isCreative()) {
@@ -124,6 +124,41 @@ public class SpawnUtil {
 		return ClickResult.ACCEPTED;
 	}
 	
+	/** New vehicles start with the fields of the definition, whose objects must not be used as they are shared by all of them */
+	private static void initTextFields(EntityRollingStock stock, EntityRollingStockDefinition def) {
+		if (!(stock instanceof EntityScriptableRollingStock scriptable)) {
+			return;
+		}
+
+		String number = null;
+		for (TextFieldConfig template : def.textFields.values()) {
+			TextFieldConfig config = new TextFieldConfig(template);
+
+			if (config.getAvailableFonts() != null && !config.getAvailableFonts().isEmpty()) {
+				config.setFont(config.getAvailableFonts().get(0));
+			}
+
+			if (config.isNumberPlate()) {
+				if (number == null) {
+					List<String> numbers = config.getFilterAsList();
+					List<String> free = numbers.stream().filter(s -> !def.inputs.containsValue(Collections.singletonMap(config.getObject(), s))).collect(Collectors.toList());
+					if (free.isEmpty()) {
+						free = numbers;
+					}
+					if (!free.isEmpty()) {
+						number = free.get(new Random().nextInt(free.size()));
+					}
+				}
+				if (number != null) {
+					config.setText(number);
+					def.inputs.put(stock.getUUID(), Collections.singletonMap(config.getObject(), number));
+				}
+			}
+
+			scriptable.initTextField(config);
+		}
+	}
+
 	public static ClickResult placeUnit(Player player, Player.Hand hand, World worldIn, Vec3i pos, UnitDefinition unit) {
 	    ItemMultipleUnit.Data data = new ItemMultipleUnit.Data(player.getHeldItem(hand));
 	    Vec3d spawnPos = new Vec3d(pos);
@@ -216,35 +251,7 @@ public class SpawnUtil {
 					((EntityBuildableRollingStock)stock).setComponents(list);
 				}
 
-				if (stock instanceof EntityScriptableRollingStock && !def.textFields.isEmpty()) {
-					EntityScriptableRollingStock scriptable  = (EntityScriptableRollingStock) stock;
-
-					String number = null;
-
-					for (TextFieldConfig config : def.textFields.values()) {
-
-						config.setStock(stock);
-
-						if (config.getAvailableFonts() != null) {
-							config.setFont(config.getAvailableFonts().get(0));
-						}
-
-
-						if (config.isNumberPlate()) {
-
-							List<String> filter = config.getFilterAsList().stream().filter(s -> !def.inputs.containsValue(Collections.singletonMap(config.getObject(), s))).collect(Collectors.toList());
-							if (number == null) {
-								Random random = new Random();
-								number = filter.get(random.nextInt(filter.size()));
-							}
-
-							config.setText(number);
-							def.inputs.put(stock.getUUID(), Collections.singletonMap(config.getObject(), number));
-						}
-
-						scriptable.initTextField(config);
-					}
-				}
+				initTextFields(stock, def);
 
 				Vec3d length = VecUtil.fromWrongYaw(def.getCouplerPosition(isFlipped ? CouplerType.BACK : CouplerType.FRONT, stock.gauge), originalRot);
 

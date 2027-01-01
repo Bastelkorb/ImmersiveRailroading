@@ -31,12 +31,6 @@ Pfade: `spiel/` steht für `fabric/common/src/main/java/cam72cam/immersiverailro
 - **Dateien:** `spiel/registry/EntityRollingStockDefinition.java` (Zeile 521), `res/rolling_stock/default/base.caml`.
 - **Zu tun:** Empfehlung: Verhalten von `master` übernehmen, damit vorhandene Pakete gleich klingen, und die Beschreibung berichtigen.
 
-### T-41 Verknüpfte und zugweite Textfelder speichern
-- **Art:** anders, Textfelder gibt es in `master` nicht.
-- **Problem:** Ist ein Textfeld auf „Global“ gestellt oder mit anderen verknüpft, ändert nur der Client die übrigen Felder. Der Server speichert allein das bearbeitete. Nach dem Neuladen stehen in den anderen vermutlich wieder die alten Texte (nach dem Code, nicht nachgestellt).
-- **Dateien:** `spiel/textfield/library/TextFieldPacket.java`, `initTextField` in `spiel/entity/EntityScriptableRollingStock.java`.
-- **Zu tun:** Auf dem Server dieselben Felder ändern. Vorher Kopien anlegen, weil sich Fahrzeuge einer Bauart die Felder der Definition teilen.
-
 ## Priorität 2: Abweichungen klären
 
 ### T-10 Fahrphysik mit `master` vergleichen
@@ -117,6 +111,7 @@ Die genannten Tests sind in allen 13 Versionen bestanden.
 | T-09 | Gleise mit Bett schmelzen ständig „Schnee“ | Grenze `getMinSnowLayers()` aus `master` übernommen. Betrifft nur Welten, in denen `snowMeltRate` nicht 0 ist | `TrackTests.onlySnowAboveTheBedMelts` |
 | T-11 | Alte Einstellung der Bremse übernehmen | `Instant Brake Pressure=true` wird als `Brake Mode=INSTANT` gelesen, wenn `Brake Mode` in der Datei fehlt | Unit-Test `ConfigFileTest` |
 | T-40 | Übrige Netzwerkpakete prüfen | Hebel, Anzeigen, Lackieren, Blaupause, Gleistauscher, Plattenwalze, Tasten und Sitzplatz prüfen Recht, Abstand und leere Werte, Gegenstände müssen in der Hand sein. Die Plattenwalze stellt nur noch her, was ihr Menü anbietet, vorher jeden Gegenstand. Die Funkfernsteuerung geht weiter aus jeder Entfernung, aber nur mit dem verknüpften Gerät in der Hand | `PacketTests.overlayPacketIsChecked`, `leverPacketIsChecked`, `seatPacketIsChecked`, `paintPacketIsChecked`, `itemPacketsAreChecked`, `machinePacketIsChecked`, `remoteControlNeedsItsItem` |
+| T-41 | Verknüpfte und zugweite Textfelder speichern | Der Server ändert dieselben Felder wie der Client und speichert sie. Jedes Fahrzeug hat eigene Kopien. Einzeln aufgestellte Fahrzeuge bekamen die Felder ihrer Bauart gar nicht, jetzt schon. Die Liste schon vergebener Nummern (`def.inputs`) gilt nur bis zum Neustart | `TextFieldTests.linkedFieldsAreStored`, `globalFieldsAreStoredInTheTrain`, `everyVehicleHasItsOwnText` |
 
 ## Blockiert oder nicht relevant
 
