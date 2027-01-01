@@ -1,0 +1,153 @@
+package cam72cam.mod.gui.helpers;
+
+import cam72cam.mod.gui.screen.TextField;
+import cam72cam.mod.item.ItemStack;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.TooltipContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.util.collection.DefaultedList;
+import net.minecraft.util.math.Vec3i;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
+
+/** GUI that presents a standard item chooser */
+public class ItemPickerGUI {
+    private final ItemPickerScreen screen;
+    public ItemStack choosenItem;
+    private DefaultedList<ItemStack> items;
+    private final Consumer<ItemStack> onExit;
+
+    /** Construct with a list of all available items and an exit (chosen or null) handler */
+    public ItemPickerGUI(List<ItemStack> items, Consumer<ItemStack> onExit) {
+        this.items = DefaultedList.of();
+        this.items.addAll(items);
+        this.onExit = onExit;
+        this.screen = new ItemPickerScreen();
+    }
+
+    /** Update items displayed */
+    public void setItems(List<ItemStack> items) {
+        this.items = DefaultedList.of();
+        this.items.addAll(items);
+        screen.init();
+    }
+
+    /** Has at least one option to choose */
+    public boolean hasOptions() {
+        return this.items.size() != 0;
+    }
+
+    /** Show this UI as the current screen */
+    public void show() {
+        if (this.items.size() == 1) {
+            onExit.accept(this.items.get(0));
+            return;
+        }
+        MinecraftClient.getInstance().setScreen(screen);
+    }
+
+    /** Internal screen that actually renders and chooses the items */
+    private class ItemPickerScreen extends Screen {
+        private TextFieldWidget search;
+        private final List<Vec3i> buttonCoordList = new ArrayList<>();
+        private GuiScrollBar scrollBar;
+
+        @Override
+        public void render(int mouseX, int mouseY, float partialTicks) {
+            this.renderBackground();
+            super.render(mouseX, mouseY, partialTicks);
+
+            search.render();
+
+            for (ButtonWidget button : this.buttons) {
+                if (button instanceof GuiScrollBar) continue;
+                if (scrollBar != null) {
+                    button.y = buttonCoordList.get(button.id).getY() - (int) Math.floor(scrollBar.getValue() * 32);
+                }
+                if (((ItemButton) button).isMouseOver(mouseX, mouseY)) {
+                    this.renderTooltip(((ItemButton) button).stack.internal, mouseX, mouseY);
+                }
+            }
+        }
+
+        @Override
+        public boolean shouldPauseGame() {
+            return false;
+        }
+
+        @Override
+        public void init() {
+            if (width == 0 || height == 0) {
+                return;
+            }
+            int startX = this.width / 16;
+            int startY = Math.max(this.height / 8, 40);
+
+            int stacksX = this.width * 7 / 8 / 32;
+            int stacksY = this.height * 7 / 8 / 32;
+            if (search == null) {
+                this.search = new TextFieldWidget(-1, MinecraftClient.getInstance().textRenderer, width / 2 - 100, 20, 200, 20);
+            } else {
+                this.search.x = width / 2 - 100;
+                this.search.height = 20;
+            }
+            this.search.setFocused(true);
+            this.buttons.clear();
+            this.buttonCoordList.clear();
+            String[] searchParts = this.search.getText().toLowerCase(Locale.ROOT).split(" ");
+            List<ItemStack> filteredItems = ItemPickerGUI.this.items.stream()
+                    .filter(stack -> Arrays.stream(searchParts).allMatch(searchText ->
+                            stack.getDisplayName().toLowerCase(Locale.ROOT).contains(searchText) ||
+                            stack.internal.getTooltip(null, TooltipContext.TooltipType.NORMAL).stream()
+                                    .anyMatch(tip -> tip.toLowerCase(Locale.ROOT).contains(searchText))
+                    )).collect(Collectors.toList());
+            startX += Math.max(0, (stacksX - filteredItems.size()) / 2) * 32;
+            int i;
+            for (i = 0; i < filteredItems.size(); i++) {
+                int col = i % stacksX;
+                int row = i / stacksX;
+                this.buttons.add(new ItemButton(i, filteredItems.get(i), startX + col * 32, startY + row * 32));
+                this.buttonCoordList.add(new Vec3i(startX + col * 32, startY + row * 32, 0));
+            }
+            int rows = i / stacksX + 2;
+            if (stacksY < rows) {
+                this.scrollBar = new GuiScrollBar(this.width - 30, 4, 20, this.height - 8, 0.0, rows - stacksY, 0.0);
+                this.buttons.add(this.scrollBar);
+            }
+        }
+
+        @Override
+        public void buttonClicked(ButtonWidget button) {
+            for (ButtonWidget itemButton : this.buttons) {
+                if (itemButton == button && !(button instanceof GuiScrollBar)) {
+                    choosenItem = ((ItemButton) button).stack;
+                    onExit.accept(choosenItem);
+                    break;
+                }
+            }
+        }
+
+        @Override
+        protected void keyPressed(char typedChar, int keyCode) {
+            if (keyCode == 1) {
+                onExit.accept(null);
+            }
+            if (search.keyPressed(typedChar, keyCode)) {
+                init();
+            }
+        }
+
+        @Override
+        protected void mouseClicked(int mouseX, int mouseY, int mouseButton) {
+            super.mouseClicked(mouseX, mouseY, mouseButton);
+            search.method_920(mouseX, mouseY, mouseButton);
+        }
+    }
+}

@@ -25,7 +25,6 @@ jobs:
           sparse-checkout: |
             fabric/tools
             fabric/gradle
-            fabric/legacy/gradle
       - run: python3 fabric/tools/versions.py verify
       - run: python3 fabric/tools/versions.py ci | jq .
       - name: Newer releases

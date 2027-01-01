@@ -10,7 +10,8 @@ import java.util.zip.*;
 public class ClientOnly {
     /** These are only ever loaded or called on the client */
     static final List<String> CLIENT_PARTS = List.of("cam72cam/mod/render/", "cam72cam/mod/gui/", "cam72cam/mod/platform/client/", "cam72cam/mod/mixin/",
-            "cam72cam/mod/input/Keyboard", "cam72cam/mod/event/ClientEvents", "cam72cam/mod/ModCore$ClientProxy");
+            "cam72cam/mod/input/Keyboard", "cam72cam/mod/event/ClientEvents", "cam72cam/mod/ModCore$ClientProxy",
+            "cam72cam/mod/MinecraftClient", "cam72cam/mod/net/ClientPackets", "cam72cam/mod/resource/Data$ClientProxy");
 
     static final Map<String, String[]> supers = new HashMap<>();
     static final Map<String, Boolean> members = new HashMap<>();
@@ -61,7 +62,7 @@ public class ClientOnly {
             String name;
             public void visit(int v, int ac, String n, String s, String sup, String[] itf) { name = n; }
             public MethodVisitor visitMethod(int ac, String n, String d, String s, String[] e) {
-                if (clientClasses.contains(name) || CLIENT_PARTS.stream().anyMatch(name::startsWith) || Boolean.TRUE.equals(members.get(name + "." + n + d))) return null;
+                if (n.equals("clientEvent") || clientClasses.contains(name) || CLIENT_PARTS.stream().anyMatch(name::startsWith) || Boolean.TRUE.equals(members.get(name + "." + n + d))) return null;
                 String from = name.substring(name.lastIndexOf('/') + 1) + "." + n;
                 return new MethodVisitor(Opcodes.ASM9) {
                     void ref(String o, String m) {

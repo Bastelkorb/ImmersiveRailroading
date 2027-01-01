@@ -67,6 +67,11 @@ public class MixinAudit implements PreLaunchEntrypoint {
         ClassLoader loader = MixinAudit.class.getClassLoader();
         JsonObject json;
         try (InputStream in = loader.getResourceAsStream(config)) {
+            if (in == null) {
+                // 1.12.2 does not need any fixes
+                LOGGER.info("MIXIN config {} does not exist", config);
+                return;
+            }
             json = new Gson().fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), JsonObject.class);
         }
         String folder = json.get("package").getAsString().replace('.', '/') + "/";

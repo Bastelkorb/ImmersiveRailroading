@@ -4,7 +4,7 @@ name: Test Fabric client
 on:
   push:
     branches: ['fabric/**']
-    paths: ['fabric/src/**', 'fabric/common/**', 'fabric/version-matrix.json', '.github/workflows/test-fabric.yml']
+    paths: ['fabric/src/**', 'fabric/common/**', 'fabric/legacy/**', 'fabric/version-matrix.json', '.github/workflows/test-fabric.yml']
   workflow_dispatch:
     inputs:
       versions:
@@ -75,8 +75,7 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       MC: ${{ matrix.minecraft }}
-      PROJECT_DIR: ${{ matrix.project == 'legacy' && 'fabric/legacy' || 'fabric' }}
-      SELECT: ${{ matrix.project == 'legacy' && ' ' || format('-Pmc={0}', matrix.minecraft) }}
+      SELECT: ${{ matrix.project == 'legacy' && '-p legacy' || format('-Pmc={0}', matrix.minecraft) }}
       TASK: ${{ matrix.project == 'legacy' && ':' || format(':{0}:', matrix.minecraft) }}
       LIBGL_ALWAYS_SOFTWARE: '1'
       ALSOFT_DRIVERS: 'null'
@@ -93,7 +92,7 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libopenal1
       # Thousands of small files, the server refuses some of them every now and then
       - name: Assets
-        working-directory: ${{ env.PROJECT_DIR }}
+        working-directory: fabric
         run: |
           chmod +x gradlew
           for wait in 30 60 120; do
@@ -105,14 +104,14 @@ jobs:
       - name: Client scenario
         id: client
         if: matrix.java != 8
-        working-directory: ${{ env.PROJECT_DIR }}
+        working-directory: fabric
         run: |
           chmod +x gradlew
           xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew "${TASK}runClientTest" $SELECT --stacktrace 2>&1 | tee "$RUNNER_TEMP/client.log"
       # The same with the JAR that players get, on the Java version of the game
       - name: Finished JAR
         id: finished
-        working-directory: ${{ env.PROJECT_DIR }}
+        working-directory: fabric
         run: |
           chmod +x gradlew
           xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew "${TASK}runFinishedJar" $SELECT --stacktrace 2>&1 | tee "$RUNNER_TEMP/finished.log"

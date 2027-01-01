@@ -89,7 +89,7 @@ jobs:
     env:
       MC: ${{ matrix.minecraft }}
       PROJECT_DIR: ${{ matrix.project == 'legacy' && 'fabric/legacy' || 'fabric' }}
-      SELECT: ${{ matrix.project == 'legacy' && ' ' || format('-Pmc={0}', matrix.minecraft) }}
+      SELECT: ${{ matrix.project == 'legacy' && '-p legacy' || format('-Pmc={0}', matrix.minecraft) }}
       TASK: ${{ matrix.project == 'legacy' && ':' || format(':{0}:', matrix.minecraft) }}
     steps:
       - uses: actions/checkout@v7
@@ -105,7 +105,7 @@ jobs:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
       - name: Build
         id: build
-        working-directory: ${{ env.PROJECT_DIR }}
+        working-directory: fabric
         run: |
           chmod +x gradlew
           ./gradlew "${TASK}collectJar" $SELECT --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
@@ -114,7 +114,7 @@ jobs:
         run: python3 fabric/tools/check_jar.py "$PROJECT_DIR/build/libs/ImmersiveRailroading-Fabric-$MC.jar" "$MC" "${{ matrix.java }}" | tee "$RUNNER_TEMP/check.log"
       - name: Game tests
         id: tests
-        working-directory: ${{ env.PROJECT_DIR }}
+        working-directory: fabric
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           ALSOFT_DRIVERS: 'null'

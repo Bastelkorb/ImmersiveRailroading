@@ -11,6 +11,16 @@ public final class Matrices {
     private Matrices() {
     }
 
+    /** Matrices of JOML are given column by column */
+    public static Matrix4f toJoml(util.Matrix4 m) {
+        return new Matrix4f(
+                (float) m.m00, (float) m.m10, (float) m.m20, (float) m.m30,
+                (float) m.m01, (float) m.m11, (float) m.m21, (float) m.m31,
+                (float) m.m02, (float) m.m12, (float) m.m22, (float) m.m32,
+                (float) m.m03, (float) m.m13, (float) m.m23, (float) m.m33
+        );
+    }
+
     //? if >=1.19.3 {
     /** What the drawing methods of Minecraft take */
     public static Matrix4f identity() {

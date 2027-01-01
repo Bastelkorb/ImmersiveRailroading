@@ -1,0 +1,43 @@
+{
+  "required": true,
+  "package": "cam72cam.mod.mixin.fabric",
+  "minVersion": "0.8.5",
+  "compatibilityLevel": "JAVA_21",
+  "mixinextras": {
+    "minVersion": "0.4.0"
+  },
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "MixinArmorSlot",
+    "MixinChunk",
+    "MixinEntityTracker",
+    "MixinEntityType",
+    "MixinHopperBlockEntity",
+    "MixinMinecraftServer",
+    "MixinServerChunkProvider",
+    "MixinServerPlayerInteractionManager",
+    "MixinServerWorld",
+    "MixinTrackedEntityInstance",
+    "MixinWorld",
+    "SlotAccessor"
+  ],
+  "client": [
+    "MixinBakedModelManager",
+    "MixinBlockDustParticle",
+    "MixinBlockEntityRenderDispatcher",
+    "MixinBlockRenderManager",
+    "MixinButtonWidget",
+    "MixinClientPlayNetworkHandler",
+    "MixinClientWorld",
+    "MixinDebugHud",
+    "MixinGLX",
+    "MixinGameRenderer",
+    "MixinItemRenderer",
+    "MixinLivingEntityRenderer",
+    "MixinMinecraftClient",
+    "MixinScreen",
+    "MixinSpriteAtlasTexture"
+  ]
+}

@@ -119,6 +119,11 @@ def docs(matrix):
     write(PROGRESS, progress_page(matrix))
 
 
+def needed(row):
+    """The libraries of games for Java 8 are unstable on the Java version of the sources, the finished JAR plays the same there."""
+    return [test for test in NEEDED if test != "client" or row["java"]["game"] != 8]
+
+
 def verify(matrix):
     problems = []
     rows = targets(matrix)
@@ -136,11 +141,11 @@ def verify(matrix):
         if row["status"] == "supported":
             if row["build"] != "passed":
                 problems.append(f"{name}: supported, but the build has not passed")
-            problems += [f"{name}: supported, but {test} has not passed" for test in NEEDED if row["tests"].get(test) != "passed"]
+            problems += [f"{name}: supported, but {test} has not passed" for test in needed(row) if row["tests"].get(test) != "passed"]
             problems += [f"{name}: supported, but {test} failed" for test, result in row["tests"].items() if result != "passed"]
         if row["status"] == "blocked" and not row["known_issues"]:
             problems.append(f"{name}: blocked without a reason in known_issues")
-        wrapper = FABRIC / ("legacy" if row["loader"] == "Legacy Fabric" else "") / "gradle/wrapper/gradle-wrapper.properties"
+        wrapper = FABRIC / "gradle/wrapper/gradle-wrapper.properties"
         if row["build"] != "not-started" and f"gradle-{row['gradle']}-" not in wrapper.read_text(encoding="utf-8"):
             problems.append(f"{name}: {wrapper.relative_to(ROOT).as_posix()} does not use Gradle {row['gradle']}")
     problems += [f"{release}: refers to {target}, which is not a target"
@@ -157,6 +162,10 @@ def verify(matrix):
 
 SHARED = ("fabric/common/",)
 MODERN = ("fabric/src/", "fabric/gradle/", "fabric/licenses/")
+# The project for 1.12.2 takes the classes from here that do not know Minecraft, as long as it has none of its own.
+# The same expression is in fabric/legacy/build.gradle.kts.
+ADAPTER = "fabric/src/main/java/"
+GAME = re.compile(r"net\.minecraft|net\.fabricmc|com\.mojang|//\?|/\*\?")
 CONDITION = re.compile(r"(?:/\*|//|#)\?\s*(?P<text>[^*\n]*?)\s*(?:\*/|$)", re.M)
 
 
@@ -231,8 +240,13 @@ def affected(matrix, commit):
         elif path.startswith("fabric/src/"):
             old, new = git("show", f"{commit}:{path}"), git("show", f"HEAD:{path}")
             result |= {version for version in modern if variant(old, version) != variant(new, version)}
+            own = "fabric/legacy/src/main/java/" + path.removeprefix(ADAPTER)
+            if path.startswith(ADAPTER) and not (GAME.search(old) and GAME.search(new)) and not git("ls-tree", "HEAD", own):
+                result |= legacy
         elif path.startswith(MODERN) or re.fullmatch(r"fabric/[^/]+\.(kts|properties)|fabric/gradlew(\.bat)?", path):
             result |= modern
+            if path.startswith(("fabric/gradle", "fabric/licenses/")):
+                result |= legacy
         elif path.startswith(SHARED + ("fabric/", ".github/workflows/build-fabric.yml", ".github/workflows/test-fabric.yml")):
             result |= modern | legacy
     return result

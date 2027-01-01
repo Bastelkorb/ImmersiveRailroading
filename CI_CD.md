@@ -42,8 +42,9 @@ Eine fehlgeschlagene Version bricht die anderen nicht ab. Versionen mit `"build"
 - `fabric/src`: nur die Versionen, für die sich nach Auswertung der Stonecutter-Bedingungen etwas ändert. Eine Änderung in einem Block `//? if <1.20 {` baut also nur die Versionen vor 1.20
 - `fabric/versions/<Version>/src`: nur diese Version
 - `fabric/legacy`: nur 1.12.2
+- Dateien unter `fabric/src/main/java`, die kein Minecraft kennen: auch 1.12.2, sofern `fabric/legacy` keine eigene Fassung hat
 - `version-matrix.json`: nur Ziele, deren Einstellungen anders sind; Status und Testergebnisse zählen nicht
-- Gradle-Dateien: alle Ziele ab 1.14.4
+- Gradle-Dateien: alle Ziele ab 1.14.4, der Gradle-Wrapper und die Lizenzen auch 1.12.2
 - Dokumentation: nichts
 
 ### Prüfung der JAR
@@ -84,8 +85,23 @@ python tools/check_jar.py build/libs/ImmersiveRailroading-Fabric-1.20.1.jar 1.20
 gradlew :1.20.1:runGametest -Pmc=1.20.1
 gradlew :1.20.1:runClientTest -Pmc=1.20.1
 gradlew :1.20.1:runFinishedJar -Pmc=1.20.1
-gradlew :1.20.1:runFinishedJar -Pmc=1.20.1
 ```
+
+Für 1.12.2 heißt es statt `:1.20.1:` und `-Pmc=1.20.1` einfach `-p legacy`:
+
+```
+gradlew -p legacy :collectJar
+python tools/check_jar.py legacy/build/libs/ImmersiveRailroading-Fabric-1.12.2.jar 1.12.2 8
+gradlew -p legacy :runGametest
+gradlew -p legacy :runFinishedJar
+```
+
+## Besonderheiten von 1.12.2
+
+- Das Projekt übersetzt `fabric/common` und alle Klassen aus `fabric/src/main/java`, in denen Minecraft nicht vorkommt. Alles Übrige steht unter `fabric/legacy/src/main/java`, mit den Namen von Legacy Yarn statt denen von Mojang.
+- Die fertige JAR läuft auf Java 8. Loader und Legacy Fabric API verlangen nichts Neueres.
+- `runGametest` und `runFinishedJar` spielen mit der fertigen JAR. Einen Durchlauf aus dem Quellcode (`runClientTest`) gibt es nicht.
+- Legacy Fabric meldet das Entladen einer Welt bei jedem Speichern. Darauf darf sich nichts verlassen, `UMCFabric` räumt deshalb erst auf, wenn der Server steht.
 
 ## Besonderheiten vor 1.17
 

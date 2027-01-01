@@ -88,7 +88,7 @@ class BakedScaledModel implements BakedModel {
     }
 
     private List<BakedQuad> transformQuads(List<BakedQuad> quads) {
-        Matrix4f mat = transform.convertToMoj();
+        Matrix4f mat = cam72cam.mod.platform.client.Matrices.toJoml(transform);
         Matrix3f normalMat = mat.normal(new Matrix3f());
         List<BakedQuad> result = new ArrayList<>(quads.size());
         for (BakedQuad quad : quads) {

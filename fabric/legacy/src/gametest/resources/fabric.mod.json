@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "immersiverailroading-gametest",
+  "version": "1.0.0",
+  "name": "Immersive Railroading game tests",
+  "license": "LGPL-2.1",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "cam72cam.immersiverailroading.gametest.RegistryTests",
+      "cam72cam.immersiverailroading.gametest.TrackTests",
+      "cam72cam.immersiverailroading.gametest.StockTests",
+      "cam72cam.immersiverailroading.gametest.FeatureTests",
+      "cam72cam.immersiverailroading.gametest.AugmentTests",
+      "cam72cam.immersiverailroading.gametest.ProductionTests"
+    ],
+    "preLaunch": [ "cam72cam.immersiverailroading.gametest.MixinAudit" ],
+    "client": [ "cam72cam.immersiverailroading.gametest.ClientScenario" ],
+    "server": [ "cam72cam.immersiverailroading.gametest.ServerScenario" ]
+  },
+  "depends": { "immersiverailroading": "*" }
+}

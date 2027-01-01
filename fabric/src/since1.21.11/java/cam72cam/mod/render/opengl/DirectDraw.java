@@ -60,7 +60,7 @@ public class DirectDraw {
         if (textured && state.texture.getTexView() == null) {
             return;
         }
-        Matrix4f pose = state.model_view().copy().transpose().convertToMoj();
+        Matrix4f pose = cam72cam.mod.platform.client.Matrices.toJoml(state.model_view());
         float[] color = state.color != null ? state.color.clone() : new float[]{1, 1, 1, 1};
         float minX = Float.POSITIVE_INFINITY, minY = Float.POSITIVE_INFINITY, maxX = Float.NEGATIVE_INFINITY, maxY = Float.NEGATIVE_INFINITY;
         for (VertexBuilder vert : verts) {

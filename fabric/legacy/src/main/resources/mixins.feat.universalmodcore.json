@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "package": "cam72cam.mod.mixin.feat",
+  "minVersion": "0.8.5",
+  "compatibilityLevel": "JAVA_21",
+  "mixinextras": {
+    "minVersion": "0.4.0"
+  },
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "large_entity_collision.MixinVanillaWorld",
+    "server_only_ticker.MixinWorld"
+  ],
+  "client": [
+    "global_renderer.MixinRenderGlobal"
+  ]
+}

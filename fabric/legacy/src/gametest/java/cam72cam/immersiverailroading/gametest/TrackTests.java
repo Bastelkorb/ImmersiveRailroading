@@ -1,0 +1,112 @@
+package cam72cam.immersiverailroading.gametest;
+
+import cam72cam.immersiverailroading.library.TrackItems;
+import cam72cam.immersiverailroading.tile.TileRail;
+import cam72cam.immersiverailroading.tile.TileRailBase;
+import cam72cam.mod.math.Vec3i;
+import cam72cam.mod.item.ItemStack;
+import cam72cam.immersiverailroading.gametest.framework.FabricGameTest;
+import cam72cam.immersiverailroading.gametest.framework.GameTest;
+import cam72cam.immersiverailroading.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.item.Items;
+import net.minecraft.block.entity.BlockEntity;
+
+/** Building, breaking and saving of all kinds of track */
+public class TrackTests implements FabricGameTest {
+    private static void place(GameTestHelper helper, TrackItems type, int length, int minimum) {
+        Site site = new Site(helper, 45, 45);
+        site.track(0, 0, s -> {
+            s.type = type;
+            s.length = length;
+            if (type != TrackItems.CROSSING) {
+                s.railBedFill = new ItemStack(new net.minecraft.item.ItemStack(net.minecraft.block.Blocks.DIRT));
+            }
+        });
+        int count = site.countRails(-10, 45, -45, 45);
+        Site.check(count >= minimum, type.name() + ": only " + count + " rail blocks");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void straight(GameTestHelper helper) {
+        place(helper, TrackItems.STRAIGHT, 20, 60);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void crossing(GameTestHelper helper) {
+        place(helper, TrackItems.CROSSING, 3, 9);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void slope(GameTestHelper helper) {
+        place(helper, TrackItems.SLOPE, 20, 60);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void turn(GameTestHelper helper) {
+        place(helper, TrackItems.TURN, 20, 60);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void turnV2(GameTestHelper helper) {
+        place(helper, TrackItems.TURN_V2, 20, 60);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void cubicParabola(GameTestHelper helper) {
+        place(helper, TrackItems.CUBICPARABOLA, 20, 10);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void switches(GameTestHelper helper) {
+        place(helper, TrackItems.SWITCH, 20, 80);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void turntable(GameTestHelper helper) {
+        place(helper, TrackItems.TURNTABLE, 10, 200);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void transferTable(GameTestHelper helper) {
+        place(helper, TrackItems.TRANSFERTABLE, 10, 20);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void custom(GameTestHelper helper) {
+        place(helper, TrackItems.CUSTOM, 20, 10);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void breaksCompletely(GameTestHelper helper) {
+        Site site = new Site(helper, 30, 5);
+        site.track(0, 0, s -> s.length = 15);
+        Site.check(site.rail(7, 1, 0) != null, "No rail");
+        Site.check(site.player.interactionManager.method_10766(site.ground.add(7, 1, 0)), "Not broken");
+        helper.succeedWhen(() -> {
+            int count = site.countRails(-10, 30, -5, 5);
+            Site.check(count == 0, count + " rail blocks are left");
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void survivesSaving(GameTestHelper helper) {
+        Site site = new Site(helper, 30, 5);
+        site.track(0, 0, s -> s.length = 15);
+        TileRailBase any = site.rail(7, 1, 0);
+        Site.check(any != null, "No rail");
+        TileRail parent = any instanceof TileRail rail ? rail : any.getParentTile();
+
+        BlockEntity internal = parent.internal;
+        NbtCompound data = internal.toNbt(new NbtCompound());
+        BlockEntity loaded = BlockEntity.create(site.level, data);
+        Site.check(loaded != null, "Not loaded");
+        site.level.setBlockEntity(internal.getPos(), loaded);
+
+        TileRail again = site.world.getBlockEntity(new Vec3i(internal.getPos()), TileRail.class);
+        Site.check(again != null && again != parent, "Has not been replaced");
+        Site.check(again.info.settings.length == 15 && again.info.uniqueID.equals(parent.info.uniqueID), "Differs: " + again.info.uniqueID);
+        helper.succeed();
+    }
+}

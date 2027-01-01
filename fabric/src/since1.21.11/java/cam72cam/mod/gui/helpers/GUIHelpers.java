@@ -173,7 +173,7 @@ public class GUIHelpers {
     }
 
     private static Matrix3x2f transform(Matrix4 matrix) {
-        return Matrices.flat(Matrices.modelView().mul(matrix.copy().transpose().convertToMoj()));
+        return Matrices.flat(Matrices.modelView().mul(Matrices.toJoml(matrix)));
     }
 
     /** Gat a string's internal width for further use */

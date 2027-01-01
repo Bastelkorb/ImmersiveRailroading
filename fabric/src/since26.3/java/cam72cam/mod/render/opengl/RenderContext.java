@@ -261,14 +261,14 @@ public class RenderContext {
                 restore.add(() -> view = null);
             }
             restore.add(() -> Matrices.setModelView(oldModelView));
-            Matrices.setModelView(state.model_view.copy().transpose().convertToMoj());
+            Matrices.setModelView(Matrices.toJoml(state.model_view));
         }
 
         // All that is collected by the game shares its projection
         if (state.projection != null && Batches.collector() == null) {
             RenderSystem.backupProjectionMatrix();
             ProjectionMatrixBuffer projection = new ProjectionMatrixBuffer("UMC projection");
-            RenderSystem.setProjectionMatrix(projection.getBuffer(state.projection.copy().transpose().convertToMoj()), RenderSystem.getProjectionType());
+            RenderSystem.setProjectionMatrix(projection.getBuffer(Matrices.toJoml(state.projection)), RenderSystem.getProjectionType());
             restore.add(() -> {
                 RenderSystem.restoreProjectionMatrix();
                 projection.close();

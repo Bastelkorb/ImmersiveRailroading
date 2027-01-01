@@ -57,14 +57,14 @@ public class RenderContext {
         if (state.model_view != null) {
             Matrix4f oldModelView = Matrices.modelView();
             restore.add(() -> Matrices.setModelView(oldModelView));
-            Matrix4f target = state.model_view.copy().transpose().convertToMoj();
+            Matrix4f target = Matrices.toJoml(state.model_view);
             Matrices.setModelView(target);
         }
 
         if (state.projection != null) {
             Matrix4f oldProjection = Matrices.projection();
             restore.add(() -> Matrices.setProjection(oldProjection));
-            Matrix4f target = state.projection.copy().transpose().convertToMoj();
+            Matrix4f target = Matrices.toJoml(state.projection);
             Matrices.setProjection(target);
         }
 
@@ -201,8 +201,7 @@ public class RenderContext {
         }
 
         if (state.stage == Stage.ITEM_SPRITE_TEX) {
-            Matrix4f matrix4 = new Matrix4().rotate(Math.toRadians(90), 0, 1, 0).convertToMoj();
-//            Lighting.setupLevel(matrix4.convertToMoj());
+            Matrix4f matrix4 = Matrices.toJoml(new Matrix4().rotate(Math.toRadians(-90), 0, 1, 0));
             Matrices.setShaderLights(matrix4);
         }
 
