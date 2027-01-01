@@ -4,6 +4,7 @@ import cam72cam.immersiverailroading.ConfigGraphics;
 import cam72cam.immersiverailroading.ImmersiveRailroading;
 import cam72cam.immersiverailroading.items.ItemRollingStock;
 import cam72cam.immersiverailroading.library.Gauge;
+import cam72cam.immersiverailroading.model.ModelState;
 import cam72cam.immersiverailroading.model.StockModel;
 import cam72cam.immersiverailroading.registry.EntityRollingStockDefinition;
 import cam72cam.mod.item.ItemStack;
@@ -39,7 +40,7 @@ public class StockItemModel implements ItemRender.ISpriteItemModel {
 				.scale(scale, scale, scale);
 		ModelConfig cfg = new ModelConfig().variant(data.texture);
 		try (ModelRenderer.Binding vbo = ModelRenderer.getRendererFor(data.def.getModel().model).bind(cfg, state)) {
-			vbo.enqueueTransparent(data.def.itemGroups);
+			ModelState.enqueue(vbo, data.def.itemGroups);
 		}
 	}
 
@@ -81,7 +82,7 @@ public class StockItemModel implements ItemRender.ISpriteItemModel {
 			Model model = def.getModel().model;
 			try (ModelRenderer.Binding vbo =
 						 ModelRenderer.getRendererFor(model).bind(cfg, state, true)) {
-				vbo.enqueueTransparent(def.itemGroups);
+				ModelState.enqueue(vbo, def.itemGroups);
 			}
 			model.free();
 		});

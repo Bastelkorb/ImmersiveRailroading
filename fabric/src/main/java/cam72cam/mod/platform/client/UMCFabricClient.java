@@ -58,11 +58,14 @@ public class UMCFabricClient implements ClientModInitializer {
         });
         //? if >=26.3 {
         /^// MixinRenderGlobal does this in older versions
+        net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents.END_EXTRACTION.register(context -> cam72cam.mod.render.common.TransparentParts.begin());
         WorldRenderEvents.COLLECT_SUBMITS.register(context -> Batches.submit(context.submitNodeCollector(), context.matrices(), pose -> {
             float partialTicks = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
             cam72cam.mod.math.Vec3d camera = cam72cam.mod.render.GlobalRender.getCameraPos(partialTicks);
             cam72cam.mod.render.GlobalRender.renderGlobalFuncs(
                     new cam72cam.mod.render.opengl.RenderState(pose).translate(-camera.x, -camera.y, -camera.z), partialTicks);
+            // Nothing else is added to the world after this
+            cam72cam.mod.render.common.TransparentParts.end(cam72cam.mod.math.Vec3d.ZERO);
         }));
         ^///?}
         *///?} else if >=1.16 {

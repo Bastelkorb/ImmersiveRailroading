@@ -1,6 +1,7 @@
 package cam72cam.mod.render.opengl;
 
 import cam72cam.mod.gui.helpers.GUIHelpers;
+import cam72cam.mod.math.Vec3d;
 import cam72cam.mod.render.ShaderHelper;
 import cam72cam.mod.util.With;
 import com.mojang.blaze3d.platform.GLX;
@@ -28,6 +29,26 @@ public class RenderContext {
     private static IntBuffer fourIntBuffer;
 
     private RenderContext() {
+    }
+
+    /** Glass may be almost invisible, which the game would leave out */
+    public static With blended() {
+        int function = GL11.glGetInteger(GL11.GL_ALPHA_TEST_FUNC);
+        float reference = GL11.glGetFloat(GL11.GL_ALPHA_TEST_REF);
+        GL11.glAlphaFunc(GL11.GL_GREATER, 1 / 255f);
+        return () -> GL11.glAlphaFunc(function, reference);
+    }
+
+    /** Where the camera is, as seen by what the game draws in the world. That is not the player in third person. */
+    public static Vec3d camera() {
+        FloatBuffer view = GlAllocationUtils.allocateFloatBuffer(16);
+        GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, view);
+        // It only turns and moves, so turning back is the same as transposing
+        double x = view.get(12), y = view.get(13), z = view.get(14);
+        return new Vec3d(
+                -(view.get(0) * x + view.get(1) * y + view.get(2) * z),
+                -(view.get(4) * x + view.get(5) * y + view.get(6) * z),
+                -(view.get(8) * x + view.get(9) * y + view.get(10) * z));
     }
 
     public static With apply(RenderState state) {

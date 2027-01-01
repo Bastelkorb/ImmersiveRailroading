@@ -1,0 +1,8 @@
+{
+	"name": "Glass Coach",
+	"model": "immersiverailroading:models/rolling_stock/passenger/glass_coach/glass_coach.obj",
+	"properties": { "weight_kg": 20000 },
+	"passenger": { "slots": 8, "center_x": 0, "center_y": 1.1, "length": 11, "width": 2 },
+	"freight": { "slots": 0, "width": 0, "cargo": [] },
+	"trucks": { "front": 4, "rear": -4 }
+}
