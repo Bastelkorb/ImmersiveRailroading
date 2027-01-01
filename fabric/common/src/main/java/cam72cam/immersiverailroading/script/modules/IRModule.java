@@ -51,7 +51,7 @@ public class IRModule implements LuaModule {
 
     @LuaFunction(module = "IR")
     public LuaValue getPaint() {
-        return LuaValue.valueOf(stock.getTexture());
+        return stock.getTexture() != null ? LuaValue.valueOf(stock.getTexture()) : LuaValue.NIL;
     }
 
     @LuaFunction(module = "IR")
@@ -210,7 +210,7 @@ public class IRModule implements LuaModule {
 
     @LuaFunction(module = "IR")
     public LuaValue getTag(LuaValue tag) {
-        return LuaValue.valueOf(stock.tag);
+        return stock.tag != null ? LuaValue.valueOf(stock.tag) : LuaValue.NIL;
     }
     
     @LuaFunction(module = "IR", name = "getTrain")
@@ -234,6 +234,12 @@ public class IRModule implements LuaModule {
         }
 
         return consist;
+    }
+
+    /** Name used by the documentation */
+    @LuaFunction(module = "IR", name = "getTrainConsist")
+    public LuaTable getDocumentedTrainConsist() {
+        return getTrainConsist();
     }
 
     @LuaFunction(module = "IR")
@@ -269,20 +275,24 @@ public class IRModule implements LuaModule {
     }
 
     @LuaFunction(module = "IR")
-    public LuaTable getCoupled(LuaValue type) {
+    public LuaValue getCoupled(LuaValue type) {
         LuaTable table = new LuaTable();
         String sType = type.tojstring();
 
         EntityCoupleableRollingStock rollingStock = stock.getCoupled(EntityCoupleableRollingStock.CouplerType.valueOf(sType.toUpperCase()));
+        if (rollingStock == null) {
+            return LuaValue.NIL;
+        }
         EntityCoupleableRollingStock.CouplerType coupler = stock.getCouplerFor(rollingStock);
         UUID uuid = rollingStock.getUUID();
         String defID = rollingStock.getDefinitionID();
         String tag = rollingStock.tag;
 
-        table.set("coupler", coupler.toString());
+        // Not the translated text
+        table.set("coupler", coupler.name());
         table.set("uuid", uuid.toString());
         table.set("defID", defID);
-        table.set("tag", tag);
+        table.set("tag", tag != null ? LuaValue.valueOf(tag) : LuaValue.NIL);
         return table;
     }
 

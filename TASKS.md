@@ -51,6 +51,12 @@ Pfade: `spiel/` steht für `fabric/common/src/main/java/cam72cam/immersiverailro
 - **Dateien:** `spiel/entity/LocomotiveSteam.java`, `fabric/lua-api/`.
 - **Zu tun:** In `fabric/lua-api/README.md` deutlich beschreiben oder nach `master` ändern. Dann brechen Skripte für `lua-steam`.
 
+### T-43 Ereignis `onKeyPress` bei Loks
+- **Art:** anders, das Ereignis gibt es in `master` nicht.
+- **Problem:** Skripte einer Lok erfahren nur von Tasten, mit denen die Lok selbst nichts anfängt. Regler, Richtungswender, Bremse, Glocke und Horn kommen nicht an, weil `Locomotive.handleKeyPress` sie vorher verarbeitet. Bei Wagen kommen sie an. In `lua-steam` ist es genauso, das Ereignis fehlt in `fabric/lua-api`.
+- **Dateien:** `spiel/entity/Locomotive.java`, `handleKeyPress` in `spiel/entity/EntityScriptableRollingStock.java`.
+- **Zu tun:** Entscheiden, ob Skripte alle Tasten erfahren sollen, und das Ereignis beschreiben.
+
 ## Priorität 3: Nachweis im Spiel fehlt
 
 Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: **Test**.
@@ -60,7 +66,6 @@ Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: *
 | T-21 | Echte Tastendrücke, Hebel mit der Maus, Funkfernsteuerung, Gegenstände in Menüs verschieben | `spiel/entity/ClientPartDragging.java`, `spiel/remote_control/`, `fabric/src/main/java/cam72cam/mod/input/` |
 | T-22 | Iris mit Shaderpaket, Lichter bei Nacht, viele Fahrzeuge gleichzeitig. Nach T-02 | `fabric/src/main/java/cam72cam/mod/mixin/feat/iris_pbr`, `mod/render/Light.java` |
 | T-23 | Ab 26.3 mit „verbesserter Transparenz“ werden durchscheinende Teile deckend gezeichnet. Art: Adapter. Nach T-02 | `fabric/src/since26.3/` |
-| T-24 | Lua: Textfelder, eigene Klänge, Ereignisse, Zugriff auf die Welt | `spiel/script/`, `spiel/textfield/`, `tests/FeatureTests.java` |
 | T-25 | Einstellungen und Rechte: Wirkung und Verbote prüfen. Mit T-03 | `spiel/Config*.java`, `spiel/library/Permissions.java` |
 | T-26 | Klang, Lautstärke und Entfernung anhören. Nach T-06 und T-08 | `spiel/sound/`, `fabric/src/main/java/cam72cam/mod/sound/` |
 | T-27 | Ereignisse an Computer von CC:Tweaked | `fabric/src/main/java/cam72cam/immersiverailroading/thirdparty/ComputerCraft.java` |
@@ -112,6 +117,7 @@ Die genannten Tests sind in allen 13 Versionen bestanden.
 | T-18 | Flüssigkeit in einen Wagen laden | Kein Fehler gefunden | `MovementTests.waterIsLoaded` |
 | T-19 | Fahrzeug aus Einzelteilen bauen, umlackieren, Handwagen | Aus einer Planke entstanden drei Holzteile, jetzt eines. Derselbe Fehler steckt in `master` | `BuildingTests.stockIsBuiltFromParts`, `stockIsBuiltFromMaterial`, `brushChangesItsMode`, `handCarNeedsAPassenger`, `PacketTests.paintPacketIsChecked` |
 | T-20 | Ganze Züge als Gegenstand | Reicht das Gleis nicht, wird kein Fahrzeug aufgestellt. Vorher blieb der halbe Zug stehen und der Gegenstand erhalten. Umgedrehte Fahrzeuge standen im Fahrzeug davor. Die Beschreibung eines Zuges, dessen Paket fehlt, stürzt nicht mehr ab | `BuildingTests.unitItemPlacesTheTrain` |
+| T-24 | Lua: Textfelder, Klänge, Ereignisse, Welt | `IR.getCoupled` stürzte ohne Nachbarn ab und gibt jetzt `nil` zurück. Statt `FRONT` oder `BACK` stand dort der übersetzte Text. `play()` startete eigene Klänge nicht. `IR.getTrainConsist` stand nur in der Beschreibung. Offen: T-43 | `ScriptTests.scriptsWriteTexts`, `scriptsPlaySounds` (nicht angehört, T-26), `scriptsReceiveEvents`, `scriptsRunEachTick`, `scriptsReadTheWorld` |
 
 ## Blockiert oder nicht relevant
 

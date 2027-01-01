@@ -90,7 +90,7 @@ function IR.couplerEngaged(position, engaged) end
 
 --- Returns information about the stock coupled at the given end.
 ---@param type IR.Position Which end of the stock.
----@return table<string, IR.CoupledInfo>
+---@return table<string, IR.CoupledInfo>|nil # `nil` if there is none.
 function IR.getCoupled(type) end
 
 --- Returns the consist this stock belongs to.
