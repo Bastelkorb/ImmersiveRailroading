@@ -78,6 +78,7 @@ public class SoundConfig {
         new SoundPacket(SoundPacket.PacketType.PLAY, this, stock).sendToObserving(stock);
     }
     public void play() {
+        isPlaying = true;
         new SoundPacket(SoundPacket.PacketType.PLAY, this, stock).sendToObserving(stock);
     }
 

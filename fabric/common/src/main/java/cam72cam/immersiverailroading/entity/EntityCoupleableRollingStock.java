@@ -461,6 +461,14 @@ public abstract class EntityCoupleableRollingStock extends EntityMoveableRolling
     }
 
 	@Override
+	public boolean playerCanDrag(Player player, Control<?> control) {
+		if (!super.playerCanDrag(player, control)) {
+			return false;
+		}
+		return control.part.type != ModelComponentType.COUPLER_ENGAGED_X || player.hasPermission(Permissions.COUPLING_HOOK);
+	}
+
+	@Override
 	public boolean hasElectricalPower() {
 		return this.hasElectricalPower && (
 				gotElectricalPowerTick == -1 ||

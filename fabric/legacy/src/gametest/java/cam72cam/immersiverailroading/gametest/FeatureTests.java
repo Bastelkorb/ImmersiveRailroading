@@ -571,7 +571,7 @@ public class FeatureTests implements FabricGameTest {
         Site site = new Site(helper, 60, 5);
         site.track(0, 0, s -> s.length = 50);
         LocomotiveSteam loco = site.stock(IRItems.ITEM_ROLLING_STOCK, "rolling_stock/locomotives/cooke_mogul.json", LocomotiveSteam.class, 25, 0);
-        helper.runAfterDelay(10, () -> {
+        MovementTests.whenTicking(helper, loco, () -> {
             loco.theTank.fill(new FluidStack(Fluid.WATER, 100000), TransferContext.EXECUTE);
             loco.setReverser(1);
             // Other tests that run at the same time switch it off

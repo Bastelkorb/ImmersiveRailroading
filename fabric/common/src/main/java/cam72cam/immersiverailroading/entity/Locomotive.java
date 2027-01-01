@@ -422,9 +422,13 @@ public abstract class Locomotive extends FreightTank{
 			case BELL_CONTROL_X:
 			case WHISTLE_CONTROL_X:
 			case HORN_CONTROL_X:
+			case HORN_LOW_CONTROL_X:
 			case ENGINE_START_X:
 			case SANDING_CONTROL_X:
 			case COMPRESSOR_CONTROL_X:
+			case CYLINDER_DRAIN_CONTROL_X:
+			case TENDER_FEED_CONTROL_X:
+			case EMERGENCY_X:
 				return player.hasPermission(Permissions.LOCOMOTIVE_CONTROL);
 			default:
 				return true;

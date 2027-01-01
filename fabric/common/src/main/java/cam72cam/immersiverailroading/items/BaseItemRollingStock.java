@@ -47,6 +47,10 @@ public abstract class BaseItemRollingStock extends CustomItem {
 
 		if (data.multipleUnit) {
 			UnitDefinition unit = DefinitionManager.getUnit(new ItemMultipleUnit.Data(stack).name);
+			if (unit == null) {
+				player.sendMessage(ChatText.STOCK_INVALID.getMessage());
+				return ClickResult.REJECTED;
+			}
 			return SpawnUtil.placeUnit(player, hand, worldIn, pos, unit);
 		}
 

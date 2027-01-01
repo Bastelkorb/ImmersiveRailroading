@@ -87,7 +87,7 @@ public class UnitDefinition {
                 return DEFAULT;
             }
 
-            String str = val.asString("default").toUpperCase();
+            String str = val.asString("default").toUpperCase(Locale.ROOT);
 
             Direction dir;
             try {

@@ -51,9 +51,12 @@ public class ItemLargeWrench extends CustomItem {
 			if (te != null) {
 				Augment augment = te.getAugment();
 				if (augment != null) {
+					if (!player.hasPermission(Permissions.AUGMENT_TRACK)) {
+						return ClickResult.REJECTED;
+					}
 					te.setAugment(null);
 
-					if(world.isServer && player.hasPermission(Permissions.AUGMENT_TRACK)) {
+					if (world.isServer) {
 						ItemStack stack = new ItemStack(IRItems.ITEM_AUGMENT, 1);
 						ItemRailAugment.Data data = new ItemRailAugment.Data(stack);
 						data.augment = augment;

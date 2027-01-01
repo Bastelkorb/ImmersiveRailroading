@@ -1,5 +1,6 @@
 package cam72cam.immersiverailroading.util;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -113,7 +114,7 @@ public class SpawnUtil {
 				((EntityBuildableRollingStock)stock).setComponents(list);
 			}
 
-
+			initTextFields(stock, def);
 			worldIn.spawnEntity(stock);
 		}
 		if (!player.isCreative()) {
@@ -124,9 +125,46 @@ public class SpawnUtil {
 		return ClickResult.ACCEPTED;
 	}
 	
+	/** New vehicles start with the fields of the definition, whose objects must not be used as they are shared by all of them */
+	private static void initTextFields(EntityRollingStock stock, EntityRollingStockDefinition def) {
+		if (!(stock instanceof EntityScriptableRollingStock scriptable)) {
+			return;
+		}
+
+		String number = null;
+		for (TextFieldConfig template : def.textFields.values()) {
+			TextFieldConfig config = new TextFieldConfig(template);
+
+			if (config.getAvailableFonts() != null && !config.getAvailableFonts().isEmpty()) {
+				config.setFont(config.getAvailableFonts().get(0));
+			}
+
+			if (config.isNumberPlate()) {
+				if (number == null) {
+					List<String> numbers = config.getFilterAsList();
+					List<String> free = numbers.stream().filter(s -> !def.inputs.containsValue(Collections.singletonMap(config.getObject(), s))).collect(Collectors.toList());
+					if (free.isEmpty()) {
+						free = numbers;
+					}
+					if (!free.isEmpty()) {
+						number = free.get(new Random().nextInt(free.size()));
+					}
+				}
+				if (number != null) {
+					config.setText(number);
+					def.inputs.put(stock.getUUID(), Collections.singletonMap(config.getObject(), number));
+				}
+			}
+
+			scriptable.initTextField(config);
+		}
+	}
+
 	public static ClickResult placeUnit(Player player, Player.Hand hand, World worldIn, Vec3i pos, UnitDefinition unit) {
 	    ItemMultipleUnit.Data data = new ItemMultipleUnit.Data(player.getHeldItem(hand));
-	    Vec3d spawnPos = new Vec3d(pos);
+	    // Middle of the block, later on the front coupler of the last vehicle
+	    Vec3d spawnPos = new Vec3d(pos).add(0.5, 0, 0.5);
+	    List<EntityRollingStock> placed = new ArrayList<>();
 
 		for (UnitDefinition.Stock rollingStock : unit.unitList) {
 			EntityRollingStockDefinition def = rollingStock.definition;
@@ -136,6 +174,8 @@ public class SpawnUtil {
 
 			ITrack initte = ITrack.get(worldIn, spawnPos.add(0, 0.7, 0), true);
 			if (initte == null) {
+				// All or nothing, the item is not used up
+				placed.forEach(worldIn::removeEntity);
 				return ClickResult.REJECTED;
 			}
 			double trackGauge = initte.getTrackGauges()[0];
@@ -145,6 +185,7 @@ public class SpawnUtil {
 
 			if (!player.isCreative() && gauge != data.gauge) {
 				player.sendMessage(ChatText.STOCK_WRONG_GAUGE.getMessage());
+				placed.forEach(worldIn::removeEntity);
 				return ClickResult.REJECTED;
 			}
 
@@ -162,12 +203,12 @@ public class SpawnUtil {
 			if (worldIn.isServer) {
 				String texture = rollingStock.texture != null ? rollingStock.texture : data.texture;
 
-				EntityRollingStock stock = def.spawn(worldIn, spawnPos.add(0.5, 0.1, 0.5), yaw, gauge, texture);
+				EntityRollingStock stock = def.spawn(worldIn, spawnPos.add(0, 0.1, 0), yaw, gauge, texture);
 
 				IRPathingData center = new IRPathingData(stock.getPosition(), 0);//only pos is needed
 				initte.getNextPosition(center, VecUtil.fromWrongYaw(-0.1, yaw), spawnGauge);
 				initte.getNextPosition(center, VecUtil.fromWrongYaw(0.1, yaw), spawnGauge);
-				initte.getNextPosition(center, VecUtil.fromWrongYaw(offset, yaw), spawnGauge);
+				initte.getNextPosition(center, VecUtil.fromWrongYaw(offset, originalRot), spawnGauge);
 				stock.setPosition(center.getUMCPos());
 
 				// Set default control group values
@@ -216,52 +257,25 @@ public class SpawnUtil {
 					((EntityBuildableRollingStock)stock).setComponents(list);
 				}
 
-				if (stock instanceof EntityScriptableRollingStock && !def.textFields.isEmpty()) {
-					EntityScriptableRollingStock scriptable  = (EntityScriptableRollingStock) stock;
-
-					String number = null;
-
-					for (TextFieldConfig config : def.textFields.values()) {
-
-						config.setStock(stock);
-
-						if (config.getAvailableFonts() != null) {
-							config.setFont(config.getAvailableFonts().get(0));
-						}
-
-
-						if (config.isNumberPlate()) {
-
-							List<String> filter = config.getFilterAsList().stream().filter(s -> !def.inputs.containsValue(Collections.singletonMap(config.getObject(), s))).collect(Collectors.toList());
-							if (number == null) {
-								Random random = new Random();
-								number = filter.get(random.nextInt(filter.size()));
-							}
-
-							config.setText(number);
-							def.inputs.put(stock.getUUID(), Collections.singletonMap(config.getObject(), number));
-						}
-
-						scriptable.initTextField(config);
-					}
-				}
+				initTextFields(stock, def);
 
 				Vec3d length = VecUtil.fromWrongYaw(def.getCouplerPosition(isFlipped ? CouplerType.BACK : CouplerType.FRONT, stock.gauge), originalRot);
 
 				// player.sendMessage(PlayerMessage.direct(String.format("Placed stock %s at position %s With offset %s", stock.getDefinition().defID, spawnPos, length)));
 				worldIn.spawnEntity(stock);
+				placed.add(stock);
 
 				// TODO Support for non Straight tracks?? I have no clue how tho
 				Vec3d stockPos = stock.getPosition();
                 spawnPos = stockPos.add(length);
 			}
-			if (!player.isCreative()) {
-				ItemStack stack = player.getHeldItem(hand);
-				stack.setCount(stack.getCount()-1);
-				player.setHeldItem(hand, stack);
-			}
 		}
 
+		if (!player.isCreative()) {
+			ItemStack stack = player.getHeldItem(hand);
+			stack.setCount(stack.getCount()-1);
+			player.setHeldItem(hand, stack);
+		}
 		return ClickResult.ACCEPTED;
 	}
 	

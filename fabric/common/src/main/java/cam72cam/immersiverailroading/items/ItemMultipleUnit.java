@@ -1,6 +1,7 @@
 package cam72cam.immersiverailroading.items;
 
 import cam72cam.immersiverailroading.ImmersiveRailroading;
+import cam72cam.immersiverailroading.library.ChatText;
 import cam72cam.immersiverailroading.library.Gauge;
 import cam72cam.immersiverailroading.library.GuiText;
 import cam72cam.immersiverailroading.registry.DefinitionManager;
@@ -45,6 +46,12 @@ public class ItemMultipleUnit extends BaseItemRollingStock {
         Data data = new Data(stack);
 
         UnitDefinition unitDefinition = DefinitionManager.getUnit(data.name);
+
+        if (unitDefinition == null) {
+            // Its resource pack is gone
+            tooltip.add(ChatText.STOCK_INVALID.toString());
+            return tooltip;
+        }
 
         int stocks = unitDefinition.unitList.size();
 

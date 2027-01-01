@@ -7,6 +7,9 @@ import cam72cam.immersiverailroading.entity.EntityRollingStock;
 import cam72cam.immersiverailroading.entity.EntityScriptableRollingStock;
 import cam72cam.immersiverailroading.entity.LocomotiveDiesel;
 import cam72cam.immersiverailroading.library.GuiText;
+import cam72cam.immersiverailroading.library.Permissions;
+import cam72cam.immersiverailroading.model.part.Control;
+import cam72cam.immersiverailroading.net.PacketChecks;
 import cam72cam.immersiverailroading.registry.EntityRollingStockDefinition;
 import cam72cam.immersiverailroading.util.DataBlock;
 import cam72cam.immersiverailroading.util.MathUtil;
@@ -14,6 +17,7 @@ import cam72cam.immersiverailroading.util.MergedBlocks;
 import cam72cam.mod.MinecraftClient;
 import cam72cam.mod.config.ConfigFile;
 import cam72cam.mod.entity.Entity;
+import cam72cam.mod.entity.Player;
 import cam72cam.mod.event.ClientEvents;
 import cam72cam.mod.gui.helpers.GUIHelpers;
 import cam72cam.mod.math.Vec3d;
@@ -749,12 +753,41 @@ public class GuiBuilder {
         @Override
         protected void handle() {
             EntityRollingStock stock = getWorld().getEntity(stockUUID, EntityRollingStock.class);
-            if (stock != null) {
+            if (PacketChecks.isNear(getPlayer(), stock) && Float.isFinite(value) && isAllowed(getPlayer(), stock)) {
                 update(stock);
             }
         }
+
+        /** The same permissions as for the parts of the model and the keys */
+        private boolean isAllowed(Player player, EntityRollingStock stock) {
+            if (controlGroup != null) {
+                if (controlGroup.equals("REVERSERFORWARD") || controlGroup.equals("REVERSERNEUTRAL") || controlGroup.equals("REVERSERBACKWARD")) {
+                    return player.hasPermission(Permissions.LOCOMOTIVE_CONTROL);
+                }
+                Collection<? extends EntityRollingStock> targets = global ? ((EntityCoupleableRollingStock) stock).getTrain(false) : Collections.singletonList(stock);
+                for (EntityRollingStock target : targets) {
+                    for (Control<?> part : target.getDefinition().getModel().getDraggable()) {
+                        if (controlGroup.equals(part.controlGroup) && !target.playerCanDrag(player, part)) {
+                            return false;
+                        }
+                    }
+                }
+                return true;
+            }
+            if (texture_variant != null && !player.hasPermission(Permissions.PAINT_BRUSH)) {
+                return false;
+            }
+            if (readout == null) {
+                return true;
+            }
+            return switch (readout) {
+                case INDEPENDENT_BRAKE, HAND_BRAKE -> player.hasPermission(Permissions.BRAKE_CONTROL);
+                case COUPLER_FRONT, COUPLER_REAR -> player.hasPermission(Permissions.COUPLING_HOOK);
+                default -> player.hasPermission(Permissions.LOCOMOTIVE_CONTROL);
+            };
+        }
+
         public void update(EntityRollingStock stock) {
-            // TODO permissions!
             if (controlGroup != null) {
                 switch (controlGroup) {
                     case "REVERSERFORWARD":

@@ -112,10 +112,20 @@ public class GuiRegistry {
         //?} else if >=1.16 {
         /*net.fabricmc.fabric.api.client.screenhandler.v1.ScreenRegistry.register(TYPE, ClientContainerBuilder::new);
         *///?} else {
-        /*net.fabricmc.fabric.api.client.screen.ScreenProviderRegistry.INSTANCE.<ServerContainerBuilder>registerFactory(ID,
-                container -> new ClientContainerBuilder(container, Minecraft.getInstance().player.inventory, Component.literal("")));
+        /*Screens.register();
         *///?}
     }
+
+    //? if <1.16 {
+    /*/^* A server drops the method above, but not what is in a lambda of it. That would load classes which only the client has. ^/
+    @Environment(EnvType.CLIENT)
+    private static final class Screens {
+        private static void register() {
+            net.fabricmc.fabric.api.client.screen.ScreenProviderRegistry.INSTANCE.<ServerContainerBuilder>registerFactory(ID,
+                    container -> new ClientContainerBuilder(container, Minecraft.getInstance().player.inventory, Component.literal("")));
+        }
+    }
+    *///?}
 
     public GuiRegistry() {
     }

@@ -5,13 +5,11 @@ import java.util.UUID;
 import cam72cam.immersiverailroading.Config;
 import cam72cam.immersiverailroading.entity.EntityRollingStock;
 import cam72cam.immersiverailroading.entity.Locomotive;
-import cam72cam.immersiverailroading.items.ItemWirelessRemoteControl;
 import cam72cam.immersiverailroading.library.KeyTypes;
 import cam72cam.immersiverailroading.library.Permissions;
 import cam72cam.mod.MinecraftClient;
 import cam72cam.mod.entity.Entity;
 import cam72cam.mod.entity.Player;
-import cam72cam.mod.item.ItemStack;
 import cam72cam.mod.net.Packet;
 import cam72cam.mod.serialization.TagField;
 
@@ -63,12 +61,8 @@ public class KeyPressPacket extends Packet {
 	
 	private void handleRemoteControl(Player player) {
 		Locomotive stock = getWorld().getEntity(loco, Locomotive.class); 
-		if (stock != null && player.hasPermission(Permissions.LOCOMOTIVE_CONTROL)) {
-			ItemStack held = player.getHeldItem(Player.Hand.SECONDARY); 
-			ItemWirelessRemoteControl.Data data = new ItemWirelessRemoteControl.Data(held);
-			if (loco.equals(data.linked)) {
-				stock.handleKeyPress(player, type, disableIndependentThrottle);
-			}
+		if (stock != null && player.hasPermission(Permissions.LOCOMOTIVE_CONTROL) && PacketChecks.isRemoteControlling(player, loco)) {
+			stock.handleKeyPress(player, type, disableIndependentThrottle);
 		}
 	}
 }
