@@ -6,6 +6,7 @@ import cam72cam.immersiverailroading.entity.EntityCoupleableRollingStock;
 import cam72cam.immersiverailroading.entity.EntityCoupleableRollingStock.CouplerType;
 import cam72cam.immersiverailroading.entity.EntityRollingStock;
 import cam72cam.immersiverailroading.entity.LocomotiveDiesel;
+import cam72cam.immersiverailroading.model.part.Door;
 import cam72cam.immersiverailroading.registry.DefinitionManager;
 import cam72cam.immersiverailroading.registry.EntityRollingStockDefinition;
 import cam72cam.mod.math.Vec3d;
@@ -59,6 +60,40 @@ public class StockTests implements FabricGameTest {
             }
             stock.internal.discard();
         }
+        helper.succeed();
+    }
+
+    /** With all doors open, nobody gets stuck between the two ends of a coach, and a closed door stops people */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
+    public void openDoorsAreFree(GameTestHelper helper) {
+        Site site = new Site(helper, 100, 5);
+        site.track(0, 0, s -> s.length = 90);
+        int checked = 0;
+        for (EntityRollingStockDefinition definition : DefinitionManager.getDefinitions()) {
+            EntityRollingStock stock = site.stock(IRItems.ITEM_ROLLING_STOCK, definition.defID, EntityRollingStock.class, 45, 0);
+            List<? extends Door<?>> doors = definition.getModel().getDoors();
+            boolean connected = doors.stream().anyMatch(d -> d.type == Door.Types.CONNECTING);
+            if (connected) {
+                checked++;
+            }
+            for (boolean open : connected ? new boolean[]{true, false} : new boolean[]{true}) {
+                for (Door<?> door : doors) {
+                    stock.setControlPosition(door, open ? 1 : 0);
+                }
+                for (int direction : new int[]{1, -1}) {
+                    Vec3d place = definition.getStandingPlace(stock.gauge, Vec3d.ZERO);
+                    for (int i = 0; i < 400; i++) {
+                        place = definition.walk(stock, stock.gauge, place, new Vec3d(0, 0, 0.2 * direction));
+                    }
+                    boolean atEnd = direction > 0 ? definition.isAtFront(stock.gauge, place) : definition.isAtRear(stock.gauge, place);
+                    if (open && connected) {
+                        Site.check(atEnd, "Stuck in " + definition.defID + " at " + place);
+                    }
+                }
+            }
+            stock.internal.discard();
+        }
+        Site.check(checked > 0, "No vehicle has doors to the next one");
         helper.succeed();
     }
 

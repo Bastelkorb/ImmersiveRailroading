@@ -255,7 +255,7 @@ class WalkScenario {
         game.server(site -> {
             Site.setTime(site.level, 6000);
             Config.ConfigBalance.FuelRequired = false;
-            site.track(0, 0, s -> s.length = 800);
+            site.track(0, 0, s -> s.length = 1100);
             stock[0] = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 30, 0);
             double end = stock[0].getPosition().x + stock[0].getDefinition().getLength(stock[0].gauge) / 2;
             for (int i = 1; i <= 2; i++) {
@@ -385,7 +385,6 @@ class WalkScenario {
 
         game.step("through the moving train", () -> {
             board(1, 6);
-            // The end of the track is not far ahead
             drive(0, -0.7f, 0);
             sleep(14000);
             turn(Site.EAST);

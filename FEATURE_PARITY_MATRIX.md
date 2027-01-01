@@ -93,8 +93,8 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 
 | Funktion | Forge | Fabric | Status | Nachweis | Aufgabe |
 |---|---|---|---|---|---|
-| Laufen im Wagen (NavMesh) | `util/floor/NavMesh.java` | `util/floor/`, bisher eigene Lösung aus der Modellgeometrie | Teilweise portiert | **In Arbeit** (Hauptsitzung): Rückkehr zum NavMesh | T-01 |
-| Türen, Wechsel in den nächsten Wagen | `entity/EntityRidableRollingStock.java`, `model/part/Door.java` | gleich, umgebaut | Im Spiel getestet | `WalkScenario` (closed doors, next car), nach dem Umbau erneut nötig. **In Arbeit** | T-01 |
+| Laufen im Wagen (NavMesh) | `util/floor/NavMesh.java` | gleich, die Wände aus der Modellgeometrie sind wieder entfernt | Im Spiel getestet | `StockTests.passengersStayInside`, `WalkScenario` in 1.21.1 und 26.3 | T-01 |
+| Türen, Wechsel in den nächsten Wagen | `entity/EntityRidableRollingStock.java`, `model/part/Door.java` | gleich, Bewegung läuft zuerst beim Spieler und wird vom Server geprüft | Im Spiel getestet | `StockTests.openDoorsAreFree` (alle Fahrzeuge, 1.21.1), `WalkScenario` (closed doors, next car, through the moving train) in 1.21.1 und 26.3 | T-01 |
 | Bewegung im fahrenden Zug | `entity/EntityRidableRollingStock.java` | gleich, umgebaut | Im Spiel getestet | `WalkScenario` (stand while driving, walk while driving, hill and curve). **In Arbeit** | T-01 |
 | Fahrgäste folgen Neigung und Steigung (#1729) | `entity/EntityRidableRollingStock.java` | gleich | Bereits vorhanden | Commit dc68d6d9 ist in der Basis | T-01 |
 | Ein- und Aussteigen, Sitze | `model/part/Seat.java` | gleich | Im Spiel getestet | `StockTests.passengersStayInside`, `ClientScenario` (riding), `WalkScenario` (get off) | – |
