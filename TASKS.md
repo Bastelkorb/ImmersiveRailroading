@@ -93,7 +93,7 @@ Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: *
 
 ## Erledigt
 
-Die genannten Tests sind in allen 13 Versionen bestanden.
+Die Tests zu T-03 bis T-11 und T-39 sind in allen 13 Versionen bestanden. Die Tests zu T-14 bis T-20, T-24, T-25, T-40 und T-41 sind bisher nur in 1.21.1 und 26.4.1 bestanden, die übrigen Versionen laufen noch.
 
 | Nr. | Aufgabe | Ergebnis | Nachweis |
 |---|---|---|---|

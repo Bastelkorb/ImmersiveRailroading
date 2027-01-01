@@ -115,13 +115,16 @@ public class MovementTests implements FabricGameTest {
         }
         double[] fastest = new double[2];
         double[] ticks = {-1, -1};
-        int[] time = new int[1];
+        // Both start at different times if the chunks of one take longer to load
+        int[] time = new int[2];
         helper.onEachTick(() -> {
-            time[0]++;
             for (int i = 0; i < 2; i++) {
+                if (locos.get(i).getPosition().x - starts.get(i).x > 1) {
+                    time[i]++;
+                }
                 fastest[i] = Math.max(fastest[i], speed(locos.get(i)));
                 if (ticks[i] < 0 && locos.get(i).getPosition().x - starts.get(i).x > 60) {
-                    ticks[i] = time[0];
+                    ticks[i] = time[i];
                     stop(locos.get(i));
                 }
             }
