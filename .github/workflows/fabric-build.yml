@@ -62,7 +62,7 @@ jobs:
         id: matrix
         env:
           EVENT: ${{ github.event_name }}
-          BEFORE: ${{ github.event.before }}
+          BRANCH: ${{ github.ref_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
           CALLED: ${{ env.SOURCE }}
           SUPPORTED: ${{ inputs.supported && '--supported' || '' }}
@@ -71,12 +71,16 @@ jobs:
           since=""
           if [ -z "$CALLED" ]; then
             if [ "$EVENT" = pull_request ]; then since="$BASE"; fi
-            if [ "$EVENT" = push ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then since="$BEFORE"; fi
+            if [ "$EVENT" = push ]; then since=$(bash fabric/tools/last_tested.sh "$GITHUB_REPOSITORY" fabric-build.yml "$BRANCH"); fi
           fi
           matrix=$(python3 fabric/tools/versions.py ci --since "$since" --only "$VERSIONS" $SUPPORTED)
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "any=$(echo "$matrix" | jq '.include | length > 0')" >> "$GITHUB_OUTPUT"
-          echo "$matrix" | jq -r '"Versions: " + ([.include[].minecraft] | join(", "))' >> "$GITHUB_STEP_SUMMARY"
+          versions=$(echo "$matrix" | jq -r '[.include[].minecraft] | join(", ")')
+          {
+            if [ -n "$versions" ]; then echo "Versions: $versions"; else echo "No version has to be built, because nothing that affects one of them has changed."; fi
+            if [ -n "$since" ]; then echo; echo "Compared with $since"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
   build:
     name: Minecraft ${{ matrix.minecraft }}
