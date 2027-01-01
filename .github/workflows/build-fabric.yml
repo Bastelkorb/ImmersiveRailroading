@@ -122,7 +122,7 @@ jobs:
           screen=()
           # The game has no server for tests before 1.17, they run in the client
           if [ "${{ matrix.java }}" = 8 ]; then
-            sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libopenal1
+            sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libopenal1 libxrandr2 libxcursor1 libxxf86vm1 x11-xserver-utils libegl1 libxi6 libxfixes3 libxss1 mesa-vulkan-drivers libvulkan1
             screen=(xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX")
             # Thousands of small files, the server refuses some of them every now and then
             for wait in 30 60 120; do

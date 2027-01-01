@@ -5,6 +5,8 @@ show() {
 }
 grep -E -A3 "error: |What went wrong|SCENARIO.*failed|GAMETEST .*[1-9][0-9]* failed|GAMETEST [^0-9].* failed|Exception in thread|Caused by: |failed!|Mixin apply.*failed" "$1" \
   | grep -v "^--" | head -40 | show Errors
+# Since 26.3 the game tries several ways to draw, and tells why none of them works
+grep -A6 "Failed to create backend" "$1" | head -40 | show "No graphics"
 # What the game said last, as it may have been closed without any error
 grep -E "^\[[0-9:]{8}\]" "$1" | tail -15 | show "End of the game log"
 # Where a game that had to be closed was waiting, see watch_client.sh

@@ -89,7 +89,7 @@ jobs:
           java-version: ${{ matrix.jdks }}
       - uses: gradle/actions/setup-gradle@v6
       - name: Virtual screen
-        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libopenal1
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libopenal1 libxrandr2 libxcursor1 libxxf86vm1 x11-xserver-utils libegl1 libxi6 libxfixes3 libxss1 mesa-vulkan-drivers libvulkan1
       # Thousands of small files, the server refuses some of them every now and then
       - name: Assets
         working-directory: fabric
