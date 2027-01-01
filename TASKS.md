@@ -25,12 +25,6 @@ Pfade: `spiel/` steht für `fabric/common/src/main/java/cam72cam/immersiverailro
 
 ## Priorität 1: Fehler und Sicherheit
 
-### T-39 Lua-Skripte können Programme starten
-- **Art:** anders. In `master` laufen Skripte ebenfalls mit der vollen Standardumgebung (`JsePlatform.standardGlobals()`).
-- **Problem:** `LuaContext` ersetzt die Tabelle `os` durch eine harmlose Fassung, das Original bleibt aber über `require("os")` und `package.loaded.os` erreichbar, mit `execute` und `remove`. Auch `dofile` und `loadfile` sind vorhanden. Mit LuaJ 3.0.1 und denselben Bibliotheken außerhalb des Spiels nachgestellt. Ein fremdes Ressourcenpaket könnte so auf dem Server Programme ausführen.
-- **Dateien:** `spiel/script/LuaContext.java` (`sandBoxedGlobals`).
-- **Zu tun:** `package.loaded.os` ersetzen, `dofile` und `loadfile` entfernen, `require` auf die eigenen Module beschränken. In `tests/FeatureTests.java` prüfen, dass `require("os").execute` fehlt.
-
 ### T-04 `IR.setPerformance` rechnet falsch
 - **Art:** anders, der Fehler stammt aus `lua-steam`.
 - **Problem:** `getScriptedWatt` multipliziert die gesetzten Watt mit 100, die Lok wird hundertmal zu stark. `horsepower` wird gespeichert, aber nie benutzt. `tractive_effort_lbf` wird ohne Umrechnung als Newton verwendet, und `getPerformance` kennt dafür einen anderen Namen.
@@ -154,6 +148,7 @@ Die genannten Tests sind in allen 13 Versionen bestanden.
 | Nr. | Aufgabe | Ergebnis | Nachweis |
 |---|---|---|---|
 | T-03 | Netzwerkpakete auf dem Server prüfen | `AugmentPacket`, `AugmentFilterChangePacket` und `TextFieldPacket` verlangen das Recht, höchstens 16 Blöcke Abstand und gültige Daten. Ein Skript muss der Server kennen, von einem Textfeld lässt sich nur ändern, was das Menü anbietet. Tasten ohne Fahrzeug werden übergangen, unlesbare Pakete verworfen. Übrige Pakete: T-40, T-41 | `AugmentTests.scriptPacketIsChecked`, `AugmentTests.filterPacketIsChecked`, `FeatureTests.textFieldPacketIsChecked`, `FeatureTests.keyPacketWithoutVehicleIsIgnored` |
+| T-39 | Lua-Skripte können Programme starten | `require` kennt nur noch die eigenen Module des Skripts und die geladenen Bibliotheken. `os` enthält überall nur die Zeitfunktionen, `dofile`, `loadfile`, `package.loadlib` und `package.searchpath` fehlen | `FeatureTests.scriptsCanNotLeaveTheGame`, Unit-Test `LuaContextTest` |
 
 ## Blockiert oder nicht relevant
 

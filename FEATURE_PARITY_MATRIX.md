@@ -152,7 +152,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Fahrzeuge steuern, beschriebene Namen (#1696) | `lua/`, `util/LuaSerialization.java` | `script/`, Schnittstelle nachgebildet | Im Spiel getestet | `FeatureTests.scriptsControlStock`, `documentedLuaWorks` | – |
 | `IR.getBoilerPressure()` ohne Einheit | liefert PSI | `script/`, liefert Anteil 0 bis 1 | Teilweise portiert | `FeatureTests.documentedLuaWorks` prüft die Abweichung | T-13 |
 | `IR.setPerformance` | nicht in dieser Form | `entity/Locomotive.java`, `registry/LocomotiveDefinition.java` | Fehlerhaft implementiert | Codevergleich | T-04 |
-| Absicherung gegen fremde Skripte | `entity/EntityScriptableRollingStock.java`, keine | `script/LuaContext.java`, lässt sich umgehen | Fehlerhaft implementiert | Nachgestellt mit LuaJ 3.0.1 außerhalb des Spiels | T-39 |
+| Absicherung gegen fremde Skripte | `entity/EntityScriptableRollingStock.java`, keine | `script/LuaContext.java`, nur eigene Module und harmlose Bibliotheken | Im Spiel getestet | `FeatureTests.scriptsCanNotLeaveTheGame`, Unit-Test `LuaContextTest` | – |
 | Textfelder, Klänge, Ereignisse, Welt | `lua/EventModule.java`, `WorldModule.java` | `script/modules/`, `script/sound/` | Teilweise portiert | Ereignisse im Skript und Licht: `FeatureTests.documentedLuaWorks` | T-24 |
 
 ## Netzwerk, Einstellungen, Rechte

@@ -476,4 +476,33 @@ public class FeatureTests implements FabricGameTest {
         PacketCalls.receive(new KeyPressPacket(KeyTypes.THROTTLE_UP, java.util.UUID.randomUUID()), site.player);
         helper.succeed();
     }
+
+    /** Scripts come with resource packs, so they may not get to files and programs of the computer */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void scriptsCanNotLeaveTheGame(GameTestHelper helper) {
+        Site site = new Site(helper, 60, 5);
+        site.track(0, 0, s -> s.length = 50);
+        LocomotiveDiesel loco = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 25, 0);
+        Globals globals = ((EntityScriptableRollingStock) loco).getGlobals();
+        globals.load("""
+                for _, lib in ipairs({os, require("os"), package.loaded.os}) do
+                    for _, name in ipairs({"execute", "remove", "rename", "exit", "getenv", "tmpname", "setlocale"}) do
+                        assert(lib[name] == nil, "os." .. name)
+                    end
+                    assert(lib.time() > 0 and lib.clock() >= 0 and type(lib.date()) == "string" and lib.difftime(3, 1) == 2)
+                end
+                for _, name in ipairs({"dofile", "loadfile", "io", "luajava", "debug"}) do
+                    assert(_G[name] == nil and package.loaded[name] == nil, name)
+                end
+                assert(package.loadlib == nil and package.searchpath == nil)
+                package.path = "?;?.lua;assets/immersiverailroading/gametest/?.lua"
+                for _, name in ipairs({"io", "luajava", "debug", "track", "org.luaj.vm2.lib.jse.LuajavaLib", "org.luaj.vm2.lib.jse.JseIoLib", "org.luaj.vm2.lib.jse.JseOsLib"}) do
+                    assert(not pcall(require, name), "require " .. name)
+                end
+                package.preload.own = function() return {value = 42} end
+                assert(require("own").value == 42 and require("own") == require("own"))
+                assert(load("return 1 + 1")() == 2)
+                """, "test").call();
+        helper.succeed();
+    }
 }
