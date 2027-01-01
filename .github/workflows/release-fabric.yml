@@ -1,7 +1,8 @@
 name: Release Fabric
 
-# A tag such as fabric-v1.12.0 publishes the JARs of all versions that are marked as supported in fabric/version-matrix.json
-# and that pass all tests once more.
+# A tag such as fabric-v1.12.0 collects the JARs of all versions that are marked as supported in fabric/version-matrix.json
+# and that pass all tests once more. The release stays a draft: only people with write access to the repository see it,
+# until somebody publishes it by hand.
 on:
   push:
     tags: ['fabric-v*']
@@ -65,7 +66,7 @@ jobs:
             echo "Commit: $(git rev-parse HEAD)"
             echo "Prüfbericht: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           } > ../notes.md
-      - name: Publish
+      - name: Internal draft
         run: |
           case "$TAG" in *alpha*|*beta*|*rc*) kind=--prerelease ;; *) kind= ;; esac
-          gh release create "$TAG" jars/*.jar jars/SHA256SUMS.txt --title "Immersive Railroading Fabric ${TAG#fabric-v}" --notes-file notes.md $kind --verify-tag
+          gh release create "$TAG" --draft jars/*.jar jars/SHA256SUMS.txt --title "Immersive Railroading Fabric ${TAG#fabric-v}" --notes-file notes.md $kind --verify-tag

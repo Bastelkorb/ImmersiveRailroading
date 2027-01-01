@@ -30,7 +30,7 @@ Bei Spielen mit Java 8 bis 17 übersetzt der Build mit Java 21 und bringt die fe
 | `validate-version-matrix.yml` | Änderung an Matrix oder Tabellen | prüft ohne Netz, dass die Matrix vollständig ist und die Tabellen dazu passen |
 | `build-fabric.yml` | Push auf `fabric/**`, Pull Request, von Hand | lässt die Unit-Tests laufen, baut je Version eine JAR, prüft sie mit `check_jar.py` und lässt die Spieltests auf einem Server laufen |
 | `test-fabric.yml` | Push mit Änderungen am Quellcode, von Hand | startet je Version den echten Client, einmal aus dem Quellcode und einmal mit der fertigen JAR, dazu die fertige JAR in jeder Version aus `compatible_releases`, und bewahrt die Bildschirmfotos auf |
-| `release-fabric.yml` | Tag `fabric-v…`, von Hand | baut und testet alle Versionen mit `supported` noch einmal und veröffentlicht sie erst danach als GitHub Release mit Prüfsummen |
+| `release-fabric.yml` | Tag `fabric-v…`, von Hand | baut und testet alle Versionen mit `supported` noch einmal und legt danach einen internen Release-Entwurf mit Prüfsummen an. Ihn sehen nur Personen mit Schreibrechten, bis ihn jemand von Hand veröffentlicht |
 | `check-minecraft-versions.yml` | täglich, von Hand | sucht neue Minecraft-Versionen, siehe unten |
 | `update-fabric-dependencies.yml` | wöchentlich, von Hand | hebt Fabric Loader und Fabric API an und öffnet einen Pull Request, wenn danach alles baut und alle Tests bestehen |
 
