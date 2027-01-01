@@ -32,6 +32,7 @@ Bei Spielen mit Java 8 bis 17 übersetzt der Build mit Java 21 und bringt die fe
 | `test-fabric.yml` | Push mit Änderungen am Quellcode, von Hand | startet je Version den echten Client, einmal aus dem Quellcode und einmal mit der fertigen JAR, dazu die fertige JAR in jeder Version aus `compatible_releases`, und bewahrt die Bildschirmfotos auf |
 | `release-fabric.yml` | Tag `fabric-v…`, von Hand | baut und testet alle Versionen mit `supported` noch einmal und legt danach einen internen Release-Entwurf mit Prüfsummen an. Ihn sehen nur Personen mit Schreibrechten, bis ihn jemand von Hand veröffentlicht |
 | `check-minecraft-versions.yml` | täglich, von Hand | sucht neue Minecraft-Versionen, siehe unten |
+| `check-forge-upstream.yml` | täglich, von Hand | sucht neue Änderungen der Forge-Version und hält sie in einem Issue fest, siehe unten |
 | `update-fabric-dependencies.yml` | wöchentlich, von Hand | hebt Fabric Loader und Fabric API an und öffnet einen Pull Request, wenn danach alles baut und alle Tests bestehen |
 
 Eine fehlgeschlagene Version bricht die anderen nicht ab. Versionen mit `"build": "failing"` werden gebaut und gezeigt, machen den Gesamtlauf aber nicht rot. JARs gibt es als Artefakt nur, wenn JAR-Prüfung und Spieltests bestanden sind.
@@ -59,11 +60,16 @@ Die Unit-Tests (`fabric/common/src/test`, Aufruf `gradlew :1.21.1:test`) prüfen
 
 Der tägliche Ablauf unterscheidet Patch, neue Unterversion und neue Jahresversion. Sobald Fabric API dafür verfügbar ist, legt er einen Zweig mit einem vorbereiteten Ziel an, baut dort den unveränderten Code der nächstliegenden Version und öffnet einen Pull Request mit Bericht, Java-Anforderung und Aufgabenliste. Bei einem Patch ist das Ergebnis dieses Probelaufs die Grundlage dafür, ob das vorhandene Ziel reicht. Das vorbereitete Ziel bleibt `in-development`; in die Entwicklung kommt es erst, wenn jemand den Pull Request annimmt.
 
+### Neue Änderungen der Forge-Version
+
+`fabric/tools/upstream.py check` vergleicht das Forge-Repository mit dem zuletzt geprüften Stand in `fabric/upstream-sync.json`. Der Bericht nennt neue Commits, Zweige, Tags und Releases, ordnet die betroffenen Dateien nach Bereichen und zeigt die passenden Dateien im Port. Der Ablauf schreibt ihn in ein einziges Issue mit dem Label `upstream-sync` und überschreibt es, wenn weitere Änderungen dazukommen. Er übernimmt nichts, lädt nichts hoch und darf am Quellcode nichts ändern. Sind Issues im Repository abgeschaltet, steht der Bericht nur in der Zusammenfassung des Laufs, und der Lauf zeigt eine Warnung. Wie es danach weitergeht, beschreibt [`UPSTREAM_SYNC.md`](UPSTREAM_SYNC.md).
+
 ## Voraussetzungen in den Einstellungen des Repositorys
 
 1. Unter *Actions* müssen Abläufe erlaubt sein. In einem Fork sind sie anfangs abgeschaltet.
 2. Damit die Abläufe Pull Requests öffnen dürfen: *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*. Ohne diese Erlaubnis wird stattdessen ein Issue angelegt, sofern Issues eingeschaltet sind.
-3. Zeitpläne und der Knopf „Run workflow“ funktionieren nur für Dateien, die auch auf dem Standardzweig (`master`) liegen.
+3. Zeitpläne und der Knopf „Run workflow“ funktionieren nur für Dateien, die auch auf dem Standardzweig liegen. Das ist `master`. Dort liegen bisher nur die Abläufe des Forge-Projekts (Stand 01.01.2027), deshalb laufen `check-minecraft-versions.yml`, `update-fabric-dependencies.yml` und `check-forge-upstream.yml` noch nicht nach Zeitplan. Entweder kommen diese Dateien auch nach `master` (mit `build-fabric.yml`, das die beiden ersten aufrufen), oder `fabric/multiversion` wird der Standardzweig. Skripte und Daten lesen die Abläufe in beiden Fällen aus `fabric/multiversion`.
+4. Für das Issue von `check-forge-upstream.yml` müssen Issues eingeschaltet sein: *Settings → General → Features → Issues*. In diesem Repository sind sie abgeschaltet (Stand 01.01.2027).
 
 Geheime Schlüssel sind nicht nötig. Modrinth und CurseForge sind nicht angebunden.
 
