@@ -52,7 +52,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Loksteuerung | `tile/TileRailBase.java`, `library/LocoControlMode.java` | gleich, zusätzlich Entgleisen | Im Spiel getestet | `AugmentTests.controlTrackSetsThrottle` | – |
 | Gegenstände laden und entladen | `tile/TileRailBase.java` | gleich | Im Spiel getestet | `AugmentTests.itemsAreLoadedAndUnloaded` | – |
 | Flüssigkeit entladen | `tile/TileRailBase.java` | gleich | Im Spiel getestet | `AugmentTests.waterIsUnloaded` | – |
-| Flüssigkeit laden | `tile/TileRailBase.java` | gleich | Build erfolgreich | – | T-18 |
+| Flüssigkeit laden | `tile/TileRailBase.java` | gleich | Im Spiel getestet | `MovementTests.waterIsLoaded` | – |
 | Kuppler, Türöffner, Gleisbremse | `tile/TileRailBase.java` | gleich | Im Spiel getestet | `AugmentTests.couplerTrackReleasesCouplers`, `actuatorOpensDoors`, `retarderBrakes` | – |
 | Lua-Gleis | nicht in `master` | `registry/LuaAugmentDefinition.java`, `script/` | Im Spiel getestet | `AugmentTests.scriptControlsTrack` | – |
 | Filter und Einstellungen der Erweiterungen | `gui/AugmentFilterGUI.java` | `gui/RailAugmentGUI.java`, alle Optionen vorhanden | Build erfolgreich | Übernahme auf dem Server: `AugmentTests.filterPacketIsChecked`, das Menü selbst ist ungeprüft | T-21 |

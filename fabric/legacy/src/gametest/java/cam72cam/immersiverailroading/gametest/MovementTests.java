@@ -354,4 +354,52 @@ public class MovementTests implements FabricGameTest {
         }
         helper.runAfterDelay(501, helper::succeed);
     }
+
+    private static int water(ITank tank) {
+        return tank.getContents().getAmount();
+    }
+
+    /** Pipes fill the track, and the track fills the car above */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
+    public void waterIsLoaded(GameTestHelper helper) {
+        Site site = new Site(helper, 60, 5);
+        site.track(0, 0, s -> s.length = 50);
+        ItemStack stack = new ItemStack(IRItems.ITEM_AUGMENT, 1);
+        ItemRailAugment.Data data = new ItemRailAugment.Data(stack);
+        data.augment = Augment.FLUID_LOADER;
+        data.gauge = Gauge.standard();
+        data.write();
+        site.move(25, 0);
+        site.use(stack, site.ground.add(25, 1, 0));
+        TileRailBase rail = site.rail(25, 1, 0);
+        Site.check(rail.getAugment() == Augment.FLUID_LOADER, "No loader");
+        // What pipes of other mods find
+        ITank pipe = rail.getTank(Facing.DOWN);
+        Site.check(pipe != null && pipe.fill(new FluidStack(Fluid.WATER, 5000), TransferContext.EXECUTE) == 1000, "The track does not take a bucket");
+
+        int[] filled = {1000};
+        FreightTank[] cars = new FreightTank[2];
+        helper.runAfterDelay(20, () -> {
+            Site.check(water(rail.getTank(Facing.DOWN)) == 1000, "Water is gone without a car");
+            cars[0] = site.stock(IRItems.ITEM_ROLLING_STOCK, TANK, FreightTank.class, 25, 0);
+            cars[1] = site.stock(IRItems.ITEM_ROLLING_STOCK, TANK, FreightTank.class, 5, 0);
+        });
+        helper.onEachTick(() -> {
+            if (cars[0] != null && filled[0] < 6000) {
+                filled[0] += rail.getTank(Facing.DOWN).fill(new FluidStack(Fluid.WATER, 100), TransferContext.EXECUTE);
+            }
+        });
+        helper.runAfterDelay(220, () -> {
+            int loaded = water(cars[0].theTank);
+            Site.check(filled[0] >= 6000 && loaded + water(rail.getTank(Facing.DOWN)) == filled[0], "Loaded " + loaded + " of " + filled[0] + ", " + water(rail.getTank(Facing.DOWN)) + " are left in the track");
+            Site.check(water(cars[1].theTank) == 0, "Loads another car");
+            // Another one that is full takes nothing
+            cars[0].theTank.fill(new FluidStack(Fluid.WATER, cars[0].getTankCapacity().MilliBuckets()), TransferContext.EXECUTE);
+            rail.getTank(Facing.DOWN).fill(new FluidStack(Fluid.WATER, 1000), TransferContext.EXECUTE);
+        });
+        helper.runAfterDelay(240, () -> {
+            Site.check(water(rail.getTank(Facing.DOWN)) == 1000, "The full car takes water");
+            helper.succeed();
+        });
+    }
 }
