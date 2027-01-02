@@ -3,6 +3,7 @@
 Neueste Einträge oben. Offene Aufgaben stehen in [`TASKS.md`](TASKS.md), der Stand der Funktionen in [`FEATURE_PARITY_MATRIX.md`](FEATURE_PARITY_MATRIX.md).
 
 ## 02.01.2027
+- **Loks:** `EngineTests` prüft Sand, Totmannschalter und dynamische Bremse. Kein Fehler im Port gefunden. Sand wird wie in der Forge-Version nie verbraucht, das bleibt nach Entscheidung vom 02.01.2027 vorerst so (T-45).
 - **Menüs:** `MenuTests` verschiebt Gegenstände, `MenuScenario` bedient das Gleismenü mit Maus und Tastatur, beides in allen 13 Versionen. Dabei kamen sechs Fehler heraus, alle behoben (siehe bekannte Fehler in `PORTING_STATUS.md`).
 - **Tests:** Der Hebeltest und `scriptsRunEachTick` hängen nicht mehr von der Rechnerlast ab. Der Bedienungstest in 1.12.2 konnte beim Verlassen der Welt hängen bleiben (Verbindung innerhalb der gesperrten Aufgabenliste getrennt), er tut das jetzt im Tick. Die Mod selbst war davon nicht betroffen.
 - **CC:Tweaked:** `AugmentTests.computersRunPrograms` lässt echte Computer Lua-Programme ausführen. Behoben: Die Meldung, dass kein Zug mehr auf dem Gleis steht, ging verloren, sobald sich dabei das Redstone-Signal änderte. Stellbefehle laufen jetzt im Takt des Servers statt im Thread des Computers.

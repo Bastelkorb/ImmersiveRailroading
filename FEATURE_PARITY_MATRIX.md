@@ -86,7 +86,8 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Brennstoffbehälter bleiben erhalten (#1710) | `util/BurnUtil.java` | gleich | Bereits vorhanden | Commit 027ec06e ist in der Basis, Aufruf `BurnUtil.consume` vorhanden | – |
 | Entkuppeln im Rangiermodus | `entity/EntityCoupleableRollingStock.java` | gleich | Bereits vorhanden | Commit 353ebb01 ist in der Basis | – |
 | Bremsart | `Config.java`: `instantBrakePressure` | `Config.java`: `brakeMode`, übernimmt die alte Einstellung | Bereits vorhanden | Unit-Test `ConfigFileTest` | – |
-| Handbremse, dynamische Bremse, Sanden, Hauptluftbehälter | nicht in `master` | `entity/Locomotive.java`, `EntityMoveableRollingStock.java` | Build erfolgreich | – | T-10, T-14 |
+| Dynamische Bremse, Sanden, Totmannschalter | nur der Totmannschalter in `master` | `entity/Locomotive.java`, `LocomotiveDiesel.java` | Im Spiel getestet | `EngineTests`: `dynamicBrakeSlowsDown`, `sandHelpsTheWheels`, `deadMansSwitchStopsTheTrain` | T-45 |
+| Handbremse, Hauptluftbehälter | nicht in `master` | `entity/Locomotive.java`, `EntityMoveableRollingStock.java` | Build erfolgreich | – | T-10, T-14 |
 | Ruhige Bewegung beim Mitspieler | `entity/physics/chrono/` | gleich, Uhr gleichmäßiger | Im Spiel getestet | `ClientScenario` (sees movement), Unit-Test `ClientChronoStateTest` | – |
 
 ## Boden, Türen, Sitze
@@ -132,7 +133,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Anzeigen im Führerstand | `gui/overlay/`, `assets/gui/default` | gleich, mehr Messwerte, Anordnung anders | Im Spiel getestet | `ClientScenario` (riding), Unit-Tests `OverlayValueTest`, `ClampModeTest` | – |
 | Anzeige der direkten Bremse bei Wagen | `assets/gui/default/independent.caml` | gleich, dazu die Handbremse. Wagen nur mit Handbremse: `hand_brake.caml` | Im Spiel getestet | `FeatureTests.overlayShowsTheBrakesOfCars` | T-21 |
 | Alte Namen der Manometer in Paketen | `library/ModelComponentType.java` | gleich, `BRAKE_PRESSURE_X` wird weiter erkannt | Bereits vorhanden | Codevergleich | – |
-| Tasten | `library/KeyTypes.java` | gleich, Abfrage über `mod/input/Keyboard` | Im Spiel getestet | `InputScenario` (keys). Ungeprüft: Sand, Totmannschalter, dynamische Bremse | T-21 |
+| Tasten | `library/KeyTypes.java` | gleich, Abfrage über `mod/input/Keyboard` | Im Spiel getestet | `InputScenario` (keys), Sand, Totmannschalter und dynamische Bremse in `EngineTests` | – |
 | Hebel mit der Maus | `entity/ClientPartDragging.java` | gleich | Im Spiel getestet | `InputScenario` (levers): Ziehen und Mausrad | |
 | Textfelder und Schreibmaschine | nicht in `master` | `textfield/`, `font/`, `gui/TextFieldGui.java` | Im Spiel getestet | Speichern, Verknüpfen und Kopieren: `TextFieldTests`. Das Menü: T-21 | T-21 |
 

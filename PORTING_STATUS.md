@@ -178,7 +178,7 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 - **Fabric:** Tasten werden direkt abgefragt (`mod/input/Keyboard`), weil mehrere Funktionen dieselbe Taste nutzen dürfen.
 - **Tests:** C: Anzeigen im Führerstand. Mit `runFinishedJar -Pscenario=input` (1.12.2: `runInputTest`) in allen 13 Versionen: Tasten für Motor, Fahrregler, Richtungswender, Bremsen, Hupe, Glocke und Menü; Hebel mit Maus und Mausrad; Funkfernsteuerung auf 40 m, auch nach erneutem Beitritt.
 - **Grenze des Tests:** Nur die Abfrage der Tastatur selbst wird ersetzt, alles danach läuft wie im Spiel.
-- **Offen:** Sand, Totmannschalter und dynamische Bremse über Tasten.
+- Sand, Totmannschalter und dynamische Bremse wirken auf dem Server (`EngineTests`). Sand wird wie in der Forge-Version nie verbraucht, das bleibt vorerst so (T-45).
 
 ### Rendering
 - **Status:** Im Spiel getestet

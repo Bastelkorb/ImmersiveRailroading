@@ -38,7 +38,7 @@ import java.util.Map;
 
 /** Everything that makes, changes and places whole vehicles */
 public class BuildingTests implements FabricGameTest {
-    private static final String HAND_CAR = "rolling_stock/hand_car/hand_car_1.json";
+    static final String HAND_CAR = "rolling_stock/hand_car/hand_car_1.json";
     /** Not in the hotbar, so that the tool stays in the hand */
     private static final int SLOT = 12;
 

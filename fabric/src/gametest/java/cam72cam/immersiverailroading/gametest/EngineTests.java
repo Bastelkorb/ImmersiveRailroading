@@ -3,12 +3,15 @@ package cam72cam.immersiverailroading.gametest;
 import cam72cam.immersiverailroading.Config;
 import cam72cam.immersiverailroading.IRItems;
 import cam72cam.immersiverailroading.entity.EntityCoupleableRollingStock;
+import cam72cam.immersiverailroading.entity.HandCar;
+import cam72cam.immersiverailroading.entity.Locomotive;
 import cam72cam.immersiverailroading.entity.LocomotiveDiesel;
 import cam72cam.immersiverailroading.entity.LocomotiveSteam;
 import cam72cam.immersiverailroading.entity.Tender;
 import cam72cam.immersiverailroading.library.KeyTypes;
 import cam72cam.immersiverailroading.library.ModelComponentType;
 import cam72cam.immersiverailroading.model.part.Control;
+import cam72cam.immersiverailroading.registry.LocomotiveDieselDefinition;
 import cam72cam.mod.entity.Player;
 import cam72cam.mod.fluid.Fluid;
 import cam72cam.mod.fluid.FluidStack;
@@ -390,6 +393,153 @@ public class EngineTests implements FabricGameTest {
         });
         helper.runAfterDelay(300, () -> {
             Site.check(!car.hasElectricalPower(), "Power without the engine");
+            helper.succeed();
+        });
+    }
+
+    /** With sand the wheels hold three times as much. Handcars have none. */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void sandHelpsTheWheels(GameTestHelper helper) {
+        Site site = site(helper, 60);
+        LocomotiveDiesel loco = diesel(site, 15);
+        HandCar handCar = site.stock(IRItems.ITEM_ROLLING_STOCK, BuildingTests.HAND_CAR, HandCar.class, 45, 0);
+        MovementTests.whenTicking(helper, loco, () -> {
+            Player player = new Player(site.player);
+            for (Locomotive stock : new Locomotive[]{loco, handCar}) {
+                float without = stock.adhesionCoefficient();
+                // A held key comes again each tick
+                stock.handleKeyPress(player, KeyTypes.SANDING, false);
+                stock.handleKeyPress(player, KeyTypes.SANDING, false);
+                ticks(stock, 10);
+                float factor = stock.adhesionCoefficient() / without;
+                Site.check(stock.isSanding == (stock == loco) && Math.abs(factor - (stock == loco ? 3 : 1)) < 0.001, stock.getDefinitionID() + " sands: " + stock.isSanding + ", holds " + factor + " times as much");
+                stock.handleKeyPress(player, KeyTypes.SANDING, false);
+                ticks(stock, 10);
+                Site.check(!stock.isSanding && stock.adhesionCoefficient() == without, stock.getDefinitionID() + " does not stop sanding");
+            }
+            helper.succeed();
+        });
+    }
+
+    private static void ticks(Locomotive stock, int count) {
+        for (int i = 0; i < count; i++) {
+            stock.onTick();
+        }
+    }
+
+    private static void drive(LocomotiveDiesel loco, float throttle) {
+        Config.ConfigBalance.FuelRequired = false;
+        release(loco);
+        loco.setTurnedOn(true);
+        loco.setReverser(1);
+        loco.setThrottle(throttle);
+    }
+
+    private static double speed(Locomotive loco) {
+        return Math.abs(loco.getRealSpeed().metric());
+    }
+
+    /** Two locomotives lose their drivers, only the one with the switch stops */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 900)
+    public void deadMansSwitchStopsTheTrain(GameTestHelper helper) {
+        Site[] sites = new Site[2];
+        LocomotiveDiesel[] locos = new LocomotiveDiesel[2];
+        for (int i = 0; i < 2; i++) {
+            sites[i] = site(helper, 700);
+            locos[i] = diesel(sites[i], 15);
+        }
+        helper.runAfterDelay(20, () -> {
+            for (int i = 0; i < 2; i++) {
+                sites[i].player.startRiding(locos[i].internal, true/*? if >=1.21.11 {*//*, true*//*?}*/);
+                drive(locos[i], 0.5f);
+            }
+            locos[0].handleKeyPress(new Player(sites[0].player), KeyTypes.DEAD_MANS_SWITCH, false);
+            locos[0].handleKeyPress(new Player(sites[0].player), KeyTypes.DEAD_MANS_SWITCH, false);
+        });
+        helper.runAfterDelay(200, () -> {
+            for (int i = 0; i < 2; i++) {
+                Site.check(speed(locos[i]) > 3 && locos[i].getThrottle() == 0.5f && locos[i].getTrainBrakePos() == 0, i + " drives with " + speed(locos[i]) + " km/h, throttle " + locos[i].getThrottle() + ", brake " + locos[i].getTrainBrakePos());
+                sites[i].player.stopRiding();
+            }
+        });
+        helper.runAfterDelay(220, () -> {
+            Site.check(locos[0].getThrottle() == 0 && locos[0].getTrainBrakePos() == 1, "Throttle " + locos[0].getThrottle() + ", brake " + locos[0].getTrainBrakePos() + " without a driver");
+            Site.check(locos[1].getThrottle() == 0.5f && locos[1].getTrainBrakePos() == 0, "Brakes without the switch");
+        });
+        helper.runAfterDelay(800, () -> {
+            Site.check(speed(locos[0]) < 0.01 && speed(locos[1]) > 3, "With the switch " + speed(locos[0]) + " km/h, without it " + speed(locos[1]));
+            helper.succeed();
+        });
+    }
+
+    /** None of the included locomotives has one, packs do */
+    private static void dynamicBrake(LocomotiveDiesel loco, String name, Object value) {
+        try {
+            java.lang.reflect.Field field = LocomotiveDieselDefinition.class.getDeclaredField(name);
+            field.setAccessible(true);
+            field.set(loco.getDefinition(), value);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static void dynamicBrakeKey(Site site, LocomotiveDiesel loco, KeyTypes key, int count, double expected) {
+        for (int i = 0; i < count; i++) {
+            loco.brakeCooldown = 0;
+            loco.handleKeyPress(new Player(site.player), key, false);
+        }
+        Site.check(Math.abs(loco.getDynamicBrake() - expected) < 0.001, count + " times " + key + " gives " + loco.getDynamicBrake() + " instead of " + expected);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 500)
+    public void dynamicBrakeSlowsDown(GameTestHelper helper) {
+        Site[] sites = new Site[2];
+        LocomotiveDiesel[] locos = new LocomotiveDiesel[2];
+        for (int i = 0; i < 2; i++) {
+            sites[i] = site(helper, 400);
+            locos[i] = diesel(sites[i], 15);
+        }
+        LocomotiveDiesel loco = locos[0];
+        helper.runAfterDelay(20, () -> {
+            dynamicBrakeKey(sites[0], loco, KeyTypes.DYNAMIC_BRAKE_UP, 3, 0);
+            dynamicBrake(loco, "dynamicBrake", 200000);
+            loco.setDynamicBrake(0);
+            dynamicBrakeKey(sites[0], loco, KeyTypes.DYNAMIC_BRAKE_UP, 3, 0.12);
+            dynamicBrakeKey(sites[0], loco, KeyTypes.DYNAMIC_BRAKE_DOWN, 1, 0.08);
+            dynamicBrakeKey(sites[0], loco, KeyTypes.DYNAMIC_BRAKE_UP, 30, 1);
+            dynamicBrakeKey(sites[0], loco, KeyTypes.THROTTLE_DOWN, 1, 1);
+            dynamicBrakeKey(sites[0], loco, KeyTypes.DYNAMIC_BRAKE_ZERO, 1, 0);
+            // Some locomotives have one lever for both
+            dynamicBrake(loco, "isLinkedDynBrakeThrottle", true);
+            try {
+                dynamicBrakeKey(sites[0], loco, KeyTypes.THROTTLE_DOWN, 2, 0.08);
+                dynamicBrakeKey(sites[0], loco, KeyTypes.THROTTLE_UP, 1, 0.04);
+                dynamicBrakeKey(sites[0], loco, KeyTypes.THROTTLE_ZERO, 1, 0);
+            } finally {
+                dynamicBrake(loco, "isLinkedDynBrakeThrottle", false);
+            }
+            for (LocomotiveDiesel each : locos) {
+                drive(each, 1);
+            }
+        });
+        double[] before = new double[2];
+        helper.runAfterDelay(220, () -> {
+            for (int i = 0; i < 2; i++) {
+                before[i] = speed(locos[i]);
+                locos[i].setThrottle(0);
+            }
+            loco.setDynamicBrake(1);
+            Site.check(loco.getDynamicBrakeMultiplier() > 0 && locos[1].getDynamicBrakeMultiplier() == 0, "Brakes with " + loco.getDynamicBrakeMultiplier() + " and " + locos[1].getDynamicBrakeMultiplier());
+            loco.setTurnedOn(false);
+            Site.check(loco.getDynamicBrakeMultiplier() == 0, "Brakes without the engine");
+            loco.setTurnedOn(true);
+        });
+        helper.runAfterDelay(320, () -> {
+            double[] after = {speed(locos[0]), speed(locos[1])};
+            dynamicBrake(loco, "dynamicBrake", 0);
+            String result = "With the brake from " + before[0] + " to " + after[0] + " km/h, without it from " + before[1] + " to " + after[1];
+            org.apache.logging.log4j.LogManager.getLogger("EngineTests").info(result);
+            Site.check(before[0] > 3 && after[0] < before[0] - 3 && after[0] < after[1] - 3, result);
             helper.succeed();
         });
     }

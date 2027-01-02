@@ -55,13 +55,20 @@ Pfade: `spiel/` steht für `fabric/common/src/main/java/cam72cam/immersiverailro
 - **Dateien:** `spiel/entity/Locomotive.java`, `handleKeyPress` in `spiel/entity/EntityScriptableRollingStock.java`.
 - **Zu tun:** Entscheiden, ob Skripte alle Tasten erfahren sollen, und das Ereignis beschreiben.
 
+### T-45 Sand wird nie verbraucht
+- **Art:** direkt, in allen Zweigen der Forge-Version genauso. **Entschieden am 02.01.2027:** bleibt vorerst genau wie in der Forge-Version.
+- **Problem:** Der Verbrauch steht im Zweig des Clients. Die Lok verliert deshalb auf dem Server nie Sand, und Sanden wirkt auch ohne Sand.
+- **Nur gelesen, nicht im Spiel geprüft:** Bei Loks mit gekoppelter Zug- und dynamischer Bremse (`isLinkedBrakeDynamicBrake`) und Bremsstufen dürfte die Taste der Zugbremse die dynamische Bremse nicht mitbewegen, weil die Sperrzeit schon gesetzt ist.
+- **Dateien:** `spiel/entity/Locomotive.java`, `spiel/entity/LocomotiveDiesel.java`.
+- **Zu tun:** Vorerst nichts am Sand ändern. Nur auf neuen Wunsch: Verbrauch auf den Server verlegen und Sanden nur mit Sand erlauben, sobald `FuelRequired` gilt.
+
 ## Priorität 3: Nachweis im Spiel fehlt
 
 Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: **Test**.
 
 | Nr. | Aufgabe | Dateien |
 |---|---|---|
-| T-21 | Rest: Sand im Betrieb, Totmannschalter, dynamische Bremse, Filter der Gleiserweiterungen und Menü der Textfelder bedienen. Tasten, Hebel, Funkfernsteuerung, Gleismenü und Inventare sind geprüft (`InputScenario`, `MenuScenario`, `MenuTests`) | `spiel/gui/`, `fabric/src/main/java/cam72cam/mod/gui/` |
+| T-21 | Rest: Filter der Gleiserweiterungen und Menü der Textfelder bedienen. Tasten, Hebel, Funkfernsteuerung, Gleismenü und Inventare sind geprüft (`InputScenario`, `MenuScenario`, `MenuTests`) | `spiel/gui/`, `fabric/src/main/java/cam72cam/mod/gui/` |
 | T-22 | Verbreitete Shaderpakete, Relief- und Glanzkarten mit Iris, viele Fahrzeuge gleichzeitig. Fenster, Schatten und Gleise mit eigenem Shaderpaket sind geprüft (`runShaderTest`) | `fabric/src/main/java/cam72cam/mod/mixin/feat/iris_pbr`, `mod/render/Light.java` |
 | T-26 | Klang, Lautstärke und Entfernung anhören. Nach T-06 und T-08 | `spiel/sound/`, `fabric/src/main/java/cam72cam/mod/sound/` |
 | T-28 | Leitungen und Behälter mit echten anderen Mods (Flüssigkeiten gegen die Schnittstelle sind ab 1.17.1 getestet) | `fabric/src/main/java/cam72cam/mod/platform/transfer/` |
