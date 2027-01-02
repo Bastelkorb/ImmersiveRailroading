@@ -32,7 +32,6 @@ public class ServerContainerBuilder extends AbstractContainerMenu implements ICo
     protected final Inventory playerInventory;
     final Supplier<Boolean> valid;
     private int rowSlots = 9;
-    private int totalSlots;
 
     int ySize = 0;
 
@@ -58,7 +57,6 @@ public class ServerContainerBuilder extends AbstractContainerMenu implements ICo
         x += paddingLeft;
         if (handler != null && handler.getSlotCount() > slotID) {
             this.addSlot(new SlotItemHandler(handler.internal, slotID, x, y));
-            totalSlots++;
         }
     }
 
@@ -162,20 +160,31 @@ public class ServerContainerBuilder extends AbstractContainerMenu implements ICo
     }
 
 
+    /** Some slots of stock come after those of the player, like the one for sand, so there is not just one border between them */
+    private boolean moveTo(boolean own, net.minecraft.world.item.ItemStack stack) {
+        boolean moved = false;
+        for (int start = 0; start < slots.size() && !stack.isEmpty(); start++) {
+            int end = start;
+            while (end < slots.size() && slots.get(end) instanceof SlotItemHandler == own) {
+                end++;
+            }
+            if (end > start) {
+                moved |= this.moveItemStackTo(stack, start, end, !own);
+                start = end;
+            }
+        }
+        return moved;
+    }
+
     @Override
     public final net.minecraft.world.item.ItemStack quickMoveStack(Player playerIn, int index) {
         net.minecraft.world.item.ItemStack itemstack = net.minecraft.world.item.ItemStack.EMPTY;
         Slot slot = this.slots.get(index);
-        int numSlots = totalSlots;
 
         if (slot != null && slot.hasItem()) {
             net.minecraft.world.item.ItemStack itemstack1 = slot.getItem();
             itemstack = itemstack1.copy();
-            if (index < numSlots) {
-                if (!this.moveItemStackTo(itemstack1, numSlots, this.slots.size(), true)) {
-                    return net.minecraft.world.item.ItemStack.EMPTY;
-                }
-            } else if (!this.moveItemStackTo(itemstack1, 0, numSlots, false)) {
+            if (!moveTo(!(slot instanceof SlotItemHandler), itemstack1)) {
                 return net.minecraft.world.item.ItemStack.EMPTY;
             }
 
@@ -191,6 +200,6 @@ public class ServerContainerBuilder extends AbstractContainerMenu implements ICo
 
     @Override
     public boolean stillValid(Player playerIn) {
-        return true;
+        return valid.get();
     }
 }

@@ -58,6 +58,7 @@ public class InputScenario {
         game.step("keys", this::keys);
         game.step("levers", this::levers);
         game.step("remote control", this::remote);
+        new MenuScenario(game).run();
     }
 
     private void keys() throws Exception {
@@ -194,6 +195,11 @@ public class InputScenario {
                 });
                 ClientScenario.sleep(60);
                 most = Math.max(most, Math.abs(position(control) - before));
+                brake = Math.max(brake, game.<Float>server(site -> Math.abs(loco.getIndependentBrake() - 0.5f)));
+            }
+            // Held until the server had enough ticks for it, a busy computer takes longer
+            for (int i = 0; spring && most > 0.1 && brake <= 0.02 && i < 50; i++) {
+                ClientScenario.sleep(60);
                 brake = Math.max(brake, game.<Float>server(site -> Math.abs(loco.getIndependentBrake() - 0.5f)));
             }
             game.client(() -> ClientEvents.Hooks.click(button, false));

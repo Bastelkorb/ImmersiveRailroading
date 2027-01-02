@@ -10,6 +10,7 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.Slot;
 
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /** Match ClientContainerBuilder spacing as closely as possible */
 public class ServerContainerBuilder extends net.minecraft.screen.ScreenHandler implements IContainerBuilder {
@@ -27,11 +28,11 @@ public class ServerContainerBuilder extends net.minecraft.screen.ScreenHandler i
     final int slotsY;
     int ySize = 0;
     private final Inventory playerInventory;
-    /** The slots before the ones of the player */
-    private int ownSlots = 0;
+    private final Supplier<Boolean> valid;
 
-    public ServerContainerBuilder(Inventory playerInventory, IContainer container) {
+    public ServerContainerBuilder(Inventory playerInventory, IContainer container, Supplier<Boolean> valid) {
         this.playerInventory = playerInventory;
+        this.valid = valid;
 
         this.slotsX = container.getSlotsX();
         this.slotsY = container.getSlotsY();
@@ -53,7 +54,6 @@ public class ServerContainerBuilder extends net.minecraft.screen.ScreenHandler i
         x += paddingLeft;
         if (handler != null && handler.getSlotCount() > slotID) {
             this.addSlot(new SlotItemHandler(handler.internal, slotID, x, y));
-            ownSlots++;
         }
     }
 
@@ -157,23 +157,34 @@ public class ServerContainerBuilder extends net.minecraft.screen.ScreenHandler i
 
     @Override
     public final boolean canUse(PlayerEntity playerIn) {
-        return true;
+        return valid.get();
+    }
+
+    /** Some slots of stock come after those of the player, like the one for sand, so there is not just one border between them */
+    private boolean moveTo(boolean own, net.minecraft.item.ItemStack stack) {
+        boolean moved = false;
+        for (int start = 0; start < slots.size() && !stack.isEmpty(); start++) {
+            int end = start;
+            while (end < slots.size() && slots.get(end) instanceof SlotItemHandler == own) {
+                end++;
+            }
+            if (end > start) {
+                moved |= this.insertItem(stack, start, end, !own);
+                start = end;
+            }
+        }
+        return moved;
     }
 
     @Override
     public final net.minecraft.item.ItemStack transferSlot(PlayerEntity playerIn, int index) {
         net.minecraft.item.ItemStack itemstack = net.minecraft.item.ItemStack.EMPTY;
         Slot slot = this.slots.get(index);
-        int numSlots = ownSlots;
 
         if (slot != null && slot.hasStack()) {
             net.minecraft.item.ItemStack itemstack1 = slot.getStack();
             itemstack = itemstack1.copy();
-            if (index < numSlots) {
-                if (!this.insertItem(itemstack1, numSlots, this.slots.size(), true)) {
-                    return net.minecraft.item.ItemStack.EMPTY;
-                }
-            } else if (!this.insertItem(itemstack1, 0, numSlots, false)) {
+            if (!moveTo(!(slot instanceof SlotItemHandler), itemstack1)) {
                 return net.minecraft.item.ItemStack.EMPTY;
             }
 

@@ -97,7 +97,7 @@ Immersive Engineering beginnt erst, wenn alle Zeilen belegt sind.
 | Elektrische Antriebe | Build erfolgreich | – |
 | Führerstand und Bedienung | Teilweise im Spiel getestet | C |
 | Modelle, Rendering, Rauch | Im Spiel getestet, auch mit Shadern | C |
-| Menüs und Inventare | Im Spiel getestet (Öffnen und Darstellung) | C |
+| Menüs und Inventare | Im Spiel getestet | S, C |
 | Maschinen (Multiblöcke) | Im Spiel getestet (Bau und Fertigung aller fünf) | S, C |
 | Netzwerk und Mehrspieler | Im Spiel getestet (zwei Clients) | C, M |
 | Eigenständiger Server mit Mitspielern | Im Spiel getestet (fertige JAR, zwei Clients, Neustart) | S, D |
@@ -191,8 +191,8 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 - **Original:** `gui/`
 - **Fabric:** `mod/gui`, Behälter über `ExtendedScreenHandlerFactory`.
 - **Unterschiede:** Das Pinsel-Menü schließt sich, wenn kein Fahrzeug anvisiert ist. Im Original führte das zu einem Nullzugriff.
-- **Tests:** C: Gleise, Gleistauscher, Pinsel, Einstellungen, Gießerei, Plattenwalze, Dampfhammer, Inventare von Diesellok, Güterwagen, Dampflok und Tender, fünf Kreativ-Tabs.
-- **Offen:** Bedienung mit der Maus, Gegenstände verschieben.
+- **Tests:** C: Gleise, Gleistauscher, Pinsel, Einstellungen, Gießerei, Plattenwalze, Dampfhammer, Inventare von Diesellok, Güterwagen, Dampflok und Tender, fünf Kreativ-Tabs. Gleismenü mit Textfeld, Eingabetaste, Knöpfen (Links- und Rechtsklick) und Schieberegler bis zum Gegenstand auf dem Server (`MenuScenario`, Teil von `-Pscenario=input`). S: Gegenstände zwischen Spieler, Güterwagen und Lok verschieben, nur passende Gegenstände in der Lok, Schließen ohne Wagen (`MenuTests`). Beides in allen 13 Versionen.
+- **Offen:** Filter der Gleiserweiterungen und Menü der Textfelder mit der Maus bedienen.
 
 ### Maschinen
 - **Status:** Im Spiel getestet
@@ -244,6 +244,11 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 | 1.17.1 bis 1.19.4 | Vorschau im Gleistauscher winzig in der Ecke | behoben, in 1.17.1, 1.18.2 und 1.19.4 im Spiel bestätigt |
 | 1.21.1, 1.21.4 | Dunkler Hintergrund des Spiels lag über Schrift und Vorschau unserer Menüs | behoben, in beiden im Spiel bestätigt |
 | 1.14.4 bis 1.21.4 | Langes Gleis blieb unsichtbar, bis sein Anfang einmal im Blickfeld war | behoben, in 1.14.4, 1.16.5, 1.17.1 und 1.21.4 im Spiel bestätigt |
+| 1.12.2 | Gegenstände, die nicht in eine Lok gehören, verschwanden beim Hineinlegen | behoben, `MenuTests` |
+| alle | Mit Umschalt gelangte Sand nicht in die Lok, das Menü eines entfernten Wagens blieb auf dem Server benutzbar | behoben, `MenuTests` |
+| 1.14.4 bis 26.1 | Die Eingabetaste schloss Menüs nicht | behoben, `MenuScenario` |
+| 26.3, 26.4.1 | Ein Linksklick auf Knöpfe wirkte wie ein Rechtsklick, der Rechtsklick gar nicht | behoben, `MenuScenario` |
+| 1.21.11 bis 26.4.1 | Schieberegler in Menüs änderten nichts | behoben, `MenuScenario` |
 | alle, auch das Original | Länge von Kurventeilen bis zu 10 % zu kurz, dadurch Neigung und Versatz geteilter Kurven verschoben | behoben, Unit-Test |
 
 ## Tests ausführen
@@ -272,5 +277,5 @@ Letztes Ergebnis am 31.12.2026: alle 45 Spieltests und alle Durchläufe ohne Feh
 ## Nächste Schritte
 
 1. Die Aufgaben T-14 bis T-28 und T-40, T-41 abschließen, siehe [`TASKS.md`](TASKS.md)
-2. Anbindungen an andere Mods und die Bedienung der Menüs testen (T-21, T-28)
+2. Anbindungen an andere Mods und die übrigen Menüs testen (T-21, T-28)
 3. Verbreitete Shaderpakete und Relief- und Glanzkarten prüfen (T-22)

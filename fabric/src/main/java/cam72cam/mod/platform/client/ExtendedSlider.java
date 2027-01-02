@@ -42,7 +42,8 @@ public class ExtendedSlider extends AbstractSliderButton {
         return (int) Math.round(getValue());
     }
 
-    public void setValue(double value) {
+    /** Not called setValue, Minecraft calls its own method of that name with a fraction for each click since 1.21.11 */
+    public void setNumber(double value) {
         this.value = toFraction(value);
         this.updateMessage();
     }

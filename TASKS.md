@@ -61,7 +61,7 @@ Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: *
 
 | Nr. | Aufgabe | Dateien |
 |---|---|---|
-| T-21 | Gegenstände in Menüs verschieben, Eingaben in Menüs. Tasten, Hebel und Funkfernsteuerung sind geprüft (`runInputTest`) | `spiel/gui/`, `fabric/src/main/java/cam72cam/mod/gui/` |
+| T-21 | Rest: Sand im Betrieb, Totmannschalter, dynamische Bremse, Filter der Gleiserweiterungen und Menü der Textfelder bedienen. Tasten, Hebel, Funkfernsteuerung, Gleismenü und Inventare sind geprüft (`InputScenario`, `MenuScenario`, `MenuTests`) | `spiel/gui/`, `fabric/src/main/java/cam72cam/mod/gui/` |
 | T-22 | Verbreitete Shaderpakete, Relief- und Glanzkarten mit Iris, viele Fahrzeuge gleichzeitig. Fenster, Schatten und Gleise mit eigenem Shaderpaket sind geprüft (`runShaderTest`) | `fabric/src/main/java/cam72cam/mod/mixin/feat/iris_pbr`, `mod/render/Light.java` |
 | T-26 | Klang, Lautstärke und Entfernung anhören. Nach T-06 und T-08 | `spiel/sound/`, `fabric/src/main/java/cam72cam/mod/sound/` |
 | T-28 | Leitungen und Behälter mit echten anderen Mods (Flüssigkeiten gegen die Schnittstelle sind ab 1.17.1 getestet) | `fabric/src/main/java/cam72cam/mod/platform/transfer/` |
@@ -96,6 +96,7 @@ Die genannten Unit-Tests und Spieltests sind in allen 13 Versionen bestanden, di
 
 | Nr. | Aufgabe | Ergebnis | Nachweis |
 |---|---|---|---|
+| T-27 | Ereignisse an Computer von CC:Tweaked | Computer erfahren jetzt auch, dass ein Zug das Gleis verlassen hat. Programme stellen Loks im Takt des Servers | `AugmentTests.computersRunPrograms` in den sieben Versionen mit CC:Tweaked |
 | T-02 | Glas und durchscheinende Teile | `TransparentParts` zeichnet Gruppen mit `ALPHA` im Namen nach allem Deckenden, von hinten nach vorn. Test `runGlassTest` in allen 13 Versionen. Mit Iris ab 1.16.5 (T-22) | `GlassScenario` |
 | T-23 | Verbesserte Transparenz ab 26.3 | Mit T-02 erledigt, `GlassScenario` misst sie in 26.3 und 26.4.1 | `GlassScenario` |
 | T-42 | Geladenes Bauteil zeigte das ganze Fahrzeug | `CargoItems` zeichnet wieder nur die Gruppen des Bauteils. Der Fehler steckt seit cc332dcb auch in `master`. Im Spiel nicht angesehen | – |

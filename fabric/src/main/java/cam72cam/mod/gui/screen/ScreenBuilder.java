@@ -170,22 +170,21 @@ public class ScreenBuilder extends Screen implements IScreenBuilder {
     @Override
     //? if >=1.21.11 {
     /*public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
-        int typedChar = event.key();
-        int keyCode = event./^? if >=26.3 {^//^key()^//^?} else {^/scancode()/^?}^/;
+        int key = event.key();
     *///?} else {
-    public boolean keyPressed(int typedChar, int keyCode, int mods) {
+    public boolean keyPressed(int key, int scanCode, int mods) {
     //?}
-        if (typedChar == /*? if >=26.3 {*//*com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE*//*?} else {*/256/*?}*/ && this.shouldCloseOnEsc()) {
+        if (key == /*? if >=26.3 {*//*com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE*//*?} else {*/256/*?}*/ && this.shouldCloseOnEsc()) {
             close();
             return true;
         }
         //See cam72cam.mod.mixin.fix.screen_navigation.MixinScreen
-        if (super.keyPressed(/*? if >=1.21.11 {*//*event*//*?} else {*/typedChar, keyCode, mods/*?}*/)) {
+        if (super.keyPressed(/*? if >=1.21.11 {*//*event*//*?} else {*/key, scanCode, mods/*?}*/)) {
             return true;
         }
 
-        if (this.active != null && !active.internal.keyPressed(/*? if >=1.21.11 {*//*event*//*?} else {*/typedChar, keyCode, mods/*?}*/)) {
-            screen.onKeyType(this, Keyboard.KeyCode.of(keyCode));
+        if (this.active != null && !active.internal.keyPressed(/*? if >=1.21.11 {*//*event*//*?} else {*/key, scanCode, mods/*?}*/)) {
+            screen.onKeyType(this, Keyboard.KeyCode.of(key));
         }
 
         return true;

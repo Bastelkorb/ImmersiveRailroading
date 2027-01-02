@@ -138,11 +138,12 @@ public class GuiRegistry {
             if (entity == null) {
                 return null;
             }
-            ServerContainerBuilder server = new ServerContainerBuilder(event.player.internal.inventory, ctr.apply(entity));
+            Supplier<Boolean> valid = () -> event.player.getWorld().getBlockEntity(new Vec3i(event.entityIDorX, event.y, event.z), cls) == entity;
+            ServerContainerBuilder server = new ServerContainerBuilder(event.player.internal.inventory, ctr.apply(entity), valid);
             if (event.isServer) {
                 return server;
             }
-            return new ClientContainerBuilder(server, () -> event.player.getWorld().getBlockEntity(new Vec3i(event.entityIDorX, event.y, event.z), cls) == entity);
+            return new ClientContainerBuilder(server, valid);
         });
         return (player, pos) -> open(player, id, pos.x, pos.y, pos.z);
     }
@@ -176,11 +177,12 @@ public class GuiRegistry {
             if (entity == null) {
                 return null;
             }
-            ServerContainerBuilder server = new ServerContainerBuilder(event.player.internal.inventory, ctr.apply(entity));
+            Supplier<Boolean> valid = () -> event.player.getWorld().getEntity(event.entityIDorX, cls) == entity;
+            ServerContainerBuilder server = new ServerContainerBuilder(event.player.internal.inventory, ctr.apply(entity), valid);
             if (event.isServer) {
                 return server;
             }
-            return new ClientContainerBuilder(server, () -> event.player.getWorld().getEntity(event.entityIDorX, cls) == entity);
+            return new ClientContainerBuilder(server, valid);
         });
         return (player, ent) -> open(player, id, ent.internal.getEntityId(), 0, 0);
     }

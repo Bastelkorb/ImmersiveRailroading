@@ -3,6 +3,8 @@
 Neueste Einträge oben. Offene Aufgaben stehen in [`TASKS.md`](TASKS.md), der Stand der Funktionen in [`FEATURE_PARITY_MATRIX.md`](FEATURE_PARITY_MATRIX.md).
 
 ## 02.01.2027
+- **Menüs:** `MenuTests` verschiebt Gegenstände, `MenuScenario` bedient das Gleismenü mit Maus und Tastatur, beides in allen 13 Versionen. Dabei kamen sechs Fehler heraus, alle behoben (siehe bekannte Fehler in `PORTING_STATUS.md`).
+- **Tests:** Der Hebeltest und `scriptsRunEachTick` hängen nicht mehr von der Rechnerlast ab. Der Bedienungstest in 1.12.2 konnte beim Verlassen der Welt hängen bleiben (Verbindung innerhalb der gesperrten Aufgabenliste getrennt), er tut das jetzt im Tick. Die Mod selbst war davon nicht betroffen.
 - **CC:Tweaked:** `AugmentTests.computersRunPrograms` lässt echte Computer Lua-Programme ausführen. Behoben: Die Meldung, dass kein Zug mehr auf dem Gleis steht, ging verloren, sobald sich dabei das Redstone-Signal änderte. Stellbefehle laufen jetzt im Takt des Servers statt im Thread des Computers.
 - **Texte auf eigenständigen Servern:** Der Server kannte die Texte der Mod nicht und nannte zum Beispiel nur den Schlüssel des Detektors. Jetzt liest er die englischen Texte selbst (`mod/text/EnglishTexts.java`), wie Forge es tut.
 - **Leitungen:** `PipeTests` prüft ab 1.17.1 Flüssigkeiten zwischen Kesselwagen und fremden Behältern über die Fabric Transfer API, mit Be- und Entladen und zurückgenommenen Vorgängen.

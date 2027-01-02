@@ -14,6 +14,7 @@
       "cam72cam.immersiverailroading.gametest.FeatureTests",
       "cam72cam.immersiverailroading.gametest.AugmentTests",
       "cam72cam.immersiverailroading.gametest.ProductionTests",
+      "cam72cam.immersiverailroading.gametest.MenuTests",
       "cam72cam.immersiverailroading.gametest.PacketTests",
       "cam72cam.immersiverailroading.gametest.PipeTests",
       "cam72cam.immersiverailroading.gametest.TextFieldTests",

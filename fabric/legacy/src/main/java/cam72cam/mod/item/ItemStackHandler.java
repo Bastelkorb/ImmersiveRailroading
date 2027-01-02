@@ -139,6 +139,12 @@ public class ItemStackHandler implements IInventory {
             return super.insertItem(slot, stack.copy(), simulate);
         }
 
+        /** A slot of a menu asks this first, an item that gets refused afterwards would be lost */
+        @Override
+        public boolean isItemValid(int slot, @NotNull net.minecraft.item.ItemStack stack) {
+            return checkSlot.test(slot, new ItemStack(stack));
+        }
+
         @Override
         public int getSlotLimit(int slot) {
             return slotLimit == null ? super.getSlotLimit(slot) : Math.min(super.getSlotLimit(slot), slotLimit.apply(slot));

@@ -33,6 +33,10 @@ public class Button implements IWidget{
 
     /** Internal MC obj */
     private static class InternalButton extends AbstractButton {
+        /** The numbers of GLFW, and those of SDL since 26.3 */
+        private static final int LEFT = /*? if >=26.3 {*//*1*//*?} else {*/0/*?}*/;
+        private static final int RIGHT = /*? if >=26.3 {*//*3*//*?} else {*/1/*?}*/;
+
         private Consumer<Player.Hand> clicker = hand -> {};
         private Integer textColor = null;
 
@@ -43,7 +47,7 @@ public class Button implements IWidget{
         //? if >=1.21.11 {
         /*@Override
         protected boolean isValidClickButton(net.minecraft.client.input.MouseButtonInfo info) {
-            return info.button() == 1 || info.button() == /^? if >=26.3 {^//^3^//^?} else {^/0/^?}^/;
+            return isValidClickButton(info.button());
         }
 
         @Override
@@ -62,7 +66,7 @@ public class Button implements IWidget{
         @Override
         protected boolean isValidClickButton(int p_isValidClickButton_1_) {
         //?}
-            return p_isValidClickButton_1_ == 1 || p_isValidClickButton_1_ == 0;
+            return p_isValidClickButton_1_ == LEFT || p_isValidClickButton_1_ == RIGHT;
         }
 
         //? if <1.21.11
@@ -73,7 +77,7 @@ public class Button implements IWidget{
                     boolean flag = this./*? if >=1.21.4 {*//*isMouseOver*//*?} else {*/clicked/*?}*/(p_mouseClicked_1_, p_mouseClicked_3_);
                     if (flag) {
                         this.playDownSound(Minecraft.getInstance().getSoundManager());
-                        clicker.accept(p_mouseClicked_5_ == 0 ? Player.Hand.PRIMARY : Player.Hand.SECONDARY);
+                        clicker.accept(p_mouseClicked_5_ == LEFT ? Player.Hand.PRIMARY : Player.Hand.SECONDARY);
                         return true;
                     }
                 }

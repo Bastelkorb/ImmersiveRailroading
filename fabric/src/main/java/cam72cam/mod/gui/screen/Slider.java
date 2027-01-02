@@ -60,7 +60,7 @@ public class Slider extends Button {
     }
 
     public void setValue(double value) {
-        ((InternalForgeSlider)button).setValue(value);
+        ((InternalForgeSlider)button).setNumber(value);
     }
 
     public int getValueInt() {

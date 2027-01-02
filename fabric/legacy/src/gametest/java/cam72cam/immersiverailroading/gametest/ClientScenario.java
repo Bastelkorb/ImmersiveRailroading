@@ -123,12 +123,17 @@ public class ClientScenario implements ClientModInitializer {
     }
 
     void leaveWorld() {
-        client(() -> {
+        // Minecraft locks its queue of tasks while it runs one. Leaving waits for the network thread, which may wait for that lock.
+        java.util.concurrent.FutureTask<Void> leave = new java.util.concurrent.FutureTask<>(() -> {
             mc.world.disconnect();
             mc.connect(null);
             mc.setScreen(new TitleScreen());
+        }, null);
+        client(() -> {
+            cam72cam.mod.event.ClientEvents.TICK.subscribe(leave);
             return null;
         });
+        com.google.common.util.concurrent.Futures.getUnchecked(leave);
     }
 
     /** The same world once more */

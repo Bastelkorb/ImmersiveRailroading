@@ -172,13 +172,13 @@ public class ScriptTests implements FabricGameTest {
         }
         int age = with.getTickCount();
         long start = site.world.getTicks();
-        helper.runAfterDelay(60, () -> {
+        // How soon the world starts to tick a new car depends on the load of the computer
+        helper.succeedWhen(() -> {
             Globals globals = with.getGlobals();
             int ticks = with.getTickCount() - age;
             Site.check(ticks > 45 && Math.abs(globals.get("ticks").toint() - ticks) <= 1, "Called " + globals.get("ticks") + " times in " + ticks + " ticks of the car and " + (site.world.getTicks() - start) + " of the world");
             Site.check(Math.abs(globals.get("waited").toint() - 40) < 3, "Waits " + globals.get("waited") + " ticks");
             value(without, "ticks", "0");
-            helper.succeed();
         });
     }
 
