@@ -30,7 +30,9 @@ import java.util.function.Predicate;
 
 /** Menus of the track exchanger, the augments and the text fields, from the input to the server */
 class ToolMenuScenario {
+    /** Where the car stands, away from everything that the scenarios before have built */
     private static final int STOCK = 30;
+    private static final int ROW = -230;
     /** Parts of the model that are used as text fields */
     private static final String FIRST = "SHELL_WOOD";
     private static final String SECOND = "EXTERNAL_DOOR_1";
@@ -141,8 +143,12 @@ class ToolMenuScenario {
     }
 
     private void textFields() throws Exception {
-        EntityScriptableRollingStock car = game.server(site -> site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.BOXCAR, EntityScriptableRollingStock.class, STOCK, 0));
-        game.look(STOCK, 1, -4, 0, 10);
+        game.look(STOCK, 3, ROW - 8, 0, 20);
+        EntityScriptableRollingStock car = game.server(site -> {
+            site.track(0, ROW, s -> s.length = 50);
+            return site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.BOXCAR, EntityScriptableRollingStock.class, STOCK, ROW);
+        });
+        game.look(STOCK, 1, ROW - 4, 0, 10);
         hold(IRItems.ITEM_TYPEWRITER);
         game.server(site -> {
             for (String name : new String[]{FIRST, SECOND}) {
@@ -177,7 +183,7 @@ class ToolMenuScenario {
         textField(car, shown, changed);
 
         // The other one from the list. The train may be somewhere else until the menu is there.
-        game.look(STOCK, 1, -4, 180, 10);
+        game.look(STOCK, 1, ROW - 4, 180, 10);
         hold(IRItems.ITEM_TYPEWRITER);
         ClientScenario.check(game.<Boolean>client(() -> MinecraftClient.getEntityMouseOver() == null), "Still looking at the car");
         String other = shown.equals(FIRST) ? SECOND : FIRST;

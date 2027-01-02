@@ -65,7 +65,7 @@ import java.util.function.Supplier;
  * runHostTest and runGuestTest are two clients in the same game, start both at the same time.
  */
 public class ClientScenario implements ClientModInitializer {
-    private static final Logger LOGGER = LogManager.getLogger("ClientScenario");
+    static final Logger LOGGER = LogManager.getLogger("ClientScenario");
     private static final int PORT = Integer.getInteger("immersiverailroading.port", 25699);
     private final MinecraftClient mc = MinecraftClient.getInstance();
     private final String world = "scenario-" + System.currentTimeMillis();
@@ -153,7 +153,7 @@ public class ClientScenario implements ClientModInitializer {
     private void leave() {
         // Minecraft locks its queue of tasks while it runs one. Leaving waits for the network thread, which may wait for that lock.
         java.util.concurrent.FutureTask<Void> leave = new java.util.concurrent.FutureTask<>(() -> {
-            mc.world.disconnect();
+            // The menu of the game disconnects first. The server sometimes stops because of that before it gets the task that the client then waits for.
             mc.connect(null);
             mc.setScreen(new TitleScreen());
         }, null);

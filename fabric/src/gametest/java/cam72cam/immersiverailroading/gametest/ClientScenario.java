@@ -81,7 +81,7 @@ import java.util.function.Supplier;
  * runHostTest and runGuestTest are two clients in the same game, start both at the same time.
  */
 public class ClientScenario implements ClientModInitializer {
-    private static final Logger LOGGER = LogManager.getLogger("ClientScenario");
+    static final Logger LOGGER = LogManager.getLogger("ClientScenario");
     private static final int PORT = Integer.getInteger("immersiverailroading.port", 25699);
     private final Minecraft mc = Minecraft.getInstance();
     private final String world = "scenario-" + System.currentTimeMillis();

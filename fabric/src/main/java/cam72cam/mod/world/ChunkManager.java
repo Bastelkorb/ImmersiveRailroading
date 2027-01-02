@@ -37,6 +37,10 @@ public class ChunkManager {
         //? if >=1.21.11 {
         /*level.getChunkSource().addTicketWithRadius(UMCTICKET, pos, 3);
         *///?} else {
+        //? if <1.16 {
+        /*// Otherwise the old ticket stays as it is and runs out while the chunk is still needed
+        level.getChunkSource().removeRegionTicket(UMCTICKET, pos, 3, pos);
+        *///?}
         level.getChunkSource().addRegionTicket(UMCTICKET, pos, 3, pos);
         //?}
     }

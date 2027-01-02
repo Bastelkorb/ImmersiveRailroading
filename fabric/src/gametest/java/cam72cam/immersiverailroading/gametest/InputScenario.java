@@ -48,13 +48,14 @@ public class InputScenario {
     }
 
     void run() throws Exception {
+        game.look(20, 3, -708, 0, 20);
         game.server(site -> {
             Config.ConfigBalance.FuelRequired = false;
-            site.track(0, -200, s -> s.length = 60);
+            // Too far away for the chunks around the spawn, they are always loaded and up to 1.17 the spawn is anywhere within 256 blocks
+            site.track(0, -700, s -> s.length = 60);
             return null;
         });
-        game.look(20, 3, -208, 0, 20);
-        game.server(site -> loco = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 25, -200));
+        game.server(site -> loco = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, 25, -700));
         ClientScenario.sleep(4000);
         game.step("keys", this::keys);
         game.step("levers", this::levers);
@@ -338,6 +339,11 @@ public class InputScenario {
             });
             for (int i = 0; isTicking(); i++) {
                 ClientScenario.check(i < 30, "Loaded without being controlled, the test shows nothing");
+                // What keeps it loaded
+                ClientScenario.LOGGER.info("SCENARIO still loaded, {}, controlled: {}", game.<String>server(site -> {
+                    cam72cam.immersiverailroading.entity.physics.SimulationState state = loco.getCurrentState();
+                    return state == null ? "not simulated" : "velocity " + state.velocity + ", at rest: " + state.atRest + ", forces " + state.forcesNewtons();
+                }), game.<Boolean>client(() -> WirelessRemoteControlClient.getLoco() != null));
             }
             game.server(site -> {
                 new Player(site.player).setHeldItem(Player.Hand.SECONDARY, remote);
