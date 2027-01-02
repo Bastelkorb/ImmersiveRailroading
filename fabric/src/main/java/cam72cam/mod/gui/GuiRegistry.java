@@ -226,7 +226,7 @@ public class GuiRegistry {
                     return;
                 }
 
-                openScreen(screen, entity::isLiving);
+                openScreen(screen, () -> !entity.isDead());
             }
         };
     }

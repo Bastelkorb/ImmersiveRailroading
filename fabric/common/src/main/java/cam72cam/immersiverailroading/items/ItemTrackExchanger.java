@@ -76,9 +76,8 @@ public class ItemTrackExchanger extends CustomItem {
 
 		public Data(ItemStack stack) {
 			super(stack);
-			if (track == null) {
-				track = DefinitionManager.getTracks().get(0).name;
-			}
+			// The first one if there is none or an unknown one, older items may contain its name instead of the id
+			track = DefinitionManager.getTrack(track).trackID;
 			if (railBed == null) {
 				railBed = ItemStack.EMPTY;
 			}

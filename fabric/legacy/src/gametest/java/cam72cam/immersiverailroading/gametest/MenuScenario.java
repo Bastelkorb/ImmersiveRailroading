@@ -82,11 +82,16 @@ public class MenuScenario {
             expect("small angle", s -> s.degrees <= 90F / Config.ConfigBalance.AnglePlacementSegmentation + 0.01);
             expect("the rest as before", s -> s.length == 37 && s.type == TrackItems.SWITCH);
         });
+        new ToolMenuScenario(game, this).run();
     }
 
     private void open() throws Exception {
+        open(() -> GuiTypes.RAIL.open(new Player(mc.player)));
+    }
+
+    void open(Runnable action) throws Exception {
         game.client(() -> {
-            GuiTypes.RAIL.open(new Player(mc.player));
+            action.run();
             return null;
         });
         ClientScenario.sleep(500);
@@ -94,9 +99,31 @@ public class MenuScenario {
     }
 
     /** Like the escape key */
-    private void close() throws Exception {
+    void close() throws Exception {
         key(org.lwjgl.input.Keyboard.KEY_ESCAPE, (char) 27);
         game.waitFor("closed", 5, () -> mc.currentScreen == null);
+    }
+
+    /** Replaces the whole text of a field */
+    void fill(String old, String text) throws Exception {
+        // Behind the last letter
+        click(field(old), 0.99, LEFT);
+        for (int i = 0; i < old.length(); i++) {
+            key(BACKSPACE, '\b');
+        }
+        for (char c : text.toCharArray()) {
+            type(c);
+        }
+        ClientScenario.sleep(200);
+    }
+
+    boolean shows(String value) {
+        return field(value) != null;
+    }
+
+    /** @param index From the top, if there are more with the same text */
+    void press(String text, int index) throws Exception {
+        click(button(text, index), 0.5, LEFT);
     }
 
     private void expect(String what, Predicate<RailSettings> expected) throws Exception {
@@ -138,8 +165,13 @@ public class MenuScenario {
     }
 
     private Button button(String text) {
+        return button(text, 0);
+    }
+
+    private Button button(String text, int index) {
         Map<ButtonWidget, Button> buttons = get(ScreenBuilder.class, mc.currentScreen, "buttonMap");
-        return buttons.values().stream().filter(button -> button.isVisible() && button.getText().equals(text)).findFirst()
+        return buttons.values().stream().filter(button -> button.isVisible() && button.getText().equals(text))
+                .sorted(java.util.Comparator.comparingInt(button -> MenuScenario.<ButtonWidget>get(Button.class, button, "button").y)).skip(index).findFirst()
                 .orElseThrow(() -> new IllegalStateException("No button " + text + ", but " + buttons.values().stream().map(Button::getText).toList()));
     }
 
@@ -147,7 +179,7 @@ public class MenuScenario {
     private void click(TextField field, double part, int button) throws Exception {
         ClientScenario.check(field != null, "No such text field");
         TextFieldWidget widget = get(TextField.class, field, "internal");
-        click((int) (widget.x + widget.getInnerWidth() * part), widget.y + 8, button);
+        click((int) (widget.x + (widget.getInnerWidth() + 8) * part), widget.y + 8, button);
     }
 
     private void click(Button shown, double part, int button) throws Exception {

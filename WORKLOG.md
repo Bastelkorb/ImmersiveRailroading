@@ -3,6 +3,9 @@
 Neueste Einträge oben. Offene Aufgaben stehen in [`TASKS.md`](TASKS.md), der Stand der Funktionen in [`FEATURE_PARITY_MATRIX.md`](FEATURE_PARITY_MATRIX.md).
 
 ## 02.01.2027
+- **Fernsteuerung:** `InputScenario` prüft, dass eine ferngesteuerte Lok in 600 Blöcken Entfernung geladen bleibt, in allen 13 Versionen.
+- **Hänger in Minecraft 1.21.1:** Wer die Welt verlässt, während nach einem weiten Teleport noch Chunks laden, kann beim Speichern in einer Endlosschleife landen (`ChunkMap.scheduleUnload` reiht sich selbst immer wieder ein). In einer Welt ohne Gleise und Fahrzeuge nachgestellt, nicht von der Mod verursacht und deshalb nicht geändert. Die Tests warten vorher kurz und beenden ein hängendes Spiel nach zwei Minuten selbst.
+- **Weitere Menüs:** `ToolMenuScenario` bedient Gleistauscher, Gleiserweiterungen und Textfelder. Drei Fehler behoben: Die Prüfung auf dem Server lehnte einen neuen Gleistauscher ab, weil er den Namen statt der Kennung des Gleises enthielt. Das Menü der Textfelder suchte den Wagen über den Mauszeiger und stürzte ab, wenn dort nichts war, es bekommt ihn jetzt beim Öffnen. Außerdem zeigte es den falschen Zeilenabstand.
 - **Loks:** `EngineTests` prüft Sand, Totmannschalter und dynamische Bremse. Kein Fehler im Port gefunden. Sand wird wie in der Forge-Version nie verbraucht, das bleibt nach Entscheidung vom 02.01.2027 vorerst so (T-45).
 - **Menüs:** `MenuTests` verschiebt Gegenstände, `MenuScenario` bedient das Gleismenü mit Maus und Tastatur, beides in allen 13 Versionen. Dabei kamen sechs Fehler heraus, alle behoben (siehe bekannte Fehler in `PORTING_STATUS.md`).
 - **Tests:** Der Hebeltest und `scriptsRunEachTick` hängen nicht mehr von der Rechnerlast ab. Der Bedienungstest in 1.12.2 konnte beim Verlassen der Welt hängen bleiben (Verbindung innerhalb der gesperrten Aufgabenliste getrennt), er tut das jetzt im Tick. Die Mod selbst war davon nicht betroffen.

@@ -105,6 +105,10 @@ public class ClientScenario implements ClientModInitializer {
                     createWorld();
                     new InputScenario(this).run();
                 }
+                case "menus" -> {
+                    createWorld();
+                    new MenuScenario(this).run();
+                }
                 case "hill" -> {
                     createWorld();
                     WalkScenario hill = new WalkScenario(this, stock);
@@ -123,6 +127,30 @@ public class ClientScenario implements ClientModInitializer {
     }
 
     void leaveWorld() {
+        Thread guard = new Thread(ClientScenario::hangs, "Guard");
+        guard.setDaemon(true);
+        guard.start();
+        try {
+            leave();
+        } finally {
+            guard.interrupt();
+        }
+    }
+
+    /** Ends the game with a trace of all threads, its window would stay open for ever otherwise */
+    private static void hangs() {
+        try {
+            sleep(120000);
+        } catch (InterruptedException e) {
+            return;
+        }
+        Thread.getAllStackTraces().forEach((thread, trace) -> LOGGER.error("SCENARIO hangs, {}:\n\tat {}", thread.getName(),
+                String.join("\n\tat ", java.util.Arrays.stream(trace).map(String::valueOf).toList())));
+        LOGGER.error("SCENARIO failed, the world can not be left");
+        Runtime.getRuntime().halt(1);
+    }
+
+    private void leave() {
         // Minecraft locks its queue of tasks while it runs one. Leaving waits for the network thread, which may wait for that lock.
         java.util.concurrent.FutureTask<Void> leave = new java.util.concurrent.FutureTask<>(() -> {
             mc.world.disconnect();

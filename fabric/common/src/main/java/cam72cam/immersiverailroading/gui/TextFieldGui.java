@@ -8,8 +8,6 @@ import cam72cam.immersiverailroading.font.FontLoader;
 import cam72cam.immersiverailroading.textfield.TextFieldConfig;
 import cam72cam.immersiverailroading.textfield.library.RGBA;
 import cam72cam.immersiverailroading.textfield.library.TextFieldPacket;
-import cam72cam.mod.MinecraftClient;
-import cam72cam.mod.entity.Entity;
 import cam72cam.mod.entity.Player;
 import cam72cam.mod.gui.helpers.GUIHelpers;
 import cam72cam.mod.gui.screen.*;
@@ -38,7 +36,7 @@ public class TextFieldGui implements IScreen {
     private ArrowSelector offset;
     private TextFieldConfig textField;
     private String currentObject;
-    private EntityScriptableRollingStock stock;
+    private final EntityScriptableRollingStock stock;
     private Button objectButton;
     private Button fontButton;
     private Identifier selectedFont;
@@ -54,6 +52,11 @@ public class TextFieldGui implements IScreen {
     private Button verticalAlign;
     private ArrowSelector scale;
 
+    /** The stock that was clicked. The player may look at something else by now, also when the window changes its size. */
+    public TextFieldGui(EntityScriptableRollingStock stock) {
+        this.stock = stock;
+    }
+
     @SuppressWarnings("deprecation")
     @Override
     public void init(IScreenBuilder screen) {
@@ -62,12 +65,6 @@ public class TextFieldGui implements IScreen {
         int spacingHeight = 25;
         int xTop = -GUIHelpers.getScreenWidth() / 2;
         int yTop = -GUIHelpers.getScreenHeight() / 4;
-
-        Entity ent = MinecraftClient.getEntityMouseOver();
-        if (ent == null) {
-            return;
-        }
-        stock = ent.as(EntityScriptableRollingStock.class);
 
         if (textField == null) {
             List<String> keys = new ArrayList<>(stock.textFields.keySet());
@@ -170,7 +167,7 @@ public class TextFieldGui implements IScreen {
 
         yTop += spacingHeight + 1;
 
-        offset = new ArrowSelector(screen, xTop + 60, yTop, width - 145, height, textField.getGap(), 0, 15) {
+        offset = new ArrowSelector(screen, xTop + 60, yTop, width - 145, height, textField.getOffset(), 0, 15) {
             @Override
             public void onUpdate(float val) {
                 textField.setOffset((int) val);

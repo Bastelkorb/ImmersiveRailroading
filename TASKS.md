@@ -68,7 +68,7 @@ Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: *
 
 | Nr. | Aufgabe | Dateien |
 |---|---|---|
-| T-21 | Rest: Filter der Gleiserweiterungen und Menü der Textfelder bedienen. Tasten, Hebel, Funkfernsteuerung, Gleismenü und Inventare sind geprüft (`InputScenario`, `MenuScenario`, `MenuTests`) | `spiel/gui/`, `fabric/src/main/java/cam72cam/mod/gui/` |
+| T-21 | Rest: Anzeige der direkten Bremse bei Wagen mit der Maus verstellen, Menüs von Pinsel, Gießerei und Plattenwalze bedienen (sie öffnen sich, geklickt wurde darin noch nicht). Alles andere ist geprüft (`InputScenario`, `MenuScenario`, `ToolMenuScenario`, `MenuTests`) | `spiel/gui/`, `fabric/src/main/java/cam72cam/mod/gui/` |
 | T-22 | Verbreitete Shaderpakete, Relief- und Glanzkarten mit Iris, viele Fahrzeuge gleichzeitig. Fenster, Schatten und Gleise mit eigenem Shaderpaket sind geprüft (`runShaderTest`) | `fabric/src/main/java/cam72cam/mod/mixin/feat/iris_pbr`, `mod/render/Light.java` |
 | T-26 | Klang, Lautstärke und Entfernung anhören. Nach T-06 und T-08 | `spiel/sound/`, `fabric/src/main/java/cam72cam/mod/sound/` |
 | T-28 | Leitungen und Behälter mit echten anderen Mods (Flüssigkeiten gegen die Schnittstelle sind ab 1.17.1 getestet) | `fabric/src/main/java/cam72cam/mod/platform/transfer/` |

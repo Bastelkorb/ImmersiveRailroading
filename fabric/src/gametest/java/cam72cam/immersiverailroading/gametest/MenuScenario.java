@@ -75,11 +75,16 @@ public class MenuScenario {
             expect("small angle", s -> s.degrees <= 90F / Config.ConfigBalance.AnglePlacementSegmentation + 0.01);
             expect("the rest as before", s -> s.length == 37 && s.type == TrackItems.SWITCH);
         });
+        new ToolMenuScenario(game, this).run();
     }
 
     private void open() throws Exception {
+        open(() -> GuiTypes.RAIL.open(new Player(mc.player)));
+    }
+
+    void open(Runnable action) throws Exception {
         game.client(() -> {
-            GuiTypes.RAIL.open(new Player(mc.player));
+            action.run();
             return null;
         });
         ClientScenario.sleep(500);
@@ -87,9 +92,31 @@ public class MenuScenario {
     }
 
     /** Like the escape key */
-    private void close() throws Exception {
+    void close() throws Exception {
         key(256);
         game.waitFor("closed", 5, () -> mc.screen == null);
+    }
+
+    /** Replaces the whole text of a field */
+    void fill(String old, String text) throws Exception {
+        // Behind the last letter
+        click(field(old), 0.99, LEFT);
+        for (int i = 0; i < old.length(); i++) {
+            key(BACKSPACE);
+        }
+        for (char c : text.toCharArray()) {
+            type(c);
+        }
+        ClientScenario.sleep(200);
+    }
+
+    boolean shows(String value) {
+        return field(value) != null;
+    }
+
+    /** @param index From the top, if there are more with the same text */
+    void press(String text, int index) throws Exception {
+        click(button(text, index), 0.5, LEFT);
     }
 
     private void expect(String what, Predicate<RailSettings> expected) throws Exception {
@@ -103,11 +130,16 @@ public class MenuScenario {
     }
 
     private AbstractWidget button(String text) {
+        return button(text, 0);
+    }
+
+    private AbstractWidget button(String text, int index) {
+        int found = 0;
         StringBuilder all = new StringBuilder();
         for (var child : mc.screen.children()) {
             if (child instanceof AbstractWidget widget && !(child instanceof EditBox) && widget./*? if >=26.4 {*//*isVisible()*//*?} else {*/visible/*?}*/) {
                 String shown = widget.getMessage()/*? if >=1.16 {*/.getString()/*?}*/;
-                if (shown.equals(text)) {
+                if (shown.equals(text) && found++ == index) {
                     return widget;
                 }
                 all.append(shown).append("; ");

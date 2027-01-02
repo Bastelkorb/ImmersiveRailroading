@@ -40,7 +40,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Abbauen, Speichern, Laden | `tile/TileRailBase.java` | gleich | Im Spiel getestet | `TrackTests.breaksCompletely`, `survivesSaving` | – |
 | Bahnübergang auf dem Boden | `util/TrackSnapUtil.java` | gleich, liegt jetzt auf dem Boden statt darin | Im Spiel getestet | `TrackTests.crossing` | – |
 | Gleisbauplan mit Vorschau und Einrasten | `items/ItemTrackBlueprint.java`, `util/TrackSnapUtil.java`, `render/rail/` | gleich | Im Spiel getestet | `ClientScenario` (tracks) | – |
-| Gleistauscher | `items/ItemTrackExchanger.java` | gleich | Build erfolgreich | Nur das Menü: `ClientScenario` (other screens) | T-21 |
+| Gleistauscher | `items/ItemTrackExchanger.java` | gleich | Im Spiel getestet | Menü: `ToolMenuScenario`, Tauschen mit und ohne Berechtigung: `PermissionTests` (`EXCHANGE_TRACK`) | – |
 | Schnee auf Gleisen | `tile/TileRailBase.java` | gleich | Im Spiel getestet | `TrackTests.onlySnowAboveTheBedMelts` | – |
 | Gleisstile und Betten | `registry/TrackDefinition.java`, `render/rail/` | gleich | Im Spiel getestet | `ClientScenario` (track styles), `FeatureTests.cutBlocksAreClosed` | – |
 
@@ -55,7 +55,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Flüssigkeit laden | `tile/TileRailBase.java` | gleich | Im Spiel getestet | `MovementTests.waterIsLoaded` | – |
 | Kuppler, Türöffner, Gleisbremse | `tile/TileRailBase.java` | gleich | Im Spiel getestet | `AugmentTests.couplerTrackReleasesCouplers`, `actuatorOpensDoors`, `retarderBrakes` | – |
 | Lua-Gleis | nicht in `master` | `registry/LuaAugmentDefinition.java`, `script/` | Im Spiel getestet | `AugmentTests.scriptControlsTrack` | – |
-| Filter und Einstellungen der Erweiterungen | `gui/AugmentFilterGUI.java` | `gui/RailAugmentGUI.java`, alle Optionen vorhanden | Build erfolgreich | Übernahme auf dem Server: `AugmentTests.filterPacketIsChecked`, das Menü selbst ist ungeprüft | T-21 |
+| Filter und Einstellungen der Erweiterungen | `gui/AugmentFilterGUI.java` | `gui/RailAugmentGUI.java`, alle Optionen vorhanden | Im Spiel getestet | Übernahme auf dem Server: `AugmentTests.filterPacketIsChecked`, Bedienung des Menüs für Detektor, Kupplung, Loksteuerung und Türen: `ToolMenuScenario` | – |
 | Wassertrog | `tile/TileRailBase.java`, auskommentiert | ebenso | Bereits vorhanden | Auch in der Forge-Version ohne Funktion | T-37 |
 
 ## Fahrzeuge
@@ -68,7 +68,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Umlackieren | `items/ItemPaintBrush.java` | gleich, Menü stürzt ohne Fahrzeug nicht mehr ab | Im Spiel getestet | `BuildingTests.brushChangesItsMode`, `PacketTests.paintPacketIsChecked`, Menü: `ClientScenario` (other screens) | – |
 | Handwagen | `entity/HandCar.java` | gleich | Im Spiel getestet | `BuildingTests.handCarNeedsAPassenger`, `StockTests.allStockCanBePlaced` | – |
 | Ganze Züge als Gegenstand | nicht in `master` | `items/ItemMultipleUnit.java`, `registry/UnitDefinition.java` | Im Spiel getestet | `BuildingTests.unitItemPlacesTheTrain` | – |
-| Fahrzeuge ferngesteuert geladen halten | `remote_control/` | gleich | Build erfolgreich | – | T-21 |
+| Fahrzeuge ferngesteuert geladen halten | `remote_control/` | gleich | Im Spiel getestet | `InputScenario` (remote control): 600 Blöcke entfernt und ohne `keepStockLoaded` bleibt die Lok geladen und bedienbar, ohne Fernsteuerung nicht | – |
 
 ## Lokomotiven und Physik
 
@@ -135,7 +135,7 @@ Stand: 01.01.2027. Verglichen wurden `upstream/master` (0cf88cce) und die Entwic
 | Alte Namen der Manometer in Paketen | `library/ModelComponentType.java` | gleich, `BRAKE_PRESSURE_X` wird weiter erkannt | Bereits vorhanden | Codevergleich | – |
 | Tasten | `library/KeyTypes.java` | gleich, Abfrage über `mod/input/Keyboard` | Im Spiel getestet | `InputScenario` (keys), Sand, Totmannschalter und dynamische Bremse in `EngineTests` | – |
 | Hebel mit der Maus | `entity/ClientPartDragging.java` | gleich | Im Spiel getestet | `InputScenario` (levers): Ziehen und Mausrad | |
-| Textfelder und Schreibmaschine | nicht in `master` | `textfield/`, `font/`, `gui/TextFieldGui.java` | Im Spiel getestet | Speichern, Verknüpfen und Kopieren: `TextFieldTests`. Das Menü: T-21 | T-21 |
+| Textfelder und Schreibmaschine | nicht in `master` | `textfield/`, `font/`, `gui/TextFieldGui.java` | Im Spiel getestet | Speichern, Verknüpfen und Kopieren: `TextFieldTests`. Bedienung des Menüs: `ToolMenuScenario` | – |
 
 ## Klang
 

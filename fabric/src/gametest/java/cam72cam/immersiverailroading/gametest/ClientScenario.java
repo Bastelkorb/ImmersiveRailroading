@@ -121,6 +121,10 @@ public class ClientScenario implements ClientModInitializer {
                     createWorld();
                     new InputScenario(this).run();
                 }
+                case "menus" -> {
+                    createWorld();
+                    new MenuScenario(this).run();
+                }
                 case "hill" -> {
                     createWorld();
                     WalkScenario hill = new WalkScenario(this, stock);
@@ -140,6 +144,30 @@ public class ClientScenario implements ClientModInitializer {
     }
 
     void leaveWorld() {
+        Thread guard = new Thread(ClientScenario::hangs, "Guard");
+        guard.setDaemon(true);
+        guard.start();
+        try {
+            leave();
+        } finally {
+            guard.interrupt();
+        }
+    }
+
+    /** Ends the game with a trace of all threads, its window would stay open for ever otherwise */
+    private static void hangs() {
+        try {
+            sleep(120000);
+        } catch (InterruptedException e) {
+            return;
+        }
+        Thread.getAllStackTraces().forEach((thread, trace) -> LOGGER.error("SCENARIO hangs, {}:\n\tat {}", thread.getName(),
+                String.join("\n\tat ", java.util.Arrays.stream(trace).map(String::valueOf).toList())));
+        LOGGER.error("SCENARIO failed, the world can not be left");
+        Runtime.getRuntime().halt(1);
+    }
+
+    private void leave() {
         client(() -> {
             mc.level.disconnect(/*? if >=1.21.11 {*//*net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE*//*?}*/);
             mc./*? if >=1.20.2 {*/disconnect/*?} else {*//*clearLevel*//*?}*/(new TitleScreen()/*? if >=1.21.11 {*//*, false*//*?}*/);

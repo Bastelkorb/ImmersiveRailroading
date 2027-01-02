@@ -44,7 +44,7 @@ public class AugmentTests implements FabricGameTest {
     private static final int X = 25;
     private static final String TANK = "rolling_stock/tank/tank_us2.json";
 
-    private static TileRailBase augment(GameTestHelper helper, Site site, int x, Augment augment) {
+    static TileRailBase augment(GameTestHelper helper, Site site, int x, Augment augment) {
         ItemStack stack = new ItemStack(IRItems.ITEM_AUGMENT, 1);
         ItemRailAugment.Data data = new ItemRailAugment.Data(stack);
         data.augment = augment;

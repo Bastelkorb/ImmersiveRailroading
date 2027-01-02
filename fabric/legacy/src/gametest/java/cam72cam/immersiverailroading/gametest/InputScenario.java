@@ -303,6 +303,7 @@ public class InputScenario {
         game.waitFor("state of the locomotive", 10, () -> WirelessRemoteControlClient.getData() != null);
         allKeys();
         game.shot("remote_control");
+        farAway(pos);
 
         // Without a world there is nothing to control. The next server has to be told about it again.
         game.leaveWorld();
@@ -314,6 +315,47 @@ public class InputScenario {
         loco = game.server(site -> site.world.getEntity(loco.getUUID(), LocomotiveDiesel.class));
         hold("increase_throttle", l -> l.getThrottle() > 0.3);
         reset();
+    }
+
+    /** The locomotive stays loaded as long as it is controlled, even if nothing else does that */
+    private void farAway(Vec3d pos) throws Exception {
+        boolean keep = Config.ConfigDebug.keepStockLoaded;
+        Config.ConfigDebug.keepStockLoaded = false;
+        try {
+            game.look(pos.x, 2, pos.z - 600, 0, 10);
+            game.waitFor("nothing of the locomotive left here", 20, () -> game.<Boolean>client(() -> seen() == null));
+            ClientScenario.sleep(5000);
+            ClientScenario.check(isTicking(), "The controlled locomotive is no longer loaded");
+            hold("increase_throttle", l -> l.getThrottle() > 0.3);
+            reset();
+
+            ItemStack remote = game.server(site -> {
+                Player player = new Player(site.player);
+                ItemStack held = player.getHeldItem(Player.Hand.SECONDARY).copy();
+                player.setHeldItem(Player.Hand.SECONDARY, ItemStack.EMPTY);
+                return held;
+            });
+            for (int i = 0; isTicking(); i++) {
+                ClientScenario.check(i < 30, "Loaded without being controlled, the test shows nothing");
+            }
+            game.server(site -> {
+                new Player(site.player).setHeldItem(Player.Hand.SECONDARY, remote);
+                return null;
+            });
+        } finally {
+            Config.ConfigDebug.keepStockLoaded = keep;
+        }
+        game.look(pos.x, 2, pos.z - 40, 0, 10);
+        game.waitFor("locomotive loaded again", 20, () -> game.<Boolean>server(site -> site.world.getEntity(loco.getUUID(), LocomotiveDiesel.class) != null));
+        loco = game.server(site -> site.world.getEntity(loco.getUUID(), LocomotiveDiesel.class));
+        // Minecraft 1.21.1 itself often never ends saving if the world is left while chunks are still loading
+        ClientScenario.sleep(5000);
+    }
+
+    private boolean isTicking() throws Exception {
+        int before = game.server(site -> loco.getTickCount());
+        ClientScenario.sleep(1000);
+        return game.<Integer>server(site -> loco.getTickCount()) > before;
     }
 
     private static UUID linked(net.minecraft.entity.player.PlayerEntity player, Hand hand) {

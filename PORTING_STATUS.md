@@ -192,7 +192,7 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 - **Fabric:** `mod/gui`, Behälter über `ExtendedScreenHandlerFactory`.
 - **Unterschiede:** Das Pinsel-Menü schließt sich, wenn kein Fahrzeug anvisiert ist. Im Original führte das zu einem Nullzugriff.
 - **Tests:** C: Gleise, Gleistauscher, Pinsel, Einstellungen, Gießerei, Plattenwalze, Dampfhammer, Inventare von Diesellok, Güterwagen, Dampflok und Tender, fünf Kreativ-Tabs. Gleismenü mit Textfeld, Eingabetaste, Knöpfen (Links- und Rechtsklick) und Schieberegler bis zum Gegenstand auf dem Server (`MenuScenario`, Teil von `-Pscenario=input`). S: Gegenstände zwischen Spieler, Güterwagen und Lok verschieben, nur passende Gegenstände in der Lok, Schließen ohne Wagen (`MenuTests`). Beides in allen 13 Versionen.
-- **Offen:** Filter der Gleiserweiterungen und Menü der Textfelder mit der Maus bedienen.
+- Gleistauscher, Filter und Einstellungen der Gleiserweiterungen und das Menü der Textfelder werden mit Maus und Tastatur bedient, bis zum Ergebnis auf dem Server (`ToolMenuScenario`, in allen 13 Versionen).
 
 ### Maschinen
 - **Status:** Im Spiel getestet
@@ -247,6 +247,9 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 | 1.12.2 | Gegenstände, die nicht in eine Lok gehören, verschwanden beim Hineinlegen | behoben, `MenuTests` |
 | alle | Mit Umschalt gelangte Sand nicht in die Lok, das Menü eines entfernten Wagens blieb auf dem Server benutzbar | behoben, `MenuTests` |
 | 1.14.4 bis 26.1 | Die Eingabetaste schloss Menüs nicht | behoben, `MenuScenario` |
+| alle | Ein neuer Gleistauscher übernahm Spurweite und Gleisbett nicht, solange kein anderes Gleis gewählt war | behoben, `ToolMenuScenario`, `PacketTests` |
+| alle | Das Menü der Textfelder ließ das Spiel abstürzen, wenn man den Wagen beim Öffnen nicht mehr ansah | behoben, `ToolMenuScenario` |
+| alle | Das Menü der Textfelder zeigte beim Öffnen den Abstand der Buchstaben auch als Zeilenabstand (so auch in Forge) | behoben, `ToolMenuScenario` |
 | 26.3, 26.4.1 | Ein Linksklick auf Knöpfe wirkte wie ein Rechtsklick, der Rechtsklick gar nicht | behoben, `MenuScenario` |
 | 1.21.11 bis 26.4.1 | Schieberegler in Menüs änderten nichts | behoben, `MenuScenario` |
 | alle, auch das Original | Länge von Kurventeilen bis zu 10 % zu kurz, dadurch Neigung und Versatz geteilter Kurven verschoben | behoben, Unit-Test |
@@ -277,5 +280,5 @@ Letztes Ergebnis am 31.12.2026: alle 45 Spieltests und alle Durchläufe ohne Feh
 ## Nächste Schritte
 
 1. Die Aufgaben T-14 bis T-28 und T-40, T-41 abschließen, siehe [`TASKS.md`](TASKS.md)
-2. Anbindungen an andere Mods und die übrigen Menüs testen (T-21, T-28)
+2. Anbindungen an andere Mods testen (T-28)
 3. Verbreitete Shaderpakete und Relief- und Glanzkarten prüfen (T-22)

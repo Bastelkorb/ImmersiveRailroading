@@ -32,7 +32,7 @@ public class ItemTypewriter extends CustomItem {
 
     public static void onStockInteract(EntityScriptableRollingStock stock, Player player, Player.Hand hand) {
         if (player.getWorld().isClient) {
-            GuiTypes.TEXT_FIELD.open(player);
+            GuiTypes.TEXT_FIELD.open(player, stock);
         }
     }
 

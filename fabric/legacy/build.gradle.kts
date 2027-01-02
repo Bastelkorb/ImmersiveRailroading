@@ -210,6 +210,8 @@ finished("runWalkTest", "walktest", "walk")
 finished("runHillTest", "hilltest", "hill")
 finished("runGlassTest", "glasstest", "glass")
 finished("runInputTest", "inputtest", "input")
+// Only the last part of it
+finished("runMenuTest", "inputtest", "menus")
 // Two players for runHostTest, runFinishedServer
 finished("runHostTest", "hosttest", "host")
 for ((scenario, player) in listOf("guest" to "Driver", "watcher" to "Watcher")) {

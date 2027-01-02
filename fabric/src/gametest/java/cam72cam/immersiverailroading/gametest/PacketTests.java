@@ -273,6 +273,9 @@ public class PacketTests implements FabricGameTest {
         PacketCalls.receive(exchange, site.player, data -> data.setString("track", "unknown"));
         PacketCalls.receive(exchange, site.player, data -> data.remove("gauge"));
         Site.check(gauge.get().equals(Gauge.standard()), "Changed by invalid data");
+        // The menu of a new one only changes the gauge
+        PacketCalls.receive(new ItemTrackExchangerUpdatePacket(new ItemTrackExchanger.Data(player.getHeldItem(Player.Hand.PRIMARY)).track, ItemStack.EMPTY, Gauge.from(0.6)), site.player);
+        Site.check(gauge.get().equals(Gauge.from(0.6)), "A new exchanger keeps its gauge");
         PacketCalls.receive(exchange, site.player);
         ItemTrackExchanger.Data data = new ItemTrackExchanger.Data(player.getHeldItem(Player.Hand.PRIMARY));
         Site.check(data.gauge.equals(Gauge.from(0.6)) && data.track.equals(track), "Exchanger has " + data.gauge.value() + " " + data.track);
