@@ -118,7 +118,7 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 - **Original:** eigenständige Bibliothek, die Minecraft und Forge/NeoForge kapselt.
 - **Fabric:** im Port enthalten, `mod/`. Start über `mod/platform/UMCFabric`, `UMCFabricClient`, `UMCFabricServer`. Fehlende Forge-Ereignisse kommen aus der Fabric API oder aus `mod/mixin/fabric`.
 - **Unterschiede:** Gegenstände, Flüssigkeiten und Energie werden anderen Mods über die Fabric Transfer API und Team Reborn Energy angeboten (`mod/platform/transfer`). Startdaten von Entitäten werden in Paketreihenfolge gelesen (`MixinClientPacketListener`). Erzeugte Daten zählen als bekanntes Datenpaket, damit Welten nicht als „experimentell“ gelten.
-- **Fehlt:** Austausch mit Leitungen und Behältern anderer Mods ist ungetestet.
+- **Fehlt:** Flüssigkeiten sind ab 1.17.1 gegen die Schnittstelle getestet (`PipeTests`), der Austausch mit echten anderen Mods nicht.
 - **Tests:** S, C
 
 ### Gleissystem
@@ -224,7 +224,7 @@ Pfade beziehen sich auf `src/main/java/cam72cam/immersiverailroading/` im Origin
 
 ### Optionale Integrationen
 - **Status:** siehe unten. Keine davon ist zum Spielen nötig. Der gesamte Client-Durchlauf besteht auch mit allen vier Mods zusammen (`-Pintegrations`).
-- **CC:Tweaked 1.116.2:** Im Spiel getestet. Detektor- und Loksteuerungs-Gleis als Peripheriegerät (`thirdparty/ComputerCraft.java`); S: Lokdaten lesen, Fahrregler stellen. Ereignisse an Computer sind ungetestet.
+- **CC:Tweaked 1.116.2:** Im Spiel getestet. Detektor- und Loksteuerungs-Gleis als Peripheriegerät (`thirdparty/ComputerCraft.java`); S: Lokdaten lesen, Fahrregler stellen. Programme auf echten Computern empfangen Ereignisse und steuern Loks (`AugmentTests.computersRunPrograms`).
 - **Iris:** mit einem eigenen Shaderpaket in 1.16.5 bis 26.4.1 geprüft (`gradlew runShaderTest -Pintegrations -Pscenario=glass`). Für 1.12.2 und 1.14.4 gibt es kein Iris. Relief- und Glanzkarten (`mod/mixin/feat/iris_pbr`) sind ungeprüft, das Testpaket benutzt sie nicht.
 - **LambDynamicLights 4.8.7:** Im Spiel getestet. C: Der Scheinwerfer einer Diesellok beleuchtet nachts den Boden und erlischt mit dem Schalter im Führerstand (`mod/render/Light.java`). Ohne diese Mod leuchten nur die Lampen selbst. Entfernte Lichter blieben im Original im Speicher; das ist behoben.
 - **Rechte-Mods:** über die Fabric Permissions API
@@ -272,5 +272,5 @@ Letztes Ergebnis am 31.12.2026: alle 45 Spieltests und alle Durchläufe ohne Feh
 ## Nächste Schritte
 
 1. Die Aufgaben T-14 bis T-28 und T-40, T-41 abschließen, siehe [`TASKS.md`](TASKS.md)
-2. Anbindungen an andere Mods und die Bedienung der Menüs testen (T-21, T-27, T-28)
+2. Anbindungen an andere Mods und die Bedienung der Menüs testen (T-21, T-28)
 3. Verbreitete Shaderpakete und Relief- und Glanzkarten prüfen (T-22)

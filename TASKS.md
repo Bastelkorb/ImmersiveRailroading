@@ -64,8 +64,7 @@ Der Code ist vorhanden. Es fehlen Spieltests oder ein Durchlauf von Hand. Art: *
 | T-21 | Gegenstände in Menüs verschieben, Eingaben in Menüs. Tasten, Hebel und Funkfernsteuerung sind geprüft (`runInputTest`) | `spiel/gui/`, `fabric/src/main/java/cam72cam/mod/gui/` |
 | T-22 | Verbreitete Shaderpakete, Relief- und Glanzkarten mit Iris, viele Fahrzeuge gleichzeitig. Fenster, Schatten und Gleise mit eigenem Shaderpaket sind geprüft (`runShaderTest`) | `fabric/src/main/java/cam72cam/mod/mixin/feat/iris_pbr`, `mod/render/Light.java` |
 | T-26 | Klang, Lautstärke und Entfernung anhören. Nach T-06 und T-08 | `spiel/sound/`, `fabric/src/main/java/cam72cam/mod/sound/` |
-| T-27 | Ereignisse an Computer von CC:Tweaked | `fabric/src/main/java/cam72cam/immersiverailroading/thirdparty/ComputerCraft.java` |
-| T-28 | Leitungen und Behälter anderer Mods | `fabric/src/main/java/cam72cam/mod/platform/transfer/` |
+| T-28 | Leitungen und Behälter mit echten anderen Mods (Flüssigkeiten gegen die Schnittstelle sind ab 1.17.1 getestet) | `fabric/src/main/java/cam72cam/mod/platform/transfer/` |
 | T-44 | Übrige Einstellungen und das Zusammenspiel mit einer Rechte-Mod. Rest von T-25 | `spiel/Config*.java`, `fabric/src/main/java/cam72cam/mod/entity/Player.java` |
 
 ## Priorität 4: Übersetzungen, Abläufe, Aufräumen

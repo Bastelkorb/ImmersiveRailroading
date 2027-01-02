@@ -82,6 +82,7 @@ public class ComputerCraft {
     private static abstract class BasePeripheral implements IDynamicPeripheral {
         private final Level world;
         private final BlockPos pos;
+        private final TileRailBase rail;
         private final String[] fnNames;
         private final APICall[] fnImpls;
         private final CommonAPI api;
@@ -91,6 +92,7 @@ public class ComputerCraft {
         public BasePeripheral(Level world, BlockPos blockPos, LinkedHashMap<String, APICall> methods) {
             this.world = world;
             this.pos = blockPos;
+            this.rail = cam72cam.mod.world.World.get(world).getBlockEntity(new Vec3i(pos), TileRailBase.class);
             this.api = CommonAPI.create(world, pos);
             this.fnNames = methods.keySet().toArray(new String[0]);
             this.fnImpls = methods.values().toArray(new APICall[0]);
@@ -100,9 +102,13 @@ public class ComputerCraft {
         public void update(Set<IComputerAccess> computers) {
             if (!computers.isEmpty()) {
                 TileRailBase te = cam72cam.mod.world.World.get(world).getBlockEntity(new Vec3i(pos), TileRailBase.class);
+                if (te == null) {
+                    // Broken or unloaded, the computer finds out later
+                    return;
+                }
                 EntityRollingStock nearby = te.getStockNearBy(typeFilter);
                 UUID isOverhead = nearby != null ? nearby.getUUID() : null;
-                if (isOverhead != wasOverhead) {
+                if (!Objects.equals(isOverhead, wasOverhead)) {
                     for (IComputerAccess computer : computers) {
                         computer.queueEvent("ir_train_overhead", te.getAugment().toString(), isOverhead == null ? null : isOverhead.toString());
                     }
@@ -129,20 +135,32 @@ public class ComputerCraft {
         }
 
         @Override
-        public MethodResult callMethod(IComputerAccess iComputerAccess, ILuaContext iLuaContext, int i, IArguments objects) {
+        public MethodResult callMethod(IComputerAccess iComputerAccess, ILuaContext iLuaContext, int i, IArguments objects) throws LuaException {
+            if (api == null || i >= fnImpls.length) {
+                return MethodResult.of();
+            }
+            Object[] params = objects.getAll();
+            if (fnNames[i].startsWith("set")) {
+                // Programs run on a thread of their own, which must not change a train while the server moves it
+                return iLuaContext.executeMainThreadTask(() -> call(i, params));
+            }
+            return MethodResult.of(call(i, params));
+        }
+
+        private Object[] call(int i, Object[] params) {
             try {
-                if (api != null && i < fnImpls.length) {
-                    return MethodResult.of(fnImpls[i].apply(api, objects.getAll()));
-                }
+                return fnImpls[i].apply(api, params);
             } catch (Exception ex) {
                 ImmersiveRailroading.catching(ex);
+                return null;
             }
-            return MethodResult.of();
         }
 
         @Override
         public boolean equals(IPeripheral iPeripheral) {
-            return iPeripheral == this;
+            // The computer looks for it again whenever the redstone signal of the track changes. It would forget the train
+            // above if it took the same track for another one, and the program never heard that the train has left.
+            return iPeripheral instanceof BasePeripheral other && other.getClass() == getClass() && other.rail == rail;
         }
     }
 

@@ -9,11 +9,13 @@ import java.util.Locale;
 @SuppressWarnings("deprecation")
 public class TextUtil {
     public static String translate(String name) {
-        return CommonI18n.translate(name);
+        return EnglishTexts.orEnglish(name, CommonI18n.translate(name));
     }
 
     public static String translate(String name, Object... objects) {
-        return CommonI18n.translate(name, objects);
+        String found = CommonI18n.translate(name);
+        String english = EnglishTexts.orEnglish(name, found);
+        return english.equals(found) ? CommonI18n.translate(name, objects) : String.format(english, objects);
     }
 
     public static Locale getClientLocal(){

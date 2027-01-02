@@ -4,6 +4,7 @@ import cam72cam.immersiverailroading.Config;
 import cam72cam.immersiverailroading.IRItems;
 import cam72cam.immersiverailroading.entity.EntityCoupleableRollingStock;
 import cam72cam.immersiverailroading.entity.LocomotiveDiesel;
+import cam72cam.immersiverailroading.library.Augment;
 import cam72cam.mod.world.World;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -59,6 +60,8 @@ public class ServerScenario implements DedicatedServerModInitializer {
     }
 
     private void play(Path saved) throws Exception {
+        // The server has no language files of its own
+        check(Augment.DETECTOR.toString().equals("Detector"), "The server calls it " + Augment.DETECTOR);
         LOGGER.info("SCENARIO waiting for players");
         waitFor("two players", 240, () -> player("Driver") != null && player("Watcher") != null);
         // The stock needs loaded chunks around it

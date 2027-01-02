@@ -146,6 +146,13 @@ public class ModCore {
         return mods;
     }
 
+    /** Ids of all mods that use this */
+    public static List<String> modIDs() {
+        List<String> ids = new ArrayList<>();
+        mods.forEach(mod -> ids.add(mod.modID()));
+        return ids;
+    }
+
     private static Proxy proxy = Platform.isClient() ? new ClientProxy() : new ServerProxy();
     /** Fires off the events which exist on this side */
     public static class Proxy {

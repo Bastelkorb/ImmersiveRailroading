@@ -173,11 +173,11 @@ Die Anbindungen der Forge-Version liegen im eigenen Repository `TeamOpenIndustry
 |---|---|---|---|---|---|
 | Track API | `thirdparty/trackapi/` | `fabric/src/main/java/cam72cam/immersiverailroading/thirdparty/trackapi/` | Bereits vorhanden | Gleicher Code | – |
 | CC:Tweaked | `thirdparty/ComputerCraft.java` | ebenso unter `fabric/src/main` | Im Spiel getestet | `AugmentTests.computersUseTracks` in Versionen, für die CC:Tweaked eingetragen ist | – |
-| Ereignisse an Computer | `thirdparty/ComputerCraft.java` | ebenso | Build erfolgreich | – | T-27 |
+| Ereignisse an Computer | `thirdparty/ComputerCraft.java` | ebenso | Im Spiel getestet | `AugmentTests.computersRunPrograms` mit echten Computern in 1.19.4, 1.20.1, 1.21.1, 1.21.4, 1.21.11, 26.3 und 26.4.1 | – |
 | Immersive Engineering | `thirdparty/ImmersiveEngineering.java` | fehlt, Ersatzblöcke greifen | Technisch blockiert | Auf Modrinth nur für Forge und NeoForge | T-33 |
 | OpenComputers | `thirdparty/opencomputers/` (1.12.2) | fehlt, Anleitung ist noch dabei | Technisch blockiert | Auf Modrinth nur für Forge bis 1.12.2 | T-34, T-32 |
 | Railcraft, IGW-Mod | `thirdparty/Railcraft.java`, `IGWMod.java` (1.12.2) | fehlt | Technisch blockiert | Forge-Mods für 1.12.2, für Fabric nicht relevant | T-36 |
-| Leitungen, Behälter, Strom anderer Mods | Forge-Schnittstellen | `mod/platform/transfer/` | Teilweise portiert | Gegenstände von oben einsetzen: `FeatureTests.plateRollerWorks`. Mit anderen Mods ungeprüft, in 1.12.2 und 1.14.4 eingeschränkt | T-28, T-35 |
+| Leitungen, Behälter, Strom anderer Mods | Forge-Schnittstellen | `mod/platform/transfer/` | Teilweise portiert | Gegenstände von oben einsetzen: `FeatureTests.plateRollerWorks`. Flüssigkeiten ab 1.17.1: `PipeTests` mit einem Behälter, der nur die Fabric Transfer API kennt. Mit echten anderen Mods ungeprüft, in 1.12.2 und 1.14.4 eingeschränkt | T-28, T-35 |
 | Rechte-Mods | Forge-Schnittstelle | Fabric Permissions API | Build erfolgreich | – | T-35, T-44 |
 
 ## Ressourcen

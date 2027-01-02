@@ -14,7 +14,7 @@ public class TextUtil {
     }
 
     public static String translate(String name, Object[] objects) {
-        return String.format(Language.getInstance().getOrDefault(name), objects);
+        return String.format(EnglishTexts.orEnglish(name, Language.getInstance().getOrDefault(name)), objects);
     }
 
     public static Locale getClientLocal(){

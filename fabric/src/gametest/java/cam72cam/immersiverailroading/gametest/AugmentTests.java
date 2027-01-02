@@ -28,6 +28,7 @@ import cam72cam.mod.resource.Identifier;
 import cam72cam.mod.resource.TransferContext;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -42,9 +43,9 @@ import java.util.function.Consumer;
 /** Special pieces of track below standing stock */
 public class AugmentTests implements FabricGameTest {
     private static final int X = 25;
-    private static final String TANK = "rolling_stock/tank/tank_us2.json";
+    static final String TANK = "rolling_stock/tank/tank_us2.json";
 
-    private static TileRailBase augment(GameTestHelper helper, Site site, int x, Augment augment) {
+    static TileRailBase augment(GameTestHelper helper, Site site, int x, Augment augment) {
         ItemStack stack = new ItemStack(IRItems.ITEM_AUGMENT, 1);
         ItemRailAugment.Data data = new ItemRailAugment.Data(stack);
         data.augment = augment;
@@ -151,11 +152,72 @@ public class AugmentTests implements FabricGameTest {
             Site.check(ComputerCraftCalls.type(site.level, site.ground.offset(X - 4, 1, 0)) == null, "Plain track is a peripheral");
             Map<?, ?> info = (Map<?, ?>) ComputerCraftCalls.call(site.level, detectorPos, "info");
             Site.check(info != null && loco.getDefinitionID().equals(info.get("id")), "Info " + info);
-            ComputerCraftCalls.call(site.level, controlPos, "setThrottle", 0.5);
-            Site.check(Math.abs(loco.getThrottle() - 0.5) < 0.05, "Throttle " + loco.getThrottle());
+            Site.check("ir_augment_control".equals(ComputerCraftCalls.type(site.level, controlPos)), "Type " + ComputerCraftCalls.type(site.level, controlPos));
             //?}
             helper.succeed();
         });
+    }
+
+    /** Real computers with a program, which runs on a thread of its own */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
+    public void computersRunPrograms(GameTestHelper helper) {
+        if (!Platform.isModLoaded("computercraft")) {
+            helper.succeed();
+            return;
+        }
+        //? if computercraft {
+        int detector = 9001;
+        int control = 9002;
+        String program = """
+                local rail = peripheral.wrap("top")
+                local log = fs.open("log", "w")
+                local function write(text) log.writeLine(tostring(text)) log.flush() end
+                write(peripheral.getType("top"))
+                while true do
+                  local _, augment, train = os.pullEvent("ir_train_overhead")
+                  write(augment .. " " .. tostring(train))
+                  local info = rail.info()
+                  write(info and info.id)
+                  if train and rail.setThrottle then
+                    rail.setThrottle(0.5)
+                    rail.setIgnition(true)
+                    rail.setTag("computer")
+                    write(rail.getTag())
+                  end
+                end
+                """;
+        Site site = new Site(helper, 60, 5);
+        site.track(0, 0, s -> s.length = 50);
+        augment(helper, site, X, Augment.DETECTOR);
+        Augment.Properties properties = Augment.Properties.empty();
+        properties.locoControlMode = LocoControlMode.COMPUTER;
+        augment(helper, site, X + 2, Augment.LOCO_CONTROL).setAugmentProperties(properties);
+        for (int id : new int[]{detector, control}) {
+            BlockPos pos = site.ground.offset(id == detector ? X : X + 2, 0, 0);
+            site.level.setBlockAndUpdate(pos, BuiltInRegistries.BLOCK.get(new Identifier("computercraft", "computer_advanced").internal).defaultBlockState());
+            ComputerCraftCalls.start(site.level, pos, id, program);
+        }
+        LocomotiveDiesel[] loco = new LocomotiveDiesel[1];
+        helper.runAfterDelay(100, () -> {
+            Site.check(ComputerCraftCalls.log(site.level, detector).equals(List.of("ir_augment_detector")), "Detector " + ComputerCraftCalls.log(site.level, detector));
+            Site.check(ComputerCraftCalls.log(site.level, control).equals(List.of("ir_augment_control")), "Control " + ComputerCraftCalls.log(site.level, control));
+            loco[0] = site.stock(IRItems.ITEM_ROLLING_STOCK, StockTests.DIESEL, LocomotiveDiesel.class, X, 0);
+        });
+        helper.runAfterDelay(200, () -> {
+            String uuid = loco[0].getUUID().toString();
+            Site.check(ComputerCraftCalls.log(site.level, detector).equals(List.of("ir_augment_detector", "Detector " + uuid, StockTests.DIESEL)), "Detector " + ComputerCraftCalls.log(site.level, detector));
+            Site.check(ComputerCraftCalls.log(site.level, control).equals(List.of("ir_augment_control", "Locomotive Control " + uuid, StockTests.DIESEL, "computer")), "Control " + ComputerCraftCalls.log(site.level, control));
+            Site.check(Math.abs(loco[0].getThrottle() - 0.5) < 0.1 && loco[0].isTurnedOn(), "Throttle " + loco[0].getThrottle() + ", on " + loco[0].isTurnedOn());
+            loco[0].internal.discard();
+        });
+        helper.runAfterDelay(300, () -> {
+            List<String> log = ComputerCraftCalls.log(site.level, detector);
+            Site.check(log.size() == 5 && log.get(3).equals("Detector nil") && log.get(4).equals("nil"), "Without the train " + log);
+            // The computer still has it, it must not miss the track
+            site.level.destroyBlock(site.ground.offset(X, 1, 0), false);
+        });
+        helper.runAfterDelay(330, helper::succeed);
+        //?}
     }
 
     private static Augment.Properties properties(Consumer<Augment.Properties> change) {

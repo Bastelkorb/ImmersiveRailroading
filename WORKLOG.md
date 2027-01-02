@@ -3,6 +3,9 @@
 Neueste Einträge oben. Offene Aufgaben stehen in [`TASKS.md`](TASKS.md), der Stand der Funktionen in [`FEATURE_PARITY_MATRIX.md`](FEATURE_PARITY_MATRIX.md).
 
 ## 02.01.2027
+- **CC:Tweaked:** `AugmentTests.computersRunPrograms` lässt echte Computer Lua-Programme ausführen. Behoben: Die Meldung, dass kein Zug mehr auf dem Gleis steht, ging verloren, sobald sich dabei das Redstone-Signal änderte. Stellbefehle laufen jetzt im Takt des Servers statt im Thread des Computers.
+- **Texte auf eigenständigen Servern:** Der Server kannte die Texte der Mod nicht und nannte zum Beispiel nur den Schlüssel des Detektors. Jetzt liest er die englischen Texte selbst (`mod/text/EnglishTexts.java`), wie Forge es tut.
+- **Leitungen:** `PipeTests` prüft ab 1.17.1 Flüssigkeiten zwischen Kesselwagen und fremden Behältern über die Fabric Transfer API, mit Be- und Entladen und zurückgenommenen Vorgängen.
 - **Funkfernsteuerung:** Der Client merkte sich die Lok beim Verlassen einer Welt. Nach erneutem Beitritt blieb die Fernsteuerung deshalb ohne Wirkung. Behoben.
 - **Tasten in 1.12.2:** Liegen mehrere Funktionen auf derselben Taste, wirkte nur eine davon, etwa beim Lösen der Zugbremse. Jetzt wird die Tastatur wie in den neueren Versionen direkt abgefragt.
 - **Eingaben:** `InputScenario` prüft Tasten, Hebel und Funkfernsteuerung, besteht in allen 13 Versionen und gehört zum Ablauf von `Test Fabric`.
